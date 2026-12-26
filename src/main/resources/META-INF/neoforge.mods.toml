@@ -63,3 +63,11 @@ issueTrackerURL="https://github.com/zack-zzq/Create-Originium-Industry/issues"
     versionRange="[19.8.0,)"
     ordering="NONE"
     side="CLIENT"
+
+# EMI discovers the plugin via @EmiEntrypoint on the client.
+[[dependencies.${mod_id}]]
+    modId="emi"
+    type="optional"
+    versionRange="[1.1.13,)"
+    ordering="NONE"
+    side="CLIENT"

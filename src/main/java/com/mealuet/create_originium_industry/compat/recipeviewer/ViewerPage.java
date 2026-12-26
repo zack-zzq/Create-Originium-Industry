@@ -7,10 +7,19 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
+import java.util.Locale;
 
 /** Display-only pages. Inputs, actual products and optional equipment have distinct roles. */
 public interface ViewerPage {
     ResourceLocation id();
+
+    /** Synthetic viewer recipes must be unique even for overlapping pack rules. */
+    default ResourceLocation viewerId(ResourceLocation category) {
+        String variant = this instanceof DustEmissionDisplay dust
+                ? dust.kind().name().toLowerCase(Locale.ROOT) + "/" : "";
+        return category.withPath("/" + category.getPath() + "/" + variant
+                + id().getNamespace() + "/" + id().getPath());
+    }
 
     Component title();
 

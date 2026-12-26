@@ -31,16 +31,17 @@ registry ids, recipe paths, or NBT keys.
 Minecraft 1.21.1 and Java 21 are required. The mod targets Create
 `[6.0.4,6.1)` and NeoForge `[21.1.147,21.2)`. Create can impose a higher
 NeoForge minimum. The [build workflow](../.github/workflows/build.yml)
-runs GameTests with the same default compile settings on all three lanes.
-The two alternate lanes change the runtime without recompiling the mod.
+runs GameTests with the same default compile settings on all four lanes.
+The alternate lanes change the runtime without recompiling the mod.
 After the runtime test, the minimum lane also checks source compatibility
-with JEI 19.8.4.110, the first 1.21.1 API published on Maven.
+with JEI 19.8.4.110 and EMI 1.1.13, the first APIs targeting Minecraft 1.21.1.
 
 | Create | NeoForge | Ponder | Flywheel | Registrate | Viewer |
 |---|---|---|---|---|---|
 | 6.0.4-53 | 21.1.147 | 1.0.46 | 1.0.2 | MC1.21-1.3.0+62 | None |
 | 6.0.10-281 (default) | 21.1.219 | 1.0.82 | 1.0.6 | MC1.21-1.3.0+67 | JEI |
-| 6.0.11-346 | 21.1.219 | 1.0.92 | 1.0.7 | MC1.21-1.3.0+67 | JEI |
+| 6.0.11-346 | 21.1.219 | 1.0.92 | 1.0.7 | MC1.21-1.3.0+67 | EMI |
+| 6.0.10-281 | 21.1.219 | 1.0.82 | 1.0.6 | MC1.21-1.3.0+67 | JEI + EMI |
 
 `gradle.properties` pins the development versions. The workflow overrides
 `ponder_artifact` for the older Maven coordinates and clears `create_classifier`
@@ -52,7 +53,7 @@ The dust simulation is no longer an unmarked implementation dump. Registry
 ids, NBT keys, and gameplay numbers stay frozen in this file. Java helpers
 may still be reorganized *inside* `core.oridust.internal`.
 
-**Stable surface** (blocks, mixins, commands, JEI, GameTests should call these):
+**Stable surface** (blocks, mixins, commands, viewers, GameTests should call these):
 
 | Type | Role |
 |---|---|
@@ -589,9 +590,34 @@ New ids are fine. Do not reuse a frozen id for a different object.
 | Mod | `mods.toml` | Behaviour |
 |---|---|---|
 | JEI (`jei`, 19.8+) | `optional`, client | Loads `compat.jei.COIJeiPlugin` when present. Categories: basin process gates, dust emission, reactor info, plus ingredient info pages. `compileOnly` API; the published jar does **not** package JEI. |
+| EMI (`emi`, 1.1.13+) | `optional`, client | Discovers `compat.emi.COIEmiPlugin` through `@EmiEntrypoint`. Same categories, workstations and information as JEI. Only the API is on the compile classpath. |
 | Create: Aeronautics / Sable (`aeronautics`, `sable`) | `optional`, both | `compat.WorldSpace` remaps plot-grid positions to the sublevel `logicalPose()` so dust is keyed by logical overworld chunks and does not travel with the ship. Identity mapping if Sable is absent or the bridge fails. Neither Sable nor Sable Companion is packaged in this jar. |
 
-There is **no EMI plugin**. `compat.recipeviewer` is a JEI-free data layer (GameTests + JEI format against the same records).
+Both plugins consume the same records in `compat.recipeviewer`. The main mod,
+GameTests and network payload have no dependency on viewer classes. EMI uses
+synthetic recipe ids starting with `/` to distinguish reference pages from the
+original Create recipes. Each id includes the category, rule kind where applicable,
+source namespace and path. The reference pages disable recipe trees and do not
+appear in the craftable menu. Attachments are catalysts.
+
+To check a client build, run `./gradlew runClient` with the desired flags.
+
+| Local viewers | Gradle flags |
+|---|---|
+| JEI only | Default |
+| EMI only | `-Penable_jei_local_runtime=false -Penable_emi_local_runtime=true` |
+| Both | `-Penable_emi_local_runtime=true` |
+| Neither | `-Penable_jei_local_runtime=false` |
+
+The CI matrix checks server startup, shared data and jar contents. On the client,
+open uses for a sieve, dust and the power core. Look for a single set of categories,
+a 60% extra shard on milling, and updated fuel values after a server sync.
+
+With JEI 19.21.2.313 and EMI 1.1.24 together, EMI's development diagnostics
+can flag duplicate JEI tag recipes. For example, JEI exposes block and item
+tags for `c:ores/originium` under the same synthetic id `jei:/c/ores/originium`.
+Both tags are needed by other mods. These warnings do not duplicate COI's
+process pages. To use only one viewer, either plugin works independently.
 
 The optional clientbound `create_originium_industry:viewer_sync` payload carries
 basin requirements, effective recipe / item / tag emissions, fuel ticks and tank
@@ -615,14 +641,14 @@ Oversized modpack recipes keep hidden ingredients searchable and display a count
 in the header. Rules without any available inputs or results stay in the
 server data but have no empty viewer page.
 
-JEI category and info keys (additive):
+Both viewers use the existing JEI category and information keys.
 
 | Key | Role |
 |---|---|
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
 | `jei.create_originium_industry.reactor` | Power-core fuel, coolant conversion, housing |
-| `jei.create_originium_industry.info.*` | JEI ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_crystal_cluster`) |
+| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
 

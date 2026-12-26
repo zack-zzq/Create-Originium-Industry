@@ -25,6 +25,9 @@ jobs:
             options: >-
               -Pcreate_version=6.0.11-346 -Pcreate_classifier=
               -Pponder_version=1.0.92+mc1.21.1 -Pflywheel_version=1.0.7
+              -Penable_jei_local_runtime=false -Penable_emi_local_runtime=true
+          - lane: jei-and-emi
+            options: -Penable_emi_local_runtime=true
     name: ${{ matrix.lane }}
     steps:
       - name: Checkout repository
@@ -46,15 +49,15 @@ jobs:
         if: matrix.lane == 'build'
         run: ./gradlew build
 
-      - name: Run the default bytecode against another Create version
+      - name: Run the default bytecode with alternate dependencies
         if: matrix.lane != 'build'
         run: |
           ./gradlew classes
           ./gradlew runGameTestServer -x compileJava -x processResources ${{ matrix.options }}
 
-      - name: Check the earliest JEI API for Minecraft 1.21.1
+      - name: Check the earliest JEI and EMI APIs for Minecraft 1.21.1
         if: matrix.lane == 'create-6.0.4'
-        run: ./gradlew compileJava ${{ matrix.options }} -Pjei_version=19.8.4.110
+        run: ./gradlew compileJava ${{ matrix.options }} -Pjei_version=19.8.4.110 -Pemi_version=1.1.13+1.21.1
 
       - name: Upload JAR artifact
         if: matrix.lane == 'build'

@@ -28,7 +28,7 @@ See the [tested combinations](docs/REGISTRY.md#create-compatibility) for older p
 
 Optional (the game loads without them):
 
-- **JEI** 19.8+ — extra pages for basin gates, dust emission, and the power core
+- **JEI** 19.8+ or **EMI** 1.1.13+ — extra pages for basin attachments, dust emission, and the power core
 - **Create: Aeronautics / Sable** — remaps originium dust to logical overworld chunks on moving ships; identity coordinates if absent
 
 ## v1 pillar
@@ -186,7 +186,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - Originium alloy casing / core housing placed beside a processing machine cut process emission (10% / 20% per face, cap 50%) before filters run. Both are tagged `reactor_housing` for the power core.
 - Nearby chunk dust and local-player exposure/infection sync to clients at low frequency (dirty set / on-demand window — not the full map)
 - Ponder scenes (hold W on the relevant item): dust generation & diffusion, kinetic filter / sieve recovery, supercooling the purest line, power-core stability `S = C × M − H`. No GUI; copy is `Component.translatable`.
-- Optional JEI (`compat.jei.COIJeiPlugin`, `mods.toml` type=`optional`): basin-process gates, `coi_dust_emission` amounts, reactor info, and ingredient info pages. The published jar does not package JEI. There is no EMI plugin; `compat.recipeviewer` is a JEI-free data layer used by GameTests and the JEI plugin.
+- The optional JEI and EMI plugins share the same process diagrams, ingredient descriptions and server data. Neither viewer is bundled.
 - Optional Create: Aeronautics / Sable (`compat.WorldSpace`): when `sable` is loaded, plot-grid positions remap to the ship's logical overworld chunk so dust does not travel with the ship. Without Sable the mapping is identity. Neither Sable nor Aeronautics is packaged in this jar.
 - Fluid world blocks ship `level=0..15` blockstates, particle models, still/flow textures, and `assets/minecraft/atlases/blocks.json` entries so leaked / piped fluids render.
 - Common + client config (`create_originium_industry-common.toml` / `-client.toml`): dust, exposure, infection stages, filter, worldgen, crystal clusters, protection gear, alloy parts, reactor (heat / cooling / stability / meltdown), dedicated-server spread policy, accessibility, industrial SFX
@@ -200,13 +200,20 @@ The dust Java API is stable: `OriginiumDustManager`, `IOridustProducer` /
 caches live in `core.oridust.internal` and are not a compatibility contract.
 **Do not rename registry ids** — see [docs/REGISTRY.md](docs/REGISTRY.md).
 
-### Reading JEI pages
+### Reading JEI and EMI pages
 
 Check the uses of a process sieve or cooling chamber for basin restrictions.
 When two pieces of equipment alternate in one slot, either one works.
 Check the uses of Originium Dust for emissions **before filtration**. Only
 actual products appear to the right of the arrow. A percentage marks a
 chance result. Hover over the heading to see the full id and notes.
+For example, the millstone gives three shards and a 60% chance of a fourth.
+See the same millstone recipe in [JEI](docs/images/jei.png) and [EMI](docs/images/emi.png).
+
+The power core's uses show the fuel duration, tank capacity and coolant
+conversion. EMI treats these pages as references and excludes them from the
+recipe tree and craftable menu. With neither viewer installed you can still
+hold **W** on supported items to play the Ponder scenes.
 
 ## Roadmap
 
@@ -216,7 +223,7 @@ chance result. Hover over the heading to see the full id and notes.
 | **M1** | Dust loop: data-driven emission, filters, dust meter, survival ore | Shipped. Dust Java API stabilized (`#59`) |
 | **M2** | Purest / alloy: filter + 培养液 + supercooling, housing / sieve / sealed canister | Shipped |
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped (power core + chambers + `S`; meltdown = dust + purest molten leak, not explosion) |
-| **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
+| **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
 The reactor depends on the dust APIs and the purest fuel chain. Ponder scenes cover dust, filters, supercooling, and the power core.
 

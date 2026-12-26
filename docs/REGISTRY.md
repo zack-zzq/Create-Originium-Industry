@@ -622,6 +622,29 @@ active tier. Legacy `require_cooling_chamber: true` means the same. The mixer
 rechecks before consuming inputs. Ice is fuel for the cooler, separate from
 the mixer ingredients. Optional recipe-viewer sync version 2 sends a single byte for the tier (0, 1 or 2).
 
+#### Reactor example
+
+`create_originium_industry:example/originium_reactor` is a vanilla structure template
+under `data/create_originium_industry/structure/example/`. It has no world generation
+entry. The file is also a Create schematic. Its 10 × 4 × 3 bounds contain ordinary
+tanks and shafts and no stored fuel, fluid, cooling charge or entities. Only the
+three Display Links have block entity data, with relative offsets and the
+`reactor_rpm`, `reactor_burn_seconds` and `reactor_alarm` source paths.
+
+When Create prints a schematic, `SchematicPrinterMixin` schedules links with a
+`COIDisplaySources.Reading` for the printer's existing deferred pass. Otherwise the
+bottom link can tick before its source exists and discard its label. On versions
+without a native Display Link transformer (including 6.0.4), the same mixin
+rotates and mirrors the relative target offset. Other display sources keep
+Create's usual behavior.
+
+Regenerate it alongside the Ponder scenes with `python3 scripts/gen_ponder_schematics.py`.
+The `--check` mode compares the uncompressed template. `ReactorExampleGameTests` loads
+the shipped template, waits for Create to form the tank group, charges the reactor
+and checks the three Nixie rows in idle, running and interrupted states.
+A second test supplies a real Schematicannon with the 55 parts, rotates the
+blueprint 90 degrees and checks all three labelled rows after construction.
+
 ### Alloy housing
 
 `originium_alloy_ingot` crafts into factory parts, not a dead-end ingot:

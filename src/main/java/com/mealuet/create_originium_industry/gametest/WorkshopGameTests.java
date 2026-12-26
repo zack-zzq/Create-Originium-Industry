@@ -178,7 +178,8 @@ public final class WorkshopGameTests {
             var lang = readJson(ASSETS + "lang/" + locale + ".json");
             for (var machine : List.of(COIBlocks.DUST_FILTER.asItem(), COIBlocks.POWER_CORE.asItem())) {
                 String prefix = machine.getDescriptionId() + ".tooltip.";
-                for (int action = 1; action <= 3; action++) {
+                int actions = machine == COIBlocks.POWER_CORE.asItem() ? 6 : 4;
+                for (int action = 1; action <= actions; action++) {
                     checkHint(helper, lang, prefix + "control" + action);
                     checkHint(helper, lang, prefix + "action" + action);
                 }

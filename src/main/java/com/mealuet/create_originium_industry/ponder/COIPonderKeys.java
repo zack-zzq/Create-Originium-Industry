@@ -11,7 +11,7 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys DUST_GENERATION = new COIPonderKeys("dust_generation", 4);
     public static final COIPonderKeys DUST_FILTER = new COIPonderKeys("dust_filter", 5);
     public static final COIPonderKeys PUREST_SUPERCOOLING = new COIPonderKeys("purest_supercooling", 6);
-    public static final COIPonderKeys POWER_CORE = new COIPonderKeys("power_core", 9);
+    public static final COIPonderKeys POWER_CORE = new COIPonderKeys("power_core", 11);
     public static final COIPonderKeys ORIGINIUM_GEODE = new COIPonderKeys("originium_geode", 5);
     public static final COIPonderKeys CRYSTAL_CLUSTERS = new COIPonderKeys("crystal_clusters", 7);
     public static final COIPonderKeys CRYSTAL_FARMING = new COIPonderKeys("crystal_farming", 5);

@@ -294,9 +294,16 @@ public final class AccessibilityGameTests {
         verifyCore(helper, core, "fuel", null);
 
         ReactorRig.charge(core, 2, 4000);
+        helper.setBlock(ReactorRig.CORE.south(), Blocks.REDSTONE_BLOCK);
+        core.tickReactor(world);
+        verifyCore(helper, core, "held", null);
+        helper.setBlock(ReactorRig.CORE.south(), Blocks.AIR);
         core.tickReactor(world);
         helper.assertTrue(core.isGenerating(), "shaft engaged");
         verifyCore(helper, core, "running", "positive");
+        helper.setBlock(ReactorRig.CORE.south(), Blocks.REDSTONE_BLOCK);
+        core.tickReactor(world);
+        verifyCore(helper, core, "stopping", "positive");
         helper.setBlock(ReactorRig.COOLER, Blocks.AIR);
         core.tickReactor(world);
         helper.assertTrue(core.isRunning() && !core.isGenerating(), "hot with shaft stopped");

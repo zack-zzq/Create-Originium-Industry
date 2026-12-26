@@ -168,6 +168,9 @@ public final class PonderGameTests {
         var front = reactor.get(pos).getValue(PowerCoreBlock.FACING);
         helper.assertTrue(front == Direction.NORTH && !reactor.containsKey(pos.north()), "clear rod gap");
         helper.assertValueEqual(id(reactor.get(pos.south())), "create:fluid_tank", "tank mount");
+        helper.assertTrue(reactor.get(pos.east()).is(Blocks.HOPPER)
+                && reactor.get(pos.east()).getValue(BlockStateProperties.FACING_HOPPER) == Direction.WEST, "hopper to core");
+        helper.assertTrue(reactor.get(pos.below()).is(Blocks.REDSTONE_BLOCK), "signal touches core");
         helper.assertValueEqual(reactor.get(pos.north(2)).getValue(BlockStateProperties.AXIS),
                 Direction.Axis.X, "transverse shaft");
         helper.succeed();

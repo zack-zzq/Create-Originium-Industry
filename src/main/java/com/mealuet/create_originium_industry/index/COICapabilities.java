@@ -15,6 +15,8 @@ public final class COICapabilities {
                 (be, side) -> be.feeder());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COIBlockEntityTypes.DUST_FILTER.get(),
                 (be, side) -> be.feeder());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COIBlockEntityTypes.POWER_CORE.get(),
+                (be, side) -> be.feeder());
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 COIBlockEntityTypes.POWER_CORE.get(),

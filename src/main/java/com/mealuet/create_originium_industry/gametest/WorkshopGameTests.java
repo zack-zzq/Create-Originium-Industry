@@ -82,13 +82,34 @@ public final class WorkshopGameTests {
     }
 
     @GameTest(template = "empty", batch = "workshop")
+    public static void crystalClusterSharesItsCutoutWithTheItem(GameTestHelper helper) {
+        String name = COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId().getPath();
+        var block = readJson(ASSETS + "models/block/" + name + ".json");
+        var item = readJson(ASSETS + "models/item/" + name + ".json");
+        String texture = block.getAsJsonObject("textures").get("cross").getAsString();
+        helper.assertValueEqual(block.get("render_type").getAsString(), "minecraft:cutout", "cross planes");
+        helper.assertValueEqual(item.getAsJsonObject("textures").get("layer0").getAsString(), texture, "item");
+        checkModel(helper, CreateOriginiumIndustry.MODID + ":block/" + name, 16);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void handheldToolsKeepBothStatesOnTheItemGrid(GameTestHelper helper) {
+        for (String name : List.of("originium_flywheel_saw", "originium_impact_drill")) {
+            checkItem(helper, name, 1);
+            checkItem(helper, name + "_overdrive", 1);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
     public static void protectionGearHasWornAndInventoryModels(GameTestHelper helper) {
         var item = readJson(ASSETS + "models/item/originium_respirator.json");
         helper.assertValueEqual(item.getAsJsonObject("base").getAsJsonObject("textures").get("layer0").getAsString(),
                 "create_originium_industry:item/originium_respirator", "inventory mask");
         for (String sprite : List.of("equipment_fittings", "originium_respirator")) {
             helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + sprite + ".png"),
-                    new TestResources.PngSize(32, 32), sprite);
+                    new TestResources.PngSize(16, 16), sprite);
         }
         helper.assertValueEqual(item.getAsJsonObject("perspectives").getAsJsonObject("head")
                 .get("parent").getAsString(), "create_originium_industry:item/worn/respirator", "head model");
@@ -158,7 +179,7 @@ public final class WorkshopGameTests {
         helper.assertValueEqual(json.getAsJsonObject("textures").get("layer0").getAsString(),
                 "create_originium_industry:item/" + id, id);
         helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + id + ".png"),
-                new TestResources.PngSize(32, 32 * frames), id);
+                new TestResources.PngSize(16, 16 * frames), id);
     }
 
     private static <T extends Comparable<T>> String serialized(BlockState state, Property<T> property) {

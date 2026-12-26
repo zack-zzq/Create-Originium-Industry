@@ -123,7 +123,7 @@ public final class FluidAssetsGameTests {
                     .getAsJsonObject("textures").get("layer0").getAsString();
             helper.assertValueEqual(texture, CreateOriginiumIndustry.MODID + ":item/" + bucket, bucket);
             var sprite = TestResources.pngSize(TestResources.ASSETS + "textures/item/" + bucket + ".png");
-            helper.assertValueEqual(sprite, new TestResources.PngSize(32, 32), bucket);
+            helper.assertValueEqual(sprite, new TestResources.PngSize(16, 16), bucket);
         }
         helper.succeed();
     }
@@ -184,7 +184,9 @@ public final class FluidAssetsGameTests {
 
     private static void assertPng(GameTestHelper helper, String resource) {
         var size = TestResources.pngSize(resource);
-        helper.assertValueEqual(size, new TestResources.PngSize(32, 32 * 16), resource + " sixteen frames");
+        // Flowing faces sample one quadrant, so they need twice the still sprite's resolution.
+        int edge = resource.endsWith("_flow.png") ? 32 : 16;
+        helper.assertValueEqual(size, new TestResources.PngSize(edge, edge * 16), resource + " sixteen frames");
         var animation = TestResources.readJson(resource + ".mcmeta").getAsJsonObject("animation");
         helper.assertTrue(animation.get("frametime").getAsInt() > 0, resource + " animation");
     }

@@ -46,7 +46,7 @@ Two industrial routes:
 
 See the [in-game material chart](docs/images/materials.png) for the ore, processing stages and protective gear.
 The [respirator and canisters](docs/images/protection.png) fit the head and chest slots respectively.
-The regular tank has a teal window and the sealed tank carries an amber crystal.
+Look for a copper body and grille on the standard canister. The sealed upgrade has a dark alloy body, brass bands and an amber latch.
 
 | Id | English | 中文 |
 |---|---|---|
@@ -108,8 +108,7 @@ airflow face of an Encased Fan. The indicator shapes stay visible with particles
 ### Fluids
 
 The [seven liquids and their buckets](docs/images/fluids.png) are shown together in the workshop.
-Read the stamps on similar-looking buckets. A flame marks molten originium, two bars mark
-filtered molten originium, and a star marks purest molten originium.
+Dark flecks mark the raw melt. The filtered melt has a single long drip and the purest melt has two shorter drips. Hot water gives off a wisp of steam on its bucket icon.
 
 | Id | English | 中文 |
 |---|---|---|

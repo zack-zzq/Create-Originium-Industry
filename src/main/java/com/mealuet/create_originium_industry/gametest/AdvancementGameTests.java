@@ -3,19 +3,19 @@ package com.mealuet.create_originium_industry.gametest;
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.advancement.COIAdvancements;
-import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
-import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustPurification;
 import com.mealuet.create_originium_industry.core.oridust.PurificationResult;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COICriteria;
+import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,24 +24,30 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-/**
- * Coverage for issues #20 and #46: bilingual backbone advancement tree
- * plus infection / protection / alloy / meltdown milestones.
- */
+/** Exercise the loaded tree, its bilingual text and the same pickup predicates the server uses. */
 @GameTestHolder(CreateOriginiumIndustry.MODID)
 @PrefixGameTestTemplate(false)
 public final class AdvancementGameTests {
 
-    private static final List<String> TREE = List.of(
+    private static final Set<String> TREE = Set.of(
             "root",
             "obtain_raw_originium",
+            "obtain_crystal_cluster",
+            "obtain_cooling_chamber",
+            "obtain_purest_originium",
             "dust_exposure",
             "dust_purified",
             "start_power_core",
@@ -63,11 +69,14 @@ public final class AdvancementGameTests {
 
         assertParent(helper, "obtain_raw_originium", "root");
         assertParent(helper, "dust_exposure", "obtain_raw_originium");
-        assertParent(helper, "dust_purified", "dust_exposure");
-        assertParent(helper, "start_power_core", "dust_purified");
+        assertParent(helper, "obtain_crystal_cluster", "root");
+        assertParent(helper, "dust_purified", "obtain_protection");
+        assertParent(helper, "obtain_cooling_chamber", "obtain_raw_originium");
+        assertParent(helper, "obtain_purest_originium", "obtain_cooling_chamber");
+        assertParent(helper, "start_power_core", "obtain_purest_originium");
         assertParent(helper, "obtain_alloy", "obtain_raw_originium");
         assertParent(helper, "obtain_power_tool", "obtain_alloy");
-        assertParent(helper, "obtain_protection", "dust_exposure");
+        assertParent(helper, "obtain_protection", "obtain_raw_originium");
         assertParent(helper, "infection_stage", "dust_exposure");
         assertParent(helper, "power_core_meltdown", "start_power_core");
 
@@ -98,6 +107,46 @@ public final class AdvancementGameTests {
                         .is(COIItems.RAW_ORIGINIUM.get()),
                 "raw originium icon"
         );
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "advancements")
+    public static void pickupBranchesMatchOnlyTheirIntendedItems(GameTestHelper helper) {
+        Map<String, List<Item>> choices = Map.of(
+                "obtain_raw_originium", List.of(COIItems.RAW_ORIGINIUM.get(), COIBlocks.RAW_ORIGINIUM_ORE.asItem(),
+                        COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE.asItem()),
+                "obtain_crystal_cluster", List.of(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asItem()),
+                "obtain_protection", List.of(COIItems.ORIGINIUM_RESPIRATOR.get(), COIItems.ORIGINIUM_FILTER_CANISTER.get(),
+                        COIItems.ORIGINIUM_SEALED_CANISTER.get()),
+                "obtain_alloy", List.of(COIItems.ORIGINIUM_ALLOY_INGOT.get()),
+                "obtain_power_tool", List.of(COIItems.IMPACT_DRILL.get(), COIItems.FLYWHEEL_SAW.get()),
+                "obtain_cooling_chamber", List.of(COIBlocks.COOLING_CHAMBER.asItem(), COIBlocks.SUPER_COOLING_CHAMBER.asItem()),
+                "obtain_purest_originium", List.of(COIItems.PUREST_ORIGINIUM.get()));
+        var inventory = helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
+        var samples = new ArrayList<Item>(List.of(Items.AMETHYST_CLUSTER, COIBlocks.ORIGINIUM_MATRIX.asItem(),
+                COIBlocks.BUDDING_ORIGINIUM.asItem(), COIBlocks.SMALL_ORIGINIUM_BUD.asItem(),
+                COIBlocks.MEDIUM_ORIGINIUM_BUD.asItem(), COIBlocks.LARGE_ORIGINIUM_BUD.asItem(),
+                COIBlocks.EMPTY_COOLING_CAGE.asItem(), Items.BLUE_ICE, COIItems.ORIGINIUM.get(),
+                COIItems.ORIGINIUM_DUST.get(), COIFluids.PUREST_MOLTEN_ORIGINIUM.get().getBucket(),
+                COIBlocks.POWER_CORE.asItem(), COIBlocks.DUST_SIEVE.asItem()));
+        choices.values().forEach(samples::addAll);
+        for (var branch : choices.entrySet()) {
+            var advancement = advancement(helper, branch.getKey()).value();
+            for (var item : samples) {
+                // Exercise the decoded vanilla predicates and the OR/AND grouping, including tag choices.
+                var stack = item.getDefaultInstance();
+                inventory.setItem(0, stack);
+                boolean matches = advancement.requirements().test(key -> {
+                    var criterion = advancement.criteria().get(key);
+                    if (!(criterion.triggerInstance() instanceof InventoryChangeTrigger.TriggerInstance trigger)) {
+                        return false;
+                    }
+                    return trigger.player().isEmpty() && trigger.matches(inventory, stack,
+                            stack.getCount() == stack.getMaxStackSize() ? 1 : 0, inventory.getContainerSize() - 1, 1);
+                });
+                helper.assertValueEqual(matches, branch.getValue().contains(item), branch.getKey() + " for " + item);
+            }
+        }
         helper.succeed();
     }
 
@@ -196,16 +245,19 @@ public final class AdvancementGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "advancements")
-    public static void meltdownHookRunsWhenCoreDumps(GameTestHelper helper) {
-        BlockPos coreRel = new BlockPos(2, 1, 1);
-        helper.setBlock(coreRel, COIBlocks.POWER_CORE.getDefaultState());
-        helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
-        PowerCoreBlockEntity core = helper.getBlockEntity(coreRel);
-        helper.assertTrue(core != null, "power core BE");
-        core.configureForGameTest(1, 0, 0, 0, COIConfig.reactorMeltdownThreshold());
+    @GameTest(template = "test_workshop", batch = "advancements")
+    public static void startAndMeltdownUseTheAssembledDrive(GameTestHelper helper) {
+        var core = ReactorRig.place(helper, false);
+        ReactorRig.charge(core, 2, 3000);
+        core.tickReactor(helper.getLevel());
+        helper.assertFalse(core.isGenerating(), "the drive needs a cooler");
+        ReactorRig.cool(helper, ReactorRig.COOLER);
+        core.tickReactor(helper.getLevel());
+        helper.assertTrue(core.isGenerating(), "fed cooler enables output");
+        helper.assertTrue(ReactorRig.shaft(helper).getGeneratedSpeed() != 0, "the external shaft is turning");
         core.triggerMeltdown(helper.getLevel());
-        helper.assertTrue(core.shutdown(), "meltdown sets shutdown");
+        helper.assertTrue(core.shutdown() && !core.isGenerating(), "meltdown cuts the power");
+        helper.assertTrue(ReactorRig.shaft(helper).getGeneratedSpeed() == 0, "the external shaft stops");
         helper.succeed();
     }
 
@@ -258,22 +310,17 @@ public final class AdvancementGameTests {
             helper.assertTrue(en.has(descKey) && zh.has(descKey), path + " description lockstep");
             helper.assertFalse(en.get(titleKey).getAsString().isBlank(), path + " en title");
             helper.assertFalse(zh.get(titleKey).getAsString().isBlank(), path + " zh title");
+            helper.assertFalse(en.get(descKey).getAsString().isBlank(), path + " en description");
+            helper.assertFalse(zh.get(descKey).getAsString().isBlank(), path + " zh description");
+            helper.assertFalse(display.getIcon().isEmpty(), path + " visible icon");
         }
 
-        Set<String> required = Set.of(
-                "advancements.create_originium_industry.root.title",
-                "advancements.create_originium_industry.obtain_raw_originium.title",
-                "advancements.create_originium_industry.dust_exposure.title",
-                "advancements.create_originium_industry.dust_purified.title",
-                "advancements.create_originium_industry.start_power_core.title",
-                "advancements.create_originium_industry.obtain_protection.title",
-                "advancements.create_originium_industry.obtain_alloy.title",
-                "advancements.create_originium_industry.infection_stage.title",
-                "advancements.create_originium_industry.power_core_meltdown.title"
-        );
-        for (String key : required) {
-            helper.assertTrue(en.has(key) && zh.has(key), key);
-        }
+        var loaded = helper.getLevel().getServer().getAdvancements().getAllAdvancements().stream()
+                .filter(holder -> holder.id().getNamespace().equals(CreateOriginiumIndustry.MODID))
+                .filter(holder -> holder.value().display().isPresent())
+                .map(holder -> holder.id().getPath())
+                .collect(Collectors.toSet());
+        helper.assertValueEqual(loaded, TREE, "every visible milestone has bilingual coverage");
         helper.succeed();
     }
 

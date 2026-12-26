@@ -1,5 +1,5 @@
 {
-  "parent": "create_originium_industry:dust_purified",
+  "parent": "create_originium_industry:obtain_purest_originium",
   "display": {
     "icon": {
       "id": "create_originium_industry:originium_power_core"

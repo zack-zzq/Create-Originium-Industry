@@ -1,0 +1,31 @@
+{
+  "parent": "create_originium_industry:obtain_cooling_chamber",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:purest_originium"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.obtain_purest_originium.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.obtain_purest_originium.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_purest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_originium_industry:purest_originium"
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -13,11 +13,13 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -29,8 +31,6 @@ import java.util.List;
  * Durability matches the kinetic filter's inserted sieve; worn-out sieves break.
  */
 public class ProcessSieveBlockEntity extends SmartBlockEntity implements IDustPurifier, IHaveGoggleInformation {
-
-    private static final String NBT_DURABILITY = "SieveDurability";
 
     private int durability;
     private final ByproductBuffer byproduct = new ByproductBuffer();
@@ -64,12 +64,14 @@ public class ProcessSieveBlockEntity extends SmartBlockEntity implements IDustPu
 
     @Override
     public int acceptCapturedDust(int captured) {
-        if (captured <= 0 || !isPurifierActive()) {
+        if (captured <= 0 || !isPurifierActive() || isRemoved() || level != null && level.isClientSide) {
             return 0;
         }
         durability--;
         int items = byproduct.add(captured, COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get());
-        DustByproduct.dropItems(level, worldPosition, items);
+        // Never feed captured dust back into the machine supporting a top-mounted sieve.
+        boolean canCollectBelow = getBlockState().getValue(ProcessSieveBlock.FACING) != Direction.UP;
+        DustByproduct.deliver(level, worldPosition, items, canCollectBelow);
         if (level != null && IndustrialSoundPolicy.shouldPlayCaptureOneShot(level.getGameTime(), lastFilterSoundTick, 20)) {
             lastFilterSoundTick = level.getGameTime();
             COISounds.playFilterWork(level, worldPosition);
@@ -138,14 +140,14 @@ public class ProcessSieveBlockEntity extends SmartBlockEntity implements IDustPu
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putInt(NBT_DURABILITY, durability);
+        tag.putInt(SieveKind.WEAR_KEY, durability);
         byproduct.save(tag);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        durability = tag.getInt(NBT_DURABILITY);
+        durability = Mth.clamp(tag.getInt(SieveKind.WEAR_KEY), 0, sieveKind().durability());
         byproduct.load(tag);
     }
 }

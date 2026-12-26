@@ -61,7 +61,7 @@ public final class DustScenes {
 
     public static void filterRecovery(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new IndustryScene(builder, COIPonderKeys.DUST_FILTER);
-        var filter = util.grid().at(2, 1, 2);
+        var filter = util.grid().at(2, 2, 2);
         var basin = util.grid().at(4, 1, 2);
         var sieve = basin.north();
         var nozzle = basin.south();
@@ -79,10 +79,28 @@ public final class DustScenes {
         scene.effects().rotationSpeedIndicator(filter.south(3));
         scene.idle(76);
 
-        scene.caption(util.vector().topOf(filter)).colored(PonderPalette.GREEN);
-        scene.world().createItemEntity(util.vector().topOf(filter), new Vec3(0, 0.09, -0.08),
-                COIItems.ORIGINIUM_DUST.asStack());
+        var barrel = filter.below();
+        scene.world().showSection(util.select().position(barrel), Direction.UP);
+        scene.idle(10);
+        scene.caption(util.vector().blockSurface(barrel, Direction.WEST)).colored(PonderPalette.GREEN);
+        var output = util.vector().blockSurface(barrel, Direction.NORTH).add(0, 0, -0.3);
+        scene.overlay().showControls(output, Pointing.RIGHT, 66)
+                .withItem(COIItems.ORIGINIUM_DUST.asStack());
         scene.idle(98);
+
+        var hopper = filter.above();
+        var comparator = filter.west();
+        scene.world().showSection(util.select().position(hopper), Direction.DOWN);
+        scene.world().showSection(util.select().fromTo(comparator.below(), comparator), Direction.EAST);
+        scene.idle(12);
+        scene.caption(util.vector().centerOf(comparator));
+        scene.overlay().showControls(util.vector().topOf(hopper), Pointing.DOWN, 48)
+                .withItem(COIBlocks.ALLOY_SIEVE.asStack());
+        scene.idle(48);
+        scene.overlay().showOutline(PonderPalette.GREEN, "wear", util.select().position(comparator), 42);
+        scene.idle(50);
+        scene.world().hideSection(util.select().fromTo(comparator.below(), filter.south(3).above()), Direction.UP);
+        scene.idle(16);
 
         scene.world().showSection(util.select().position(basin), Direction.DOWN);
         scene.idle(8);

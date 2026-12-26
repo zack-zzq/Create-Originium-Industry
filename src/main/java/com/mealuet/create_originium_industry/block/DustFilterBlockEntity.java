@@ -16,14 +16,18 @@ import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 
@@ -40,7 +44,10 @@ import java.util.List;
 public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPurifier {
 
     private static final String NBT_HAS_SIEVE = "HasSieve";
-    private static final String NBT_SIEVE_DURABILITY = "SieveDurability";
+    private final IItemHandler feeder = new MachineInput(stack -> {
+        var kind = SieveKind.fromStack(stack);
+        return kind != null && kind.remaining(stack) > 0;
+    }, this::tryInsertSieve);
 
     private boolean hasSieve = false;
     private int sieveDurability = 0;
@@ -89,12 +96,12 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
 
     @Override
     public int acceptCapturedDust(int captured) {
-        if (captured <= 0) {
+        if (captured <= 0 || !hasSieve || isRemoved() || level != null && level.isClientSide) {
             return 0;
         }
         consumeSieveCycle();
         int items = byproduct.add(captured, COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get());
-        DustByproduct.dropItems(level, worldPosition, items);
+        DustByproduct.deliver(level, worldPosition, items, true);
         notifyUpdate();
         return items;
     }
@@ -172,28 +179,65 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
         setChanged();
     }
 
+    public IItemHandler feeder() {
+        return feeder;
+    }
+
+    public int comparatorSignal() {
+        return hasSieve ? Mth.ceil(15.0 * sieveDurability / sieveKind.durability()) : 0;
+    }
+
     public void insertSieve(ItemStack sieveStack) {
-        SieveKind kind = SieveKind.fromStack(sieveStack);
-        if (kind == null) {
-            return;
+        tryInsertSieve(sieveStack, false);
+    }
+
+    /** Manual fitting and automation share the slot and never mutate the caller's stack. */
+    boolean tryInsertSieve(ItemStack stack, boolean simulate) {
+        if (hasSieve || isRemoved()) return false;
+        var kind = SieveKind.fromStack(stack);
+        if (kind == null) return false;
+        int remaining = kind.remaining(stack);
+        if (remaining <= 0) return false;
+        if (simulate) return true;
+        if (level != null && level.isClientSide) return false;
+        hasSieve = true;
+        sieveKind = kind;
+        sieveDurability = remaining;
+
+        // A recovered process attachment can carry the last fraction of an item.
+        // Merge it once, after the slot is occupied, never during simulation.
+        var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data != null) {
+            int cost = COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get();
+            int residue = Mth.clamp(data.copyTag().getInt(ByproductBuffer.NBT_KEY), 0, Math.max(0, cost - 1));
+            DustByproduct.deliver(level, worldPosition, byproduct.add(residue, cost), true);
         }
-        this.hasSieve = true;
-        this.sieveKind = kind;
-        this.sieveDurability = kind.durability();
         notifyUpdate();
+        return true;
+    }
+
+    ItemStack installedSieve() {
+        if (!hasSieve) return ItemStack.EMPTY;
+        var stack = new ItemStack(sieveKind.item());
+        sieveKind.pack(stack, sieveDurability, 0);
+        return stack;
     }
 
     public ItemStack removeSieve() {
-        if (hasSieve) {
-            hasSieve = false;
-            sieveDurability = 0;
-            SieveKind removed = sieveKind;
-            sieveKind = SieveKind.STANDARD;
-            notifyUpdate();
-            // Return a sieve item (regardless of remaining durability for simplicity)
-            return new ItemStack(removed.item(), 1);
-        }
-        return ItemStack.EMPTY;
+        var stack = installedSieve();
+        if (stack.isEmpty()) return stack;
+        hasSieve = false;
+        sieveDurability = 0;
+        sieveKind = SieveKind.STANDARD;
+        notifyUpdate();
+        return stack;
+    }
+
+    void packResidue(ItemStack filter) {
+        if (byproduct.stored() == 0) return;
+        var tag = new CompoundTag();
+        byproduct.save(tag);
+        BlockItem.setBlockEntityData(filter, getType(), tag);
     }
 
     /**
@@ -280,7 +324,7 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
     protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(compound, registries, clientPacket);
         compound.putBoolean(NBT_HAS_SIEVE, hasSieve);
-        compound.putInt(NBT_SIEVE_DURABILITY, sieveDurability);
+        compound.putInt(SieveKind.WEAR_KEY, sieveDurability);
         compound.putString(SieveKind.NBT_KEY, sieveKind.id());
         byproduct.save(compound);
     }
@@ -288,9 +332,10 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
-        hasSieve = compound.getBoolean(NBT_HAS_SIEVE);
-        sieveDurability = compound.getInt(NBT_SIEVE_DURABILITY);
         sieveKind = SieveKind.fromNbt(compound.getString(SieveKind.NBT_KEY));
+        sieveDurability = compound.getBoolean(NBT_HAS_SIEVE)
+                ? Mth.clamp(compound.getInt(SieveKind.WEAR_KEY), 0, sieveKind.durability()) : 0;
+        hasSieve = sieveDurability > 0;
         byproduct.load(compound);
     }
 }

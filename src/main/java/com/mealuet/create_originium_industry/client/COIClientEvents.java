@@ -8,9 +8,11 @@ import com.mealuet.create_originium_industry.config.UiDetailLevel;
 import com.mealuet.create_originium_industry.core.a11y.AccessibilityCues;
 import com.mealuet.create_originium_industry.core.audio.IndustrialSoundPolicy;
 import com.mealuet.create_originium_industry.core.oridust.DustLevel;
+import com.mealuet.create_originium_industry.core.oridust.SieveKind;
 import com.mealuet.create_originium_industry.core.oridust.VisibleDust;
 import com.mealuet.create_originium_industry.index.COIEffects;
 import com.mealuet.create_originium_industry.index.COITags;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -110,11 +112,17 @@ public final class COIClientEvents {
 
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
-        if (!COIConfig.debugTooltipsEnabled()) {
-            return;
-        }
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty()) {
+        var kind = SieveKind.fromStack(stack);
+        if (kind != null) {
+            int remaining = kind.remaining(stack);
+            if (remaining < kind.durability()) {
+                event.getToolTip().add(Component.translatable(
+                        "block.create_originium_industry.originium_dust_filter.goggle.sieve_detail",
+                        remaining, kind.durability()).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (stack.isEmpty() || !COIConfig.debugTooltipsEnabled()) {
             return;
         }
         if (stack.is(COITags.Items.ORIGINIUM_MATERIALS) || stack.is(COITags.Items.DUST_PRODUCING)) {

@@ -320,10 +320,14 @@ def scenes():
         ((4, 1, 1), coi("dust_meter", facing="north", risk="safe")),
     ])
     yield stage("dust_filter", [
-        ((2, 1, 2), coi("dust_filter", facing="north")),
-        ((2, 1, 3), create("shaft", axis="z")),
-        ((2, 1, 4), create("shaft", axis="z")),
-        ((2, 1, 5), create("cogwheel", axis="z")),
+        ((2, 1, 2), palette_entry("minecraft:barrel", {"facing": "north"})),
+        ((2, 2, 2), coi("dust_filter", facing="north")),
+        ((2, 3, 2), palette_entry("minecraft:hopper", {"facing": "down"})),
+        ((1, 1, 2), palette_entry("minecraft:polished_andesite")),
+        ((1, 2, 2), palette_entry("minecraft:comparator", {"facing": "east", "powered": "true"})),
+        ((2, 2, 3), create("shaft", axis="z")),
+        ((2, 2, 4), create("shaft", axis="z")),
+        ((2, 2, 5), create("cogwheel", axis="z")),
         ((4, 1, 2), create("basin")),
         ((4, 1, 1), coi("dust_sieve", facing="north")),
         ((4, 1, 4), create("encased_fan", facing="north")),

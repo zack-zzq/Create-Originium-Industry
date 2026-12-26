@@ -4,7 +4,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /**
- * Cold is fed through an item handler. Power-core tanks accept pipes and buckets.
+ * Machine intakes and the power core’s shared tank connection.
  */
 public final class COICapabilities {
 
@@ -12,6 +12,8 @@ public final class COICapabilities {
 
     public static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COIBlockEntityTypes.COOLING_CHAMBER.get(),
+                (be, side) -> be.feeder());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COIBlockEntityTypes.DUST_FILTER.get(),
                 (be, side) -> be.feeder());
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,

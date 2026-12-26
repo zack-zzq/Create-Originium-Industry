@@ -1,7 +1,12 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
 import com.mealuet.create_originium_industry.config.COIConfig;
+import com.mealuet.create_originium_industry.index.COIBlockEntityTypes;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -15,6 +20,7 @@ public enum SieveKind {
     STANDARD,
     ALLOY;
 
+    public static final String WEAR_KEY = "SieveDurability";
     public static final String NBT_KEY = "SieveKind";
 
     public String id() {
@@ -72,6 +78,22 @@ public enum SieveKind {
 
     public int durability() {
         return this == ALLOY ? COIConfig.alloySieveDurability() : COIConfig.processSieveDurability();
+    }
+
+    /** Both a loose insert and a mounted sieve use the process attachment's vanilla block-item data. */
+    public int remaining(ItemStack stack) {
+        var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data == null) return durability();
+        var tag = data.copyTag();
+        return tag.contains(WEAR_KEY) ? Mth.clamp(tag.getInt(WEAR_KEY), 0, durability()) : durability();
+    }
+
+    public void pack(ItemStack stack, int cycles, int capturedDust) {
+        if (cycles >= durability() && capturedDust == 0) return;
+        var data = new CompoundTag();
+        data.putInt(WEAR_KEY, cycles);
+        if (capturedDust > 0) data.putInt(ByproductBuffer.NBT_KEY, capturedDust);
+        BlockItem.setBlockEntityData(stack, COIBlockEntityTypes.PROCESS_SIEVE.get(), data);
     }
 
     public double processCapture() {

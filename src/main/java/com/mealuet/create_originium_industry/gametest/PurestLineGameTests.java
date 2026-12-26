@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.compat.CreateProcessing;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
@@ -18,7 +19,6 @@ import com.mealuet.create_originium_industry.index.COIItems;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -57,12 +57,12 @@ public final class PurestLineGameTests {
         Recipe<?> recover = recipe(helper, "mixing/purest_molten_supercooling");
         Recipe<?> chamber = recipe(helper, "crafting/originium_cooling_chamber");
 
-        helper.assertValueEqual(requiredHeat(filter), HeatCondition.NONE, "filter is unheated mixing");
-        helper.assertValueEqual(requiredHeat(culture), HeatCondition.HEATED, "culture uses 培养液 + heat");
-        helper.assertValueEqual(requiredHeat(supercool), HeatCondition.NONE, "supercool is unheated");
-        helper.assertValueEqual(requiredHeat(accident), HeatCondition.SUPERHEATED, "accident is superheated");
-        helper.assertValueEqual(requiredHeat(remelt), HeatCondition.SUPERHEATED, "remelt is superheated");
-        helper.assertValueEqual(requiredHeat(recover), HeatCondition.NONE, "recover is unheated");
+        helper.assertValueEqual(CreateProcessing.heat(filter), HeatCondition.NONE, "filter is unheated mixing");
+        helper.assertValueEqual(CreateProcessing.heat(culture), HeatCondition.HEATED, "culture uses 培养液 + heat");
+        helper.assertValueEqual(CreateProcessing.heat(supercool), HeatCondition.NONE, "supercool is unheated");
+        helper.assertValueEqual(CreateProcessing.heat(accident), HeatCondition.SUPERHEATED, "accident is superheated");
+        helper.assertValueEqual(CreateProcessing.heat(remelt), HeatCondition.SUPERHEATED, "remelt is superheated");
+        helper.assertValueEqual(CreateProcessing.heat(recover), HeatCondition.NONE, "recover is unheated");
         helper.assertValueEqual(chamber.getType(), RecipeType.CRAFTING, "chamber is a crafting recipe");
         helper.succeed();
     }
@@ -229,10 +229,7 @@ public final class PurestLineGameTests {
     }
 
     private static boolean fluidResultIs(Recipe<?> recipe, net.minecraft.world.level.material.Fluid fluid, int amount) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return false;
-        }
-        for (FluidStack stack : processing.getFluidResults()) {
+        for (FluidStack stack : CreateProcessing.fluidResults(recipe)) {
             if (stack.getFluid() == fluid && stack.getAmount() == amount) {
                 return true;
             }
@@ -241,10 +238,7 @@ public final class PurestLineGameTests {
     }
 
     private static boolean itemResultIs(Recipe<?> recipe, net.minecraft.world.item.Item item) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return false;
-        }
-        return processing.getRollableResultsAsItemStacks().stream().anyMatch(stack -> stack.is(item));
+        return CreateProcessing.itemResults(recipe).stream().anyMatch(stack -> stack.is(item));
     }
 
     private static boolean recipeUsesPackedIce(Recipe<?> recipe) {
@@ -253,13 +247,6 @@ public final class PurestLineGameTests {
 
     private static boolean recipeUsesBlueIce(Recipe<?> recipe) {
         return recipe.getIngredients().stream().anyMatch(ing -> ing.test(Items.BLUE_ICE.getDefaultInstance()));
-    }
-
-    private static HeatCondition requiredHeat(Recipe<?> recipe) {
-        if (recipe instanceof ProcessingRecipe<?> processing) {
-            return processing.getRequiredHeat();
-        }
-        return HeatCondition.NONE;
     }
 
     private static Recipe<?> recipe(GameTestHelper helper, String path) {

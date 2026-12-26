@@ -1,11 +1,11 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.compat.CreateProcessing;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COITags;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -32,10 +32,8 @@ import java.util.List;
  *       uses shard mixing, unheated uses alloy mixing (fluids) or the tagged-item amount.</li>
  * </ol>
  * <p>
- * Create 6.0.4 stores the <em>recipe type</em> on {@link ProcessingRecipe#id}
- * ({@code create:mixing}, {@code create:milling}, …), not the datapack id.
- * Machine mixins therefore pass the {@link Recipe} instance; this helper resolves
- * {@link RecipeHolder#id()} via {@link net.minecraft.world.item.crafting.RecipeManager}.
+ * The registry key of a recipe type (e.g. {@code create:mixing}) is shared by many
+ * recipes. Machine mixins pass the live recipe to resolve the datapack key via its holder.
  */
 public final class DustProductionHelper {
 
@@ -137,10 +135,8 @@ public final class DustProductionHelper {
     /**
      * Real datapack recipe id for a live {@link Recipe} instance.
      * <p>
-     * Create 6 JSON codecs build {@link ProcessingRecipe} with
-     * {@code AllRecipeTypes.id} ({@code create:milling} / {@code create:mixing} /
-     * {@code create:crushing}), so {@link ProcessingRecipe#id} must not be used
-     * as the emission key. Identity-match against {@link RecipeHolder#value()}.
+     * Match the live instance to its {@link RecipeHolder#value()}. Earlier Create
+     * builds stored a type id on the recipe. Later builds removed the field.
      */
     public static ResourceLocation resolveRecipeId(ServerLevel level, Recipe<?> recipe) {
         if (recipe == null) {
@@ -157,10 +153,7 @@ public final class DustProductionHelper {
         }
         // Create type ids (create:mixing / create:milling) are not cached:
         // a later call with a real RecipeManager must still be able to resolve.
-        if (recipe instanceof ProcessingRecipe<?> processing) {
-            return processing.id;
-        }
-        return null;
+        return CreateProcessing.typeId(recipe);
     }
 
     /**
@@ -233,13 +226,13 @@ public final class DustProductionHelper {
      * has no originium feedstock and returns 0.
      */
     public static int heatAwareFallback(Recipe<?> recipe) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
+        if (!(recipe instanceof ProcessingRecipe processing)) {
             return 0;
         }
         if (!containsOriginiumInput(processing)) {
             return 0;
         }
-        HeatCondition heat = processing.getRequiredHeat();
+        HeatCondition heat = CreateProcessing.heat(recipe);
         if (heat == HeatCondition.SUPERHEATED) {
             return COIConfig.DUST_FROM_ORIGINIUM_MELTING.get();
         }
@@ -252,8 +245,10 @@ public final class DustProductionHelper {
         return COIConfig.DUST_FROM_TAGGED_ITEM.get();
     }
 
-    public static boolean containsOriginiumInput(ProcessingRecipe<?> recipe) {
-        for (Ingredient ingredient : recipe.getIngredients()) {
+    @SuppressWarnings("rawtypes") // Keep the public descriptor across both Create 6.0.x signatures.
+    public static boolean containsOriginiumInput(ProcessingRecipe recipe) {
+        Recipe<?> typed = recipe;
+        for (Ingredient ingredient : typed.getIngredients()) {
             try {
                 for (ItemStack stack : ingredient.getItems()) {
                     if (isOriginiumItem(stack)) {
@@ -267,16 +262,12 @@ public final class DustProductionHelper {
         return hasOriginiumFluidInput(recipe);
     }
 
-    private static boolean hasOriginiumFluidInput(ProcessingRecipe<?> recipe) {
-        for (FluidIngredient fluidIngredient : recipe.getFluidIngredients()) {
-            try {
-                for (FluidStack stack : fluidIngredient.getMatchingFluidStacks()) {
-                    if (stack != null && !stack.isEmpty() && stack.getFluid().is(COITags.Fluids.ORIGINIUM_FLUIDS)) {
-                        return true;
-                    }
+    private static boolean hasOriginiumFluidInput(Recipe<?> recipe) {
+        for (Object input : CreateProcessing.fluidInputs(recipe)) {
+            for (FluidStack stack : CreateProcessing.fluidChoices(input)) {
+                if (stack != null && !stack.isEmpty() && stack.getFluid().is(COITags.Fluids.ORIGINIUM_FLUIDS)) {
+                    return true;
                 }
-            } catch (RuntimeException ignored) {
-                // Custom fluid ingredients may not enumerate stacks.
             }
         }
         return false;

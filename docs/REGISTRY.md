@@ -26,6 +26,24 @@ registry ids, recipe paths, or NBT keys.
 6. **Common tags (`c:`)** already published stay. Conventional aliases may be
    added beside them.
 
+## Create compatibility
+
+Minecraft 1.21.1 and Java 21 are required. The mod targets Create
+`[6.0.4,6.1)` and NeoForge `[21.1.147,21.2)`. Create can impose a higher
+NeoForge minimum. The [build workflow](../.github/workflows/build.yml)
+runs GameTests with the same default compile settings on all three lanes.
+The two alternate lanes change the runtime without recompiling the mod.
+
+| Create | NeoForge | Ponder | Flywheel | Registrate | Viewer |
+|---|---|---|---|---|---|
+| 6.0.4-53 | 21.1.147 | 1.0.46 | 1.0.2 | MC1.21-1.3.0+62 | None |
+| 6.0.10-281 (default) | 21.1.219 | 1.0.82 | 1.0.6 | MC1.21-1.3.0+67 | JEI |
+| 6.0.11-346 | 21.1.219 | 1.0.92 | 1.0.7 | MC1.21-1.3.0+67 | JEI |
+
+`gradle.properties` pins the development versions. The workflow overrides
+`ponder_artifact` for the older Maven coordinates and clears `create_classifier`
+for 6.0.11, which publishes the default artifact. Only the default lane uploads a jar.
+
 ## `core/oridust` Java API
 
 The dust simulation is no longer an unmarked implementation dump. Registry
@@ -350,9 +368,11 @@ Heat tiers (intentional):
   redstone / sugar / lapis / water — no originium — so it must not pollute.
 - No furnace, smoker, blast-furnace, or encased-fan processing recipes exist
   for originium; there are no extra mixins for those machines.
-- Create 6.0.4 stores the *recipe type* on `ProcessingRecipe.id` (`create:mixing`,
-  `create:milling`, `create:crushing`), not the datapack id. Machine mixins pass
-  the live `Recipe` and `DustProductionHelper` resolves `RecipeHolder.id()`.
+- Create 6.0.4 stores the *recipe type* on `ProcessingRecipe.id`. The field
+  is absent in 6.0.10. Machine mixins pass the live recipe so
+  `DustProductionHelper` can resolve the datapack id through `RecipeHolder.id()`.
+  `CreateProcessing` reads NeoForge sized fluid ingredients directly and
+  uses the public `getMatchingFluidStacks` method on older Create versions.
 - Unmapped processing recipes that still consume originium items/fluids emit via
   a heat-aware fallback (superheated → melting amount, heated → shard-mix amount,
   originium fluid → alloy amount, else tagged-item amount).
@@ -443,7 +463,7 @@ Kinetic output knobs (COMMON `reactor` section):
 
 | Key | Default | Role |
 |---|---|---|
-| `generatedRpm` | 32 | RPM while the core is running. Same value for `getGeneratedSpeed` and Create's `BlockStressValues.RPM` / KineticStats tooltip. Create 6.0.4 stores RPM as `GeneratedRpm(int)`, not a supplier; changing the toml is picked up on config load/reload (provider cache is invalidated). |
+| `generatedRpm` | 32 | RPM while the core is running. Same value for `getGeneratedSpeed` and Create's `BlockStressValues.RPM` / KineticStats tooltip. Create stores a `GeneratedRpm(int)` snapshot. The mod refreshes it and invalidates the provider cache on config load or reload. |
 | `stressCapacity` | 256 | SU at 1 RPM. Live `BlockStressValues.CAPACITIES` `DoubleSupplier`. |
 
 Do not hardcode a second RPM at registration. Existing worlds keep the 32 RPM feel unless `generatedRpm` is changed.

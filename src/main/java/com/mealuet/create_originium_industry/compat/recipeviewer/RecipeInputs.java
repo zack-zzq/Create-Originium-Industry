@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
+import com.mealuet.create_originium_industry.compat.CreateProcessing;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -26,36 +25,21 @@ public final class RecipeInputs {
     }
 
     public static List<FluidStack> fluidIngredients(Recipe<?> recipe) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return List.of();
-        }
         List<FluidStack> fluids = new ArrayList<>();
-        for (FluidIngredient ingredient : processing.getFluidIngredients()) {
-            try {
-                List<FluidStack> matching = ingredient.getMatchingFluidStacks();
-                if (matching != null && !matching.isEmpty()) {
-                    fluids.add(matching.getFirst().copy());
-                }
-            } catch (RuntimeException ignored) {
-                // Custom fluid ingredients may not enumerate stacks.
-            }
+        for (Object input : CreateProcessing.fluidInputs(recipe)) {
+            List<FluidStack> matching = CreateProcessing.fluidChoices(input);
+            if (!matching.isEmpty()) fluids.add(matching.getFirst().copy());
         }
         return List.copyOf(fluids);
     }
 
     public static List<ItemStack> itemResults(Recipe<?> recipe) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return List.of();
-        }
-        return List.copyOf(processing.getRollableResultsAsItemStacks());
+        return List.copyOf(CreateProcessing.itemResults(recipe));
     }
 
     public static List<FluidStack> fluidResults(Recipe<?> recipe) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return List.of();
-        }
         List<FluidStack> fluids = new ArrayList<>();
-        for (FluidStack stack : processing.getFluidResults()) {
+        for (FluidStack stack : CreateProcessing.fluidResults(recipe)) {
             if (stack != null && !stack.isEmpty()) {
                 fluids.add(stack.copy());
             }

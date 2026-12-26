@@ -22,8 +22,7 @@ import java.util.Optional;
  *   <li>Gate sieve / cooling-chamber / no-heat recipes on the purest line.</li>
  *   <li>Emit originium dust and wear the cooling chamber only when a basin
  *       recipe actually applies. Passes the live {@link Recipe} so
- *       {@link DustProductionHelper} can resolve {@code RecipeHolder.id()} —
- *       Create 6 stores the recipe <em>type</em> on {@code ProcessingRecipe.id}.</li>
+ *       {@link DustProductionHelper} can resolve {@code RecipeHolder.id()}.</li>
  * </ul>
  */
 @Mixin(value = BasinOperatingBlockEntity.class, remap = false)

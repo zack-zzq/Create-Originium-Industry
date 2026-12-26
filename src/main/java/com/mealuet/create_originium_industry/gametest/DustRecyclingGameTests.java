@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.compat.CreateProcessing;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustEmissionIndex;
 import com.mealuet.create_originium_industry.core.oridust.DustProductionHelper;
@@ -36,10 +37,10 @@ public final class DustRecyclingGameTests {
     @GameTest(template = "empty", batch = "dust_recycling")
     public static void recycleRecipeIsHeatedMixing(GameTestHelper helper) {
         Recipe<?> recycle = recipe(helper, RECIPE);
-        helper.assertTrue(recycle instanceof ProcessingRecipe<?>, "Create processing recipe");
-        helper.assertValueEqual(requiredHeat(recycle), HeatCondition.HEATED, "heated remelt, not superheat");
+        helper.assertTrue(recycle instanceof ProcessingRecipe, "Create processing recipe");
+        helper.assertValueEqual(CreateProcessing.heat(recycle), HeatCondition.HEATED, "heated remelt, not superheat");
         helper.assertTrue(
-                DustProductionHelper.containsOriginiumInput((ProcessingRecipe<?>) recycle),
+                DustProductionHelper.containsOriginiumInput((ProcessingRecipe) recycle),
                 "consumes originium feedstock"
         );
         helper.succeed();
@@ -102,10 +103,7 @@ public final class DustRecyclingGameTests {
     }
 
     private static boolean hasFluidResult(Recipe<?> recipe) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return false;
-        }
-        return !processing.getFluidResults().isEmpty();
+        return !CreateProcessing.fluidResults(recipe).isEmpty();
     }
 
     private static int dustIngredientSlots(Recipe<?> recipe) {
@@ -119,23 +117,13 @@ public final class DustRecyclingGameTests {
     }
 
     private static int guaranteedItemCount(Recipe<?> recipe, Item item) {
-        if (!(recipe instanceof ProcessingRecipe<?> processing)) {
-            return 0;
-        }
         int total = 0;
-        for (var stack : processing.getRollableResultsAsItemStacks()) {
+        for (var stack : CreateProcessing.itemResults(recipe)) {
             if (stack.is(item)) {
                 total += stack.getCount();
             }
         }
         return total;
-    }
-
-    private static HeatCondition requiredHeat(Recipe<?> recipe) {
-        if (recipe instanceof ProcessingRecipe<?> processing) {
-            return processing.getRequiredHeat();
-        }
-        return HeatCondition.NONE;
     }
 
     private static Recipe<?> recipe(GameTestHelper helper, String path) {

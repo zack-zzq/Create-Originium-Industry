@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.DustNozzleBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
+import com.mealuet.create_originium_industry.client.ExposedShaftRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 
 /**
@@ -17,6 +18,7 @@ public class COIBlockEntityTypes {
     public static final BlockEntityEntry<DustFilterBlockEntity> DUST_FILTER = CreateOriginiumIndustry.REGISTRATE
             .blockEntity("originium_dust_filter", DustFilterBlockEntity::new)
             .validBlock(COIBlocks.DUST_FILTER)
+            .renderer(() -> ExposedShaftRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ProcessSieveBlockEntity> PROCESS_SIEVE = CreateOriginiumIndustry.REGISTRATE

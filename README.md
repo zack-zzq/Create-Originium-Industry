@@ -87,9 +87,9 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 
 ### Reading the machines
 
-![A running core between a dust meter and its housing in a Create workshop](docs/images/workshop.png)
+![Alloy casing, copper-banded housing, filter and meter beside a Create andesite casing](docs/images/workshop.png)
 
-See the [machine and attachment models](docs/images/machines.png) for a closer look.
+Compare the two [sieves and the nozzle](docs/images/machines.png) on their machines. The alloy sieve has a finer weave and brass rails. The copper frame on the nozzle leaves the moving fan visible through the mesh.
 
 The meter's needle moves through five dust bands. Count the lit segments to read the
 risk without relying on colour. One exclamation mark means high dust, two mean critical.
@@ -101,7 +101,7 @@ Right-click for the exact reading. Comparators still use the measured amount.
 | Cyan crystal with a bright centre | Generating with positive stability. Keep the cooling chamber attached and the tanks supplied. |
 | Red exclamation mark and striped vents | Unstable, over the warning threshold, or shut down. Check coolant and cooling before refuelling. |
 
-The filter and core have shaft connections at both ends. The thin sieves and
+The filter and core have shaft connections at both ends. The filter shaft turns inside a recessed bearing. The thin sieves and
 cooling chambers sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
 

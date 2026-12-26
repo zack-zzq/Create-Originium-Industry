@@ -33,7 +33,7 @@ import java.util.Arrays;
 @PrefixGameTestTemplate(false)
 public final class PerfBaselineGameTests {
 
-    private static final boolean PROFILE = Boolean.parseBoolean(System.getenv("COI_PERF_PROFILE"));
+    static final boolean PROFILE = Boolean.parseBoolean(System.getenv("COI_PERF_PROFILE"));
     private static final int WARMUP = PROFILE ? 60 : 3;
     private static final int TRIALS = PROFILE ? 101 : 5;
 

@@ -15,7 +15,7 @@ One Overworld player plus a compact factory:
 | Dust active set | `initChunkRadius` 8 → 17×17 = **289** logical chunks | every `diffusionInterval` **20** ticks |
 | Emitting machines | **100** recently written chunks in a **10×10** grid inside that radius, checkerboard 4000 / 800 dust | seed, then the same diffusion tick |
 | Kinetic filters | **100** SavedData absorbs (`filterAbsorptionRate` each) + one live `absorbAmbient` | every `filterAbsorptionInterval` **20** ticks |
-| Power cores | **100** `tickReactor` steps on a housed, cooled, fueled core | **every tick** |
+| Power cores | **100** `tickReactor` steps on a fueled, tank-mounted core with a charged cooler | **every tick** |
 | Client dust sync | one dirty-set / window flush | every `dustSyncInterval` **20** ticks |
 
 `PerfLoad` (`core/perf/PerfLoad.java`) and `/coi_debug perf seed` build the 10×10 grid. GameTests use the GameTest structure chunk as the center so the grid sits inside the player radius.
@@ -26,9 +26,17 @@ One Overworld player plus a compact factory:
 
 Caveats:
 
-- GameTests time **COI extra** (SavedData diffusion/decay, reactor simulation, filter writes, sync planner). They do not place 100 physical Create networks, so Spark/F3+L on a survival factory can be higher.
+- The aligned benchmark times **COI extra** (SavedData diffusion/decay, reactor simulation, filter writes and the sync planner). The [separate network test](#independent-drive-networks) checks rotation on physical rigs. Use Spark or F3+L for whole-factory timings.
 - 100 reactor steps run on **one** placed core (one group of two Fluid Tanks, one cooler and cross-shaft, 100 calls to `tickReactor`). That matches the CPU of the stability/fluid/fuel loop; it under-counts 100 distinct block-entity entries in the world's ticker.
 - Filter GameTests write 100 chunks through `OriginiumDustManager` and only call `absorbAmbient` once, so they do not spawn 100 byproduct item entities.
+
+## Independent drive networks
+
+`ReactorNetworkGameTests` lets the server tick four independent reactors in a normal build. Each assembly has two tanks, a cooler, a mounted core, an external shaft and two meshing cogwheels. The test checks actual speeds, opposing gear rotation, network membership and stress capacity. It reverses alternate drives, removes one cooler, then restores cooling with blue ice. A stopped shaft must still leave a hot charge while unaffected drives keep turning.
+
+With `COI_PERF_PROFILE=true`, the same test builds 100 assemblies in four layers and interrupts ten of them. The `loaded_cores` line reports the median and 95th percentile of total time spent in the 100 cores' simulation steps per world tick. It samples 201 consecutive ticks after warm-up and before reversal. Test-only timers wrap each fixture's simulation step so unrelated structures do not affect the samples. Each sampled tick must account for all 100 cores. The test makes no timing assertion.
+
+This measurement excludes other tickers, such as the tanks, cooling chambers, gears and shafts. It also excludes rendering and player traffic. Keep it separate from `aligned_extra`, which already includes 100 simulated core steps.
 
 ## How to measure
 
@@ -153,5 +161,6 @@ For larger factories, profile the actual Create networks, filter byproduct entit
 | Reactor hook | `PowerCoreBlockEntity.tickReactor` |
 | Filter hook | `DustFilterBlockEntity.absorbAmbient` |
 | Sync hook | `Oridust.flushClientSync` → `DustSyncTracker.flush` |
-| GameTests | `gametest/PerfBaselineGameTests.java` |
+| Aligned and per-step benchmarks | `gametest/PerfBaselineGameTests.java` |
+| Independent shafts and meshed gears | `gametest/ReactorNetworkGameTests.java` |
 | Debug command | `/coi_debug perf` |

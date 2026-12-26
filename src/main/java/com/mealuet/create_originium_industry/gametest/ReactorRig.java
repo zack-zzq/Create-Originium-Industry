@@ -28,13 +28,18 @@ final class ReactorRig {
     private ReactorRig() {}
 
     static PowerCoreBlockEntity place(GameTestHelper helper, boolean withCooler) {
-        helper.setBlock(TANK, AllBlocks.FLUID_TANK.getDefaultState());
-        helper.setBlock(TANK.above(), AllBlocks.FLUID_TANK.getDefaultState());
-        form(helper, TANK);
-        if (withCooler) cool(helper, COOLER);
-        helper.setBlock(CORE, COIBlocks.POWER_CORE.getDefaultState().setValue(PowerCoreBlock.FACING, Direction.EAST));
-        helper.setBlock(SHAFT, AllBlocks.SHAFT.getDefaultState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
-        return helper.getBlockEntity(CORE);
+        return placeAt(helper, TANK, withCooler);
+    }
+
+    static PowerCoreBlockEntity placeAt(GameTestHelper helper, BlockPos tank, boolean withCooler) {
+        helper.setBlock(tank, AllBlocks.FLUID_TANK.getDefaultState());
+        helper.setBlock(tank.above(), AllBlocks.FLUID_TANK.getDefaultState());
+        form(helper, tank);
+        if (withCooler) cool(helper, tank.below());
+        BlockPos core = tank.east();
+        helper.setBlock(core, COIBlocks.POWER_CORE.getDefaultState().setValue(PowerCoreBlock.FACING, Direction.EAST));
+        helper.setBlock(core.east(2), AllBlocks.SHAFT.getDefaultState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
+        return helper.getBlockEntity(core);
     }
 
     static void form(GameTestHelper helper, BlockPos origin) {

@@ -1,7 +1,10 @@
 package com.mealuet.create_originium_industry.config;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.List;
 
 /**
  * Common (server) and client config specs for Create: Originium Industry.
@@ -10,11 +13,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * {@code dust_production}, {@code player_exposure}, {@code feature_toggles},
  * {@code dust_filter}, {@code debug}. Additive sections: {@code protection},
  * {@code infection}, {@code reactor}, {@code multiplayer}, {@code dust_nozzle},
- * {@code dust_meter}, {@code worldgen}, {@code purest_line}, {@code alloy_parts}.
+ * {@code dust_meter}, {@code worldgen}, {@code crystal_clusters},
+ * {@code purest_line}, {@code alloy_parts}.
  * New keys are additive only. Frozen {@code reactor} keys keep their names;
  * M3 adds coolant/chamber/RPM knobs beside them.
- * {@code dust_meter}, {@code worldgen}, {@code purest_line}, {@code alloy_parts}.
- * New keys are additive only.
  * <p>
  * Client spec is registered as {@link net.neoforged.fml.config.ModConfig.Type#CLIENT}
  * and is <em>not</em> loaded on a dedicated server — read it through
@@ -105,6 +107,14 @@ public class COIConfig {
     public static final ModConfigSpec.IntValue RAW_ORIGINIUM_MIN_Y;
     public static final ModConfigSpec.IntValue RAW_ORIGINIUM_MAX_Y;
     public static final ModConfigSpec.DoubleValue RAW_ORIGINIUM_DISCARD_CHANCE;
+
+    // --- Crystal clusters (runtime dust deposits) ---
+    public static final ModConfigSpec.BooleanValue ENABLE_CRYSTAL_CLUSTERS;
+    public static final ModConfigSpec.IntValue CLUSTER_MIN_DUST;
+    public static final ModConfigSpec.IntValue CLUSTER_GROWTH_INTERVAL;
+    public static final ModConfigSpec.DoubleValue CLUSTER_GROWTH_CHANCE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CLUSTER_DIMENSIONS;
+    public static final ModConfigSpec.IntValue CLUSTER_CONTACT_EXPOSURE;
 
     // --- Protection ---
     public static final ModConfigSpec.BooleanValue ENABLE_PROTECTION;
@@ -446,6 +456,34 @@ public class COIConfig {
         RAW_ORIGINIUM_DISCARD_CHANCE = builder
                 .comment("Chance to skip a vein block exposed to air (0 = cave walls keep ore, 1 = fully buried)")
                 .defineInRange("discardChanceOnAirExposure", 0.7, 0.0, 1.0);
+
+        builder.pop();
+
+        // ==================== Crystal clusters ====================
+        builder.comment(
+                "Originium crystal clusters condense near players in dusty chunks.",
+                "One deposit costs filterByproductDustPerItem dust. Setting that value to 0 stops growth."
+        ).push("crystal_clusters");
+
+        ENABLE_CRYSTAL_CLUSTERS = builder
+                .comment("Allow natural growth. Existing clusters remain mineable.")
+                .define("enabled", true);
+        CLUSTER_MIN_DUST = builder
+                .comment("Minimum chunk dust for growth, inclusive. 0 follows dust_diffusion.dustLevelHigh.")
+                .defineInRange("minDust", 0, 0, 100000);
+        CLUSTER_GROWTH_INTERVAL = builder
+                .comment("Ticks between growth checks (200 = 10 seconds). Independent of diffusion.")
+                .defineInRange("growthIntervalTicks", 200, 20, 72000);
+        CLUSTER_GROWTH_CHANCE = builder
+                .comment("Chance of one growth attempt per eligible chunk per interval.")
+                .defineInRange("growthChance", 0.2, 0.0, 1.0);
+        CLUSTER_DIMENSIONS = builder
+                .comment("Dimension IDs allowed to grow clusters. Empty disables growth. All share the Overworld dust store.")
+                .defineListAllowEmpty("allowedDimensions", List.of("minecraft:overworld"), () -> "minecraft:overworld",
+                        value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
+        CLUSTER_CONTACT_EXPOSURE = builder
+                .comment("Extra exposure per player check while standing in a cluster, before gear reduction (0 = none).")
+                .defineInRange("contactExposure", 4, 0, 1000);
 
         builder.pop();
 

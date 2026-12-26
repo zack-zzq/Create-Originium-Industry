@@ -47,6 +47,8 @@
   "block.create_originium_industry.originium_power_core.tooltip.summary": "Late-game _kinetic generator_. Needs housing, coolant, and a cooling chamber. Meltdown dumps dust and leaks _purest molten_ — no explosion.",
   "block.create_originium_industry.raw_originium_ore": "Raw Originium Ore",
   "block.create_originium_industry.deepslate_raw_originium_ore": "Deepslate Raw Originium Ore",
+  "block.create_originium_industry.originium_crystal_cluster": "Originium Crystal Cluster",
+  "block.create_originium_industry.originium_crystal_cluster.tooltip.summary": "Grows in _heavy dust_. Standing in the crystals increases _exposure_. Mine with a pickaxe for _Originium Dust_ or use _Silk Touch_ to collect the cluster.",
   "item.create_originium_industry.originium_debug_wand": "Originium Debug Wand",
 
   "item.create_originium_industry.molten_originium_bucket": "Molten Originium Bucket",
@@ -185,7 +187,7 @@
   "advancements.create_originium_industry.obtain_raw_originium.title": "First Contact",
   "advancements.create_originium_industry.obtain_raw_originium.description": "Obtain raw originium. Processing it will kick up dust.",
   "advancements.create_originium_industry.dust_exposure.title": "Dust in the Lungs",
-  "advancements.create_originium_industry.dust_exposure.description": "Stand in originium fog. Filters and masks come next.",
+  "advancements.create_originium_industry.dust_exposure.description": "Walk into originium fog or step into a crystal cluster. Time for filters and a mask.",
   "advancements.create_originium_industry.dust_purified.title": "Clean Air, Sort Of",
   "advancements.create_originium_industry.dust_purified.description": "A spinning filter or process sieve captured dust into originium dust.",
   "advancements.create_originium_industry.start_power_core.title": "It Turns",
@@ -247,5 +249,6 @@
   "jei.create_originium_industry.info.purest_originium": "Power-core fuel. Made on the purest line: sieve-filter molten originium, culture it with 培养液, then supercool with a cooling chamber and no blaze heat.",
   "jei.create_originium_industry.info.originium_coolant": "Reactor heat-capacity fluid (C). Mix water, 培养液 (originium catalyst), and packed ice. Converts toward water and hot water when the core is unstable.",
   "jei.create_originium_industry.info.dust_sieve": "Basin attachment that unlocks filtered-molten mixing and captures neighbouring process emission as originium dust.",
-  "jei.create_originium_industry.info.originium_dust": "Chunk pollution byproduct. Milling, crushing, and mixing originium emit dust. Kinetic filters and process sieves capture it back into this item."
+  "jei.create_originium_industry.info.originium_dust": "Milling, crushing and mixing originium release dust. Recover it with kinetic filters and process sieves or mine crystal clusters. Heat and mix four dust in a Basin to reclaim one shard.",
+  "jei.create_originium_industry.info.originium_crystal_cluster": "Heavy dust can form clusters on exposed ground and cave floors. Contact increases exposure even after the air clears. Wear protection and mine with a pickaxe for one Originium Dust. Silk Touch keeps the cluster intact."
 }

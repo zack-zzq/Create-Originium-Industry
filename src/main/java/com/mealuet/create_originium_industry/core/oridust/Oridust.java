@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
+import com.mealuet.create_originium_industry.core.oridust.internal.CrystalClusterGrowth;
 import com.mealuet.create_originium_industry.core.oridust.internal.DustCacheManager;
 import com.mealuet.create_originium_industry.core.oridust.internal.DustDiffusionEngine;
 import com.mealuet.create_originium_industry.core.oridust.internal.DustSyncTracker;
@@ -22,12 +23,13 @@ public final class Oridust {
     private Oridust() {}
 
     /**
-     * Registers SavedData lifecycle, diffusion, client sync, emission datapack
+     * Registers SavedData lifecycle, diffusion, crystallization, client sync, emission datapack
      * reload, exposure ticks, and death-burst handlers on the NeoForge game bus.
      */
     public static void registerGameEvents(IEventBus gameBus) {
         gameBus.register(DustCacheManager.class);
         gameBus.register(DustDiffusionEngine.class);
+        gameBus.register(CrystalClusterGrowth.class);
         gameBus.register(DustSyncTracker.class);
         gameBus.register(DustEmissionIndex.class);
         gameBus.register(PlayerExposureHandler.class);

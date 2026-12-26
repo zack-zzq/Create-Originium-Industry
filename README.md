@@ -73,6 +73,7 @@ Two industrial routes:
 | `originium_core_housing` | Originium Core Housing | 源石核心外壳 |
 | `raw_originium_ore` | Raw Originium Ore | 粗制源石矿 |
 | `deepslate_raw_originium_ore` | Deepslate Raw Originium Ore | 深板岩粗制源石矿 |
+| `originium_crystal_cluster` | Originium Crystal Cluster | 源石结晶簇 |
 
 ### Fluids
 
@@ -104,7 +105,7 @@ purest originium (superheated mix) → purest molten originium (late reactor int
 
 redstone + sugar + lapis + water (heated mix) → originium catalyst (培养液)
 
-originium dust (filter / sieve / spent protection)
+originium dust (filter / sieve / spent protection / mined crystal clusters)
   └─ heated mix 4 dust → originium shard (recovery; still emits dust)
 
 originium alloy + blue ice + copper casing → originium cooling chamber
@@ -116,6 +117,12 @@ filter canister + alloy casing + alloy ingot → originium sealed canister
 cooling chamber + snow blocks + pumpkin + packed ice → originium super cooling chamber
 water + 培养液 + packed ice → originium coolant
 ```
+
+### Crystal clusters
+
+When the dust meter reads **High Risk** or **Critical**, look for dark crystals with orange veins on exposed ground, including cave floors. They persist after the air clears. Standing in a cluster adds exposure, so wear protection and mine it with a pickaxe. Each cluster yields **one Originium Dust**. Silk Touch collects the intact cluster instead, and Fortune adds no extra dust.
+
+By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. A successful attempt removes 100 dust from the chunk. Tune `crystal_clusters` in the common config or set `enabled = false` to stop new growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
 
 ### Systems
 
@@ -137,7 +144,7 @@ water + 培养液 + packed ice → originium coolant
 - Optional JEI (`compat.jei.COIJeiPlugin`, `mods.toml` type=`optional`): basin-process gates, `coi_dust_emission` amounts, reactor info, and ingredient info pages. The published jar does not package JEI. There is no EMI plugin; `compat.recipeviewer` is a JEI-free data layer used by GameTests and the JEI plugin.
 - Optional Create: Aeronautics / Sable (`compat.WorldSpace`): when `sable` is loaded, plot-grid positions remap to the ship's logical overworld chunk so dust does not travel with the ship. Without Sable the mapping is identity. Neither Sable nor Aeronautics is packaged in this jar.
 - Fluid world blocks ship `level=0..15` blockstates, particle models, still/flow textures, and `assets/minecraft/atlases/blocks.json` entries so leaked / piped fluids render.
-- Common + client config (`create_originium_industry-common.toml` / `-client.toml`): dust, exposure, infection stages, filter, worldgen, protection gear, alloy parts, reactor (heat / cooling / stability / meltdown), dedicated-server spread policy, accessibility, industrial SFX
+- Common + client config (`create_originium_industry-common.toml` / `-client.toml`): dust, exposure, infection stages, filter, worldgen, crystal clusters, protection gear, alloy parts, reactor (heat / cooling / stability / meltdown), dedicated-server spread policy, accessibility, industrial SFX
 - `/coi_debug` and the debug wand for inspection
 - Advancements: obtain raw originium → first dust exposure → first filter/sieve capture → first power-core start. Side milestones: first alloy, first protection gear, first infection stage, first power-core meltdown.
 - Industrial SFX (`sounds.json`): filter work, high-dust ambience, reactor steady / alarm. Subtitles in `en_us` / `zh_cn`. Client `enableIndustrialSounds` / `soundDensity` plus `reduceFlicker` / particle knobs.

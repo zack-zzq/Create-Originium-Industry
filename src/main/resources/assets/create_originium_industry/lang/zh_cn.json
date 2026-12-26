@@ -47,6 +47,8 @@
   "block.create_originium_industry.originium_power_core.tooltip.summary": "后期_动能发生器_。需要外壳、冷却液和冷却室。熔毁喷尘并泄漏_至纯熔融_，不爆炸。",
   "block.create_originium_industry.raw_originium_ore": "粗制源石矿",
   "block.create_originium_industry.deepslate_raw_originium_ore": "深板岩粗制源石矿",
+  "block.create_originium_industry.originium_crystal_cluster": "源石结晶簇",
+  "block.create_originium_industry.originium_crystal_cluster.tooltip.summary": "在_高尘区_凝结。踩入结晶会增加_暴露值_。用镐采集可获得_源石尘_，使用_精准采集_可保留整簇。",
   "item.create_originium_industry.originium_debug_wand": "源石调试器",
 
   "item.create_originium_industry.molten_originium_bucket": "熔融源石桶",
@@ -185,7 +187,7 @@
   "advancements.create_originium_industry.obtain_raw_originium.title": "初见粗制源石",
   "advancements.create_originium_industry.obtain_raw_originium.description": "获得粗制源石。加工时会扬起尘雾。",
   "advancements.create_originium_industry.dust_exposure.title": "第一次尘雾",
-  "advancements.create_originium_industry.dust_exposure.description": "走进源石尘雾。接下来该准备滤网和面罩。",
+  "advancements.create_originium_industry.dust_exposure.description": "走进源石尘雾或踩入源石结晶簇。该准备滤网和面罩了。",
   "advancements.create_originium_industry.dust_purified.title": "滤网起作用了",
   "advancements.create_originium_industry.dust_purified.description": "滤网机或加工滤网把粉尘收成了源石尘。",
   "advancements.create_originium_industry.start_power_core.title": "动力核心启动",
@@ -247,5 +249,6 @@
   "jei.create_originium_industry.info.purest_originium": "动力核心燃料。至纯产线：滤网过滤熔融源石，用培养液培养，再在冷却室、无烈焰热源下超级冷却。",
   "jei.create_originium_industry.info.originium_coolant": "反应炉热容流体（C）。用水、培养液（originium_catalyst）和浮冰搅拌。核心不稳时会转向水和热水。",
   "jei.create_originium_industry.info.dust_sieve": "Basin 附件，解锁过滤熔融搅拌，并把相邻加工排放捕获为源石尘。",
-  "jei.create_originium_industry.info.originium_dust": "区块污染副产物。研磨、粉碎或搅拌源石会排放粉尘。滤网机和加工滤网可把它回收成此物品。"
+  "jei.create_originium_industry.info.originium_dust": "研磨、粉碎或搅拌源石会排放粉尘。用滤网机或加工滤网回收粉尘，也可开采源石结晶簇。在工作盆中加热搅拌 4 份源石尘，可回收 1 枚源石碎片。",
+  "jei.create_originium_industry.info.originium_crystal_cluster": "粉尘浓度过高时，地表和矿洞内裸露的地面都可能长出结晶簇。即使空气已净化，踩入结晶仍会增加暴露值。请穿戴防护装备，用镐开采可回收 1 份源石尘，精准采集可保留整簇。"
 }

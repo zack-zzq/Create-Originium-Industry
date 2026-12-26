@@ -22,7 +22,9 @@ public enum DustReason {
     /** Dust diffuser active removal */
     DIFFUSER("diffuser"),
     /** Unknown or unspecified */
-    UNKNOWN("unknown");
+    UNKNOWN("unknown"),
+    /** Airborne dust condensed into a mineable crystal cluster */
+    CRYSTALLIZATION("crystallization");
 
     private final String id;
 

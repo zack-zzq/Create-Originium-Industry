@@ -55,7 +55,7 @@ purifier / attachment contracts. They are not a third-party SPI.
 `PlayerExposureData`. GameTests that assert migrate steps may construct
 these types directly. See Attachments / SavedData below.
 
-**Internals** (`core.oridust.internal`): diffusion, active-set cache, client
+**Internals** (`core.oridust.internal`): diffusion, cluster growth, active-set cache, client
 sync planner/tracker, client caches, exposure/death tick handlers. Those
 classes stay public so GameTests and packet handlers can reach them; they
 are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
@@ -85,6 +85,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
+| `originium_crystal_cluster` | 源石结晶簇 | Originium Crystal Cluster | Silk Touch keeps this BlockItem, placeable on a sturdy face |
 | `molten_originium_bucket` | 熔融源石桶 | Molten Originium Bucket | Generated with the fluid |
 | `filtered_molten_originium_bucket` | 过滤熔融源石桶 | Filtered Molten Originium Bucket | Generated with the fluid |
 | `cultured_originium_bucket` | 培养源石液桶 | Cultured Originium Bucket | Filtered molten + 培养液 |
@@ -109,6 +110,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_power_core` | Kinetic generator (block + BE). BE NBT: `version` (1), `FuelCount`, `FuelTicks`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` tanks |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
+| `originium_crystal_cluster` | Dust deposit. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
 
 ### Fluids
 
@@ -187,6 +189,7 @@ Common config spec is `COIConfig.COMMON_SPEC`. Top-level keys:
 - `dust_nozzle` *(additive)*
 - `dust_meter` *(additive)*
 - `worldgen` *(additive; raw originium ore frequency / height)*
+- `crystal_clusters` *(additive, runtime growth and contact exposure)*
 - `protection` *(additive; respirator + canister)*
 - `infection` *(additive; stage thresholds)*
 - `reactor` *(additive; power-core knobs. Frozen keys keep names; coolant/chamber/RPM keys added beside them. `generatedRpm` (default 32) is the single source for `PowerCoreBlockEntity.getGeneratedSpeed` and Create `BlockStressValues.RPM` display. Create's RPM registry is an int snapshot, not a supplier — this mod re-reads the live config on COMMON load/reload. `stressCapacity` (default 256) is a live `DoubleSupplier`. Additive `meltdownMoltenSources` caps the world leak of `purest_molten_originium`. Meltdown never explodes.)*
@@ -216,6 +219,37 @@ Shipped datapack ids (overridable):
 `worldgen` config keys: `enableRawOriginiumOre`, `veinSize` (4), `veinsPerChunk` (4), `minY` (-64), `maxY` (16), `discardChanceOnAirExposure` (0.7). Scarcer than vanilla diamond small (7 veins). Existing chunks are not rewritten; only new generation is affected.
 
 To disable via datapack without touching config, replace the biome modifier with `{ "type": "neoforge:none" }`. Replacing the placed feature JSON drops the config knobs unless you keep the `raw_originium_count` / `raw_originium_height` placement types.
+
+### Crystal cluster growth
+
+These deposits can grow in existing chunks. The server checks a 3×3 chunk
+window around each living, non-spectating player. Overlapping windows share
+one roll per chunk. Growth uses logical positions and never requests a chunk
+load. It runs independently of dust diffusion.
+
+| COMMON key in `[crystal_clusters]` | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | Controls new growth. Existing deposits stay in the world. |
+| `minDust` | `0` | Follow `dust_diffusion.dustLevelHigh` (4,000 by default). A positive value sets an independent inclusive threshold. |
+| `growthIntervalTicks` | `200` | Ticks between checks, from 20 to 72,000. |
+| `growthChance` | `0.2` | Probability of an attempt per eligible chunk per check, from 0 to 1. |
+| `allowedDimensions` | `["minecraft:overworld"]` | Dimension IDs where growth is allowed. An empty list disables growth. All dimensions use the same Overworld dust store. |
+| `contactExposure` | `4` | Extra exposure when the player's feet occupy a cluster at the usual exposure check. Set to 0 to disable contact exposure. |
+
+Each attempt picks one of four seed-based columns per chunk and searches
+within eight blocks of the player's elevation, nearest floor first. A single
+flat floor can hold at most four naturally grown clusters per chunk.
+Growth requires unoccupied air inside the world border and a sturdy top face in
+`#create_originium_industry:crystal_cluster_substrates`. A pack can override
+that block tag without changing where players can mount a harvested cluster.
+
+Growth spends exactly `dust_filter.filterByproductDustPerItem` (default 100)
+after placement. Insufficient dust, a failed attempt or a cost of 0 leaves
+the chunk unchanged. The default loot table gives no Fortune bonus. Four
+recovered dust feed the existing `mixing/originium_dust_recycling` recipe.
+In Survival and Adventure, contact adds to airborne exposure before the
+gain multiplier and gear reduction. Both sources share a single protection
+wear check.
 
 ## Frozen recipe ids
 
@@ -320,8 +354,8 @@ infection sync only to the local player.
 Protection gear (`originium_respirator` head, `originium_filter_canister` chest)
 is tagged `originium_protection`. A full set is **2** pieces (`protection.protectionFullSetPieces`;
 older configs that still have `4` from the M0 skeleton should retune). Broken gear
-drops `originium_dust` back into the factory loop. Filters and process sieves
-do the same. Recycle that item with `mixing/originium_dust_recycling` (heated
+drops `originium_dust` back into the factory loop. Filters, process sieves
+and mined crystal clusters also yield dust. Recycle it with `mixing/originium_dust_recycling` (heated
 mix, 4 dust → 1 shard). Emission is datapack `80` only — not a
 `dust_production.*` override — and stays below `FILTER_BYPRODUCT_DUST_PER_ITEM`
 (100) so one recycle cannot mint a dust item even at full capture.
@@ -453,6 +487,7 @@ Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 | `block/reactor_housing` | M3 shell contract | present (same as pollution_resistant) |
 | `block/reactor_cooling` | Power-core cooling attachments | present (cooling chamber + super chamber) |
 | `block/raw_originium_ores` | stone + deepslate raw originium ore | present |
+| `block/crystal_cluster_substrates` | Natural cluster growth surfaces | present (Overworld and Nether base stone, dirt, sand, gravel, end stone) |
 | `fluid/originium_fluids` | all originium fluids | present (includes filtered + cultured + coolant; not hot water) |
 
 Do not put `originium_debug_wand` in material tags. Alloy ingot is an ingot,
@@ -507,7 +542,7 @@ JEI category and info keys (additive):
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
 | `jei.create_originium_industry.reactor` | Power-core fuel, coolant conversion, housing |
-| `jei.create_originium_industry.info.*` | JEI ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`) |
+| `jei.create_originium_industry.info.*` | JEI ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
 
@@ -539,7 +574,7 @@ Datapack path is the advancement id (`create_originium_industry:<path>`).
 |---|---|---|
 | `root` | `minecraft:tick` | Tab root |
 | `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
-| `dust_exposure` | `create_originium_industry:dust_exposure` | First dust-fog exposure gain |
+| `dust_exposure` | `create_originium_industry:dust_exposure` | First exposure gain from dust fog or crystal contact |
 | `dust_purified` | `create_originium_industry:dust_purified` | Kinetic filter ambient absorb or nearby sieve/filter capture |
 | `start_power_core` | `create_originium_industry:power_core_started` | Power core begins generating |
 | `obtain_alloy` | `minecraft:inventory_changed` | First `originium_alloy_ingot` |

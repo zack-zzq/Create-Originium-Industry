@@ -67,9 +67,10 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
             return;
         }
         durability--;
-        setChanged();
         if (durability <= 0 && level instanceof ServerLevel serverLevel) {
             serverLevel.destroyBlock(worldPosition, false);
+        } else {
+            notifyUpdate();
         }
     }
 

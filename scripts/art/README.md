@@ -33,6 +33,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 |---|---|
 | `pixel.mjs` | Seeded noise and pixel drawing primitives |
 | `swatches.mjs` | The shared ore, metals, leather and glass palette and 16-pixel sprite grid |
+| `workshop.mjs` | Shared casing materials, board grain and cuboid helpers |
 | `machines.mjs` | Casings, vents, five dial readings, three core states, sieves and cooling hardware |
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |

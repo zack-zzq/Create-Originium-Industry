@@ -1,9 +1,5 @@
 {
   "parent": "minecraft:block/cube",
-  "gui_light": "front",
-  "display": {
-    "gui": { "rotation": [ 24, 148, 0 ], "translation": [ 0, 0, 0 ], "scale": [ 0.656, 0.656, 0.656 ] }
-  },
   "textures": {
     "particle": "#side",
     "north": "#front",

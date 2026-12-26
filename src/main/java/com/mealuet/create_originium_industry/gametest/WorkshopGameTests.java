@@ -43,9 +43,28 @@ public final class WorkshopGameTests {
                 helper.assertTrue(variants.has(key), id + " missing variant " + key);
                 String model = variants.getAsJsonObject(key).get("model").getAsString();
                 if (models.add(model)) {
-                    checkModel(helper, model, 32);
+                    checkModel(helper, model, 16);
                 }
             }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void filtersKeepTheMeshAndMovingShaftClear(GameTestHelper helper) {
+        for (String part : List.of("template/attachment", "originium_dust_nozzle")) {
+            var json = readJson(ASSETS + "models/block/" + part + ".json");
+            helper.assertValueEqual(json.get("render_type").getAsString(), "minecraft:cutout", part);
+        }
+        var filter = readJson(ASSETS + "models/block/originium_dust_filter.json");
+        for (var part : filter.getAsJsonArray("elements")) {
+            var from = part.getAsJsonObject().getAsJsonArray("from");
+            var to = part.getAsJsonObject().getAsJsonArray("to");
+            if (from.get(2).getAsFloat() >= 2 && to.get(2).getAsFloat() <= 14) continue;
+            // A 4 x 4 shaft rotating through 45 degrees needs a 6 x 6 aperture.
+            boolean clear = to.get(0).getAsFloat() <= 5 || from.get(0).getAsFloat() >= 11
+                    || to.get(1).getAsFloat() <= 5 || from.get(1).getAsFloat() >= 11;
+            helper.assertTrue(clear, "shaft blocked by " + part);
         }
         helper.succeed();
     }

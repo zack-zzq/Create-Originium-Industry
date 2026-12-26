@@ -10,14 +10,6 @@ export const pal = (line) =>
       if (!/^[0-9a-f]{6}$/i.test(hex)) throw new Error('Invalid RGB colour ' + hex)
       return parseInt(hex + 'ff', 16)
     })
-export const [ink, night] = pal('151320 0c0c17')
-export const iron = pal('151320 232332 323345 43475b 5d667b 808ba0 b5c4cd e4ebe6 fff7dc')
-export const brass = pal('31192a 593024 874224 ad6029 d78b34 f3b94c ffe18a fff5c5 fffff0')
-export const copper = pal('331a26 602931 8c3d2e b35538 d67547 ef9964 ffc599 ffe6bf fffae4')
-export const teal = pal('101a27 142b35 214049 2a5958 3b7469 5c9985 82bca3 b4e0ba e1ffe0')
-export const porcelain = pal('252131 544148 77625e 9d836f bba487 dcc6a3 f4e4c4 fff6db fffff8')
-export const ice = pal('0b162c 11324e 175371 0c8190 21b8bf 48e7df 93fff7 d8fffb ffffff')
-export const amber = pal('361425 641b24 992523 c74117 f87317 ffaf24 ffdb65 fff5b0 fffff9')
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 export const mod = (v, d) => ((v % d) + d) % d
 export const TAU = Math.PI * 2
@@ -30,7 +22,7 @@ export function rng(n = 1) {
 
 // All drawing coordinates refer to pixels. Chained strokes clip at the tile edges.
 export class Tile {
-  constructor(w = 32, h = w, c = 0) {
+  constructor(w = 16, h = w, c = 0) {
     this.w = w
     this.h = h
     this.data = new Uint32Array(w * h).fill(c)
@@ -68,37 +60,6 @@ export class Tile {
         if (c !== undefined) this.dot(x, y, c)
       }
     return this
-  }
-  poly(points, c) {
-    return this.map((x, y) => {
-      let hit = false
-      for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
-        const x0 = points[i],
-          y0 = points[i + 1],
-          x1 = points[j],
-          y1 = points[j + 1]
-        // Crossing an edge flips the fill parity for the current scanline.
-        const crosses = y0 > y !== y1 > y
-        if (crosses && x < ((x1 - x0) * (y - y0)) / (y1 - y0) + x0) hit = !hit
-      }
-      if (hit) return c
-    })
-  }
-  disk(x, y, r, c) {
-    return this.map((i, j) => (Math.hypot(i - x, j - y) <= r ? c : undefined))
-  }
-  outline(c = ink) {
-    const copy = this.data.slice()
-    return this.map((x, y, v) => {
-      if (
-        !v &&
-        ((x > 0 && copy[y * this.w + x - 1]) ||
-          (x + 1 < this.w && copy[y * this.w + x + 1]) ||
-          copy[(y - 1) * this.w + x] ||
-          copy[(y + 1) * this.w + x])
-      )
-        return c
-    })
   }
   put(tile, x = 0, y = 0) {
     tile.map((i, j, c) => {

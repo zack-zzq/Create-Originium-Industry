@@ -61,16 +61,18 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
 
         if (level == null || level.isClientSide) return;
         if (!(level instanceof ServerLevel serverLevel)) return;
-        if (!hasSieve || sieveDurability <= 0) return;
-
-        float speed = Math.abs(getSpeed());
-        if (speed == 0) return;
+        if (!isPurifierActive()) return;
 
         int interval = COIConfig.FILTER_ABSORPTION_INTERVAL.get();
         if (level.getGameTime() % interval != 0) return;
 
-        int absorption = Math.max(1, (int) (COIConfig.FILTER_ABSORPTION_RATE.get() * speedMultiplier(speed)));
-        absorbAmbient(serverLevel, worldPosition, absorption);
+        absorbAmbient(serverLevel, worldPosition, absorptionPerCycle());
+    }
+
+    /** Maximum intake per cycle. A spinning filter without a usable insert absorbs nothing. */
+    public int absorptionPerCycle() {
+        if (!isPurifierActive()) return 0;
+        return Math.max(1, (int) (COIConfig.FILTER_ABSORPTION_RATE.get() * speedMultiplier(getSpeed())));
     }
 
     // ==================== IDustPurifier ====================
@@ -93,7 +95,7 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
         consumeSieveCycle();
         int items = byproduct.add(captured, COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get());
         DustByproduct.dropItems(level, worldPosition, items);
-        setChanged();
+        notifyUpdate();
         return items;
     }
 
@@ -178,7 +180,7 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
         this.hasSieve = true;
         this.sieveKind = kind;
         this.sieveDurability = kind.durability();
-        setChanged();
+        notifyUpdate();
     }
 
     public ItemStack removeSieve() {
@@ -187,7 +189,7 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
             sieveDurability = 0;
             SieveKind removed = sieveKind;
             sieveKind = SieveKind.STANDARD;
-            setChanged();
+            notifyUpdate();
             // Return a sieve item (regardless of remaining durability for simplicity)
             return new ItemStack(removed.item(), 1);
         }
@@ -212,11 +214,9 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
 
         float speed = Math.abs(getSpeed());
         if (speed > 0) {
-            double speedMultiplier = speedMultiplier(speed);
-            int effectiveRate = Math.max(1, (int) (COIConfig.FILTER_ABSORPTION_RATE.get() * speedMultiplier));
             player.sendSystemMessage(Component.translatable(
                     "block.create_originium_industry.originium_dust_filter.speed",
-                    String.format("%.0f", speed), String.format("%.1fx", speedMultiplier), effectiveRate
+                    String.format("%.0f", speed), String.format("%.1fx", speedMultiplier(speed)), absorptionPerCycle()
             ));
         } else {
             player.sendSystemMessage(Component.translatable(
@@ -253,10 +253,8 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
             )));
         }
 
-        float speed = Math.abs(getSpeed());
-        if (speed > 0) {
-            double speedMultiplier = speedMultiplier(speed);
-            int effectiveRate = Math.max(1, (int) (COIConfig.FILTER_ABSORPTION_RATE.get() * speedMultiplier));
+        int effectiveRate = absorptionPerCycle();
+        if (effectiveRate > 0) {
             tooltip.add(Component.literal("    ").append(Component.translatable(
                     "block.create_originium_industry.originium_dust_filter.goggle.rate",
                     effectiveRate

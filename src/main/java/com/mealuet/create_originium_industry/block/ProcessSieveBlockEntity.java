@@ -74,9 +74,10 @@ public class ProcessSieveBlockEntity extends SmartBlockEntity implements IDustPu
             lastFilterSoundTick = level.getGameTime();
             COISounds.playFilterWork(level, worldPosition);
         }
-        setChanged();
         if (durability <= 0 && level instanceof ServerLevel serverLevel) {
             serverLevel.destroyBlock(worldPosition, false);
+        } else {
+            notifyUpdate();
         }
         return items;
     }

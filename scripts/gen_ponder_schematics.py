@@ -361,6 +361,22 @@ def scenes():
                                    {"facing": "up", "waterlogged": "false"})),
         ((1, 1, 2), palette_entry("minecraft:grass_block", {"snowy": "false"})),
     ])
+    # The carriage slides east. Its barrel trails the blade at crystal height.
+    yield stage("crystal_farming", [
+        *[((x, 1, 3), coi("alloy_casing")) for x in range(2, 5)],
+        ((2, 2, 3), coi("crystal_cluster", facing="up", waterlogged="false")),
+        ((3, 2, 3), palette_entry("create_originium_industry:small_originium_bud",
+                                   {"facing": "up", "waterlogged": "false"})),
+        ((4, 2, 3), palette_entry("create_originium_industry:medium_originium_bud",
+                                   {"facing": "up", "waterlogged": "false"})),
+        ((3, 1, 2), palette_entry("minecraft:comparator", {"facing": "south", "powered": "true"})),
+        ((5, 1, 2), coi("dust_meter", facing="north", risk="high")),
+        *[((x, 2, 5), create("gantry_shaft", facing="east", part=part)) for x, part in enumerate(
+            ("start", "middle", "middle", "middle", "middle", "end"))],
+        ((0, 2, 4), create("gantry_carriage", facing="north", axis_along_first="false")),
+        ((0, 2, 3), palette_entry("minecraft:barrel", {"facing": "north"})),
+        ((1, 2, 3), create("mechanical_harvester", facing="east")),
+    ])
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),
         ((2, 1, 2), create("depot")),

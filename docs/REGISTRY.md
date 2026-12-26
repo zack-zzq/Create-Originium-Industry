@@ -109,7 +109,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
-| `originium_matrix` | 源石晶岩 | Originium Matrix | Decorative geode lining |
+| `originium_matrix` | 源石晶岩 | Originium Matrix | Geode lining and crystal bed ingredient |
+| `originium_crystal_bed` | 源石培晶床 | Originium Crystal Bed | Apply matrix to an alloy casing |
 | `budding_originium` | 源石母岩 | Budding Originium | Creative item for the natural crystal source |
 | `small_originium_bud` | 小型源石晶芽 | Small Originium Bud | Silk Touch bud |
 | `medium_originium_bud` | 中型源石晶芽 | Medium Originium Bud | Silk Touch bud |
@@ -142,7 +143,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
-| `originium_matrix` | Solid inner lining of geodes. Decorative, mineable with a pickaxe. |
+| `originium_matrix` | Solid inner lining of geodes. Mineable with a pickaxe. |
+| `originium_crystal_bed` | Scheduled crystal growth on its upper face. Drops itself with a pickaxe. |
 | `budding_originium` | Random-ticking geode lining. No loot, even with Silk Touch. Pistons break it. |
 | `small_originium_bud`, `medium_originium_bud`, `large_originium_bud` | Directional, waterloggable growth stages. Heights 5, 8 and 11 pixels. Silk Touch preserves each stage. |
 | `originium_contaminated_grass_block` | Dust-contaminated soil. A shovel recovers dirt, Silk Touch recovers ordinary grass. No block entity or random tick. |
@@ -301,7 +303,7 @@ load. It runs independently of dust diffusion.
 | `enabled` | `true` | Controls new growth. Existing deposits stay in the world. |
 | `minDust` | `0` | Follow `dust_diffusion.dustLevelHigh` (4,000 by default). A positive value sets an independent inclusive threshold. |
 | `growthIntervalTicks` | `200` | Ticks between checks, from 20 to 72,000. |
-| `growthChance` | `0.2` | Probability of an attempt per eligible chunk per check, from 0 to 1. |
+| `growthChance` | `0.2` | Probability of an attempt per eligible natural chunk and per placed bed, from 0 to 1. |
 | `allowedDimensions` | `["minecraft:overworld"]` | Dimension IDs where growth is allowed. An empty list disables growth. All dimensions use the same Overworld dust store. |
 | `contactExposure` | `4` | Extra exposure when the player's feet occupy a cluster at the usual exposure check. Set to 0 to disable contact exposure. |
 
@@ -333,6 +335,24 @@ recovered dust feed the existing `mixing/originium_dust_recycling` recipe.
 In Survival and Adventure, contact adds to airborne exposure before the
 gain multiplier and gear reduction. Both sources share a single protection
 wear check.
+
+### Placed crystal beds
+
+A placed `originium_crystal_bed` participates in the same dimension, dust,
+chance and yield rules. Each bed schedules one local check per interval in
+ticking chunks. The first check occurs between one and two intervals after
+placement to stagger large rows. The bed does not require one of the four
+natural sites or a nearby player. It has no block entity or progress NBT.
+Even if added to the natural substrate tag, a bed only uses its local clock.
+The exposed block above it follows the same four stages as contaminated turf.
+A comparator reads 0 for empty, 3 for small, 7 for medium, 11 for large
+and 15 for mature. Only upward-facing Originium crystals give a signal.
+
+Create's Mechanical Harvester accepts mature clusters on beds, contaminated
+grass or any face of Budding Originium. The hook only extends the cuttable
+block predicate. Create checks `#create:non_harvestable`, applies the loot
+table, restores source water and routes drops through its normal contraption
+inventory. Other substrates leave decorative clusters safe from the blades.
 
 ### Tool drive
 
@@ -366,6 +386,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_respirator` | `minecraft:crafting_shaped` | head-slot dust mask |
 | `crafting/originium_filter_canister` | `minecraft:crafting_shaped` | chest-slot filter tank |
 | `crafting/originium_alloy_casing` | `minecraft:crafting_shapeless` | andesite casing + alloy ingot |
+| `item_application/originium_crystal_bed` | `create:item_application` | 1 alloy casing + 1 matrix, by hand or Deployer |
 | `item_application/originium_alloy_casing` | `create:item_application` | same casing (deployer / JEI) |
 | `crafting/originium_alloy_sieve` | `minecraft:crafting_shapeless` | dust sieve + alloy ingot |
 | `item_application/originium_alloy_sieve` | `create:item_application` | same sieve upgrade |
@@ -709,7 +730,7 @@ Both viewers use the existing JEI category and information keys.
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
 | `jei.create_originium_industry.reactor` | Power-core fuel duration, tank group, cooling and connecting rod |
-| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_contaminated_grass_block`, `budding_originium`, `originium_crystal_cluster`) |
+| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_contaminated_grass_block`, `budding_originium`, `originium_crystal_bed`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
 
@@ -721,6 +742,7 @@ Ponder scene ids (additive; do not rename once shipped):
 | `power_core` | `ponder/power_core.nbt` | power core, either cooler, core housing, Fluid Tank and Shaft |
 | `originium_geode` | `ponder/originium_geode.nbt` | matrix, budding originium, all three buds and the mature cluster |
 | `crystal_clusters` | `ponder/crystal_clusters.nbt` | contaminated grass, crystal cluster, dust meter, dust, shard, respirator, either canister |
+| `crystal_farming` | `ponder/crystal_farming.nbt` | crystal bed, alloy casing, matrix, mechanical harvester |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 
 Tag id: `originium_industry`.

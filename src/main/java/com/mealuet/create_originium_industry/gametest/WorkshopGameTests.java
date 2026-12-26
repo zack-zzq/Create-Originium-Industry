@@ -30,7 +30,8 @@ public final class WorkshopGameTests {
         for (Block block : new Block[] {COIBlocks.DUST_FILTER.get(), COIBlocks.DUST_METER.get(),
                 COIBlocks.POWER_CORE.get(), COIBlocks.DUST_NOZZLE.get(), COIBlocks.DUST_SIEVE.get(),
                 COIBlocks.ALLOY_SIEVE.get(), COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get(),
-                COIBlocks.EMPTY_COOLING_CAGE.get(), COIBlocks.CORE_HOUSING.get(), COIBlocks.ALLOY_CASING.get()}) {
+                COIBlocks.EMPTY_COOLING_CAGE.get(), COIBlocks.CRYSTAL_BED.get(),
+                COIBlocks.CORE_HOUSING.get(), COIBlocks.ALLOY_CASING.get()}) {
             String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
             var variants = readJson(ASSETS + "blockstates/" + id + ".json").getAsJsonObject("variants");
             var item = readJson(ASSETS + "models/item/" + id + ".json");

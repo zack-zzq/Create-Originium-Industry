@@ -10,6 +10,8 @@ import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +25,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -66,6 +69,10 @@ public final class PonderGameTests {
                 COIBlocks.SMALL_ORIGINIUM_BUD.getId(), COIBlocks.MEDIUM_ORIGINIUM_BUD.getId(),
                 COIBlocks.LARGE_ORIGINIUM_BUD.getId(), COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("originium_geode"), "geode from " + item);
+        }
+        for (var item : Set.of(COIBlocks.CRYSTAL_BED.getId(), COIBlocks.ALLOY_CASING.getId(),
+                COIBlocks.ORIGINIUM_MATRIX.getId(), AllBlocks.MECHANICAL_HARVESTER.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("crystal_farming"), "farm from " + item);
         }
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
@@ -230,6 +237,58 @@ public final class PonderGameTests {
         helper.assertTrue(ore.is(COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE.get())
                 && COIItems.IMPACT_DRILL.asStack().isCorrectToolForDrops(ore), "harvestable drill target");
         helper.succeed();
+    }
+
+    /** Drive the actual tutorial gantry to its end stop and inspect its unmounted barrel. */
+    @GameTest(template = "test_workshop", batch = "ponder", timeoutTicks = 155)
+    public static void crystalFarmingLessonCollectsOnlyRipeCrops(GameTestHelper helper) throws IOException {
+        var layout = blocks(schematic(COIPonderKeys.CRYSTAL_FARMING));
+        var offset = new BlockPos(1, 0, 1);
+        for (int x = 2; x <= 4; x++) {
+            var bed = new BlockPos(x, 1, 3);
+            helper.assertTrue(COIBlocks.ALLOY_CASING.has(layout.get(bed)), "casing to convert");
+            helper.setBlock(offset.offset(bed), COIBlocks.CRYSTAL_BED.getDefaultState());
+        }
+        var comparator = offset.offset(3, 1, 2);
+        helper.setBlock(comparator.below(), Blocks.STONE);
+        helper.setBlock(comparator, layout.get(new BlockPos(3, 1, 2)).setValue(BlockStateProperties.POWERED, false));
+        for (int x = 2; x <= 4; x++) {
+            var tip = new BlockPos(x, 2, 3);
+            helper.setBlock(offset.offset(tip), layout.get(tip));
+        }
+        for (int x = 0; x <= 5; x++) {
+            var pos = new BlockPos(x, 2, 5);
+            helper.setBlock(offset.offset(pos), layout.get(pos));
+        }
+        for (var pos : new BlockPos[]{new BlockPos(0, 2, 4), new BlockPos(0, 2, 3), new BlockPos(1, 2, 3)}) {
+            helper.setBlock(offset.offset(pos), layout.get(pos));
+        }
+        var crop = offset.offset(3, 2, 3);
+        helper.runAfterDelay(4, () -> {
+            helper.assertValueEqual(helper.getBlockState(comparator).getSignal(helper.getLevel(),
+                    helper.absolutePos(comparator), Direction.SOUTH), 3, "real comparator reads a small bud");
+            helper.setBlock(crop, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState());
+        });
+        helper.runAfterDelay(10, () -> {
+            helper.assertValueEqual(helper.getBlockState(comparator).getSignal(helper.getLevel(),
+                    helper.absolutePos(comparator), Direction.SOUTH), 15, "comparator responds to maturity");
+            var drive = offset.offset(6, 2, 5);
+            helper.setBlock(drive, AllBlocks.CREATIVE_MOTOR.getDefaultState()
+                    .setValue(BlockStateProperties.FACING, Direction.WEST));
+            CreativeMotorBlockEntity motor = helper.getBlockEntity(drive);
+            motor.generatedSpeed.setValue(32);
+        });
+        helper.succeedWhen(() -> {
+            var barrel = offset.offset(5, 2, 3);
+            helper.assertBlockPresent(Blocks.BARREL, barrel);
+            BarrelBlockEntity bin = helper.getBlockEntity(barrel);
+            helper.assertValueEqual(bin.countItem(COIItems.ORIGINIUM_DUST.get()), 2, "two mature clusters harvested");
+            helper.assertBlockPresent(Blocks.AIR, crop.west());
+            helper.assertBlockPresent(Blocks.AIR, crop);
+            helper.assertBlockPresent(COIBlocks.MEDIUM_ORIGINIUM_BUD.get(), crop.east());
+            helper.assertValueEqual(helper.getBlockState(comparator).getSignal(helper.getLevel(),
+                    helper.absolutePos(comparator), Direction.SOUTH), 0, "comparator reset after harvest");
+        });
     }
 
     private static void checkAttachment(GameTestHelper helper, Map<BlockPos, BlockState> blocks,

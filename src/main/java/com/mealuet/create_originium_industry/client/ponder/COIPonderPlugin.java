@@ -48,6 +48,9 @@ public class COIPonderPlugin implements PonderPlugin {
                     COIBlocks.DUST_METER, COIItems.ORIGINIUM_DUST,
                     COIItems.ORIGINIUM_SHARD, COIItems.ORIGINIUM_RESPIRATOR, COIItems.ORIGINIUM_FILTER_CANISTER,
                     COIItems.ORIGINIUM_SEALED_CANISTER),
+            lesson(COIPonderKeys.CRYSTAL_FARMING, FieldScenes::farming,
+                    COIBlocks.CRYSTAL_BED, COIBlocks.ALLOY_CASING, COIBlocks.ORIGINIUM_MATRIX,
+                    AllBlocks.MECHANICAL_HARVESTER),
             lesson(COIPonderKeys.POWERED_TOOLS, FieldScenes::tools,
                     COIItems.FLYWHEEL_SAW, COIItems.IMPACT_DRILL, COIItems.ORIGINIUM_ALLOY_INGOT));
 

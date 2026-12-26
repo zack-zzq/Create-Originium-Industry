@@ -32,8 +32,6 @@ public final class CrystalClusterGrowth {
 
     private static final int VERTICAL_RANGE = 8;
 
-    private enum Growth { NONE, DEVELOPING, MATURE }
-
     private CrystalClusterGrowth() {}
 
     @SubscribeEvent
@@ -49,18 +47,11 @@ public final class CrystalClusterGrowth {
      */
     public static int growNearPlayers(ServerLevel level, Iterable<? extends Player> players,
                                       long gameTime, RandomSource random) {
-        if (!COIConfig.ENABLE_CRYSTAL_CLUSTERS.get()
-                || gameTime % COIConfig.CLUSTER_GROWTH_INTERVAL.get() != 0) {
+        if (gameTime % COIConfig.CLUSTER_GROWTH_INTERVAL.get() != 0 || !enabledIn(level)) {
             return 0;
         }
-        int cost = COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get();
         double chance = COIConfig.CLUSTER_GROWTH_CHANCE.get();
-        if (cost <= 0 || chance <= 0 || !allowedDimension(level.dimension().location())) {
-            return 0;
-        }
-
-        int configured = COIConfig.CLUSTER_MIN_DUST.get();
-        int threshold = Math.max(cost, configured == 0 ? COIConfig.DUST_LEVEL_HIGH.get() : configured);
+        int threshold = minimumDust();
         LongOpenHashSet checked = new LongOpenHashSet();
         int grown = 0;
         for (Player player : players) {
@@ -77,19 +68,23 @@ public final class CrystalClusterGrowth {
                     LevelChunk loaded = level.getChunkSource().getChunkNow(x, z);
                     if (loaded == null) continue;
                     BlockPos column = growthColumn(level.getSeed(), chunk, feet.getY(), random.nextInt(4));
-                    Growth result = advanceColumn(level, loaded, column);
-                    if (result == Growth.MATURE) {
-                        // Only a harvestable cluster takes the cost of one dust item.
-                        OriginiumDustManager.addDust(level, chunk, -cost, DustReason.CRYSTALLIZATION);
-                    }
-                    if (result != Growth.NONE) grown++;
+                    if (advanceColumn(level, loaded, column)) grown++;
                 }
             }
         }
         return grown;
     }
 
-    private static boolean allowedDimension(ResourceLocation dimension) {
+    public static int minimumDust() {
+        int configured = COIConfig.CLUSTER_MIN_DUST.get();
+        int threshold = configured == 0 ? COIConfig.DUST_LEVEL_HIGH.get() : configured;
+        return Math.max(COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get(), threshold);
+    }
+
+    public static boolean enabledIn(ServerLevel level) {
+        if (!COIConfig.ENABLE_CRYSTAL_CLUSTERS.get() || COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get() <= 0
+                || COIConfig.CLUSTER_GROWTH_CHANCE.get() <= 0) return false;
+        ResourceLocation dimension = level.dimension().location();
         for (String id : COIConfig.CLUSTER_DIMENSIONS.get()) {
             if (dimension.equals(ResourceLocation.tryParse(id))) return true;
         }
@@ -108,37 +103,53 @@ public final class CrystalClusterGrowth {
         return chunk.getBlockAt(x, y, z);
     }
 
+    /** One scheduled roll for a placed bed. No scan of the surrounding terrain. */
+    public static boolean growOnBed(ServerLevel level, BlockPos bed, RandomSource random) {
+        if (!level.hasChunkAt(bed) || !level.getWorldBorder().isWithinBounds(bed)
+                || level.isOutsideBuildHeight(bed.above()) || !COIBlocks.CRYSTAL_BED.has(level.getBlockState(bed))
+                || !enabledIn(level) || random.nextDouble() >= COIConfig.CLUSTER_GROWTH_CHANCE.get()) return false;
+        ChunkPos chunk = WorldSpace.toDustChunk(level, bed);
+        return OriginiumDustManager.getDust(level, chunk) >= minimumDust()
+                && advanceSite(level, chunk, bed, COIBlocks.CRYSTAL_BED.getDefaultState());
+    }
+
     /** Search nearest first so a cave floor takes priority over the top of its roof. */
-    private static Growth advanceColumn(ServerLevel level, LevelChunk chunk, BlockPos column) {
-        if (!level.getWorldBorder().isWithinBounds(column)) return Growth.NONE;
+    private static boolean advanceColumn(ServerLevel level, LevelChunk chunk, BlockPos column) {
+        if (!level.getWorldBorder().isWithinBounds(column)) return false;
         for (BlockPos support : BlockPos.withinManhattan(column.below(), 0, VERTICAL_RANGE, 0)) {
             if (support.getY() < level.getMinBuildHeight() || support.getY() >= level.getMaxBuildHeight() - 1) {
                 continue;
             }
             BlockState floor = chunk.getBlockState(support);
-            if (!floor.is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES) || floor.hasBlockEntity()) continue;
-            BlockPos pos = support.above();
-            BlockState current = chunk.getBlockState(pos);
-            if (!current.getFluidState().isEmpty() || current.hasBlockEntity()) continue;
-
-            // Grass is also in #minecraft:dirt. Handle it before the rock/soil path.
-            boolean contaminated = COIBlocks.CONTAMINATED_GRASS.has(floor);
-            if (!contaminated && !current.isAir()) continue;
-            BlockState next = contaminated ? BuddingOriginiumBlock.nextStage(current, Direction.UP)
-                    : COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState();
-            if (next == null || !next.canSurvive(level, pos)
-                    || !WorldSpace.toDustChunk(level, pos).equals(chunk.getPos())
-                    || !level.getEntities(null, new AABB(pos)).isEmpty()) {
-                continue;
-            }
-            if (floor.is(Blocks.GRASS_BLOCK)) {
-                if (!WorldSpace.toDustChunk(level, support).equals(chunk.getPos())) continue;
-                return level.setBlock(support, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), Block.UPDATE_ALL)
-                        ? Growth.DEVELOPING : Growth.NONE;
-            }
-            if (!level.setBlock(pos, next, Block.UPDATE_ALL)) return Growth.NONE;
-            return COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(next) ? Growth.MATURE : Growth.DEVELOPING;
+            // Placed beds have their own clock, even if a pack tags them as natural substrates.
+            if (COIBlocks.CRYSTAL_BED.has(floor) || floor.hasBlockEntity()
+                    || !floor.is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES)) continue;
+            if (advanceSite(level, chunk.getPos(), support, floor)) return true;
         }
-        return Growth.NONE;
+        return false;
+    }
+
+    private static boolean advanceSite(ServerLevel level, ChunkPos chunk, BlockPos support, BlockState floor) {
+        BlockPos pos = support.above();
+        BlockState current = level.getBlockState(pos);
+        if (!current.getFluidState().isEmpty() || current.hasBlockEntity()) return false;
+
+        boolean staged = COIBlocks.CONTAMINATED_GRASS.has(floor) || COIBlocks.CRYSTAL_BED.has(floor);
+        if (!staged && !current.isAir()) return false;
+        BlockState next = staged ? BuddingOriginiumBlock.nextStage(current, Direction.UP)
+                : COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState();
+        if (next == null || !next.canSurvive(level, pos) || !WorldSpace.toDustChunk(level, pos).equals(chunk)
+                || !level.getEntities(null, new AABB(pos)).isEmpty()) return false;
+
+        if (floor.is(Blocks.GRASS_BLOCK)) {
+            return WorldSpace.toDustChunk(level, support).equals(chunk)
+                    && level.setBlock(support, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), Block.UPDATE_ALL);
+        }
+        if (!level.setBlock(pos, next, Block.UPDATE_ALL)) return false;
+        if (COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(next)) {
+            OriginiumDustManager.addDust(level, chunk, -COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get(),
+                    DustReason.CRYSTALLIZATION);
+        }
+        return true;
     }
 }

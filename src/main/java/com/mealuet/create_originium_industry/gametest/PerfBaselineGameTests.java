@@ -22,6 +22,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.lang.management.ManagementFactory;
 import java.util.Arrays;
 
 /**
@@ -34,8 +35,9 @@ import java.util.Arrays;
 @PrefixGameTestTemplate(false)
 public final class PerfBaselineGameTests {
 
-    private static final int WARMUP = 3;
-    private static final int TRIALS = 5;
+    private static final boolean PROFILE = Boolean.parseBoolean(System.getenv("COI_PERF_PROFILE"));
+    private static final int WARMUP = PROFILE ? 60 : 3;
+    private static final int TRIALS = PROFILE ? 101 : 5;
 
     private PerfBaselineGameTests() {}
 
@@ -62,26 +64,27 @@ public final class PerfBaselineGameTests {
             ChunkPos low = PerfLoad.machineChunks(center).get(1);
             int highBefore = OriginiumDustManager.getDust(level, high);
             int lowBefore = OriginiumDustManager.getDust(level, low);
+            ChunkPos nextRow = PerfLoad.machineChunks(center).get(PerfLoad.GRID);
+            helper.assertValueEqual(OriginiumDustManager.getDust(level, nextRow), lowBefore, "alternating rows");
 
             warmupDust(level, center);
-            long[] samples = new long[TRIALS];
+            var samples = new Samples();
             int active = 0;
             for (int i = 0; i < TRIALS; i++) {
                 PerfLoad.seedMachineDust(level, center);
                 PerfProbe.resetForTests();
-                long start = System.nanoTime();
+                samples.start();
                 active = Oridust.runActiveSetCycle(level);
-                samples[i] = System.nanoTime() - start;
+                samples.stop(i);
             }
-            long median = median(samples);
-            log("dust_cycle", "active=" + active + " median=" + PerfProbe.formatNanos(median)
-                    + " min=" + PerfProbe.formatNanos(min(samples)));
+            long median = samples.medianNanos();
+            log("dust_cycle", "active=" + active + " " + samples.summary());
 
             helper.assertTrue(active >= PerfProbe.STATED_MACHINE_COUNT, "active set includes the 100 machine chunks");
             helper.assertTrue(highBefore > lowBefore, "checkerboard seeded");
             helper.assertTrue(
                     OriginiumDustManager.getDust(level, high) < highBefore
-                            || OriginiumDustManager.getDust(level, low) > lowBefore,
+                            && OriginiumDustManager.getDust(level, low) > lowBefore,
                     "diffusion transferred on the stated load"
             );
             helper.assertTrue(median < PerfProbe.CI_GUARD_NANOS, "dust cycle under 50 ms CI guard");
@@ -97,19 +100,18 @@ public final class PerfBaselineGameTests {
         PowerCoreBlockEntity core = placeRunningCore(helper);
         PerfProbe.resetForTests();
         warmupReactors(core, level);
-        long[] samples = new long[TRIALS];
+        var samples = new Samples();
         for (int i = 0; i < TRIALS; i++) {
             core.configureForGameTest(8, 4000, 0, 0, 0.0);
             PerfProbe.resetForTests();
-            long start = System.nanoTime();
+            samples.start();
             for (int n = 0; n < PerfProbe.STATED_MACHINE_COUNT; n++) {
                 core.tickReactor(level);
             }
-            samples[i] = System.nanoTime() - start;
+            samples.stop(i);
         }
-        long median = median(samples);
-        log("reactor_x100", "median=" + PerfProbe.formatNanos(median)
-                + " min=" + PerfProbe.formatNanos(min(samples))
+        long median = samples.medianNanos();
+        log("reactor_x100", samples.summary()
                 + " probe=" + PerfProbe.formatNanos(PerfProbe.lastReactorTickNanos())
                 + " count=" + PerfProbe.lastReactorTickCount());
         helper.assertTrue(core.isRunning(), "core still running after 100 ticks");
@@ -126,19 +128,18 @@ public final class PerfBaselineGameTests {
         PerfProbe.resetForTests();
         try {
             warmupFilters(level, center, filter, filterAbs);
-            long[] samples = new long[TRIALS];
+            var samples = new Samples();
             for (int i = 0; i < TRIALS; i++) {
                 PerfLoad.seedMachineDust(level, center);
                 OriginiumDustManager.setDust(level, WorldSpace.toDustChunk(level, filterAbs), 2000, DustReason.DEBUG);
                 PerfProbe.resetForTests();
-                long start = System.nanoTime();
+                samples.start();
                 absorbHundredChunks(level, center);
                 filter.absorbAmbient(level, filterAbs, COIConfig.FILTER_ABSORPTION_RATE.get());
-                samples[i] = System.nanoTime() - start;
+                samples.stop(i);
             }
-            long median = median(samples);
-            log("filter_x100", "median=" + PerfProbe.formatNanos(median)
-                    + " min=" + PerfProbe.formatNanos(min(samples)));
+            long median = samples.medianNanos();
+            log("filter_x100", samples.summary());
             helper.assertTrue(median < PerfProbe.CI_GUARD_NANOS, "100 filter writes under 50 ms CI guard");
             helper.succeed();
         } finally {
@@ -156,25 +157,21 @@ public final class PerfBaselineGameTests {
         PerfProbe.resetForTests();
         try {
             for (int w = 0; w < WARMUP; w++) {
+                prepareAligned(level, center, core, filterAbs);
                 alignedOnce(level, center, core, filter, filterAbs);
             }
-            long[] samples = new long[TRIALS];
+            var samples = new Samples();
             int active = 0;
             for (int i = 0; i < TRIALS; i++) {
-                core.configureForGameTest(8, 4000, 0, 0, 0.0);
-                PerfLoad.seedMachineDust(level, center);
-                OriginiumDustManager.setDust(level, WorldSpace.toDustChunk(level, filterAbs), 2000, DustReason.DEBUG);
-                PerfProbe.resetForTests();
-                long start = System.nanoTime();
+                prepareAligned(level, center, core, filterAbs);
+                samples.start();
                 active = alignedOnce(level, center, core, filter, filterAbs);
-                samples[i] = System.nanoTime() - start;
+                samples.stop(i);
             }
-            long median = median(samples);
-            long min = min(samples);
+            long median = samples.medianNanos();
             boolean underTarget = median < PerfProbe.TARGET_NANOS;
             log("aligned_extra", "active=" + active
-                    + " median=" + PerfProbe.formatNanos(median)
-                    + " min=" + PerfProbe.formatNanos(min)
+                    + " " + samples.summary()
                     + " target=" + PerfProbe.formatNanos(PerfProbe.TARGET_NANOS)
                     + " under_2ms=" + underTarget
                     + " dust=" + PerfProbe.formatNanos(PerfProbe.lastDustCycleNanos())
@@ -187,6 +184,13 @@ public final class PerfBaselineGameTests {
         } finally {
             PerfLoad.clearMachineDust(level, center);
         }
+    }
+
+    private static void prepareAligned(ServerLevel level, ChunkPos center, PowerCoreBlockEntity core, BlockPos filterAbs) {
+        core.configureForGameTest(8, 4000, 0, 0, 0.0);
+        PerfLoad.seedMachineDust(level, center);
+        OriginiumDustManager.setDust(level, WorldSpace.toDustChunk(level, filterAbs), 2000, DustReason.DEBUG);
+        PerfProbe.resetForTests();
     }
 
     private static int alignedOnce(
@@ -267,18 +271,46 @@ public final class PerfBaselineGameTests {
         return filter;
     }
 
-    private static long median(long[] samples) {
-        long[] copy = Arrays.copyOf(samples, samples.length);
-        Arrays.sort(copy);
-        return copy[copy.length / 2];
-    }
+    /** Optional local allocation profiling. Do not include reseeding or log formatting in a sample. */
+    private static final class Samples {
+        private final long[] times = new long[TRIALS];
+        private final com.sun.management.ThreadMXBean counter = allocationCounter();
+        private final long[] allocations = counter == null ? null : new long[TRIALS];
+        private long startTime;
+        private long startBytes;
 
-    private static long min(long[] samples) {
-        long m = Long.MAX_VALUE;
-        for (long sample : samples) {
-            m = Math.min(m, sample);
+        private static com.sun.management.ThreadMXBean allocationCounter() {
+            if (!PROFILE) return null;
+            var bean = ManagementFactory.getPlatformMXBean(com.sun.management.ThreadMXBean.class);
+            return bean != null && bean.isThreadAllocatedMemorySupported() && bean.isThreadAllocatedMemoryEnabled()
+                    ? bean : null;
         }
-        return m;
+
+        void start() {
+            if (counter != null) startBytes = counter.getCurrentThreadAllocatedBytes();
+            startTime = System.nanoTime();
+        }
+
+        void stop(int i) {
+            times[i] = System.nanoTime() - startTime;
+            if (counter != null) allocations[i] = counter.getCurrentThreadAllocatedBytes() - startBytes;
+        }
+
+        long medianNanos() {
+            return median(times);
+        }
+
+        String summary() {
+            String bytes = allocations == null ? "" : " allocated_bytes=" + median(allocations);
+            return "median=" + PerfProbe.formatNanos(medianNanos())
+                    + " min=" + PerfProbe.formatNanos(Arrays.stream(times).min().orElseThrow()) + bytes;
+        }
+
+        private static long median(long[] samples) {
+            long[] copy = samples.clone();
+            Arrays.sort(copy);
+            return copy[copy.length / 2];
+        }
     }
 
     private static void log(String lane, String detail) {

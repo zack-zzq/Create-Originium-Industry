@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -43,6 +42,8 @@ import java.util.List;
  * {@code purest_molten_originium} into the world — never an explosion.
  */
 public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
+
+    private static final Direction[] SIDES = Direction.values();
 
     private static final String NBT_VERSION = "version";
     private static final String NBT_FUEL = "FuelCount";
@@ -115,11 +116,8 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     public void onFluidsChanged() {
-        setChanged();
+        // Create's notifyUpdate also calls setChanged, which already updates comparators.
         notifyUpdate();
-        if (level instanceof ServerLevel serverLevel) {
-            serverLevel.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
-        }
     }
 
     public boolean insertFuel(ItemStack stack, boolean creative) {
@@ -137,7 +135,6 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         if (!creative) {
             stack.shrink(1);
         }
-        setChanged();
         notifyUpdate();
         refreshRotation();
         return true;
@@ -149,7 +146,6 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         }
         fuelCount--;
         fuelTicks = 0;
-        setChanged();
         notifyUpdate();
         refreshRotation();
         return new ItemStack(COIItems.PUREST_ORIGINIUM.get());
@@ -161,7 +157,6 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     public void forceStabilize() {
         shutdown = false;
         instability = 0.0;
-        setChanged();
         notifyUpdate();
         refreshRotation();
     }
@@ -183,11 +178,10 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     public boolean hasHousing() {
-        if (level == null) {
-            return false;
-        }
-        for (Direction direction : Direction.values()) {
-            if (level.getBlockState(worldPosition.relative(direction)).is(COITags.Blocks.REACTOR_HOUSING)) {
+        if (level == null) return false;
+        var neighbor = new BlockPos.MutableBlockPos();
+        for (Direction side : SIDES) {
+            if (level.getBlockState(neighbor.setWithOffset(worldPosition, side)).is(COITags.Blocks.REACTOR_HOUSING)) {
                 return true;
             }
         }
@@ -195,21 +189,28 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     public double attachedChamberCooling() {
-        if (level == null) {
-            return 0.0;
-        }
+        return inspectStructure().cooling();
+    }
+
+    private record Structure(boolean housed, double cooling) {}
+
+    /** Read each face once per step. Only a chamber facing away from this core can cool it. */
+    private Structure inspectStructure() {
+        if (level == null) return new Structure(false, 0.0);
+        var neighbor = new BlockPos.MutableBlockPos();
+        boolean housed = false;
         double total = 0.0;
-        for (Direction direction : Direction.values()) {
-            BlockPos neighbor = worldPosition.relative(direction);
-            BlockEntity be = level.getBlockEntity(neighbor);
-            if (be instanceof CoolingChamberBlockEntity chamber && chamber.isChamberActive()) {
-                Direction support = chamber.getBlockState().getValue(CoolingChamberBlock.FACING).getOpposite();
-                if (neighbor.relative(support).equals(worldPosition)) {
-                    total += chamber.coolingFactor();
-                }
+        for (Direction side : SIDES) {
+            neighbor.setWithOffset(worldPosition, side);
+            BlockState state = level.getBlockState(neighbor);
+            housed |= state.is(COITags.Blocks.REACTOR_HOUSING);
+            if (state.getBlock() instanceof CoolingChamberBlock
+                    && state.getValue(CoolingChamberBlock.FACING) == side
+                    && level.getBlockEntity(neighbor) instanceof CoolingChamberBlockEntity chamber) {
+                total += chamber.coolingFactor();
             }
         }
-        return total;
+        return new Structure(housed, total);
     }
 
     public boolean isRunning() {
@@ -247,27 +248,24 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     private void tickReactorInner(ServerLevel serverLevel) {
-        boolean running = isRunning();
-        double chamber = attachedChamberCooling();
+        Structure structure = inspectStructure();
+        boolean running = !shutdown && fuelCount > 0 && structure.housed();
+        var current = new ReactorFluids.Amounts(
+                coolant.getFluidAmount(), water.getFluidAmount(), hotWater.getFluidAmount());
         StabilityMath.Snapshot snap = StabilityMath.compute(
                 running,
                 true,
-                coolant.getFluidAmount(),
-                water.getFluidAmount(),
-                hotWater.getFluidAmount(),
-                chamber
+                current.coolant(), current.water(), current.hotWater(),
+                structure.cooling()
         );
+        boolean changed = running || heat != snap.heat() || capacity != snap.capacity()
+                || cooling != snap.cooling() || stability != snap.stability();
         heat = snap.heat();
         capacity = snap.capacity();
         cooling = snap.cooling();
         stability = snap.stability();
 
         if (running) {
-            ReactorFluids.Amounts current = new ReactorFluids.Amounts(
-                    coolant.getFluidAmount(),
-                    water.getFluidAmount(),
-                    hotWater.getFluidAmount()
-            );
             ReactorFluids.Amounts next = ReactorFluids.convert(
                     current,
                     stability,
@@ -287,24 +285,27 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
             }
         }
 
-        boolean generating = isGenerating();
+        // Consuming the last item or melting down can stop generation during this step.
+        boolean generating = running && !shutdown && fuelCount > 0;
         WorkshopIndicator indicator = WorkshopIndicator.forCore(shutdown, generating, stability, instability);
         BlockState state = getBlockState();
         if (state.getValue(PowerCoreBlock.INDICATOR) != indicator) {
             serverLevel.setBlock(worldPosition, state.setValue(PowerCoreBlock.INDICATOR, indicator), Block.UPDATE_CLIENTS);
         }
-        if (generating && !lastGenerating) {
+        boolean switched = generating != lastGenerating;
+        if (generating && switched) {
             COIAdvancements.powerCoreStarted(serverLevel, worldPosition);
         }
-        if (generating != lastGenerating || structureDirty) {
+        if (switched || structureDirty) {
             lastGenerating = generating;
             structureDirty = false;
             refreshRotation();
         }
-        setChanged();
-        if (serverLevel.getGameTime() % 10 == 0) {
+        // Send transitions and idle changes once. An active core persists each fuel tick.
+        if (switched || (changed && (!generating || serverLevel.getGameTime() % 10 == 0))) {
             notifyUpdate();
-            serverLevel.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        } else if (changed) {
+            setChanged();
         }
     }
 
@@ -345,7 +346,6 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
                 COIConfig.reactorTankCapacity()
         ));
         refreshRotation();
-        setChanged();
         notifyUpdate();
         COIAdvancements.powerCoreMeltdown(serverLevel, worldPosition);
     }

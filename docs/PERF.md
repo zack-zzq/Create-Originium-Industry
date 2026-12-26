@@ -2,10 +2,7 @@
 
 Issue [#24](https://github.com/zack-zzq/Create-Originium-Industry/issues/24). Design-draft budget: about **100 related machines** should add **&lt; 2 ms/tick** of server overhead.
 
-This file is the repeatable measurement method. Numbers below are from
-`./gradlew build` → `runGameTestServer` on the machine that last updated
-the table. Re-run the GameTests (or F3+L / Spark) before treating a
-regression as real.
+Re-run the GameTests or record a real factory with F3+L or Spark before attributing a timing change to a regression.
 
 Audio, Ponder, and particles are out of scope here.
 
@@ -50,9 +47,9 @@ Look for log lines:
 [COI perf] aligned_extra ... under_2ms=...
 ```
 
-Tests live in `PerfBaselineGameTests` (batch `perf`). They fail only if a sample median exceeds **50 ms** (`PerfProbe.CI_GUARD_NANOS`) — a catastrophe guard, not the 2 ms target. Shared CI VMs are too noisy to fail the build at 2 ms.
+Tests live in `PerfBaselineGameTests` (batch `perf`). The timing guard requires each median to stay below **50 ms** (`PerfProbe.CI_GUARD_NANOS`). Shared CI VMs are too noisy to fail the build at 2 ms.
 
-To refresh the table below: run GameTests, copy the median lines, and edit this file in the same change.
+To refresh the comparison, use the extended profile below and report the active-set size.
 
 ### 2. In-game sampler (`/coi_debug perf`)
 
@@ -106,41 +103,36 @@ Or the standalone JAR against a dedicated server. Search the output for:
 
 Export the spark viewer link or a screenshot into the PR that changes this baseline.
 
-## Baseline numbers
+## Measured comparison
 
-Recorded from `./gradlew runGameTestServer` on 8 Sep 2026 (Cloud Agent VM, OpenJDK 21, NeoForge 1.21.1 GameTestServer, no Spark). Log lines: `[COI perf]`.
+On 26 Dec 2026 the same Linux worker with a four-CPU quota ran six dedicated test servers in alternating order with Temurin 21.0.13, NeoForge 21.1.147 and Create 6.0.4-53. Each side used the same 100-machine fixture and test suite. Both used the corrected checkerboard. The earlier even-width grid alternated only by column. The baseline used the production code at `4746164`. The other runs used the new diffusion and reactor steps. A later integer overflow guard and the added correctness tests were checked separately.
 
-Active set on this runner was **160** logical chunks (10×10 machine grid + neighbor halo). The GameTest dummy player does not expand the set to the full 17×17 = 289 player disk; that is still a 100-machine factory, not an empty-radius walk.
+Run the longer local profile with the following command on a full JDK.
 
-| Lane | Load | Median | Min | vs 2 ms target |
-|---|---|---|---|---|
-| `dust_cycle` | 100-machine checkerboard + active set (160 chunks) | **0.260 ms** | 0.223 ms | under (~13%) |
-| `reactor_x100` | 100 `tickReactor` on one housed core | **0.291 ms** | 0.260 ms | under (~15%) |
-| `filter_x100` | 100 chunk absorbs + 1 live filter | **0.055 ms** | 0.052 ms | under (~3%) |
-| `aligned_extra` | dust + 100 reactors + 100 filter writes + sync, same tick | **0.469 ms** | 0.429 ms | **under (~23%)** |
+```sh
+COI_PERF_PROFILE=true ./gradlew runGameTestServer
+```
 
-Last aligned trial split (probe, same tick): dust 0.163 ms, reactors 0.253 ms, live filter absorb 0.010 ms, sync 0.010 ms.
+Each process runs 60 warm-ups and 101 timed samples per lane in this mode. The default CI run uses 3 and 5. When the JVM supports it, `allocated_bytes` measures bytes allocated on the server thread during the timed section. It excludes reseeding, log formatting and setup. It includes the test harness inside the timed section. The allocation sampler and GameTests stay outside the distributed jar. The existing lightweight `PerfProbe` counters serve the in-game debug command.
 
-Amortized extra at default intervals ≈ reactors + (dust + filters + sync) / 20 ≈ **0.31 ms/tick**.
+The table shows the median of three process medians per side. There were 182–192 active logical chunks, accounting for the grid, its one-chunk border and other active test chunks. The server had no player expanding the window.
 
-CI guard: every median above must stay **&lt; 50 ms**.
+| Work per sample | Before | After | Bytes before | Bytes after |
+|---|---:|---:|---:|---:|
+| Dust diffusion and decay | 0.176 ms | 0.043 ms | 81,696 | 13,048 |
+| 100 reactor steps | 0.239 ms | 0.149 ms | 59,640 | 38,008 |
+| 100 filter writes and 1 live absorb | 0.034 ms | 0.028 ms | 8,560 | 11,864 |
+| **All four tasks aligned** | **0.722 ms** | **0.443 ms** | **185,528** | **65,584** |
 
-## Verdict and follow-ups
+The three aligned medians were 0.688, 0.722 and 1.067 ms before and 0.780, 0.441 and 0.443 ms after. The ranges overlap. The filter-only allocation count increased in this sample, which also constructs a list of 100 chunk positions on each pass. The default short run is noisier. In three short runs per side, the median aligned time went from 1.241 to 0.902 ms and the dust-only median went from 0.246 to 0.363 ms. Use the long profile for comparisons and the 50 ms CI guard to catch major regressions.
 
-A second `./gradlew build` on the same VM measured `aligned_extra` at **1.081 ms** (still under 2 ms). Treat **0.5–1.1 ms** as the GameTest band on this host; do not chase sub-millisecond noise.
+### What changed
 
-Keep the follow-ups below as optional work when factories grow past 100 machines, when Spark shows Create kinetic networks dominating, or when a dedicated server enables `AGGRESSIVE` spread (larger active set than this baseline).
+- A single packed-key snapshot holds active chunks, including clean destinations. Transfers use start-of-cycle pressure. Each changed chunk is saved and marked for sync once, after the transfer cap and natural decay. A transfer of zero delivers zero.
+- The core checks all six faces once per step, queries block entities only for correctly oriented cooling chambers, and checks fuel and shutdown again before driving the shaft and indicator. It reads live attachments on each step so a change of support or durability takes effect immediately.
+- Create's `notifyUpdate()` already calls `setChanged()`, which updates comparators. An unchanged idle core skips both calls. A running core persists each fuel tick and sends updates every ten ticks and on transitions.
 
-Concrete follow-ups (cheapest first):
-
-1. **Reactor `setChanged()` every tick** — `PowerCoreBlockEntity.tickReactorInner` marks the chunk dirty even when fuel/fluids/instability did not change. Skip `setChanged` unless those fields moved; H/C/M/S can be recomputed.
-2. **Cache housing / chamber scans** — `hasHousing()` and `attachedChamberCooling()` walk six neighbors every tick. `structureDirty` already exists and `neighborChanged` already sets it; use it to cache `M` and housing until a neighbor update.
-3. **Reactor `notifyUpdate` / comparator every 10 ticks while idle** — skip when shutdown and fuel is empty.
-4. **Dust snapshot maps** — `snapshotActive` allocates a `HashMap<ChunkPos,Integer>` and new `ChunkPos` objects for every chunk in the radius every 20 ticks. Reuse a long→int map (`Long2IntOpenHashMap`) like SavedData already does.
-5. **Shard diffusion** — process 1/N of the active set per interval tick instead of the whole set on the aligned tick (spreads the spike; amortized cost similar).
-6. **Dirty-region diffusion** — only re-walk chunks that changed last cycle plus their neighbors, instead of the full player radius when most of the 289 chunks are zero.
-7. **Filter byproduct drops** — converting capture into item entities is vanilla cost; batch or keep remainder in the buffer longer under load.
-8. **Dedicated-server `AGGRESSIVE` radius** — `dedicatedRadiusBonus` / strategy can grow the active set past this baseline; re-measure before enabling it as the default.
+For larger factories, profile the actual Create networks, filter byproduct entities, and the larger `AGGRESSIVE` player radius with Spark before changing simulation intervals.
 
 ## Manual checklist (non-CI)
 

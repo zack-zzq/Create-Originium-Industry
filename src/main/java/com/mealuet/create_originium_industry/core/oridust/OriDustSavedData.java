@@ -9,7 +9,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -161,8 +160,12 @@ public class OriDustSavedData extends SavedData {
      * @return the clamped value that was stored
      */
     public int set(ChunkPos pos, int dust) {
-        int clamped = clamp(dust);
-        long key = pos.toLong();
+        return set(pos.toLong(), dust);
+    }
+
+    /** Packed logical chunk key, as used by the diffusion snapshot and the sync queue. */
+    public int set(long key, long dust) {
+        int clamped = Math.clamp(dust, 0, COIConfig.MAX_DUST_LEVEL.get());
         if (clamped <= 0) {
             if (this.dustByChunk.remove(key) != 0) {
                 this.setDirty();
@@ -177,7 +180,7 @@ public class OriDustSavedData extends SavedData {
     }
 
     public int add(ChunkPos pos, int amount) {
-        return set(pos, get(pos) + amount);
+        return set(pos.toLong(), (long) get(pos) + amount);
     }
 
     /**
@@ -191,12 +194,7 @@ public class OriDustSavedData extends SavedData {
             return;
         }
         if (legacyAmount > 0) {
-            int merged = clamp(get(pos) + legacyAmount);
-            if (merged > 0) {
-                this.dustByChunk.put(key, merged);
-            } else {
-                this.dustByChunk.remove(key);
-            }
+            add(pos, legacyAmount);
         }
         this.setDirty();
     }
@@ -207,9 +205,5 @@ public class OriDustSavedData extends SavedData {
 
     public boolean isEmpty() {
         return this.dustByChunk.isEmpty();
-    }
-
-    private static int clamp(int dust) {
-        return Mth.clamp(dust, 0, COIConfig.MAX_DUST_LEVEL.get());
     }
 }

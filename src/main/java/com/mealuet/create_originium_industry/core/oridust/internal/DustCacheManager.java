@@ -5,6 +5,10 @@ import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.OriDustSavedData;
 import com.mealuet.create_originium_industry.index.COIAttachments;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,11 +22,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -48,6 +47,9 @@ public class DustCacheManager {
 
     /** chunkKey → gameTime of last external write (not diffusion/decay). */
     private static final ConcurrentHashMap<Long, Long> recentlyWritten = new ConcurrentHashMap<>();
+
+    // Publish one completed snapshot. Its key set is shared read-only until the next cycle.
+    private static volatile LongSet lastActive = LongSets.EMPTY_SET;
 
     private DustCacheManager() {}
 
@@ -76,17 +78,50 @@ public class DustCacheManager {
      * Snapshot of the active set for one diffusion tick. Includes zero-dust
      * chunks inside the player radius so pollution can flow into clean neighbors.
      */
-    public static Map<ChunkPos, Integer> snapshotActive(ServerLevel level) {
-        OriDustSavedData data = OriDustSavedData.get(level);
-        Set<ChunkPos> active = collectActiveChunks(level);
-        Map<ChunkPos, Integer> snapshot = new HashMap<>(Math.max(16, active.size() * 2));
-        Set<Long> nextActive = ConcurrentHashMap.newKeySet();
-        for (ChunkPos pos : active) {
-            snapshot.put(pos, data.get(pos));
-            nextActive.add(pos.toLong());
+    static Long2IntMap snapshotActive(ServerLevel level, OriDustSavedData data) {
+        boolean dedicated = COIConfig.isDedicated(level.getServer());
+        int radius = COIConfig.effectiveInitChunkRadius(dedicated);
+        int width = radius * 2 + 1;
+        int window = level.players().isEmpty() ? 0 : width * width;
+        var snapshot = new Long2IntOpenHashMap(Math.max(window, recentlyWritten.size()));
+        // Zero is a valid, clean destination. A missing key is outside the simulation.
+        snapshot.defaultReturnValue(-1);
+
+        for (ServerPlayer player : level.players()) {
+            ChunkPos center = WorldSpace.toDustChunk(player);
+            for (int x = -radius; x <= radius; x++) {
+                for (int z = -radius; z <= radius; z++) {
+                    long key = ChunkPos.asLong(center.x + x, center.z + z);
+                    snapshot.putIfAbsent(key, data.get(key));
+                }
+            }
         }
-        lastActive = nextActive;
-        return Collections.unmodifiableMap(snapshot);
+
+        long now = level.getGameTime();
+        int ttl = COIConfig.recentWriteTtlTicks();
+        recentlyWritten.entrySet().removeIf(entry -> now - entry.getValue() > ttl);
+        boolean isolate = COIConfig.isolateMachineSpread(dedicated);
+        for (long key : recentlyWritten.keySet()) {
+            snapshot.putIfAbsent(key, data.get(key));
+            if (isolate) continue;
+            int x = ChunkPos.getX(key);
+            int z = ChunkPos.getZ(key);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                long neighbor = ChunkPos.asLong(x + side.getStepX(), z + side.getStepZ());
+                snapshot.putIfAbsent(neighbor, data.get(neighbor));
+            }
+        }
+
+        lastActive = LongSets.unmodifiable(snapshot.keySet());
+        return snapshot;
+    }
+
+    /** A simulation never refreshes the machine-write TTL, even for a newly polluted neighbor. */
+    public static void applySimulated(OriDustSavedData data, long key, long amount) {
+        int before = data.get(key);
+        if (data.set(key, amount) != before) {
+            DustSyncTracker.markDustDirty(key);
+        }
     }
 
     /**
@@ -113,41 +148,6 @@ public class DustCacheManager {
 
     public static int recentWriteCount() {
         return recentlyWritten.size();
-    }
-
-    // --- Active set ---
-
-    private static volatile java.util.Set<Long> lastActive = ConcurrentHashMap.newKeySet();
-
-    static Set<ChunkPos> collectActiveChunks(ServerLevel level) {
-        Set<ChunkPos> active = new HashSet<>();
-        int radius = COIConfig.effectiveInitChunkRadius(COIConfig.isDedicated(level.getServer()));
-        long now = level.getGameTime();
-
-        for (ServerPlayer player : level.players()) {
-            ChunkPos center = WorldSpace.toDustChunk(player);
-            for (int x = -radius; x <= radius; x++) {
-                for (int z = -radius; z <= radius; z++) {
-                    active.add(new ChunkPos(center.x + x, center.z + z));
-                }
-            }
-        }
-
-        int ttl = COIConfig.recentWriteTtlTicks();
-        recentlyWritten.entrySet().removeIf(entry -> now - entry.getValue() > ttl);
-        boolean isolate = COIConfig.isolateMachineSpread(COIConfig.isDedicated(level.getServer()));
-        recentlyWritten.forEach((key, writtenAt) -> {
-            ChunkPos pos = new ChunkPos(key);
-            active.add(pos);
-            if (isolate) {
-                return;
-            }
-            for (Direction dir : Direction.Plane.HORIZONTAL) {
-                active.add(new ChunkPos(pos.x + dir.getStepX(), pos.z + dir.getStepZ()));
-            }
-        });
-
-        return active;
     }
 
     // --- Legacy attachment migration ---
@@ -195,7 +195,7 @@ public class DustCacheManager {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         recentlyWritten.clear();
-        lastActive = ConcurrentHashMap.newKeySet();
+        lastActive = LongSets.EMPTY_SET;
         CreateOriginiumIndustry.LOGGER.info("Initializing originium dust SavedData (active-set radius {}).",
                 COIConfig.effectiveInitChunkRadius(COIConfig.isDedicated(event.getServer())));
 
@@ -222,7 +222,7 @@ public class DustCacheManager {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         recentlyWritten.clear();
-        lastActive = ConcurrentHashMap.newKeySet();
+        lastActive = LongSets.EMPTY_SET;
     }
 
     private static MinecraftServer serverOrNull() {

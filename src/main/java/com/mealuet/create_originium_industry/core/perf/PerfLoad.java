@@ -36,7 +36,9 @@ public final class PerfLoad {
     public static int seedMachineDust(ServerLevel level, ChunkPos center) {
         List<ChunkPos> chunks = machineChunks(center);
         for (int i = 0; i < chunks.size(); i++) {
-            int dust = (i & 1) == 0 ? HIGH_DUST : LOW_DUST;
+            int row = i / GRID;
+            int column = i % GRID;
+            int dust = ((row + column) & 1) == 0 ? HIGH_DUST : LOW_DUST;
             OriginiumDustManager.setDust(level, chunks.get(i), dust, DustReason.MACHINE_PROCESSING);
         }
         return chunks.size();

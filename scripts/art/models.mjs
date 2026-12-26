@@ -85,21 +85,6 @@ for (const band of bands.slice(1)) {
 horizontal(meter, 'risk', bands)
 item(meter)
 
-const core = 'originium_power_core'
-write(core, {
-  parent: path('template/machine'),
-  textures: {
-    front: path(core), back: path('shaft_port'), side: path('core_vents'),
-    top: path('core_hatch'), bottom: '#top',
-  },
-})
-for (const mode of ['stable', 'alarm']) {
-  const id = core + '_' + mode
-  write(id, { parent: path(core), textures: { front: path(id), side: path('core_vents_' + mode) } })
-}
-horizontal(core, 'indicator', ['industrial', 'stable', 'alarm'])
-item(core)
-
 // Rotation about the physical centre of a rear-mounted part. Right/left hand transforms stay symmetrical.
 function attachmentDisplay(d, x, y, s) {
   const rad = Math.PI / 180

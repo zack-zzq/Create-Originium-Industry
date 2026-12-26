@@ -28,6 +28,7 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(this::registerToolModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
+        modEventBus.addListener(ModelEvent.RegisterAdditional.class, PowerCoreRenderer::registerModels);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());

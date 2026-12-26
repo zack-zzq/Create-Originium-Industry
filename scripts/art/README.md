@@ -34,8 +34,9 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `pixel.mjs` | Seeded noise and pixel drawing primitives |
 | `swatches.mjs` | The shared ore, metals, leather and glass palette and 16-pixel sprite grid |
 | `workshop.mjs` | Shared casing materials, board grain and cuboid helpers |
-| `machines.mjs` | Casings, vents, five dial readings, three core states and sieves |
+| `machines.mjs` | Casings, vents, five dial readings and sieves |
 | `cooler.mjs` | Snow golem head and body, empty cage, cooler item and three ice levels |
+| `reactor.mjs` | Tank saddle, three jacket indicators, piston, connecting rod and crank weights |
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
 | `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
@@ -60,5 +61,5 @@ For moving materials, check the loop boundary and both flow directions.
 The purest crystal sheet has 20 frames. Each liquid has 16 still frames and
 16 flowing frames. Verify the result in `./gradlew runClient` after a resource
 reload with F3 + T. The [coolers](../../docs/images/coolers.png), [workshop](../../docs/images/workshop.png),
-[material chart](../../docs/images/materials.png) and
+[reactor](../../docs/images/reactor.png), [material chart](../../docs/images/materials.png) and
 [attachments](../../docs/images/machines.png) give examples at in-game scale.

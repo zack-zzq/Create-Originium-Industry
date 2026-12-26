@@ -4,13 +4,19 @@
     "facing=south,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "y": 180 },
     "facing=west,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "y": 270 },
     "facing=east,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "y": 90 },
+    "facing=up,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "x": 270 },
+    "facing=down,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "x": 90 },
     "facing=north,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable" },
     "facing=south,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "y": 180 },
     "facing=west,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "y": 270 },
     "facing=east,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "y": 90 },
+    "facing=up,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "x": 270 },
+    "facing=down,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "x": 90 },
     "facing=north,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm" },
     "facing=south,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 180 },
     "facing=west,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 270 },
-    "facing=east,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 90 }
+    "facing=east,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 90 },
+    "facing=up,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "x": 270 },
+    "facing=down,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "x": 90 }
   }
 }

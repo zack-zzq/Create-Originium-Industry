@@ -17,6 +17,7 @@ import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.stress.BlockStressValues;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,7 +49,7 @@ public final class ReactorGameTests {
 
     private ReactorGameTests() {}
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void stabilityPositiveWithCoolantAndChamber(GameTestHelper helper) {
         var snap = StabilityMath.compute(true, true, 4000, 0, 0, 1.0);
         helper.assertValueEqual(snap.heat(), 2500.0, "H = 1000 * 2.5");
@@ -59,7 +60,7 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void stabilityBorderlineAtMatchingCapacity(GameTestHelper helper) {
         var snap = StabilityMath.compute(true, true, 2500, 0, 0, 1.0);
         helper.assertValueEqual(snap.stability(), 0.0, "S = 0");
@@ -67,7 +68,7 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void stabilityNegativeWithoutCooling(GameTestHelper helper) {
         var snap = StabilityMath.compute(true, true, 4000, 0, 0, 0.0);
         helper.assertValueEqual(snap.cooling(), 0.0, "M = 0");
@@ -80,7 +81,7 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void fluidsConvertTowardCoolantWhenStable(GameTestHelper helper) {
         var start = new ReactorFluids.Amounts(3900, 100, 0);
         var next = ReactorFluids.convert(start, 1.0, 10, 4000);
@@ -91,7 +92,7 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void fluidsConvertTowardHotWhenUnstable(GameTestHelper helper) {
         var start = new ReactorFluids.Amounts(4000, 0, 0);
         var next = ReactorFluids.convert(start, -1.0, 10, 4000);
@@ -102,86 +103,90 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void powerCoreStableTickKeepsPositiveS(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, true);
-        core.configureForGameTest(1, 4000, 0, 0, 0.0);
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
+        ReactorRig.charge(core, 1, 4000);
         core.tickReactor(helper.getLevel());
         helper.assertValueEqual(core.snapshot().sign(), StabilityMath.Sign.POSITIVE, "wired S>0");
-        helper.assertTrue(core.isRunning(), "running with housing + fuel + chamber");
+        helper.assertTrue(core.isRunning(), "running with real tanks + fuel + cooler + shaft");
         helper.assertFalse(core.shutdown(), "not shut down");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void coreIndicatorKeepsShaftAndInventories(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, true);
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
         BlockPos pos = core.getBlockPos();
         ServerLevel level = helper.getLevel();
         var facing = core.getBlockState().getValue(PowerCoreBlock.FACING);
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.INDUSTRIAL, "idle");
-        core.configureForGameTest(2, 4000, 0, 0, 0.0);
+        ReactorRig.charge(core, 2, 4000);
         core.tickReactor(level);
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.STABLE, "stable");
         helper.assertValueEqual(core.fuelCount(), 2, "fuel survived lamp change");
-        helper.assertValueEqual(core.coolantTank().getFluidAmount(), 4000, "coolant survived lamp change");
+        helper.assertValueEqual(ReactorRig.tank(helper).getFluidAmount(), 4000, "coolant survived lamp change");
 
-        core.configureForGameTest(2, 2500, 0, 0, 0.0);
+        ReactorRig.charge(core, 2, 2500);
         core.tickReactor(level);
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.INDUSTRIAL, "borderline is not stable");
-        core.configureForGameTest(2, 1000, 0, 0, 0.0);
+        ReactorRig.charge(core, 2, 1000);
         core.tickReactor(level);
         var state = level.getBlockState(pos);
         helper.assertValueEqual(state.getValue(PowerCoreBlock.INDICATOR), WorkshopIndicator.ALARM, "unstable");
-        helper.assertTrue(level.getBlockEntity(pos) == core, "same kinetic BE");
         helper.assertValueEqual(state.getValue(PowerCoreBlock.FACING), facing, "orientation");
-        helper.assertValueEqual(core.getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "generator output");
-        helper.assertTrue(COIBlocks.POWER_CORE.get().hasShaftTowards(level, pos, state, facing), "front shaft");
-        helper.assertTrue(COIBlocks.POWER_CORE.get().hasShaftTowards(level, pos, state, facing.getOpposite()), "back shaft");
+        helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "generator output");
+        helper.assertTrue(level.getBlockEntity(pos) == core, "same core");
+        var shaft = ReactorRig.shaft(helper);
+        helper.assertTrue(shaft.getBlockPos().equals(pos.relative(facing, 2)), "two blocks out");
+        helper.assertTrue(shaft.getTheoreticalSpeed() != 0, "Create kinetic network is active");
+        helper.assertTrue(COIBlocks.REACTOR_SHAFT.get().hasShaftTowards(level, shaft.getBlockPos(),
+                shaft.getBlockState(), Direction.NORTH), "drive is transverse");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void structureAndCoolingAreLiveAcrossConsecutiveSteps(GameTestHelper helper) {
         var level = helper.getLevel();
-        PowerCoreBlockEntity core = placeCore(helper, true);
-        core.configureForGameTest(2, 4000, 0, 0, 0.0);
-        CoolingChamberBlockEntity lower = helper.getBlockEntity(new BlockPos(2, 0, 1));
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
+        ReactorRig.charge(core, 2, 4000);
+        CoolingChamberBlockEntity lower = helper.getBlockEntity(ReactorRig.COOLER);
         core.tickReactor(level);
         helper.assertValueEqual(core.snapshot().cooling(), 1.0, "normal below");
         lower.feed(net.minecraft.world.item.Items.BLUE_ICE.getDefaultInstance(), false);
         core.tickReactor(level);
         helper.assertValueEqual(core.snapshot().cooling(), 2.5, "blue ice changes the live tier");
 
-        helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
+        helper.setBlock(ReactorRig.TANK.above(), Blocks.AIR);
         core.tickReactor(level);
-        helper.assertValueEqual(core.getGeneratedSpeed(), 0f, "no housing");
+        helper.assertTrue(AllBlocks.SHAFT.has(helper.getBlockState(ReactorRig.SHAFT)), "one tank releases the shaft");
         helper.assertValueEqual(core.snapshot().heat(), 0.0, "inactive heat");
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.INDUSTRIAL, "idle indicator");
-        helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
+        helper.setBlock(ReactorRig.TANK.above(), AllBlocks.FLUID_TANK.getDefaultState());
+        ReactorRig.form(helper, ReactorRig.TANK);
         core.tickReactor(level);
-        helper.assertValueEqual(core.getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "housing restored");
+        helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "group restored");
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.STABLE, "stable again");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void finalFuelItemStopsRotationAndIndicatorInSameStep(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, true);
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
         int period = COIConfig.reactorFuelTicksPerItem();
         try {
             COIConfig.REACTOR_FUEL_TICKS_PER_ITEM.set(2);
-            core.configureForGameTest(1, 4000, 0, 0, 0.0);
+            ReactorRig.charge(core, 1, 4000);
             core.tickReactor(helper.getLevel());
             helper.assertTrue(core.isGenerating(), "first tick has fuel");
             core.tickReactor(helper.getLevel());
             helper.assertValueEqual(core.fuelCount(), 0, "last item consumed");
-            helper.assertValueEqual(core.getGeneratedSpeed(), 0f, "no residual rotation");
+            helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), 0f, "no residual rotation");
             helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                     WorkshopIndicator.INDUSTRIAL, "no stale stable indicator");
             helper.succeed();
@@ -190,19 +195,23 @@ public final class ReactorGameTests {
         }
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void powerCoreUnstableTickConvertsCoolant(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, false);
-        core.configureForGameTest(1, 4000, 0, 0, 0.0);
-        helper.assertTrue(core.isRunning(), "housing+fuel is enough to run");
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
+        ReactorRig.charge(core, 1, 4000);
+        core.tickReactor(helper.getLevel());
+        helper.assertTrue(core.isRunning(), "started with cooling");
+        helper.setBlock(ReactorRig.COOLER, Blocks.AIR);
         core.tickReactor(helper.getLevel());
         helper.assertValueEqual(core.snapshot().sign(), StabilityMath.Sign.NEGATIVE, "wired S<0");
-        helper.assertValueEqual(core.coolantTank().getFluidAmount(), 3990, "coolant stepped toward water");
+        helper.assertFalse(core.isGenerating(), "cut power on cooling loss");
+        helper.assertTrue(core.instability() > 0, "burning fuel still accumulates instability");
+        helper.assertValueEqual(ReactorRig.tank(helper).getFluidAmount(), 3990, "coolant stepped toward water");
         helper.assertValueEqual(core.waterTank().getFluidAmount(), 10, "water appeared");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void dumpHeatConvertsTanksWithoutVoidBeyondCap(GameTestHelper helper) {
         var dumped = ReactorFluids.dumpHeat(new ReactorFluids.Amounts(1000, 500, 0), 4000);
         helper.assertValueEqual(dumped.coolant(), 0, "coolant gone");
@@ -216,12 +225,13 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void meltdownDumpsDustWithoutExplosion(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        PowerCoreBlockEntity core = placeCore(helper, false);
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
         int fuel = 2;
-        core.configureForGameTest(fuel, 1000, 500, 0, COIConfig.reactorMeltdownThreshold());
+        ReactorRig.charge(core, fuel, 1000);
+        core.configureForGameTest(fuel, 0, 500, 0, COIConfig.reactorMeltdownThreshold());
         BlockPos coreRel = new BlockPos(2, 1, 1);
         BlockPos abs = helper.absolutePos(coreRel);
         ChunkPos chunk = WorldSpace.toDustChunk(level, abs);
@@ -238,12 +248,12 @@ public final class ReactorGameTests {
                 WorkshopIndicator.ALARM, "shutdown alarm");
         helper.assertValueEqual(core.fuelCount(), 0, "purest fuel consumed");
         helper.assertTrue(helper.getBlockState(coreRel).is(COIBlocks.POWER_CORE.get()), "core survives");
-        helper.assertTrue(helper.getBlockState(new BlockPos(1, 1, 1)).is(COIBlocks.CORE_HOUSING.get()), "housing survives");
+        helper.assertTrue(AllBlocks.FLUID_TANK.has(helper.getBlockState(ReactorRig.TANK)), "tank survives");
         // Meltdown dump is the dust event for this tick; unstable leak is skipped.
         helper.assertValueEqual(OriginiumDustManager.getDust(level, chunk), 5000, "dust pressure");
-        helper.assertValueEqual(core.coolantTank().getFluidAmount(), 0, "coolant dumped to heat");
+        helper.assertValueEqual(ReactorRig.tank(helper).getFluidAmount(), 1500, "no volume lost on meltdown");
         helper.assertValueEqual(core.waterTank().getFluidAmount(), 0, "water dumped to heat");
-        helper.assertTrue(core.hotWaterTank().getFluidAmount() > 0, "hot water remains");
+        helper.assertTrue(ReactorRig.tank(helper).getFluid().getFluid() == COIFluids.HOT_WATER.getSource(), "hot water in tank");
         helper.assertValueEqual(countPurestMolten(helper, coreRel, 3), 2, "remaining fuel leaked as molten");
         helper.assertTrue(hasPurestMoltenSource(helper, coreRel.above()), "leak prefers the open face above");
         helper.assertTrue(
@@ -253,7 +263,7 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void meltdownPolicyLeaksMoltenWithoutExplosion(GameTestHelper helper) {
         BlockPos originRel = new BlockPos(2, 1, 1);
         helper.setBlock(originRel, Blocks.STONE);
@@ -276,7 +286,7 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void housingAndRecipesAndSuperChamber(GameTestHelper helper) {
         helper.assertTrue(recipePresent(helper, "crafting/originium_power_core"), "power core craft");
         helper.assertTrue(recipePresent(helper, "crafting/originium_super_cooling_chamber"), "super chamber craft");
@@ -320,46 +330,51 @@ public final class ReactorGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor_rpm")
+    @GameTest(template = "test_workshop", batch = "reactor_rpm")
     public static void generatedSpeedFollowsReactorConfig(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, true);
-        helper.assertValueEqual(core.getGeneratedSpeed(), 0f, "idle core generates 0");
-        core.configureForGameTest(1, 4000, 0, 0, 0.0);
-        helper.assertTrue(core.isGenerating(), "housing + fuel + chamber generates");
-        helper.assertValueEqual(core.getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "runtime uses config");
-        helper.assertValueEqual(core.getGeneratedSpeed(), (float) COIConfig.DEFAULT_REACTOR_GENERATED_RPM, "default 32");
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
+        core.tickReactor(helper.getLevel());
+        helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), 0f, "idle core generates 0");
+        ReactorRig.charge(core, 1, 4000);
+        core.tickReactor(helper.getLevel());
+        helper.assertTrue(core.isGenerating(), "tank group + fuel + cold generates");
+        helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "runtime uses config");
+        helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), (float) COIConfig.DEFAULT_REACTOR_GENERATED_RPM, "default 32");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor_rpm")
+    @GameTest(template = "test_workshop", batch = "reactor_rpm")
     public static void stressDisplayAndRuntimeShareConfig(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, true);
-        core.configureForGameTest(1, 4000, 0, 0, 0.0);
+        PowerCoreBlockEntity core = ReactorRig.place(helper, true);
+        ReactorRig.charge(core, 1, 4000);
+        core.tickReactor(helper.getLevel());
         int previous = COIConfig.reactorGeneratedRpmInt();
         try {
             helper.assertValueEqual(previous, COIConfig.DEFAULT_REACTOR_GENERATED_RPM, "start at default");
             assertRpmWiring(helper, previous, "default wiring");
-            helper.assertValueEqual(core.getGeneratedSpeed(), (float) previous, "default runtime");
+            helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), (float) previous, "default runtime");
 
             int mutated = 48;
             COIConfig.REACTOR_GENERATED_RPM.set(mutated);
             COIBlocks.invalidatePowerCoreRpmDisplay();
+            core.tickReactor(helper.getLevel());
             helper.assertValueEqual(COIConfig.reactorGeneratedRpmInt(), mutated, "config helper follows set");
             assertRpmWiring(helper, mutated, "mutated wiring");
-            helper.assertValueEqual(core.getGeneratedSpeed(), (float) mutated, "mutated runtime");
+            helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), (float) mutated, "mutated runtime");
         } finally {
             COIConfig.REACTOR_GENERATED_RPM.set(previous);
             COIBlocks.invalidatePowerCoreRpmDisplay();
+            core.tickReactor(helper.getLevel());
         }
 
-        helper.assertValueEqual(core.getGeneratedSpeed(), (float) previous, "restored runtime");
+        helper.assertValueEqual(ReactorRig.shaft(helper).getGeneratedSpeed(), (float) previous, "restored runtime");
         assertRpmWiring(helper, previous, "restored display");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "reactor")
+    @GameTest(template = "test_workshop", batch = "reactor")
     public static void chamberStandsAloneAndDoesNotCoolSideways(GameTestHelper helper) {
-        PowerCoreBlockEntity core = placeCore(helper, false);
+        PowerCoreBlockEntity core = ReactorRig.place(helper, false);
         BlockPos side = new BlockPos(2, 1, 2);
         helper.setBlock(side, COIBlocks.COOLING_CHAMBER.getDefaultState());
         CoolingChamberBlockEntity chamber = helper.getBlockEntity(side);
@@ -392,27 +407,12 @@ public final class ReactorGameTests {
     }
 
     private static void assertRpmWiring(GameTestHelper helper, int expected, String label) {
-        var display = BlockStressValues.RPM.get(COIBlocks.POWER_CORE.get());
+        var display = BlockStressValues.RPM.get(COIBlocks.REACTOR_SHAFT.get());
         helper.assertTrue(display != null, label + ": BlockStressValues.RPM registered");
         helper.assertValueEqual(display.value(), expected, label + ": display RPM");
         helper.assertValueEqual(COIBlocks.powerCoreGeneratedRpm().value(), expected, label + ": snapshot helper");
-        helper.assertValueEqual(BlockStressValues.getCapacity(COIBlocks.POWER_CORE.get()),
+        helper.assertValueEqual(BlockStressValues.getCapacity(COIBlocks.REACTOR_SHAFT.get()),
                 COIConfig.reactorStressCapacity(), label + ": capacity supplier");
-    }
-
-    private static PowerCoreBlockEntity placeCore(GameTestHelper helper, boolean withChamber) {
-        BlockPos coreRel = new BlockPos(2, 1, 1);
-        helper.setBlock(coreRel, COIBlocks.POWER_CORE.getDefaultState());
-        helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
-        if (withChamber) {
-            helper.setBlock(coreRel.below(), COIBlocks.COOLING_CHAMBER.getDefaultState());
-            CoolingChamberBlockEntity chamber = helper.getBlockEntity(coreRel.below());
-            helper.assertTrue(chamber != null, "chamber BE");
-            chamber.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
-        }
-        PowerCoreBlockEntity core = helper.getBlockEntity(coreRel);
-        helper.assertTrue(core != null, "power core BE");
-        return core;
     }
 
     private static boolean recipePresent(GameTestHelper helper, String path) {

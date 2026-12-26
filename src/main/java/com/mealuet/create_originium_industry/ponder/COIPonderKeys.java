@@ -11,7 +11,7 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys DUST_GENERATION = new COIPonderKeys("dust_generation", 4);
     public static final COIPonderKeys DUST_FILTER = new COIPonderKeys("dust_filter", 4);
     public static final COIPonderKeys PUREST_SUPERCOOLING = new COIPonderKeys("purest_supercooling", 6);
-    public static final COIPonderKeys POWER_CORE = new COIPonderKeys("power_core", 8);
+    public static final COIPonderKeys POWER_CORE = new COIPonderKeys("power_core", 9);
     public static final COIPonderKeys CRYSTAL_CLUSTERS = new COIPonderKeys("crystal_clusters", 5);
     public static final COIPonderKeys POWERED_TOOLS = new COIPonderKeys("powered_tools", 5);
     public static final List<COIPonderKeys> SCENES = List.of(

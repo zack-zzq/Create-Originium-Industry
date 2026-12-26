@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
-import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustFilterBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
@@ -40,7 +39,7 @@ public final class PerfBaselineGameTests {
 
     private PerfBaselineGameTests() {}
 
-    @GameTest(template = "empty", batch = "perf")
+    @GameTest(template = "test_workshop", batch = "perf")
     public static void statedLoadMatchesDesignBudget(GameTestHelper helper) {
         helper.assertValueEqual(PerfProbe.STATED_MACHINE_COUNT, 100, "100 machines");
         helper.assertValueEqual(PerfProbe.TARGET_NANOS, 2_000_000L, "2 ms target");
@@ -52,7 +51,7 @@ public final class PerfBaselineGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "perf")
+    @GameTest(template = "test_workshop", batch = "perf")
     public static void dustCycleMovesCheckerboardAndStaysUnderGuard(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ChunkPos center = factoryCenter(helper);
@@ -93,7 +92,7 @@ public final class PerfBaselineGameTests {
         }
     }
 
-    @GameTest(template = "empty", batch = "perf")
+    @GameTest(template = "test_workshop", batch = "perf")
     public static void hundredReactorTicksStayUnderGuard(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PowerCoreBlockEntity core = placeRunningCore(helper);
@@ -101,7 +100,7 @@ public final class PerfBaselineGameTests {
         warmupReactors(core, level);
         var samples = new Samples();
         for (int i = 0; i < TRIALS; i++) {
-            core.configureForGameTest(8, 4000, 0, 0, 0.0);
+            ReactorRig.charge(core, 8, 4000);
             PerfProbe.resetForTests();
             samples.start();
             for (int n = 0; n < PerfProbe.STATED_MACHINE_COUNT; n++) {
@@ -118,7 +117,7 @@ public final class PerfBaselineGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "perf")
+    @GameTest(template = "test_workshop", batch = "perf")
     public static void hundredFilterWritesStayUnderGuard(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ChunkPos center = factoryCenter(helper);
@@ -146,7 +145,7 @@ public final class PerfBaselineGameTests {
         }
     }
 
-    @GameTest(template = "empty", batch = "perf")
+    @GameTest(template = "test_workshop", batch = "perf")
     public static void alignedStatedLoadExtraStaysUnderGuard(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ChunkPos center = factoryCenter(helper);
@@ -186,7 +185,7 @@ public final class PerfBaselineGameTests {
     }
 
     private static void prepareAligned(ServerLevel level, ChunkPos center, PowerCoreBlockEntity core, BlockPos filterAbs) {
-        core.configureForGameTest(8, 4000, 0, 0, 0.0);
+        ReactorRig.charge(core, 8, 4000);
         PerfLoad.seedMachineDust(level, center);
         OriginiumDustManager.setDust(level, WorldSpace.toDustChunk(level, filterAbs), 2000, DustReason.DEBUG);
         PerfProbe.resetForTests();
@@ -224,7 +223,7 @@ public final class PerfBaselineGameTests {
     }
 
     private static void warmupReactors(PowerCoreBlockEntity core, ServerLevel level) {
-        core.configureForGameTest(8, 4000, 0, 0, 0.0);
+        ReactorRig.charge(core, 8, 4000);
         for (int i = 0; i < WARMUP * PerfProbe.STATED_MACHINE_COUNT; i++) {
             core.tickReactor(level);
         }
@@ -248,16 +247,8 @@ public final class PerfBaselineGameTests {
     }
 
     private static PowerCoreBlockEntity placeRunningCore(GameTestHelper helper) {
-        BlockPos coreRel = new BlockPos(2, 1, 1);
-        helper.setBlock(coreRel, COIBlocks.POWER_CORE.getDefaultState());
-        helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
-        helper.setBlock(coreRel.below(), COIBlocks.COOLING_CHAMBER.getDefaultState());
-        CoolingChamberBlockEntity chamber = helper.getBlockEntity(coreRel.below());
-        helper.assertTrue(chamber != null, "chamber BE");
-        chamber.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
-        PowerCoreBlockEntity core = helper.getBlockEntity(coreRel);
-        helper.assertTrue(core != null, "power core BE");
-        core.configureForGameTest(8, 4000, 0, 0, 0.0);
+        var core = ReactorRig.place(helper, true);
+        ReactorRig.charge(core, 8, 4000);
         return core;
     }
 

@@ -16,7 +16,7 @@ const root = verify
 if (!verify && existsSync(root) && readdirSync(root).length)
   throw new Error('Choose an empty output directory.')
 
-for (const module of ['crystal', 'machines', 'models', 'cooler', 'tools', 'materials', 'wear', 'liquids']) {
+for (const module of ['crystal', 'machines', 'models', 'cooler', 'reactor', 'tools', 'materials', 'wear', 'liquids']) {
   await import('./' + module + '.mjs')
 }
 

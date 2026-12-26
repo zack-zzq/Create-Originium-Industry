@@ -99,18 +99,18 @@ Right-click for the exact reading. Comparators still use the measured amount.
 
 | Front panel | What to check |
 |---|---|
-| Amber crystal | Idle or near equilibrium. Check fuel, housing and stability with an empty hand. |
+| Amber bar | Idle or near equilibrium. Check fuel, tanks and stability with an empty hand. |
 | Cyan crystal with a bright centre | Generating with positive stability. Keep the cooler fed and the tanks supplied. |
-| Red exclamation mark and striped vents | Unstable, over the warning threshold, or shut down. Check coolant and cooling before refuelling. |
+| Red exclamation mark | Unstable, over the warning threshold, or shut down. Check coolant and cooling before refuelling. |
 
-The filter and core have shaft connections at both ends. The filter shaft turns inside a recessed bearing. The thin sieves sit flush against their support. Mount the hollow nozzle on the
+The filter shaft turns inside a recessed bearing and connects at both ends. The thin sieves sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
 
 ### Snow Golem Cooler
 
 ![Empty cage, idle cooler, cooling, supercooling and reinforced cooler](docs/images/coolers.png)
 
-Right-click a snow golem with an empty cage, or craft a cooler with the cage, two snow blocks and a carved pumpkin. Place the cooler directly below a Basin. Feed it by hand or through a hopper. Aim the ice at the cage. Ice in the Basin will occupy an ingredient slot.
+Right-click a snow golem with an empty cage, or craft a cooler with the cage, two snow blocks and a carved pumpkin. Place the cooler directly below a Basin or Fluid Tank. Feed it by hand or through a hopper. Aim the ice at the cage. Ice in the Basin will occupy an ingredient slot.
 
 | Feed | Effect | Time per item | Comparator |
 |---|---|---|---|
@@ -122,6 +122,20 @@ Right-click a snow golem with an empty cage, or craft a cooler with the cage, tw
 Cold runs down even when the Basin is idle. Blue ice takes priority and pauses the normal timer. Each timer stores up to 10 minutes, or 20 with the reinforced cage. An item that would overfill its timer stays in your hand or hopper. The ice melts away when the charge runs out and the comparator returns to zero. Existing coolers start empty after upgrading from the durability system.
 
 Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Supercooling also crystallizes cultured or purest molten originium. If the supply stops during mixing, the ingredients stay in the Basin.
+
+### Originium Reactor
+
+![A tank bank above fed coolers drives a separate shaft and cogwheel](docs/images/reactor.png)
+
+1. Connect at least two ordinary Create Fluid Tanks. Leave room below the bottom layer for a Snow Golem Cooler. A group with an active boiler cannot run a reactor.
+2. Attach one Originium Power Core to an exposed tank face. Right-click the core with a Shaft. The crank reaches two blocks out, across one block of air. An existing plain shaft works if it runs perpendicular to the rod.
+3. Feed the cooler and fill the group with three buckets of Originium Coolant. Use the tanks or a bucket or pipe on the core. Water and hot water also work, with less heat capacity per bucket.
+4. Right-click the core with Purest Originium. At the default settings this example drives the shaft at **32 RPM**. Connect machinery to either end of the shaft. Right-click the core with a Wrench to reverse it.
+5. Check assembly and stability with an empty hand or Engineer's Goggles. Sneak and right-click empty-handed to take out unused fuel one at a time. The last click quenches the burning charge.
+
+Charging more coolers anywhere under the tank footprint increases the cooling margin. Losing cooling or draining the tank cuts power immediately. The current charge still gives off heat and may cause a dust leak or meltdown. Restore cooling or quench the fuel. Removing the core releases the original shaft. A recovered core carries its small product buffers with it.
+
+Older freestanding cores stay accessible for recovery. Empty them or collect them with a wrench and refit them to a tank. The casing and core housing still seal adjacent processing machines.
 
 ### Fluids
 
@@ -200,8 +214,8 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - Encased Fan nozzle (`originium_dust_nozzle`) redirects chunk dust downwind without voiding it
 - Dust meter (`originium_dust_meter`) shows chunk concentration, risk tier, and a protection hint (goggles / right-click / comparator)
 - A Snow Golem Cooler supplies the block directly above it. Feed snowballs, ice or packed ice for cooling and blue ice for supercooling.
-- Originium power core (`originium_power_core`) is a Create kinetic generator. Adjacent `reactor_housing` is required. Right-click purest originium to fuel; buckets / pipes move coolant, water, and hot water. Stability `S = C * M - H`. `S>=0` converts toward coolant; `S<0` converts toward hot water and leaks dust. Meltdown dumps chunk dust, remelts remaining fuel into a world leak of `purest_molten_originium`, and converts leftover tanks to hot water — **no explosion / TNT**. Kinetic output is `reactor.generatedRpm` (default **32**) and `reactor.stressCapacity` (default **256** SU). Runtime generation and Create's KineticStats RPM display share that config (Create stores RPM as an int snapshot; this mod re-reads it on COMMON config load/reload).
-- Originium alloy casing / core housing placed beside a processing machine cut process emission (10% / 20% per face, cap 50%) before filters run. Both are tagged `reactor_housing` for the power core.
+- The [Originium Reactor](#originium-reactor) uses a Create tank group, a fed cooler, a mounted core and a cross-shaft. Stability follows `S = C × M − H`. At `S >= 0` fluids convert toward coolant. Below zero the reactor warms the fluids and leaks dust. Meltdown shuts it down, releases dust and molten fuel and converts the coolant to hot water without an explosion. Default stress capacity is 256 SU per RPM.
+- Originium alloy casing / core housing placed beside a processing machine cut process emission (10% / 20% per face, cap 50%) before filters run. Both retain the `reactor_housing` tag for data packs.
 - Nearby chunk dust and local-player exposure/infection sync to clients at low frequency (dirty set / on-demand window — not the full map)
 - Hold **W** over an item to open its Ponder lessons. Select a mark on the timeline to replay a step.
 - The optional JEI and EMI plugins share the same process diagrams, ingredient descriptions and server data. Neither viewer is bundled.
@@ -234,7 +248,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | Crystal Cluster, protective gear or Originium Dust | Pickaxe drops, Silk Touch and heated recycling of four dust into one shard. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
-| [Power Core](docs/images/ponder-reactor.png) | Attach a housing and prepare cooling before adding fuel. With default settings, one regular chamber and three buckets of coolant give a positive margin. Sneak and right-click empty-handed to take fuel out one piece at a time. |
+| [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing and shutting down. |
 
 ### Reading JEI and EMI pages
 
@@ -246,7 +260,7 @@ chance result. Hover over the heading to see the full id and notes.
 For example, the millstone gives three shards and a 60% chance of a fourth.
 See the same millstone recipe in [JEI](docs/images/jei.png) and [EMI](docs/images/emi.png).
 
-The power core's uses show the fuel duration, tank capacity and coolant
+The power core's uses show fuel duration, the tank and drive assembly and coolant
 conversion. EMI treats these pages as references and excludes them from the
 recipe tree and craftable menu. With neither viewer installed you can still
 hold **W** on supported items to play the Ponder scenes.
@@ -258,7 +272,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M0** | Tech cleanup: freeze ids, docs, metadata, config skeleton | Done |
 | **M1** | Dust loop: data-driven emission, filters, dust meter, survival ore | Shipped. Dust Java API stabilized (`#59`) |
 | **M2** | Purest / alloy: filter + 培养液 + supercooling, housing / sieve / sealed canister | Shipped |
-| **M3** | Reactor: heat, cooling, instability / meltdown | Shipped (power core + chambers + `S`; meltdown = dust + purest molten leak, not explosion) |
+| **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
 The reactor depends on the dust APIs and the purest fuel chain. The six Ponder lessons cover dust, filters, supercooling, the power core, crystal clusters and powered tools.

@@ -45,7 +45,7 @@ public enum ViewerCategory {
                     COIBlocks.DUST_FILTER.asStack());
             case REACTOR -> List.of(COIBlocks.POWER_CORE.asStack(), COIItems.PUREST_ORIGINIUM.asStack(),
                     COIBlocks.COOLING_CHAMBER.asStack(), COIBlocks.SUPER_COOLING_CHAMBER.asStack(),
-                    COIBlocks.CORE_HOUSING.asStack(), new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()));
+                    AllBlocks.FLUID_TANK.asStack(), AllBlocks.SHAFT.asStack(), new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()));
         };
     }
 }

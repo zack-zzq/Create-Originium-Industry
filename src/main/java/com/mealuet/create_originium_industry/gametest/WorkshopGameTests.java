@@ -38,6 +38,7 @@ public final class WorkshopGameTests {
             var models = new HashSet<String>();
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 String key = state.getProperties().stream()
+                        .filter(property -> !property.getName().equals("waterlogged"))
                         .map(property -> property.getName() + "=" + serialized(state, property))
                         .sorted().collect(Collectors.joining(","));
                 helper.assertTrue(variants.has(key), id + " missing variant " + key);

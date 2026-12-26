@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.simibubi.create.AllBlocks;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -33,14 +34,15 @@ public record ReactorInfoDisplay(Kind kind, int fuelTicks, List<Stack> inputs) i
                         new FluidSlot(new FluidStack(Fluids.WATER, tank)),
                         new FluidSlot(new FluidStack(hotWater, tank)))),
                 new ReactorInfoDisplay(Kind.STRUCTURE, data.fuelTicks(), List.of(
-                        item(COIBlocks.POWER_CORE.get()), item(COIBlocks.CORE_HOUSING.get()),
-                        item(COIBlocks.ALLOY_CASING.get()), item(COIBlocks.COOLING_CHAMBER.get()),
-                        item(COIBlocks.SUPER_COOLING_CHAMBER.get()), item(Items.BUCKET),
+                        item(AllBlocks.FLUID_TANK.get()), item(COIBlocks.POWER_CORE.get()),
+                        item(AllBlocks.SHAFT.get()),
+                        item(COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get()),
+                        item(Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE),
                         new FluidSlot(new FluidStack(coolant, tank))))
         );
     }
 
-    private static ItemInput item(ItemLike item) {
+    private static ItemInput item(ItemLike... item) {
         return new ItemInput(Ingredient.of(item));
     }
 

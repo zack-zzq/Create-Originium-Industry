@@ -51,12 +51,11 @@ public class COITags {
          */
         public static final TagKey<Block> POLLUTION_RESISTANT = tag("pollution_resistant");
         /**
-         * M3 reactor shell contract. Alloy casing and core housing ship here so
-         * the power core can require this tag without renaming ids.
+         * Legacy casing group retained for data packs. Power cores mount on Create tanks.
          */
         public static final TagKey<Block> REACTOR_HOUSING = tag("reactor_housing");
         /**
-         * Cooling chambers that contribute {@code M} when attached to a power core.
+         * Cooling chambers that contribute {@code M} under the footprint of a tank group.
          */
         public static final TagKey<Block> REACTOR_COOLING = tag("reactor_cooling");
 

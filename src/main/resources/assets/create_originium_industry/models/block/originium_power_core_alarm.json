@@ -1,7 +1,7 @@
 {
   "parent": "create_originium_industry:block/originium_power_core",
   "textures": {
-    "front": "create_originium_industry:block/originium_power_core_alarm",
-    "side": "create_originium_industry:block/core_vents_alarm"
+    "plate": "create_originium_industry:block/originium_power_core_alarm",
+    "jacket": "create_originium_industry:block/core_vents_alarm"
   }
 }

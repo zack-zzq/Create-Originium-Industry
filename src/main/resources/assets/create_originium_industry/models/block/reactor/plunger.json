@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "create_originium_industry:block/reactor/hardware",
+    "particle": "#metal"
+  },
+  "elements": [
+    {
+      "from": [ 6.5, 6.5, -3.75 ],
+      "to": [ 9.5, 9.5, 8 ],
+      "faces": {
+        "north": { "texture": "#metal", "uv": [ 0, 0, 14, 4 ] },
+        "south": { "texture": "#metal", "uv": [ 0, 0, 14, 4 ] },
+        "east": { "texture": "#metal", "uv": [ 0, 0, 14, 4 ] },
+        "west": { "texture": "#metal", "uv": [ 0, 0, 14, 4 ] },
+        "up": { "texture": "#metal", "uv": [ 0, 0, 14, 4 ] },
+        "down": { "texture": "#metal", "uv": [ 0, 0, 14, 4 ] }
+      }
+    },
+    {
+      "from": [ 5.5, 6, 5.3 ],
+      "to": [ 10.5, 10, 7.8 ],
+      "faces": {
+        "north": { "texture": "#metal", "uv": [ 0, 4, 11, 8 ] },
+        "south": { "texture": "#metal", "uv": [ 0, 4, 11, 8 ] },
+        "east": { "texture": "#metal", "uv": [ 0, 4, 11, 8 ] },
+        "west": { "texture": "#metal", "uv": [ 0, 4, 11, 8 ] },
+        "up": { "texture": "#metal", "uv": [ 0, 4, 11, 8 ] },
+        "down": { "texture": "#metal", "uv": [ 0, 4, 11, 8 ] }
+      }
+    },
+    {
+      "from": [ 4.5, 6, 6 ],
+      "to": [ 6, 10, 10 ],
+      "faces": {
+        "north": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "south": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "east": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "west": { "texture": "#metal", "uv": [ 2, 4, 5, 8 ] },
+        "up": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "down": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] }
+      }
+    },
+    {
+      "from": [ 10, 6, 6 ],
+      "to": [ 11.5, 10, 10 ],
+      "faces": {
+        "north": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "south": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "east": { "texture": "#metal", "uv": [ 2, 4, 5, 8 ] },
+        "west": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "up": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] },
+        "down": { "texture": "#metal", "uv": [ 0, 12, 12, 16 ] }
+      }
+    }
+  ]
+}

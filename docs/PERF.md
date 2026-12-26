@@ -27,7 +27,7 @@ One Overworld player plus a compact factory:
 Caveats:
 
 - GameTests time **COI extra** (SavedData diffusion/decay, reactor simulation, filter writes, sync planner). They do not place 100 physical Create networks, so Spark/F3+L on a survival factory can be higher.
-- 100 reactor steps run on **one** placed core (same six neighbors, 100× `tickReactor`). That matches the CPU of the stability/fluid/fuel loop; it under-counts 100 distinct block-entity entries in the world's ticker.
+- 100 reactor steps run on **one** placed core (one group of two Fluid Tanks, one cooler and cross-shaft, 100 calls to `tickReactor`). That matches the CPU of the stability/fluid/fuel loop; it under-counts 100 distinct block-entity entries in the world's ticker.
 - Filter GameTests write 100 chunks through `OriginiumDustManager` and only call `absorbAmbient` once, so they do not spawn 100 byproduct item entities.
 
 ## How to measure
@@ -129,7 +129,7 @@ The three aligned medians were 0.688, 0.722 and 1.067 ms before and 0.780, 0.441
 ### What changed
 
 - A single packed-key snapshot holds active chunks, including clean destinations. Transfers use start-of-cycle pressure. Each changed chunk is saved and marked for sync once, after the transfer cap and natural decay. A transfer of zero delivers zero.
-- The core checks all six faces once per step, queries block entities only for correctly oriented cooling chambers, and checks fuel and shutdown again before driving the shaft and indicator. It reads live attachments on each step so a change of support or durability takes effect immediately.
+- The original core checked all six faces once per step. The tank-mounted core now checks the controller, the loaded tank footprint and the independent shaft each step. The table above predates the tank and cooler redesign.
 - Create's `notifyUpdate()` already calls `setChanged()`, which updates comparators. An unchanged idle core skips both calls. A running core persists each fuel tick and sends updates every ten ticks and on transitions.
 
 For larger factories, profile the actual Create networks, filter byproduct entities, and the larger `AGGRESSIVE` player radius with Spark before changing simulation intervals.
@@ -138,7 +138,7 @@ For larger factories, profile the actual Create networks, filter byproduct entit
 
 - [ ] Superflat Overworld, cheats on, `debug.enableDebugCommands=true`
 - [ ] `/coi_debug perf seed` then `/coi_debug perf run` — note aligned extra
-- [ ] Place one fueled power core (housing + chamber + coolant) and repeat `perf`
+- [ ] Place one fueled power core (two Fluid Tanks, charged cooler underneath, coolant and a transverse shaft) and repeat `perf`
 - [ ] Optional: 10–20 real mill/mixer/filter machines, F3 MSPT vs empty
 - [ ] Optional: Spark 30 s sampler, search the class names above
 - [ ] `/coi_debug perf clear` when done

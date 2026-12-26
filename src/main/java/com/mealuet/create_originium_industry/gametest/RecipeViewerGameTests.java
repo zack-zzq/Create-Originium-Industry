@@ -166,8 +166,10 @@ public final class RecipeViewerGameTests {
                 "structure page includes cooling chamber"
         );
         helper.assertTrue(
-                items(structure).stream().anyMatch(stack -> stack.is(COIBlocks.CORE_HOUSING.get().asItem())),
-                "structure page includes housing"
+                items(structure).stream().anyMatch(com.simibubi.create.AllBlocks.FLUID_TANK::isIn)
+                        && items(structure).stream().anyMatch(com.simibubi.create.AllBlocks.SHAFT::isIn)
+                        && items(structure).stream().anyMatch(stack -> stack.is(net.minecraft.world.item.Items.BLUE_ICE)),
+                "tank, shaft and cooler fuel are searchable"
         );
         helper.succeed();
     }

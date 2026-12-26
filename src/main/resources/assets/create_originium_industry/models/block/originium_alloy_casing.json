@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "create_originium_industry:block/template/machine",
   "textures": {
-    "all": "create_originium_industry:block/originium_alloy_casing"
+    "front": "create_originium_industry:block/originium_alloy_casing",
+    "back": "#front",
+    "side": "#front",
+    "top": "create_originium_industry:block/casing_lid",
+    "bottom": "#top"
   }
 }

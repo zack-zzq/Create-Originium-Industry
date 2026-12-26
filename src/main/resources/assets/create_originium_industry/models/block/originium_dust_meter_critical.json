@@ -1,0 +1,6 @@
+{
+  "parent": "create_originium_industry:block/originium_dust_meter",
+  "textures": {
+    "front": "create_originium_industry:block/originium_dust_meter_critical"
+  }
+}

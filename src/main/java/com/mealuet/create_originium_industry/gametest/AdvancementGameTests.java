@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.advancement.COIAdvancements;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
@@ -28,10 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -309,22 +304,11 @@ public final class AdvancementGameTests {
     }
 
     private static JsonObject readLang(String file) {
-        return readJson("/assets/create_originium_industry/lang/" + file + ".json");
+        return TestResources.readJson("/assets/create_originium_industry/lang/" + file + ".json");
     }
 
     private static JsonObject readAdvancement(String path) {
-        return readJson("/data/create_originium_industry/advancement/" + path + ".json");
-    }
-
-    private static JsonObject readJson(String resource) {
-        try (InputStream in = AdvancementGameTests.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                throw new IllegalStateException("missing " + resource);
-            }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException e) {
-            throw new IllegalStateException(resource, e);
-        }
+        return TestResources.readJson("/data/create_originium_industry/advancement/" + path + ".json");
     }
 
     private static ResourceLocation id(String path) {

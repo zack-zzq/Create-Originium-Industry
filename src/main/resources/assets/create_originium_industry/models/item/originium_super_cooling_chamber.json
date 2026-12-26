@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "create_originium_industry:item/originium_super_cooling_chamber"
-  }
+  "parent": "create_originium_industry:block/originium_super_cooling_chamber"
 }

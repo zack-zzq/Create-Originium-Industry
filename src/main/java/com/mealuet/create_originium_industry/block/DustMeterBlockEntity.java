@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -53,20 +54,7 @@ public class DustMeterBlockEntity extends SmartBlockEntity implements IHaveGoggl
     @Override
     public void lazyTick() {
         super.lazyTick();
-        if (level == null || level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        int dust = OriginiumDustManager.getDustAt(serverLevel, worldPosition);
-        DustLevel risk = DustLevel.fromDust(dust);
-        int protection = nearestProtectionPercent(serverLevel);
-        if (dust != syncedDust || !risk.getId().equals(riskId) || protection != protectionPercent) {
-            syncedDust = dust;
-            riskId = risk.getId();
-            protectionPercent = protection;
-            notifyUpdate();
-            setChanged();
-            serverLevel.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
-        }
+        refreshFromServer();
     }
 
     public int syncedDust() {
@@ -99,11 +87,11 @@ public class DustMeterBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     public void sendStatusMessage(ServerPlayer player) {
         refreshFromServer();
-        DustLevel level = DustLevel.fromDust(displayedDust());
+        DustLevel risk = DustLevel.fromDust(syncedDust);
         player.sendSystemMessage(Component.translatable(
                 "block.create_originium_industry.originium_dust_meter.status",
-                displayedDust(),
-                Component.translatable(level.getLangKey())
+                syncedDust,
+                Component.translatable(risk.getLangKey())
         ));
         if (protectionPercent > 0) {
             player.sendSystemMessage(Component.translatable(
@@ -125,11 +113,25 @@ public class DustMeterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        syncedDust = OriginiumDustManager.getDustAt(serverLevel, worldPosition);
-        riskId = DustLevel.fromDust(syncedDust).getId();
-        protectionPercent = nearestProtectionPercent(serverLevel);
+        int dust = OriginiumDustManager.getDustAt(serverLevel, worldPosition);
+        DustLevel risk = DustLevel.fromDust(dust);
+        int protection = nearestProtectionPercent(serverLevel);
+        BlockState state = getBlockState();
+        // Old saves can already contain the right Risk tag but still have the default dial.
+        if (state.getValue(DustMeterBlock.RISK) != risk) {
+            serverLevel.setBlock(worldPosition, state.setValue(DustMeterBlock.RISK, risk), Block.UPDATE_CLIENTS);
+        }
+        if (dust == syncedDust && risk.getId().equals(riskId) && protection == protectionPercent) {
+            return;
+        }
+        int previousSignal = comparatorSignal();
+        syncedDust = dust;
+        riskId = risk.getId();
+        protectionPercent = protection;
         notifyUpdate();
-        setChanged();
+        if (previousSignal != comparatorSignal()) {
+            serverLevel.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
+        }
     }
 
     @Override

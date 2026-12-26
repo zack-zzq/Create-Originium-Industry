@@ -2,7 +2,6 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.tterrag.registrate.util.entry.FluidEntry;
@@ -19,10 +18,6 @@ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -81,7 +76,7 @@ public final class FluidAssetsGameTests {
     public static void blockstatesCoverLevelZeroToFifteen(GameTestHelper helper) {
         for (FluidEntry<BaseFlowingFluid.Flowing> fluid : COIFluids.ALL) {
             String id = blockId(fluid);
-            JsonObject root = readJson("/assets/create_originium_industry/blockstates/" + id + ".json");
+            JsonObject root = TestResources.readJson("/assets/create_originium_industry/blockstates/" + id + ".json");
             JsonObject variants = root.getAsJsonObject("variants");
             helper.assertTrue(variants != null, id + " variants");
             for (int level = 0; level <= 15; level++) {
@@ -101,7 +96,7 @@ public final class FluidAssetsGameTests {
     public static void blockModelsAndTexturesExist(GameTestHelper helper) {
         for (FluidEntry<BaseFlowingFluid.Flowing> fluid : COIFluids.ALL) {
             String id = blockId(fluid);
-            JsonObject model = readJson("/assets/create_originium_industry/models/block/" + id + ".json");
+            JsonObject model = TestResources.readJson("/assets/create_originium_industry/models/block/" + id + ".json");
             helper.assertValueEqual(
                     model.getAsJsonObject("textures").get("particle").getAsString(),
                     CreateOriginiumIndustry.MODID + ":fluid/" + id + "_still",
@@ -115,7 +110,7 @@ public final class FluidAssetsGameTests {
 
     @GameTest(template = "empty", batch = "fluid_assets")
     public static void blocksAtlasListsEveryFluidSprite(GameTestHelper helper) {
-        JsonObject atlas = readJson("/assets/minecraft/atlases/blocks.json");
+        JsonObject atlas = TestResources.readJson("/assets/minecraft/atlases/blocks.json");
         Set<String> resources = new HashSet<>();
         for (JsonElement source : atlas.getAsJsonArray("sources")) {
             resources.add(source.getAsJsonObject().get("resource").getAsString());
@@ -168,23 +163,8 @@ public final class FluidAssetsGameTests {
     }
 
     private static void assertPng(GameTestHelper helper, String resource) {
-        try (InputStream in = FluidAssetsGameTests.class.getResourceAsStream(resource)) {
-            helper.assertTrue(in != null, "missing " + resource);
-            helper.assertTrue(in != null && in.read() == 0x89, resource + " png");
-        } catch (IOException e) {
-            throw new IllegalStateException(resource, e);
-        }
-    }
-
-    private static JsonObject readJson(String resource) {
-        try (InputStream in = FluidAssetsGameTests.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                throw new IllegalStateException("missing " + resource);
-            }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException e) {
-            throw new IllegalStateException(resource, e);
-        }
+        var size = TestResources.pngSize(resource);
+        helper.assertTrue(size.width() > 0 && size.height() % size.width() == 0, resource + " square frames");
     }
 
     private static ResourceLocation id(String path) {

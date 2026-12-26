@@ -31,7 +31,7 @@ public class COIBlocks {
                     .noOcclusion()
             )
             .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.getEntry(),
-                    prov.models().cubeAll(ctx.getName(), prov.modLoc("block/originium_dust_filter"))))
+                    prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
             .simpleItem()
             .register();
 
@@ -142,6 +142,7 @@ public class COIBlocks {
             .properties(p -> p
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(5.0f, 12.0f)
+                    .lightLevel(state -> 4)
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()

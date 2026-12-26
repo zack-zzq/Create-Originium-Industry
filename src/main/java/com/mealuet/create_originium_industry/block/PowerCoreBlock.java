@@ -3,25 +3,21 @@ package com.mealuet.create_originium_industry.block;
 import com.mealuet.create_originium_industry.core.reactor.ReactorFluidHandler;
 import com.mealuet.create_originium_industry.index.COIBlockEntityTypes;
 import com.mealuet.create_originium_industry.index.COIItems;
-import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
@@ -30,33 +26,28 @@ import net.neoforged.neoforge.fluids.FluidUtil;
  * {@code reactor_housing}, cooling-chamber attachments, and bucket/item
  * interaction — no management GUI.
  */
-public class PowerCoreBlock extends KineticBlock implements IBE<PowerCoreBlockEntity> {
+public class PowerCoreBlock extends HorizontalShaftBlock implements IBE<PowerCoreBlockEntity> {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<WorkshopIndicator> INDICATOR =
+            EnumProperty.create("indicator", WorkshopIndicator.class);
 
     public PowerCoreBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(INDICATOR, WorkshopIndicator.INDUSTRIAL));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        super.createBlockStateDefinition(builder);
+        builder.add(INDICATOR);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-    }
-
-    @Override
-    public Direction.Axis getRotationAxis(BlockState state) {
-        return state.getValue(FACING).getAxis();
-    }
-
-    @Override
-    public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return face.getAxis() == state.getValue(FACING).getAxis();
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        WorkshopIndicator indicator = state.getValue(INDICATOR);
+        if (indicator != WorkshopIndicator.INDUSTRIAL) {
+            indicator.emit(level, pos, state.getValue(FACING), random);
+        }
     }
 
     @Override

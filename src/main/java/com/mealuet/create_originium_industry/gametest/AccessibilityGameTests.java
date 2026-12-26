@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
@@ -24,10 +23,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -219,8 +214,8 @@ public final class AccessibilityGameTests {
 
     @GameTest(template = "empty", batch = "a11y")
     public static void bilingualA11yKeysLockstep(GameTestHelper helper) {
-        JsonObject en = readJson("/assets/create_originium_industry/lang/en_us.json");
-        JsonObject zh = readJson("/assets/create_originium_industry/lang/zh_cn.json");
+        JsonObject en = TestResources.readJson("/assets/create_originium_industry/lang/en_us.json");
+        JsonObject zh = TestResources.readJson("/assets/create_originium_industry/lang/zh_cn.json");
         helper.assertValueEqual(en.size(), zh.size(), "en_us/zh_cn key count");
         for (String key : en.keySet()) {
             helper.assertTrue(zh.has(key), "zh_cn missing " + key);
@@ -303,16 +298,5 @@ public final class AccessibilityGameTests {
             }
         }
         return false;
-    }
-
-    private static JsonObject readJson(String resource) {
-        try (InputStream in = AccessibilityGameTests.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                throw new IllegalStateException("missing " + resource);
-            }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException e) {
-            throw new IllegalStateException(resource, e);
-        }
     }
 }

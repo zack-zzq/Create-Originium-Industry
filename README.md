@@ -77,6 +77,26 @@ Two industrial routes:
 | `deepslate_raw_originium_ore` | Deepslate Raw Originium Ore | 深板岩粗制源石矿 |
 | `originium_crystal_cluster` | Originium Crystal Cluster | 源石结晶簇 |
 
+### Reading the machines
+
+![A running core between a dust meter and its housing in a Create workshop](docs/images/workshop.png)
+
+See the [machine and attachment models](docs/images/machines.png) for a closer look.
+
+The meter's needle moves through five dust bands. Count the lit segments to read the
+risk without relying on colour. One exclamation mark means high dust, two mean critical.
+Right-click for the exact reading. Comparators still use the measured amount.
+
+| Front panel | What to check |
+|---|---|
+| Amber crystal | Idle or near equilibrium. Check fuel, housing and stability with an empty hand. |
+| Cyan crystal with a bright centre | Generating with positive stability. Keep the cooling chamber attached and the tanks supplied. |
+| Red exclamation mark and striped vents | Unstable, over the warning threshold, or shut down. Check coolant and cooling before refuelling. |
+
+The filter and core have shaft connections at both ends. The thin sieves and
+cooling chambers sit flush against their support. Mount the hollow nozzle on the
+airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
+
 ### Fluids
 
 | Id | English | 中文 |

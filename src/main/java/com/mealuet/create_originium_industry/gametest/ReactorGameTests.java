@@ -3,7 +3,9 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
+import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
+import com.mealuet.create_originium_industry.block.WorkshopIndicator;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
@@ -114,6 +116,37 @@ public final class ReactorGameTests {
     }
 
     @GameTest(template = "empty", batch = "reactor")
+    public static void coreIndicatorKeepsShaftAndInventories(GameTestHelper helper) {
+        PowerCoreBlockEntity core = placeCore(helper, true);
+        BlockPos pos = core.getBlockPos();
+        ServerLevel level = helper.getLevel();
+        var facing = core.getBlockState().getValue(PowerCoreBlock.FACING);
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.INDUSTRIAL, "idle");
+        core.configureForGameTest(2, 4000, 0, 0, 0.0);
+        core.tickReactor(level);
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.STABLE, "stable");
+        helper.assertValueEqual(core.fuelCount(), 2, "fuel survived lamp change");
+        helper.assertValueEqual(core.coolantTank().getFluidAmount(), 4000, "coolant survived lamp change");
+
+        core.configureForGameTest(2, 2500, 0, 0, 0.0);
+        core.tickReactor(level);
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.INDUSTRIAL, "borderline is not stable");
+        core.configureForGameTest(2, 1000, 0, 0, 0.0);
+        core.tickReactor(level);
+        var state = level.getBlockState(pos);
+        helper.assertValueEqual(state.getValue(PowerCoreBlock.INDICATOR), WorkshopIndicator.ALARM, "unstable");
+        helper.assertTrue(level.getBlockEntity(pos) == core, "same kinetic BE");
+        helper.assertValueEqual(state.getValue(PowerCoreBlock.FACING), facing, "orientation");
+        helper.assertValueEqual(core.getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "generator output");
+        helper.assertTrue(COIBlocks.POWER_CORE.get().hasShaftTowards(level, pos, state, facing), "front shaft");
+        helper.assertTrue(COIBlocks.POWER_CORE.get().hasShaftTowards(level, pos, state, facing.getOpposite()), "back shaft");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reactor")
     public static void powerCoreUnstableTickConvertsCoolant(GameTestHelper helper) {
         PowerCoreBlockEntity core = placeCore(helper, false);
         core.configureForGameTest(1, 4000, 0, 0, 0.0);
@@ -157,6 +190,8 @@ public final class ReactorGameTests {
         core.tickReactor(level);
 
         helper.assertTrue(core.shutdown(), "meltdown shuts down");
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.ALARM, "shutdown alarm");
         helper.assertValueEqual(core.fuelCount(), 0, "purest fuel consumed");
         helper.assertTrue(helper.getBlockState(coreRel).is(COIBlocks.POWER_CORE.get()), "core survives");
         helper.assertTrue(helper.getBlockState(new BlockPos(1, 1, 1)).is(COIBlocks.CORE_HOUSING.get()), "housing survives");

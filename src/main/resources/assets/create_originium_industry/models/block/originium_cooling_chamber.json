@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "create_originium_industry:block/template/attachment",
   "textures": {
-    "all": "create_originium_industry:block/originium_cooling_chamber"
+    "front": "create_originium_industry:block/originium_cooling_chamber"
   }
 }

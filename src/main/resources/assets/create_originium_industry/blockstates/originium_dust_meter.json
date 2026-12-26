@@ -1,8 +1,24 @@
 {
   "variants": {
-    "facing=north": { "model": "create_originium_industry:block/originium_dust_meter" },
-    "facing=south": { "model": "create_originium_industry:block/originium_dust_meter", "y": 180 },
-    "facing=west": { "model": "create_originium_industry:block/originium_dust_meter", "y": 270 },
-    "facing=east": { "model": "create_originium_industry:block/originium_dust_meter", "y": 90 }
+    "facing=north,risk=safe": { "model": "create_originium_industry:block/originium_dust_meter" },
+    "facing=south,risk=safe": { "model": "create_originium_industry:block/originium_dust_meter", "y": 180 },
+    "facing=west,risk=safe": { "model": "create_originium_industry:block/originium_dust_meter", "y": 270 },
+    "facing=east,risk=safe": { "model": "create_originium_industry:block/originium_dust_meter", "y": 90 },
+    "facing=north,risk=low": { "model": "create_originium_industry:block/originium_dust_meter_low" },
+    "facing=south,risk=low": { "model": "create_originium_industry:block/originium_dust_meter_low", "y": 180 },
+    "facing=west,risk=low": { "model": "create_originium_industry:block/originium_dust_meter_low", "y": 270 },
+    "facing=east,risk=low": { "model": "create_originium_industry:block/originium_dust_meter_low", "y": 90 },
+    "facing=north,risk=medium": { "model": "create_originium_industry:block/originium_dust_meter_medium" },
+    "facing=south,risk=medium": { "model": "create_originium_industry:block/originium_dust_meter_medium", "y": 180 },
+    "facing=west,risk=medium": { "model": "create_originium_industry:block/originium_dust_meter_medium", "y": 270 },
+    "facing=east,risk=medium": { "model": "create_originium_industry:block/originium_dust_meter_medium", "y": 90 },
+    "facing=north,risk=high": { "model": "create_originium_industry:block/originium_dust_meter_high" },
+    "facing=south,risk=high": { "model": "create_originium_industry:block/originium_dust_meter_high", "y": 180 },
+    "facing=west,risk=high": { "model": "create_originium_industry:block/originium_dust_meter_high", "y": 270 },
+    "facing=east,risk=high": { "model": "create_originium_industry:block/originium_dust_meter_high", "y": 90 },
+    "facing=north,risk=critical": { "model": "create_originium_industry:block/originium_dust_meter_critical" },
+    "facing=south,risk=critical": { "model": "create_originium_industry:block/originium_dust_meter_critical", "y": 180 },
+    "facing=west,risk=critical": { "model": "create_originium_industry:block/originium_dust_meter_critical", "y": 270 },
+    "facing=east,risk=critical": { "model": "create_originium_industry:block/originium_dust_meter_critical", "y": 90 }
   }
 }

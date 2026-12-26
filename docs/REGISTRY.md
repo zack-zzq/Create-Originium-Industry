@@ -109,6 +109,11 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
+| `originium_matrix` | 源石晶岩 | Originium Matrix | Decorative geode lining |
+| `budding_originium` | 源石母岩 | Budding Originium | Creative item for the natural crystal source |
+| `small_originium_bud` | 小型源石晶芽 | Small Originium Bud | Silk Touch bud |
+| `medium_originium_bud` | 中型源石晶芽 | Medium Originium Bud | Silk Touch bud |
+| `large_originium_bud` | 大型源石晶芽 | Large Originium Bud | Silk Touch bud |
 | `originium_crystal_cluster` | 源石结晶簇 | Originium Crystal Cluster | Silk Touch keeps this BlockItem, placeable on a sturdy face |
 | `molten_originium_bucket` | 熔融源石桶 | Molten Originium Bucket | Generated with the fluid |
 | `filtered_molten_originium_bucket` | 过滤熔融源石桶 | Filtered Molten Originium Bucket | Generated with the fluid |
@@ -136,7 +141,10 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
-| `originium_crystal_cluster` | Dust deposit. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
+| `originium_matrix` | Solid inner lining of geodes. Decorative, mineable with a pickaxe. |
+| `budding_originium` | Random-ticking geode lining. No loot, even with Silk Touch. Pistons break it. |
+| `small_originium_bud`, `medium_originium_bud`, `large_originium_bud` | Directional, waterloggable growth stages. Heights 5, 8 and 11 pixels. Silk Touch preserves each stage. |
+| `originium_crystal_cluster` | Mature crystal. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
 
 ### Machine display states
 
@@ -260,6 +268,24 @@ Shipped datapack ids (overridable):
 `worldgen` config keys: `enableRawOriginiumOre`, `veinSize` (4), `veinsPerChunk` (4), `minY` (-64), `maxY` (16), `discardChanceOnAirExposure` (0.7). Scarcer than vanilla diamond small (7 veins). Existing chunks are not rewritten; only new generation is affected.
 
 To disable via datapack without touching config, replace the biome modifier with `{ "type": "neoforge:none" }`. Replacing the placed feature JSON drops the config knobs unless you keep the `raw_originium_count` / `raw_originium_height` placement types.
+
+### Originium geodes
+
+The geode and the ore veins use independent placed features in the Overworld.
+Only fresh terrain receives geodes. No changes to existing chunks are required.
+
+| Path under `data/create_originium_industry` | Purpose |
+|---|---|
+| `worldgen/configured_feature/originium_geode.json` | Vanilla `minecraft:geode` with an air cavity, matrix and budding blocks, calcite, smooth basalt and a possible surface crack |
+| `worldgen/placed_feature/originium_geode.json` | One placement attempt per 36 chunks on average, from eight blocks above the bottom through Y 24. Air and unsuitable rock can invalidate an attempt. |
+| `neoforge/biome_modifier/add_originium_geode.json` | Adds the feature to `#minecraft:is_overworld` in `local_modifications`. Replace with `{"type":"neoforge:none"}` to disable it. |
+
+Each random tick on budding rock has a one-in-five chance to try one of its
+six faces. A new bud requires air or a water source. Later attempts advance a
+bud facing away from the same support, keeping its water. The last stage is
+the existing cluster. The wall can grow another after harvest. Chunk borders
+never request loads for growth. The random tick game rule controls this
+path independently of `[crystal_clusters]` dust and dimension settings.
 
 ### Crystal cluster growth
 
@@ -665,7 +691,7 @@ Both viewers use the existing JEI category and information keys.
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
 | `jei.create_originium_industry.reactor` | Power-core fuel duration, tank group, cooling and connecting rod |
-| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_crystal_cluster`) |
+| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `budding_originium`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
 
@@ -675,6 +701,7 @@ Ponder scene ids (additive; do not rename once shipped):
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
 | `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, either cooler, either sieve, purest originium |
 | `power_core` | `ponder/power_core.nbt` | power core, either cooler, core housing, Fluid Tank and Shaft |
+| `originium_geode` | `ponder/originium_geode.nbt` | matrix, budding originium, all three buds and the mature cluster |
 | `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 

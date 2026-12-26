@@ -1,0 +1,95 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_originium_industry:block/small_originium_bud",
+    "facets": "create_originium_industry:block/originium_facets"
+  },
+  "elements": [
+    {
+      "from": [ 6.5, 0, 6.3 ],
+      "to": [ 9.5, 3, 9.3 ],
+      "faces": {
+        "north": { "texture": "#facets", "uv": [ 0, 11, 3, 14 ] },
+        "south": { "texture": "#facets", "uv": [ 0, 11, 3, 14 ] },
+        "east": { "texture": "#facets", "uv": [ 4, 11, 7, 14 ] },
+        "west": { "texture": "#facets", "uv": [ 8, 11, 11, 14 ] },
+        "up": { "texture": "#facets", "uv": [ 12, 1, 15, 4 ] }
+      },
+      "neoforge_data": {
+        "block_light": 10
+      }
+    },
+    {
+      "from": [ 7, 3, 6.8 ],
+      "to": [ 9, 4, 8.8 ],
+      "faces": {
+        "north": { "texture": "#facets", "uv": [ 0, 2, 2, 3 ] },
+        "south": { "texture": "#facets", "uv": [ 0, 2, 2, 3 ] },
+        "east": { "texture": "#facets", "uv": [ 4, 2, 6, 3 ] },
+        "west": { "texture": "#facets", "uv": [ 8, 2, 10, 3 ] },
+        "up": { "texture": "#facets", "uv": [ 4, 1, 6, 3 ] }
+      }
+    },
+    {
+      "from": [ 7.5, 4, 7.3 ],
+      "to": [ 8.5, 5, 8.3 ],
+      "faces": {
+        "north": { "texture": "#facets", "uv": [ 0, 0, 1, 1 ] },
+        "south": { "texture": "#facets", "uv": [ 0, 0, 1, 1 ] },
+        "east": { "texture": "#facets", "uv": [ 4, 0, 5, 1 ] },
+        "west": { "texture": "#facets", "uv": [ 8, 0, 9, 1 ] },
+        "up": { "texture": "#facets", "uv": [ 0, 0, 1, 1 ] }
+      }
+    },
+    {
+      "from": [ 5.7, -0.55, 8 ],
+      "to": [ 7.7, 1, 10 ],
+      "faces": {
+        "north": { "texture": "#facets", "uv": [ 4, 13, 6, 14 ] },
+        "south": { "texture": "#facets", "uv": [ 4, 13, 6, 14 ] },
+        "east": { "texture": "#facets", "uv": [ 4, 13, 6, 14 ] },
+        "west": { "texture": "#facets", "uv": [ 8, 13, 10, 14 ] },
+        "up": { "texture": "#facets", "uv": [ 12, 1, 14, 3 ] }
+      },
+      "rotation": {
+        "origin": [ 6.7, 0, 9 ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "neoforge_data": {
+        "block_light": 10
+      }
+    },
+    {
+      "from": [ 6.2, 1, 8.5 ],
+      "to": [ 7.2, 2, 9.5 ],
+      "faces": {
+        "north": { "texture": "#facets", "uv": [ 4, 2, 5, 3 ] },
+        "south": { "texture": "#facets", "uv": [ 4, 2, 5, 3 ] },
+        "east": { "texture": "#facets", "uv": [ 4, 2, 5, 3 ] },
+        "west": { "texture": "#facets", "uv": [ 8, 2, 9, 3 ] }
+      },
+      "rotation": {
+        "origin": [ 6.7, 0, 9 ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [ 6.2, 2, 8.5 ],
+      "to": [ 7.2, 3, 9.5 ],
+      "faces": {
+        "north": { "texture": "#facets", "uv": [ 4, 0, 5, 1 ] },
+        "south": { "texture": "#facets", "uv": [ 4, 0, 5, 1 ] },
+        "east": { "texture": "#facets", "uv": [ 4, 0, 5, 1 ] },
+        "west": { "texture": "#facets", "uv": [ 8, 0, 9, 1 ] },
+        "up": { "texture": "#facets", "uv": [ 0, 0, 1, 1 ] }
+      },
+      "rotation": {
+        "origin": [ 6.7, 0, 9 ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

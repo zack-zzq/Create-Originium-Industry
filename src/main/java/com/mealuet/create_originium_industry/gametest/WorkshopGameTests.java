@@ -102,14 +102,18 @@ public final class WorkshopGameTests {
     }
 
     @GameTest(template = "empty", batch = "workshop")
-    public static void crystalClusterSharesItsCutoutWithTheItem(GameTestHelper helper) {
-        String name = COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId().getPath();
-        var block = readJson(ASSETS + "models/block/" + name + ".json");
-        var item = readJson(ASSETS + "models/item/" + name + ".json");
-        String texture = block.getAsJsonObject("textures").get("cross").getAsString();
-        helper.assertValueEqual(block.get("render_type").getAsString(), "minecraft:cutout", "cross planes");
-        helper.assertValueEqual(item.getAsJsonObject("textures").get("layer0").getAsString(), texture, "item");
-        checkModel(helper, CreateOriginiumIndustry.MODID + ":block/" + name, 16);
+    public static void crystalSpiresShareParticlesWithTheirInventorySprites(GameTestHelper helper) {
+        for (var stage : List.of(COIBlocks.SMALL_ORIGINIUM_BUD, COIBlocks.MEDIUM_ORIGINIUM_BUD,
+                COIBlocks.LARGE_ORIGINIUM_BUD, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER)) {
+            String name = stage.getId().getPath();
+            var block = readJson(ASSETS + "models/block/" + name + ".json");
+            var item = readJson(ASSETS + "models/item/" + name + ".json");
+            String sprite = CreateOriginiumIndustry.MODID + ":block/" + name;
+            helper.assertTrue(block.getAsJsonArray("elements").size() > 1, name + " spires");
+            helper.assertValueEqual(block.getAsJsonObject("textures").get("particle").getAsString(), sprite, name);
+            helper.assertValueEqual(item.getAsJsonObject("textures").get("layer0").getAsString(), sprite, "item");
+            checkModel(helper, sprite, 16);
+        }
         helper.succeed();
     }
 

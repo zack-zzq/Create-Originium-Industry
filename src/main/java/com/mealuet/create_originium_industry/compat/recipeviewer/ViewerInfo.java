@@ -21,6 +21,7 @@ public record ViewerInfo(ItemStack stack, String key) {
                 new ViewerInfo(new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()), "originium_coolant"),
                 new ViewerInfo(COIBlocks.DUST_SIEVE.asStack(), "dust_sieve"),
                 new ViewerInfo(COIItems.ORIGINIUM_DUST.asStack(), "originium_dust"),
+                new ViewerInfo(COIBlocks.BUDDING_ORIGINIUM.asStack(), "budding_originium"),
                 new ViewerInfo(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asStack(), "originium_crystal_cluster")
         );
     }

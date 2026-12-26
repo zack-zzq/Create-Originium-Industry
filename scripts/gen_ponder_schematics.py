@@ -287,6 +287,30 @@ def mixing_station():
     ]
 
 
+def geode_slice():
+    """An open cutaway, with a mother block on the floor and another in the back wall."""
+    rock = {
+        "B": palette_entry("minecraft:smooth_basalt"),
+        "C": palette_entry("minecraft:calcite"),
+        "M": coi("matrix"),
+        "*": palette_entry("create_originium_industry:budding_originium"),
+    }
+    # North is the open side. Read the cross-sections from bottom to top.
+    for y, rows in enumerate([
+        ("..BBB..", ".BCCCB.", "BCM*MCB", "BCMMMCB", ".BCMCB.", "..BCB.."),
+        (".......", ".......", "B.....B", "BC...CB", "BCMMMCB", ".BCCCB.", "..BBB.."),
+        (".......", ".......", ".......", "B.....B", "BC*MMCB", ".BCCCB.", "..BBB.."),
+        (".......", ".......", ".......", ".......", ".BCMCB.", "..BCB.."),
+    ], 1):
+        for z, row in enumerate(rows):
+            for x, tile in enumerate(row):
+                if tile in rock:
+                    yield (x, y, z), rock[tile]
+    yield (2, 3, 3), coi("crystal_cluster", facing="north", waterlogged="false")
+    yield (3, 2, 2), palette_entry("create_originium_industry:small_originium_bud",
+                                    {"facing": "up", "waterlogged": "false"})
+
+
 def scenes():
     # The camera sees the north and west faces. Leave both the dials and the shafts visible.
     yield stage("dust_generation", [
@@ -322,6 +346,8 @@ def scenes():
         # The leak only appears in the last scene.
         ((3, 4, 3), palette_entry("create_originium_industry:purest_molten_originium", {"level": "0"})),
     ])
+
+    yield stage("originium_geode", list(geode_slice()))
 
     # Natural rock in front of the station. The mixer is revealed after harvesting.
     yield stage("crystal_clusters", [

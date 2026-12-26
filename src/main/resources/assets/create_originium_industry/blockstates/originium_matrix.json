@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      { "model": "create_originium_industry:block/originium_matrix", "x": 0, "y": 0, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix", "x": 0, "y": 90, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix", "x": 180, "y": 180, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix", "x": 180, "y": 270, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_1", "x": 0, "y": 0, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_1", "x": 0, "y": 90, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_1", "x": 180, "y": 180, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_1", "x": 180, "y": 270, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_2", "x": 0, "y": 0, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_2", "x": 0, "y": 90, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_2", "x": 180, "y": 180, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_2", "x": 180, "y": 270, "weight": 3 },
+      { "model": "create_originium_industry:block/originium_matrix_3", "x": 0, "y": 0, "weight": 1 },
+      { "model": "create_originium_industry:block/originium_matrix_3", "x": 0, "y": 90, "weight": 1 },
+      { "model": "create_originium_industry:block/originium_matrix_3", "x": 180, "y": 180, "weight": 1 },
+      { "model": "create_originium_industry:block/originium_matrix_3", "x": 180, "y": 270, "weight": 1 }
+    ]
+  }
+}

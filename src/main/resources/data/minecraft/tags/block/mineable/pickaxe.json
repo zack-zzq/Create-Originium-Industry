@@ -2,6 +2,11 @@
   "values": [
     "create_originium_industry:raw_originium_ore",
     "create_originium_industry:deepslate_raw_originium_ore",
+    "create_originium_industry:originium_matrix",
+    "create_originium_industry:budding_originium",
+    "create_originium_industry:small_originium_bud",
+    "create_originium_industry:medium_originium_bud",
+    "create_originium_industry:large_originium_bud",
     "create_originium_industry:originium_crystal_cluster",
     "create_originium_industry:originium_alloy_casing",
     "create_originium_industry:originium_core_housing",

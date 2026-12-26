@@ -23,8 +23,51 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+
 public final class FieldScenes {
     private FieldScenes() {}
+
+    public static void geode(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new IndustryScene(builder, COIPonderKeys.ORIGINIUM_GEODE);
+        var floor = util.grid().at(3, 1, 2);
+        var tip = floor.above();
+        var wall = util.grid().at(2, 3, 4);
+        var bud = util.select().position(tip);
+        var rock = util.select().fromTo(0, 1, 0, 6, 4, 6).substract(bud);
+        scene.world().showSection(rock, Direction.DOWN);
+        scene.idle(18);
+        scene.caption(util.vector().topOf(floor.north()));
+        scene.idle(98);
+
+        scene.caption(util.vector().topOf(floor)).colored(PonderPalette.INPUT);
+        scene.overlay().showOutline(PonderPalette.INPUT, "roots", util.select().position(floor), 64);
+        scene.overlay().showOutline(PonderPalette.INPUT, "wall", util.select().position(wall), 64);
+        scene.idle(46);
+        scene.world().showSection(bud, Direction.UP);
+        scene.idle(52);
+
+        scene.caption(util.vector().centerOf(tip));
+        scene.idle(15);
+        growCrystal(scene, tip);
+
+        scene.caption(util.vector().centerOf(tip)).colored(PonderPalette.GREEN);
+        harvest(scene, tip, new ItemStack(Items.IRON_PICKAXE), COIItems.ORIGINIUM_DUST.asStack());
+        scene.world().modifyEntities(ItemEntity.class, Entity::discard);
+        scene.caption(util.vector().topOf(floor)).colored(PonderPalette.OUTPUT);
+        scene.idle(20);
+        scene.world().setBlock(tip, COIBlocks.SMALL_ORIGINIUM_BUD.getDefaultState(), false);
+        scene.effects().indicateSuccess(floor);
+        scene.finish(20);
+    }
+
+    private static void growCrystal(IndustryScene scene, BlockPos tip) {
+        for (var stage : List.of(COIBlocks.MEDIUM_ORIGINIUM_BUD,
+                COIBlocks.LARGE_ORIGINIUM_BUD, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER)) {
+            scene.world().setBlock(tip, stage.getDefaultState(), false);
+            scene.idle(28);
+        }
+    }
 
     public static void clusters(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new IndustryScene(builder, COIPonderKeys.CRYSTAL_CLUSTERS);

@@ -61,6 +61,11 @@ public final class PonderGameTests {
                         "duplicate scene " + lesson.keys().id() + " for " + item);
             }
         }
+        for (var item : Set.of(COIBlocks.ORIGINIUM_MATRIX.getId(), COIBlocks.BUDDING_ORIGINIUM.getId(),
+                COIBlocks.SMALL_ORIGINIUM_BUD.getId(), COIBlocks.MEDIUM_ORIGINIUM_BUD.getId(),
+                COIBlocks.LARGE_ORIGINIUM_BUD.getId(), COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("originium_geode"), "geode from " + item);
+        }
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
@@ -180,6 +185,19 @@ public final class PonderGameTests {
         var leak = layout.get(pos.above()).getFluidState();
         helper.assertTrue(leak.isSource() && leak.getType().isSame(COIFluids.PUREST_MOLTEN_ORIGINIUM.getSource()),
                 "molten fuel above the core");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void crystalCutawayShowsRealBuddingFaces(GameTestHelper helper) throws IOException {
+        var slice = blocks(schematic(COIPonderKeys.ORIGINIUM_GEODE));
+        var first = new BlockPos(3, 2, 2);
+        var second = new BlockPos(2, 3, 3);
+        helper.assertTrue(COIBlocks.SMALL_ORIGINIUM_BUD.has(slice.get(first)), "small floor bud");
+        helper.assertTrue(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(slice.get(second)), "mature wall cluster");
+        String mother = COIBlocks.BUDDING_ORIGINIUM.getId().toString();
+        checkAttachment(helper, slice, first, mother);
+        checkAttachment(helper, slice, second, mother);
         helper.succeed();
     }
 

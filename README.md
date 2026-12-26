@@ -85,6 +85,11 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `originium_core_housing` | Originium Core Housing | 源石核心外壳 |
 | `raw_originium_ore` | Raw Originium Ore | 粗制源石矿 |
 | `deepslate_raw_originium_ore` | Deepslate Raw Originium Ore | 深板岩粗制源石矿 |
+| `originium_matrix` | Originium Matrix | 源石晶岩 |
+| `budding_originium` | Budding Originium | 源石母岩 |
+| `small_originium_bud` | Small Originium Bud | 小型源石晶芽 |
+| `medium_originium_bud` | Medium Originium Bud | 中型源石晶芽 |
+| `large_originium_bud` | Large Originium Bud | 大型源石晶芽 |
 | `originium_crystal_cluster` | Originium Crystal Cluster | 源石结晶簇 |
 
 ### Reading the machines
@@ -184,11 +189,19 @@ snow golem cooler + 2 alloy ingots + 2 brass sheets → reinforced snow golem co
 water + 培养液 (mix over a fed cooler) → originium coolant
 ```
 
+### Originium geodes
+
+![Inside a naturally generated Originium Geode](docs/images/geode.png)
+
+In newly explored Overworld terrain, look for a shell of smooth basalt and a pale calcite band around a hollow of dark **Originium Matrix**. The amber fissures mark **Budding Originium**. Leave those blocks in place. Their exposed faces sprout small, medium and large buds, then full clusters. Buds grow in air or source water and regrow after harvest even in clean air.
+
+A pickaxe recovers one Originium Dust from a mature cluster. Silk Touch preserves a bud or cluster at its present size. Mining the budding wall destroys it even with Silk Touch. Ordinary matrix blocks can be collected for building. Crystal contact still adds exposure underground.
+
 ### Crystal clusters
 
 When the dust meter reads **High Risk** or **Critical**, look for dark crystals with orange veins on exposed ground, including cave floors. They persist after the air clears. Standing in a cluster adds exposure, so wear protection and mine it with a pickaxe. Each cluster yields **one Originium Dust**. Silk Touch collects the intact cluster instead, and Fortune adds no extra dust.
 
-By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. A successful attempt removes 100 dust from the chunk. Tune `crystal_clusters` in the common config or set `enabled = false` to stop new growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
+By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. A successful attempt removes 100 dust from the chunk. Tune `crystal_clusters` in the common config or set `enabled = false` to stop dust-driven growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
 
 ### Handheld tools
 
@@ -246,6 +259,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |
 | Dust Filter, sieve or Dust Nozzle | Insert a sieve into the powered filter, attach one to a machine, or move dust downwind with a fan. |
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
+| [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |
 | Crystal Cluster, protective gear or Originium Dust | Pickaxe drops, Silk Touch and heated recycling of four dust into one shard. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing and shutting down. |
@@ -275,7 +289,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
-The reactor depends on the dust APIs and the purest fuel chain. The six Ponder lessons cover dust, filters, supercooling, the power core, crystal clusters and powered tools.
+The reactor depends on the dust APIs and the purest fuel chain. The seven Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters and powered tools.
 
 ## Documentation for contributors
 

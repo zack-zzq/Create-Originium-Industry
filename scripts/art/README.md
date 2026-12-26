@@ -40,7 +40,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
 | `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
-| `crystal.mjs` | Cluster cutout and shared inventory sprite |
+| `crystal.mjs` | Geode lining, amber budding fissures and four sizes of solid, tilted crystal spires |
 | `tools.mjs` | Standard and overdrive saw and drill heads |
 | `liquids.mjs` | Bucket markings and the seven fluid families |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |

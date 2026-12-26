@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=up": { "model": "create_originium_industry:block/small_originium_bud" },
+    "facing=down": { "model": "create_originium_industry:block/small_originium_bud", "x": 180 },
+    "facing=north": { "model": "create_originium_industry:block/small_originium_bud", "x": 90 },
+    "facing=east": { "model": "create_originium_industry:block/small_originium_bud", "x": 90, "y": 90 },
+    "facing=south": { "model": "create_originium_industry:block/small_originium_bud", "x": 90, "y": 180 },
+    "facing=west": { "model": "create_originium_industry:block/small_originium_bud", "x": 90, "y": 270 }
+  }
+}

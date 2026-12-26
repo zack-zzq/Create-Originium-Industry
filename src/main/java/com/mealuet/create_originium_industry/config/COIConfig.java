@@ -466,7 +466,7 @@ public class COIConfig {
         ).push("crystal_clusters");
 
         ENABLE_CRYSTAL_CLUSTERS = builder
-                .comment("Allow natural growth. Existing clusters remain mineable.")
+                .comment("Allow dust-driven growth. Geodes grow independently. Existing clusters remain mineable.")
                 .define("enabled", true);
         CLUSTER_MIN_DUST = builder
                 .comment("Minimum chunk dust for growth, inclusive. 0 follows dust_diffusion.dustLevelHigh.")

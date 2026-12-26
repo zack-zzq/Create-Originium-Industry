@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.DustFilterBlock;
 import com.mealuet.create_originium_industry.block.DustMeterBlock;
@@ -12,6 +13,7 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.item.EmptyCoolingCageItem;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import net.minecraft.world.level.block.AmethystBlock;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -162,21 +164,40 @@ public class COIBlocks {
             .simpleItem()
             .register();
 
-    /** Natural deposits grow upright. Silk Touch clusters can be mounted on any sturdy face. */
-    public static final BlockEntry<AmethystClusterBlock> ORIGINIUM_CRYSTAL_CLUSTER = CreateOriginiumIndustry.REGISTRATE
-            .block("originium_crystal_cluster", p -> new AmethystClusterBlock(13, 2, p))
-            .properties(p -> p
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5f)
-                    .requiresCorrectToolForDrops()
-                    .sound(SoundType.AMETHYST_CLUSTER)
-                    .noCollission()
-                    .noOcclusion()
-                    .pushReaction(PushReaction.DESTROY)
-                    .lightLevel(state -> 3)
-            )
+    /** Geode matrix is decorative. Only the unharvestable budding variety grows new crystals. */
+    public static final BlockEntry<AmethystBlock> ORIGINIUM_MATRIX = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_matrix", AmethystBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5f)
+                    .sound(SoundType.AMETHYST).requiresCorrectToolForDrops())
             .simpleItem()
             .register();
+
+    public static final BlockEntry<BuddingOriginiumBlock> BUDDING_ORIGINIUM = CreateOriginiumIndustry.REGISTRATE
+            .block("budding_originium", BuddingOriginiumBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5f)
+                    .sound(SoundType.AMETHYST).requiresCorrectToolForDrops()
+                    .pushReaction(PushReaction.DESTROY).randomTicks().lightLevel(state -> 4))
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<AmethystClusterBlock> SMALL_ORIGINIUM_BUD =
+            crystal("small_originium_bud", 5, 4, 2, SoundType.SMALL_AMETHYST_BUD);
+    public static final BlockEntry<AmethystClusterBlock> MEDIUM_ORIGINIUM_BUD =
+            crystal("medium_originium_bud", 8, 3, 3, SoundType.MEDIUM_AMETHYST_BUD);
+    public static final BlockEntry<AmethystClusterBlock> LARGE_ORIGINIUM_BUD =
+            crystal("large_originium_bud", 11, 2, 4, SoundType.LARGE_AMETHYST_BUD);
+    public static final BlockEntry<AmethystClusterBlock> ORIGINIUM_CRYSTAL_CLUSTER =
+            crystal("originium_crystal_cluster", 13, 2, 6, SoundType.AMETHYST_CLUSTER);
+
+    private static BlockEntry<AmethystClusterBlock> crystal(String id, int height, int inset, int light, SoundType sound) {
+        return CreateOriginiumIndustry.REGISTRATE
+                .block(id, p -> new AmethystClusterBlock(height, inset, p))
+                .properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5f)
+                        .requiresCorrectToolForDrops().sound(sound).noCollission().noOcclusion()
+                        .pushReaction(PushReaction.DESTROY).lightLevel(state -> light))
+                .simpleItem()
+                .register();
+    }
 
     /**
      * Overworld stone ore. New id — does not replace the frozen {@code raw_originium} item.

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      { "model": "create_originium_industry:block/budding_originium", "x": 0, "y": 0, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium", "x": 0, "y": 90, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium", "x": 180, "y": 180, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium", "x": 180, "y": 270, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_1", "x": 0, "y": 0, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_1", "x": 0, "y": 90, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_1", "x": 180, "y": 180, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_1", "x": 180, "y": 270, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_2", "x": 0, "y": 0, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_2", "x": 0, "y": 90, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_2", "x": 180, "y": 180, "weight": 3 },
+      { "model": "create_originium_industry:block/budding_originium_2", "x": 180, "y": 270, "weight": 3 }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.index.COIFluids;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
@@ -42,7 +43,7 @@ public final class ReactorFluidHandler implements IFluidHandler {
     @Override
     public FluidStack getFluidInTank(int index) {
         var tank = tank(index);
-        return tank == null ? FluidStack.EMPTY : tank.getFluid();
+        return tank == null || !supported(tank.getFluid()) ? FluidStack.EMPTY : tank.getFluid();
     }
 
     @Override
@@ -65,19 +66,44 @@ public final class ReactorFluidHandler implements IFluidHandler {
     @Override
     public FluidStack drain(FluidStack resource, FluidAction action) {
         if (!supported(resource)) return FluidStack.EMPTY;
-        for (FluidTank tank : buffers) {
-            if (FluidStack.isSameFluidSameComponents(resource, tank.getFluid())) return tank.drain(resource, action);
-        }
-        var main = supply.get();
-        return main == null ? FluidStack.EMPTY : main.drain(resource, action);
+        return drainMatching(resource.copy(), supply.get(), action);
     }
 
     @Override
     public FluidStack drain(int maxDrain, FluidAction action) {
-        for (int i = buffers.length - 1; i >= 0; i--) {
-            if (!buffers[i].isEmpty()) return buffers[i].drain(maxDrain, action);
-        }
+        if (maxDrain <= 0) return FluidStack.EMPTY;
         var main = supply.get();
-        return main == null || !supported(main.getFluid()) ? FluidStack.EMPTY : main.drain(maxDrain, action);
+        FluidStack bulk = main == null ? FluidStack.EMPTY : main.getFluid();
+        if (!supported(bulk)) bulk = FluidStack.EMPTY;
+        // A bucket asks for Integer.MAX_VALUE when it probes the source. Prefer
+        // hot products, but do not let a few mB obscure a full bucket elsewhere.
+        int portion = Math.min(maxDrain, FluidType.BUCKET_VOLUME);
+        FluidStack selected = FluidStack.EMPTY;
+        for (int i = buffers.length - 1; i >= 0; i--) {
+            FluidStack stack = buffers[i].getFluid();
+            if (!supported(stack)) continue;
+            if (selected.isEmpty()) selected = stack;
+            int volume = stack.getAmount();
+            if (FluidStack.isSameFluidSameComponents(stack, bulk)) volume += bulk.getAmount();
+            if (volume >= portion) return drainMatching(stack.copyWithAmount(maxDrain), main, action);
+        }
+        if (selected.isEmpty() || bulk.getAmount() >= portion) selected = bulk;
+        return selected.isEmpty() ? FluidStack.EMPTY : drainMatching(selected.copyWithAmount(maxDrain), main, action);
+    }
+
+    /** Both overloads quote and transfer one fluid, drawing the product buffer first. */
+    private FluidStack drainMatching(FluidStack request, FluidTank main, FluidAction action) {
+        int drained = 0;
+        for (FluidTank buffer : buffers) {
+            if (FluidStack.isSameFluidSameComponents(request, buffer.getFluid())) {
+                drained = buffer.drain(request, action).getAmount();
+                break;
+            }
+        }
+        int remaining = request.getAmount() - drained;
+        if (main != null && remaining > 0 && FluidStack.isSameFluidSameComponents(request, main.getFluid())) {
+            drained += main.drain(remaining, action).getAmount();
+        }
+        return drained == 0 ? FluidStack.EMPTY : request.copyWithAmount(drained);
     }
 }

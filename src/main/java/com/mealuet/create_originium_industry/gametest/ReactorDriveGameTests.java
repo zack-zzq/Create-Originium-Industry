@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -336,6 +337,42 @@ public final class ReactorDriveGameTests {
         helper.setBlock(CORE, Blocks.AIR);
         second.tickReactor(world);
         helper.assertTrue(second.isGenerating(), "second assembly acquired released shaft");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "crank")
+    public static void bucketsAndPipesCombineMatchingProductsWithTheTank(GameTestHelper helper) {
+        var world = helper.getLevel();
+        var core = place(helper, true);
+        var pipe = core.fluidHandler();
+        Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
+        for (boolean bucket : new boolean[]{false, true}) {
+            pipe.fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
+            core.insertFuel(COIItems.PUREST_ORIGINIUM.asStack(), false);
+            core.tickReactor(world);
+            core.extractFuel();
+            pipe.drain(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
+            pipe.fill(new FluidStack(coolant, 990), FluidAction.EXECUTE);
+
+            var request = new FluidStack(coolant, 1000);
+            helper.assertValueEqual(pipe.drain(request, FluidAction.SIMULATE).getAmount(), 1000, "typed probe");
+            helper.assertValueEqual(pipe.drain(1000, FluidAction.SIMULATE).getAmount(), 1000, "untyped probe");
+            helper.assertValueEqual(core.coolantTank().getFluidAmount(), 10, "buffer unchanged");
+            helper.assertValueEqual(tank(helper).getFluidAmount(), 990, "tank unchanged");
+            if (bucket) {
+                var fill = FluidUtil.tryFillContainer(Items.BUCKET.getDefaultInstance(), pipe, Integer.MAX_VALUE, null, true);
+                helper.assertTrue(fill.isSuccess() && fill.getResult().is(coolant.getBucket()), "one coolant bucket");
+            } else {
+                helper.assertValueEqual(pipe.drain(request, FluidAction.EXECUTE).getAmount(), 1000, "one pipe transfer");
+            }
+            helper.assertTrue(tank(helper).isEmpty() && core.coolantTank().isEmpty(), "charged exactly once");
+        }
+        charge(core, 0, 1400);
+        core.configureForGameTest(0, 0, 10, 0, 0);
+        var full = pipe.drain(1000, FluidAction.EXECUTE);
+        helper.assertTrue(full.getFluid() == coolant && full.getAmount() == 1000, "skip incompatible residue");
+        helper.assertValueEqual(core.waterTank().getFluidAmount(), 10, "no mixing");
+        helper.assertValueEqual(tank(helper).getFluidAmount(), 400, "remainder");
         helper.succeed();
     }
 }

@@ -163,6 +163,25 @@ keeps the existing `Dust`, `Risk` and `ProtectionPercent` tags. Neither property
 drives comparator output or kinetics. Models point north and use the existing
 `facing` rotations. Sieve and nozzle models occupy the rear two pixels. Coolers fill an entire block.
 
+### Create Display Link sources
+
+Create saves the selected source as `Source.Id` on the Display Link. Each id below uses the
+`create_originium_industry` namespace. Labels, target and row belong to the link. Machines
+keep their existing block entity data. Each active link reads a single integer every 20 ticks.
+
+| Source path | Host | Value |
+|---|---|---|
+| `reactor_rpm` | Power Core | Signed output RPM, 0 when stopped |
+| `reactor_fuel` | Power Core | Total charges, including the current one |
+| `reactor_burn_seconds` | Power Core | Seconds left on this charge, rounded up even if the shaft stops |
+| `reactor_alarm` | Power Core | 1 for an alarm indicator or shutdown, 0 otherwise |
+| `cooling_seconds` | Both cooler ids | Remaining seconds on the active tier, rounded up |
+| `chunk_dust` | Dust Meter | Last measured chunk dust |
+| `sieve_uses` | Dust Filter or either mounted sieve | Uses left, 0 on an empty filter |
+
+Source names use `create_originium_industry.display_source.<path>` in both language files.
+Create suspends periodic updates when the link is powered or either end is unloaded.
+
 ### Fluids
 
 | Registry id | zh_cn | en_us | Notes |
@@ -759,7 +778,7 @@ Both viewers use the existing JEI category and information keys.
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
 | `jei.create_originium_industry.reactor` | Power-core fuel duration, tank group, cooling and connecting rod |
-| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_contaminated_grass_block`, `budding_originium`, `originium_crystal_bed`, `originium_crystal_cluster`) |
+| `jei.create_originium_industry.info.*` | Ingredient info pages (`display_link`, `power_core`, `purest_originium`, `originium_coolant`, `dust_filter`, `dust_sieve`, `originium_dust`, `originium_contaminated_grass_block`, `budding_originium`, `originium_crystal_bed`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
 

@@ -113,6 +113,23 @@ Right-click for the exact reading. Comparators still use the measured amount.
 The filter shaft turns inside a recessed bearing and connects at both ends. The thin sieves sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
 
+### Remote readings with Create Display Links
+
+| Stable rotation | Cooling lost mid-burn |
+|---|---|
+| [![32 RPM, 44 seconds and no alarm](docs/images/reactor-display.png)](docs/images/reactor-display.png) | [![Stopped shaft, 38 seconds left and an active alarm](docs/images/reactor-display-alarm.png)](docs/images/reactor-display-alarm.png) |
+
+Right-click a sign, a row of Nixie Tubes or a powered Display Board with a Display Link. Place the link on the machine, choose a reading and add an optional label. Keep the connecting rod clear. Use a separate link for each reading.
+
+| Link placement | Reading |
+|---|---|
+| Power Core | Signed output RPM, total fuel including the current charge, seconds left on that charge, or alarm (1 for a red warning or shutdown, 0 otherwise) |
+| Snow Golem Cooler | Seconds left on the active tier. Supercooling pauses ordinary cooling. |
+| Dust Meter | Dust in the measured chunk |
+| Dust Filter or a sieve mounted on a Basin | Remaining uses, down to 0 with an empty filter |
+
+This panel uses three links and three rows of four Nixie Tubes. The labels are **RPM**, **BURN** and **ALARM**. A stopped shaft can still have a hot charge. Check the remaining burn time before disconnecting the coolers. Readings refresh every 20 game ticks while both ends are loaded and the link is unpowered. A disconnected display can retain the last value.
+
 ### Automated dust recovery
 
 [![Dust meter, hopper-fed filter, barrel, comparator and lamp](docs/images/filter-line.png)](docs/images/filter-line.png)

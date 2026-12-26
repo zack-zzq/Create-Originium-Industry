@@ -248,6 +248,14 @@
   "block.create_originium_industry.originium_power_core.sign.zero": "Borderline (S≈0)",
   "block.create_originium_industry.originium_power_core.sign.negative": "Unstable (S<0)",
 
+  "create_originium_industry.display_source.reactor_rpm": "Shaft speed (RPM)",
+  "create_originium_industry.display_source.reactor_fuel": "Total fuel (incl. active)",
+  "create_originium_industry.display_source.reactor_burn_seconds": "Burn time left (s)",
+  "create_originium_industry.display_source.reactor_alarm": "Reactor alarm (1 if on)",
+  "create_originium_industry.display_source.cooling_seconds": "Active cooling left (s)",
+  "create_originium_industry.display_source.chunk_dust": "Chunk dust level",
+  "create_originium_industry.display_source.sieve_uses": "Sieve uses left",
+
   "block.create_originium_industry.originium_dust_nozzle.no_airflow": "No Encased Fan airflow",
   "block.create_originium_industry.originium_dust_nozzle.status": "Airflow %s — last moved %s dust downwind",
   "block.create_originium_industry.originium_dust_nozzle.goggle.no_airflow": "No airflow",
@@ -421,6 +429,7 @@
   "jei.create_originium_industry.reactor.cooling.body": "S = C × M − H. S ≥ 0 yields coolant. S < 0 yields hot water and dust.",
   "jei.create_originium_industry.reactor.structure": "Tanks and connecting rod",
   "jei.create_originium_industry.reactor.structure.body": "Stack tanks above a fed cooler. Mount the core. Use a shaft on it to place the drive.",
+  "jei.create_originium_industry.info.display_link": "Select a display, then place the link on a machine. A core shows RPM, total fuel, seconds left or alarm (1). Other machines show active cooling seconds, dust or sieve uses.",
   "jei.create_originium_industry.info.power_core": "Mount a core on connected Fluid Tanks and fit a shaft two blocks out. Keep the gap clear. Supply coolant and feed the cooler below. A hopper can load Purest Originium. Redstone prevents the next ignition. Keep cooling during a burn. After a meltdown, refuel by hand.",
   "jei.create_originium_industry.info.purest_originium": "Filter the melt with a sieve. Mix with catalyst over heat. Replace the burner under the Basin with a Snow Golem Cooler, feed it blue ice and mix again.",
   "jei.create_originium_industry.info.originium_coolant": "Mix water and catalyst in a Basin. Feed snowballs or ice to the Snow Golem Cooler below.",

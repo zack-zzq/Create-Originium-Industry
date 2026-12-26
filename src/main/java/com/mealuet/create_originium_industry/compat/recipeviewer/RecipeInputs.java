@@ -1,9 +1,12 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
 import com.mealuet.create_originium_industry.compat.CreateProcessing;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
@@ -16,6 +19,10 @@ import java.util.List;
 public final class RecipeInputs {
 
     private RecipeInputs() {}
+
+    static Recipe<?> find(RecipeManager recipes, ResourceLocation id) {
+        return recipes == null ? null : recipes.byKey(id).map(RecipeHolder::value).orElse(null);
+    }
 
     public static List<Ingredient> itemIngredients(Recipe<?> recipe) {
         if (recipe == null) {

@@ -1,6 +1,5 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
-import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
@@ -18,6 +17,7 @@ import java.util.List;
  */
 public record ReactorInfoDisplay(
         Kind kind,
+        int fuelTicks,
         List<ItemStack> items,
         List<FluidStack> fluids
 ) {
@@ -27,13 +27,14 @@ public record ReactorInfoDisplay(
         STRUCTURE
     }
 
-    public static List<ReactorInfoDisplay> all() {
-        int tank = Math.max(1, COIConfig.reactorTankCapacity());
+    public static List<ReactorInfoDisplay> all(ViewerData data) {
+        int tank = data.tankCapacity();
         Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
         Fluid hotWater = COIFluids.HOT_WATER.getSource();
         return List.of(
                 new ReactorInfoDisplay(
                         Kind.FUEL,
+                        data.fuelTicks(),
                         List.of(
                                 COIItems.PUREST_ORIGINIUM.asStack(),
                                 COIBlocks.POWER_CORE.asStack()
@@ -42,6 +43,7 @@ public record ReactorInfoDisplay(
                 ),
                 new ReactorInfoDisplay(
                         Kind.COOLING,
+                        data.fuelTicks(),
                         List.of(),
                         List.of(
                                 new FluidStack(coolant, tank),
@@ -51,6 +53,7 @@ public record ReactorInfoDisplay(
                 ),
                 new ReactorInfoDisplay(
                         Kind.STRUCTURE,
+                        data.fuelTicks(),
                         List.of(
                                 COIBlocks.POWER_CORE.asStack(),
                                 COIBlocks.CORE_HOUSING.asStack(),

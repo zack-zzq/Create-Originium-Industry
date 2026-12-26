@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.compat.jei;
 
 import com.mealuet.create_originium_industry.compat.recipeviewer.ReactorInfoDisplay;
-import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -64,7 +63,7 @@ public final class ReactorInfoCategory implements IRecipeCategory<ReactorInfoDis
         Font font = Minecraft.getInstance().font;
         graphics.drawString(font, Component.translatable(recipe.titleKey()), 6, 0, 0xFF404040, false);
         Component body = switch (recipe.kind()) {
-            case FUEL -> Component.translatable(recipe.bodyKey(), COIConfig.reactorFuelTicksPerItem());
+            case FUEL -> Component.translatable(recipe.bodyKey(), recipe.fuelTicks());
             case COOLING, STRUCTURE -> Component.translatable(recipe.bodyKey());
         };
         List<FormattedCharSequence> lines = font.split(body, JeiLayouts.WIDTH - 12);

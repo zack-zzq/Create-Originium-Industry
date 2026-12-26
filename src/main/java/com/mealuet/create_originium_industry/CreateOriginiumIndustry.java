@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.core.oridust.Oridust;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessIndex;
 import com.mealuet.create_originium_industry.index.*;
 import com.mealuet.create_originium_industry.network.COINetwork;
+import com.mealuet.create_originium_industry.network.ViewerSyncPayload;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -63,6 +64,7 @@ public class CreateOriginiumIndustry
         // --- Game Event Handlers ---
         Oridust.registerGameEvents(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.register(BasinProcessIndex.class);
+        NeoForge.EVENT_BUS.addListener(ViewerSyncPayload::sync);
         NeoForge.EVENT_BUS.register(COICommands.class);
 
         modEventBus.addListener(this::addCreative);

@@ -42,6 +42,16 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Setup Node for the artwork check
+        if: matrix.lane == 'build'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verify generated artwork
+        if: matrix.lane == 'build'
+        run: node scripts/art/build.mjs --check
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 

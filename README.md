@@ -229,6 +229,7 @@ The reactor depends on the dust APIs and the purest fuel chain. Ponder scenes co
 
 ## Documentation for contributors
 
+- [Pixel artwork and model sources](scripts/art/README.md) — edit the palette, rerender into an empty folder and verify the results
 - [Registry, lang keys, and save compatibility](docs/REGISTRY.md) — frozen ids and the `core/oridust` Java API boundary
 - [Dust / reactor performance baseline](docs/PERF.md) — F3+L / Spark / GameTest timing, 100-machine load, 2 ms/tick budget
 - Issues: [github.com/zack-zzq/Create-Originium-Industry/issues](https://github.com/zack-zzq/Create-Originium-Industry/issues)

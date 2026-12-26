@@ -1,79 +1,96 @@
 package com.mealuet.create_originium_industry.client.ponder;
 
+import com.mealuet.create_originium_industry.block.PowerCoreBlock;
+import com.mealuet.create_originium_industry.block.WorkshopIndicator;
 import com.mealuet.create_originium_industry.config.COIConfig;
+import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Power-core housing, S = C×M−H, and non-explosive meltdown.
- */
 public final class ReactorScenes {
-
     private ReactorScenes() {}
 
     public static void stability(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title(COIPonderKeys.POWER_CORE, COIPonderKeys.copy(COIPonderKeys.POWER_CORE_HEADER));
-        scene.configureBasePlate(0, 0, 7);
-        scene.showBasePlate();
+        var scene = new IndustryScene(builder, COIPonderKeys.POWER_CORE);
+        var core = util.grid().at(3, 1, 2);
+        var housing = core.east();
+        var chamber = core.west();
+        var drive = util.select().fromTo(core, core.south(3));
+        Vec3 hatch = util.vector().topOf(core);
+        Vec3 face = util.vector().blockSurface(core, Direction.NORTH);
+
+        scene.world().showSection(drive, Direction.DOWN);
+        scene.idle(12);
+        scene.world().showSection(util.select().position(housing), Direction.WEST);
         scene.idle(10);
-
-        var core = util.grid().at(3, 1, 3);
-        var housing = util.select().fromTo(3, 1, 2, 3, 1, 4);
-        var chamber = util.grid().at(2, 1, 3);
-        var superChamber = util.grid().at(3, 2, 3);
-        var shafts = util.select().fromTo(4, 1, 3, 5, 1, 3);
-
-        scene.world().showSection(util.select().position(core), Direction.DOWN);
-        scene.idle(8);
-        scene.world().showSection(housing, Direction.DOWN);
-        scene.idle(8);
-
-        scene.overlay().showControls(util.vector().topOf(core), Pointing.DOWN, 50)
-                .rightClick()
-                .withItem(COIItems.PUREST_ORIGINIUM.asStack());
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.POWER_CORE_TEXT_1, util.vector().topOf(core));
-        scene.idle(90);
+        scene.caption(util.vector().topOf(housing));
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "support", util.select().position(housing), 44);
+        scene.idle(45);
+        scene.world().setBlock(housing, COIBlocks.CORE_HOUSING.getDefaultState(), false);
+        scene.idle(53);
 
         scene.world().showSection(util.select().position(chamber), Direction.EAST);
-        scene.world().showSection(util.select().position(superChamber), Direction.DOWN);
-        scene.world().showSection(shafts, Direction.WEST);
-        scene.world().setKineticSpeed(util.select().fromTo(3, 1, 3, 5, 1, 3),
-                COIConfig.DEFAULT_REACTOR_GENERATED_RPM);
+        scene.idle(10);
+        scene.caption(util.vector().blockSurface(core, Direction.WEST)).colored(PonderPalette.INPUT);
+        for (int i = 0; i < 3; i++) {
+            scene.overlay().showControls(hatch, Pointing.DOWN, 26).rightClick()
+                    .withItem(new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()));
+            scene.idle(33);
+        }
 
-        scene.overlay().showControls(util.vector().blockSurface(core, Direction.UP), Pointing.DOWN, 40)
-                .rightClick()
-                .withItem(new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()));
-        scene.overlay().showOutline(PonderPalette.BLUE, "cooling", util.select().fromTo(2, 1, 3, 3, 2, 3), 70);
-        COIPonderOverlay.show(scene, 90, COIPonderKeys.POWER_CORE_TEXT_2, util.vector().blockSurface(superChamber, Direction.UP))
-                .colored(PonderPalette.BLUE);
-        scene.idle(100);
+        scene.caption(hatch);
+        scene.overlay().showControls(hatch, Pointing.DOWN, 44)
+                .rightClick().withItem(COIItems.PUREST_ORIGINIUM.asStack());
+        scene.idle(24);
+        scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.STABLE), false);
+        scene.world().setKineticSpeed(drive, COIConfig.DEFAULT_REACTOR_GENERATED_RPM);
+        scene.effects().rotationSpeedIndicator(core.south(3));
+        scene.idle(74);
 
-        COIPonderOverlay.show(scene, 90, COIPonderKeys.POWER_CORE_TEXT_3, util.vector().topOf(core))
-                .colored(PonderPalette.GREEN);
-        scene.idle(100);
+        scene.overlay().showControls(hatch, Pointing.DOWN, 52).rightClick();
+        scene.caption(face);
+        scene.idle(98);
 
-        scene.overlay().showControls(util.vector().topOf(core), Pointing.DOWN, 40)
-                .withItem(new ItemStack(Items.TNT));
-        scene.overlay().showControls(util.vector().blockSurface(core, Direction.EAST), Pointing.RIGHT, 40)
+        scene.caption(face).colored(PonderPalette.GREEN);
+        scene.idle(98);
+
+        scene.world().setBlock(chamber, Blocks.AIR.defaultBlockState(), false);
+        scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.ALARM), false);
+        scene.caption(face).colored(PonderPalette.RED);
+        scene.effects().emitParticles(hatch,
+                scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0, 0.06, 0)), 0.4f, 60);
+        scene.idle(98);
+
+        scene.caption(hatch).colored(PonderPalette.OUTPUT);
+        scene.overlay().showControls(hatch, Pointing.DOWN, 60).whileSneaking().rightClick();
+        scene.idle(40);
+        scene.world().setKineticSpeed(drive, 0);
+        scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.INDUSTRIAL), false);
+        scene.effects().indicateSuccess(core);
+        scene.idle(58);
+
+        // Rewind to the alarm and show the consequence of leaving fuel in the core.
+        scene.caption(face).colored(PonderPalette.RED);
+        scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.ALARM), false);
+        scene.world().setKineticSpeed(drive, COIConfig.DEFAULT_REACTOR_GENERATED_RPM);
+        scene.idle(30);
+        scene.world().setKineticSpeed(drive, 0);
+        var leak = core.above();
+        scene.world().showSection(util.select().position(leak), Direction.DOWN);
+        scene.overlay().showControls(util.vector().topOf(leak), Pointing.DOWN, 52)
                 .withItem(new ItemStack(COIFluids.PUREST_MOLTEN_ORIGINIUM.get().getBucket()));
-        scene.overlay().showOutline(PonderPalette.RED, "meltdown", util.select().position(core), 80);
-        scene.world().createItemEntity(
-                util.vector().topOf(core).add(0.3, 0.2, 0),
-                new Vec3(0.05, 0.08, 0),
-                COIItems.ORIGINIUM_DUST.asStack());
-        COIPonderOverlay.show(scene, 90, COIPonderKeys.POWER_CORE_TEXT_4, util.vector().topOf(core))
-                .colored(PonderPalette.RED);
-        scene.idle(90);
+        scene.effects().emitParticles(util.vector().topOf(leak),
+                scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, 0.06, 0)), 0.6f, 52);
+        scene.finish(30);
     }
 }

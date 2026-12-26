@@ -52,6 +52,10 @@ jobs:
         if: matrix.lane == 'build'
         run: node scripts/art/build.mjs --check
 
+      - name: Verify Ponder schematics
+        if: matrix.lane == 'build'
+        run: python3 scripts/gen_ponder_schematics.py --check
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 

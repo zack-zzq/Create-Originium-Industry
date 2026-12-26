@@ -654,23 +654,26 @@ Ponder scene ids (additive; do not rename once shipped):
 
 | Scene id | Schematic | Attached to |
 |---|---|---|
-| `dust_generation` | `ponder/dust_generation.nbt` | dust meter, raw originium, originium dust, millstone |
+| `dust_generation` | `ponder/dust_generation.nbt` | dust meter, both raw ores, raw originium, originium dust, millstone |
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
-| `purest_supercooling` | `ponder/purest_supercooling.nbt` | cooling chamber, process sieve, purest originium |
-| `power_core` | `ponder/power_core.nbt` | power core, super chamber, housing, cooling chamber |
+| `purest_supercooling` | `ponder/purest_supercooling.nbt` | either cooling chamber, either sieve, purest originium |
+| `power_core` | `ponder/power_core.nbt` | power core, either chamber, core housing, alloy casing |
 
 Tag id: `originium_industry`.
 
 Schematics are gzip vanilla structure NBTs at
 `assets/create_originium_industry/ponder/<id>.nbt`. Regenerate with
-`python3 scripts/gen_ponder_schematics.py`. Compound list elements must be
-anonymous (no per-element `0x0A 0x00 0x00` type+name prefix) or Ponder's
-`NbtIo.read` throws `EOFException` when holding W on a scene item.
+`python3 scripts/gen_ponder_schematics.py`. Pass `--check` to compare the
+uncompressed structures against the generator without modifying any files.
+All scenes use a 7 × 7 plate. Keep the indicator faces visible from the
+northwest and put each attachment's support opposite its facing.
 
-GameTests parse each schematic the same way `PonderSceneRegistry.loadSchematic`
-does. They cannot open client `PonderUI`; after a schematic change, hold W on a
-COI item in creative (e.g. dust meter or power core) and confirm the scene
-opens without a client crash.
+Each call to `IndustryScene.caption` adds one keyframe. Keep the count in
+`COIPonderKeys` and both languages in sync. GameTests load each template,
+check block states, attachment positions and caption keys. For a client
+check, hold **W** on the item, jump between keyframes and replay. In the
+purest line look for the burner disappearing before each ice input. The
+core must stop when emptied. Meltdown is a separate outcome.
 
 ### Advancements (additive)
 

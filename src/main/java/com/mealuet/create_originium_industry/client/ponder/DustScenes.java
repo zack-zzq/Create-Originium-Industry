@@ -1,106 +1,113 @@
 package com.mealuet.create_originium_industry.client.ponder;
 
+import com.mealuet.create_originium_industry.block.DustMeterBlock;
+import com.mealuet.create_originium_industry.core.oridust.DustLevel;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
-import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Dust generation / diffusion and kinetic filter / sieve recovery scenes.
- */
 public final class DustScenes {
-
     private DustScenes() {}
 
     public static void generation(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title(COIPonderKeys.DUST_GENERATION, COIPonderKeys.copy(COIPonderKeys.DUST_GENERATION_HEADER));
-        scene.configureBasePlate(0, 0, 7);
-        scene.showBasePlate();
-        scene.idle(10);
+        var scene = new IndustryScene(builder, COIPonderKeys.DUST_GENERATION);
+        var mill = util.grid().at(2, 1, 3);
+        var meter = util.grid().at(4, 1, 1);
+        var gears = util.select().fromTo(mill, mill.east(2));
+        scene.world().showSection(gears, Direction.DOWN);
+        scene.idle(12);
+        scene.world().setKineticSpeed(gears, 32);
+        scene.world().setKineticSpeed(util.select().position(mill.east()), -32);
 
-        var mill = util.grid().at(2, 1, 2);
-        var kinetics = util.select().fromTo(2, 1, 2, 4, 1, 2);
-        var meter = util.grid().at(5, 1, 4);
+        Vec3 top = util.vector().topOf(mill);
+        scene.caption(top);
+        var ore = scene.world().createItemEntity(top.add(0, 0.7, 0), Vec3.ZERO, COIItems.RAW_ORIGINIUM.asStack());
+        scene.idle(24);
+        scene.world().modifyEntity(ore, Entity::discard);
+        scene.overlay().showControls(top, Pointing.DOWN, 45).withItem(COIItems.ORIGINIUM_SHARD.asStack());
+        scene.idle(74);
 
-        scene.world().setKineticSpeed(kinetics, 0);
-        scene.world().showSection(kinetics, Direction.DOWN);
-        scene.idle(10);
-        scene.world().setKineticSpeed(kinetics, 32);
-        scene.effects().indicateSuccess(mill);
-        scene.idle(10);
+        scene.caption(top).colored(PonderPalette.RED);
+        scene.effects().emitParticles(top,
+                scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0.05, 0.08, -0.04)), 0.5f, 48);
+        scene.overlay().showOutline(PonderPalette.RED, "air", util.select().fromTo(1, 1, 1, 5, 1, 5), 62);
+        scene.idle(98);
 
-        Vec3 millTop = util.vector().topOf(mill);
-        scene.world().createItemEntity(millTop.add(0, 0.4, 0), Vec3.ZERO, COIItems.RAW_ORIGINIUM.asStack());
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.DUST_GENERATION_TEXT_1, millTop)
-                .colored(PonderPalette.RED);
-        scene.idle(90);
-
-        scene.effects().emitParticles(
-                millTop.add(0, 0.2, 0),
-                scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0.08, 0.12, 0.08)),
-                2.5f,
-                40);
-        scene.overlay().showOutline(PonderPalette.RED, "dust", util.select().fromTo(1, 1, 1, 5, 1, 5), 60);
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.DUST_GENERATION_TEXT_2, util.vector().topOf(meter));
         scene.world().showSection(util.select().position(meter), Direction.DOWN);
-        scene.idle(90);
+        scene.idle(12);
+        scene.caption(util.vector().blockSurface(meter, Direction.NORTH));
+        scene.overlay().showControls(util.vector().topOf(meter), Pointing.DOWN, 48).rightClick();
+        for (var band : new DustLevel[]{DustLevel.LOW, DustLevel.MEDIUM, DustLevel.HIGH}) {
+            scene.world().modifyBlock(meter, state -> state.setValue(DustMeterBlock.RISK, band), false);
+            scene.idle(32);
+        }
 
-        scene.overlay().showControls(millTop, Pointing.DOWN, 50)
-                .rightClick()
-                .withItem(COIItems.ORIGINIUM_RESPIRATOR.asStack());
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.DUST_GENERATION_TEXT_3, millTop)
-                .colored(PonderPalette.GREEN);
-        scene.idle(80);
+        scene.caption(util.vector().topOf(meter)).colored(PonderPalette.GREEN);
+        scene.overlay().showControls(top, Pointing.DOWN, 75).withItem(COIItems.ORIGINIUM_RESPIRATOR.asStack());
+        scene.overlay().showControls(util.vector().topOf(meter), Pointing.DOWN, 75)
+                .withItem(COIItems.ORIGINIUM_FILTER_CANISTER.asStack());
+        scene.finish();
     }
 
     public static void filterRecovery(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title(COIPonderKeys.DUST_FILTER, COIPonderKeys.copy(COIPonderKeys.DUST_FILTER_HEADER));
-        scene.configureBasePlate(0, 0, 7);
-        scene.showBasePlate();
-        scene.idle(10);
+        var scene = new IndustryScene(builder, COIPonderKeys.DUST_FILTER);
+        var filter = util.grid().at(2, 1, 2);
+        var basin = util.grid().at(4, 1, 2);
+        var sieve = basin.north();
+        var nozzle = basin.south();
+        var drive = util.select().fromTo(filter, filter.south(3));
+        var process = util.select().fromTo(sieve, basin);
+        var fan = util.select().fromTo(nozzle, nozzle.south(2));
 
-        var filter = util.grid().at(2, 1, 3);
-        var filterLine = util.select().fromTo(2, 1, 2, 2, 1, 4);
-        var basin = util.grid().at(5, 1, 3);
-        var sieve = util.grid().at(4, 1, 3);
-        var alloy = util.grid().at(5, 1, 4);
-        var fan = util.select().fromTo(0, 1, 5, 1, 1, 5);
+        scene.world().showSection(drive, Direction.DOWN);
+        scene.idle(12);
+        scene.overlay().showControls(util.vector().topOf(filter), Pointing.DOWN, 48)
+                .rightClick().withItem(COIBlocks.DUST_SIEVE.asStack());
+        scene.caption(util.vector().blockSurface(filter, Direction.NORTH));
+        scene.idle(22);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(filter.south(3));
+        scene.idle(76);
 
-        scene.world().setKineticSpeed(filterLine, 0);
-        scene.world().showSection(filterLine, Direction.DOWN);
-        scene.idle(10);
-        scene.world().setKineticSpeed(filterLine, 64);
-
-        scene.overlay().showControls(util.vector().topOf(filter), Pointing.DOWN, 50)
-                .rightClick()
-                .withItem(COIBlocks.DUST_SIEVE.asStack());
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.DUST_FILTER_TEXT_1, util.vector().topOf(filter));
-        scene.idle(90);
-
-        scene.world().showSection(util.select().fromTo(4, 1, 3, 5, 1, 4), Direction.DOWN);
-        scene.overlay().showOutline(PonderPalette.GREEN, "sieve", util.select().position(sieve), 50);
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.DUST_FILTER_TEXT_2, util.vector().blockSurface(sieve, Direction.WEST))
-                .colored(PonderPalette.GREEN);
-        scene.idle(90);
-
-        scene.world().showSection(fan, Direction.EAST);
-        scene.world().setKineticSpeed(util.select().position(1, 1, 5), 32);
-        scene.overlay().showControls(util.vector().topOf(alloy), Pointing.DOWN, 40)
-                .withItem(COIBlocks.ALLOY_SIEVE.asStack());
-        COIPonderOverlay.show(scene, 80, COIPonderKeys.DUST_FILTER_TEXT_3, util.vector().topOf(basin));
-        scene.world().createItemEntity(
-                util.vector().topOf(sieve).add(0, 0.15, 0),
-                new Vec3(0, 0.05, 0),
+        scene.caption(util.vector().topOf(filter)).colored(PonderPalette.GREEN);
+        scene.world().createItemEntity(util.vector().topOf(filter), new Vec3(0, 0.09, -0.08),
                 COIItems.ORIGINIUM_DUST.asStack());
-        scene.idle(80);
+        scene.idle(98);
+
+        scene.world().showSection(util.select().position(basin), Direction.DOWN);
+        scene.idle(8);
+        scene.world().showSection(util.select().position(sieve), Direction.SOUTH);
+        scene.idle(10);
+        scene.caption(util.vector().blockSurface(basin, Direction.NORTH));
+        scene.overlay().showOutline(PonderPalette.GREEN, "sieve", util.select().position(sieve), 42);
+        scene.idle(45);
+        scene.world().setBlock(sieve, COIBlocks.ALLOY_SIEVE.getDefaultState()
+                .setValue(BlockStateProperties.FACING, Direction.NORTH), false);
+        scene.overlay().showControls(util.vector().topOf(sieve), Pointing.DOWN, 42)
+                .withItem(COIBlocks.ALLOY_SIEVE.asStack());
+        scene.idle(53);
+
+        // Clear the path in front of the fan before showing the outlet.
+        scene.world().hideSection(process, Direction.UP);
+        scene.idle(15);
+        scene.world().setBlocks(process, Blocks.AIR.defaultBlockState(), false);
+        scene.world().showSection(fan, Direction.DOWN);
+        scene.idle(15);
+        scene.world().setKineticSpeed(fan, -64);
+        Vec3 outlet = util.vector().blockSurface(nozzle, Direction.NORTH);
+        scene.caption(outlet).colored(PonderPalette.INPUT);
+        scene.effects().emitParticles(outlet,
+                scene.effects().simpleParticleEmitter(ParticleTypes.CLOUD, new Vec3(0, 0, -0.15)), 0.4f, 52);
+        scene.finish();
     }
 }

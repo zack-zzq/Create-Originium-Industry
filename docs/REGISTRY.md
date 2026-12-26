@@ -591,6 +591,20 @@ New ids are fine. Do not reuse a frozen id for a different object.
 
 There is **no EMI plugin**. `compat.recipeviewer` is a JEI-free data layer (GameTests + JEI format against the same records).
 
+The optional clientbound `create_originium_industry:viewer_sync` payload carries
+basin requirements, effective recipe / item / tag emissions, fuel ticks and tank
+capacity. It precedes the vanilla recipe update at login and on `/reload`.
+Changing server settings requires a new sync to refresh the pages. Disabled dust
+production retains entries with amount zero. These values describe emissions
+before any filter capture.
+
+The client replaces its entire snapshot on each sync and clears it on logout.
+Viewer pages never mutate the gameplay indexes. Connections without this
+channel have no custom mappings and use local reactor defaults. To keep login
+available, mappings are omitted with a server warning if a map exceeds 16,384
+entries, an id exceeds 32,767 characters, or the estimated payload exceeds 1 MiB.
+The gameplay rules still apply.
+
 JEI category and info keys (additive):
 
 | Key | Role |

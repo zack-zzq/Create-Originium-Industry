@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.compat.jei;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.compat.recipeviewer.BasinProcessDisplay;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ClientViewerData;
 import com.mealuet.create_originium_industry.compat.recipeviewer.DustEmissionDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ReactorInfoDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeViewerEntries;
@@ -60,10 +61,10 @@ public final class COIJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        RecipeManager recipes = clientRecipes();
-        registration.addRecipes(BASIN_PROCESS, RecipeViewerEntries.basinProcesses(recipes));
-        registration.addRecipes(DUST_EMISSION, RecipeViewerEntries.dustEmissions(recipes));
-        registration.addRecipes(REACTOR, RecipeViewerEntries.reactorInfo());
+        RecipeViewerEntries entries = new RecipeViewerEntries(clientRecipes(), ClientViewerData.get());
+        registration.addRecipes(BASIN_PROCESS, entries.basinProcesses());
+        registration.addRecipes(DUST_EMISSION, entries.dustEmissions());
+        registration.addRecipes(REACTOR, entries.reactorInfo());
 
         registration.addIngredientInfo(
                 COIBlocks.POWER_CORE.asStack(),

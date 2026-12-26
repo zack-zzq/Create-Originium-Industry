@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.compat.recipeviewer.DustEmissionDis
 import com.mealuet.create_originium_industry.compat.recipeviewer.ReactorInfoDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeInputs;
 import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeViewerEntries;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerData;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
@@ -48,7 +49,7 @@ public final class RecipeViewerGameTests {
 
     @GameTest(template = "empty", batch = "recipe_viewer")
     public static void basinProcessPagesCoverDatapackGates(GameTestHelper helper) {
-        List<BasinProcessDisplay> pages = RecipeViewerEntries.basinProcesses(recipes(helper));
+        List<BasinProcessDisplay> pages = entries(helper).basinProcesses();
         helper.assertValueEqual(pages.size(), 3, "three gated basin processes");
 
         BasinProcessDisplay filter = require(helper, pages, "mixing/filtered_molten_originium");
@@ -70,7 +71,7 @@ public final class RecipeViewerGameTests {
 
     @GameTest(template = "empty", batch = "recipe_viewer")
     public static void dustEmissionPagesCoverDatapackEntries(GameTestHelper helper) {
-        List<DustEmissionDisplay> pages = RecipeViewerEntries.dustEmissions(recipes(helper));
+        List<DustEmissionDisplay> pages = entries(helper).dustEmissions();
         helper.assertTrue(pages.size() >= 15, "recipe + tag emission entries");
 
         DustEmissionDisplay milling = requireDust(helper, pages, DustEmissionDisplay.Kind.RECIPE,
@@ -91,7 +92,7 @@ public final class RecipeViewerGameTests {
 
     @GameTest(template = "empty", batch = "recipe_viewer")
     public static void reactorPagesSurfaceFuelAndCooling(GameTestHelper helper) {
-        List<ReactorInfoDisplay> pages = RecipeViewerEntries.reactorInfo();
+        List<ReactorInfoDisplay> pages = entries(helper).reactorInfo();
         helper.assertValueEqual(pages.size(), 3, "fuel + cooling + structure");
 
         ReactorInfoDisplay fuel = page(helper, pages, ReactorInfoDisplay.Kind.FUEL);
@@ -103,7 +104,7 @@ public final class RecipeViewerGameTests {
                 fuel.items().stream().anyMatch(stack -> stack.is(COIBlocks.POWER_CORE.get().asItem())),
                 "fuel page includes power core"
         );
-        helper.assertValueEqual(COIConfig.reactorFuelTicksPerItem(), 1200, "default fuel ticks for JEI copy");
+        helper.assertValueEqual(fuel.fuelTicks(), COIConfig.reactorFuelTicksPerItem(), "server fuel ticks for the viewer");
 
         ReactorInfoDisplay cooling = page(helper, pages, ReactorInfoDisplay.Kind.COOLING);
         helper.assertTrue(
@@ -143,6 +144,10 @@ public final class RecipeViewerGameTests {
                 "JEI plugin class is compiled into the mod"
         );
         helper.succeed();
+    }
+
+    private static RecipeViewerEntries entries(GameTestHelper helper) {
+        return new RecipeViewerEntries(recipes(helper), ViewerData.fromServer());
     }
 
     private static RecipeManager recipes(GameTestHelper helper) {

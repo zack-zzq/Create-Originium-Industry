@@ -1,7 +1,5 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
-import com.mealuet.create_originium_industry.core.oridust.DustEmissionIndex;
-import com.mealuet.create_originium_industry.core.purest.BasinProcessIndex;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -12,17 +10,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Collects COI recipe-viewer pages from datapack indexes and reactor constants.
+ * Joins synced recipes with the extra data from the same server.
  * JEI/EMI plugins only format these records; they do not own the data.
  */
-public final class RecipeViewerEntries {
+public record RecipeViewerEntries(RecipeManager recipes, ViewerData data) {
 
-    private RecipeViewerEntries() {}
-
-    public static List<BasinProcessDisplay> basinProcesses(RecipeManager recipes) {
+    public List<BasinProcessDisplay> basinProcesses() {
         List<BasinProcessDisplay> displays = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, BasinProcessSpec> entry : BasinProcessIndex.entries().entrySet()) {
-            if (entry.getValue() == null || !entry.getValue().hasRequirements()) {
+        for (Map.Entry<ResourceLocation, BasinProcessSpec> entry : data.processes().entrySet()) {
+            if (!entry.getValue().hasRequirements()) {
                 continue;
             }
             displays.add(BasinProcessDisplay.of(entry.getKey(), entry.getValue(), recipes));
@@ -31,15 +27,15 @@ public final class RecipeViewerEntries {
         return List.copyOf(displays);
     }
 
-    public static List<DustEmissionDisplay> dustEmissions(RecipeManager recipes) {
+    public List<DustEmissionDisplay> dustEmissions() {
         List<DustEmissionDisplay> displays = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, Integer> entry : DustEmissionIndex.recipeAmounts().entrySet()) {
+        for (Map.Entry<ResourceLocation, Integer> entry : data.recipes().entrySet()) {
             displays.add(DustEmissionDisplay.recipe(entry.getKey(), entry.getValue(), recipes));
         }
-        for (Map.Entry<ResourceLocation, Integer> entry : DustEmissionIndex.itemAmounts().entrySet()) {
+        for (Map.Entry<ResourceLocation, Integer> entry : data.items().entrySet()) {
             displays.add(DustEmissionDisplay.item(entry.getKey(), entry.getValue()));
         }
-        for (Map.Entry<ResourceLocation, Integer> entry : DustEmissionIndex.itemTagAmounts().entrySet()) {
+        for (Map.Entry<ResourceLocation, Integer> entry : data.tags().entrySet()) {
             displays.add(DustEmissionDisplay.itemTag(entry.getKey(), entry.getValue()));
         }
         displays.sort(Comparator
@@ -48,7 +44,7 @@ public final class RecipeViewerEntries {
         return List.copyOf(displays);
     }
 
-    public static List<ReactorInfoDisplay> reactorInfo() {
-        return ReactorInfoDisplay.all();
+    public List<ReactorInfoDisplay> reactorInfo() {
+        return ReactorInfoDisplay.all(data);
     }
 }

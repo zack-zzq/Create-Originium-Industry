@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.client;
 
+import com.mealuet.create_originium_industry.compat.recipeviewer.ClientViewerData;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.config.DebugOverlayDetail;
@@ -137,6 +138,7 @@ public final class COIClientEvents {
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientViewerData.clear();
         VisibleDust.clearClientCaches();
         COIIndustrialSounds.stopAll();
     }

@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -38,19 +39,21 @@ public final class ReactorNetworkGameTests {
 
     @GameTest(template = "test_geode", batch = "reactor_network", timeoutTicks = 450)
     public static void coolingAndReversalStayLocalToEachShaft(GameTestHelper helper) {
+        var profile = PerfBaselineGameTests.PROFILE ? new LoadedCoreProfile(helper.getLevel()) : null;
         var gear = AllBlocks.COGWHEEL.getDefaultState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
         for (int i = 0; i < ENGINES; i++) {
             BlockPos base = tank(i);
             var core = ReactorRig.placeAt(helper, base, true);
+            if (profile != null) core = profile.instrument(core, helper.getLevel());
             ReactorRig.charge(core, 1, 3000);
             BlockPos output = base.east(3).south();
             helper.setBlock(output, gear);
             helper.setBlock(output.east(), gear);
         }
 
-        int reverseAt = PerfBaselineGameTests.PROFILE ? 310 : 20;
-        if (PerfBaselineGameTests.PROFILE) sampleLoadedCores(helper);
+        int reverseAt = profile != null ? 310 : 20;
         helper.runAfterDelay(reverseAt, () -> {
+            if (profile != null) profile.report(helper);
             verify(helper, Phase.FORWARD);
             for (int i = 0; i < ENGINES; i += 2) {
                 PowerCoreBlockEntity core = helper.getBlockEntity(tank(i).east());
@@ -104,23 +107,45 @@ public final class ReactorNetworkGameTests {
         }
     }
 
-    private static void sampleLoadedCores(GameTestHelper helper) {
-        long[] nanos = new long[201];
-        for (int index = 0; index < nanos.length; index++) {
-            int i = index;
-            helper.runAfterDelay(100 + i, () -> {
-                // The probe is server-wide. Avoid attributing unrelated cores to this fixture.
-                if (PerfProbe.lastReactorTickCount() == ENGINES) nanos[i] = PerfProbe.lastReactorTickNanos();
-            });
+    /**
+     * Other GameTest structures can keep ticking. Time only this assembly's own simulation steps.
+     * Install the timer before adding fuel. The server still dispatches every block entity tick.
+     */
+    private static final class LoadedCoreProfile {
+        private final long firstTick;
+        private final long[] nanos = new long[201];
+        private final int[] visits = new int[nanos.length];
+
+        LoadedCoreProfile(ServerLevel world) {
+            firstTick = world.getGameTime() + 100;
         }
-        helper.runAfterDelay(301, () -> {
-            Arrays.sort(nanos);
-            if (nanos[0] == 0) {
-                CreateOriginiumIndustry.LOGGER.warn("[COI perf] Skipping mixed or incomplete reactor samples");
-                return;
+
+        PowerCoreBlockEntity instrument(PowerCoreBlockEntity original, ServerLevel world) {
+            var timed = new PowerCoreBlockEntity(original.getType(), original.getBlockPos(), original.getBlockState()) {
+                @Override
+                public void tickReactor(ServerLevel level) {
+                    int i = (int) (level.getGameTime() - firstTick);
+                    if (i < 0 || i >= nanos.length) {
+                        super.tickReactor(level);
+                        return;
+                    }
+                    long start = System.nanoTime();
+                    super.tickReactor(level);
+                    nanos[i] += System.nanoTime() - start;
+                    visits[i]++;
+                }
+            };
+            world.setBlockEntity(timed);
+            return timed;
+        }
+
+        void report(GameTestHelper helper) {
+            for (int i = 0; i < visits.length; i++) {
+                helper.assertValueEqual(visits[i], ENGINES, "ticking cores at " + (firstTick + i));
             }
+            Arrays.sort(nanos);
             CreateOriginiumIndustry.LOGGER.info("[COI perf] loaded_cores count={} ticks={} median={} p95={}",
                     ENGINES, nanos.length, PerfProbe.formatNanos(nanos[100]), PerfProbe.formatNanos(nanos[190]));
-        });
+        }
     }
 }

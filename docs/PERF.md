@@ -34,7 +34,7 @@ Caveats:
 
 `ReactorNetworkGameTests` lets the server tick four independent reactors in a normal build. Each assembly has two tanks, a cooler, a mounted core, an external shaft and two meshing cogwheels. The test checks actual speeds, opposing gear rotation, network membership and stress capacity. It reverses alternate drives, removes one cooler, then restores cooling with blue ice. A stopped shaft must still leave a hot charge while unaffected drives keep turning.
 
-With `COI_PERF_PROFILE=true`, the same test builds 100 assemblies in four layers and interrupts ten of them. The `loaded_cores` line reports the median and 95th percentile of total time spent in the 100 cores' simulation steps per world tick. It samples 201 consecutive ticks after warm-up and before reversal. A sample count mismatch in the server-wide probe suppresses the timing line. The drive assertions still run.
+With `COI_PERF_PROFILE=true`, the same test builds 100 assemblies in four layers and interrupts ten of them. The `loaded_cores` line reports the median and 95th percentile of total time spent in the 100 cores' simulation steps per world tick. It samples 201 consecutive ticks after warm-up and before reversal. Test-only timers wrap each fixture's simulation step so unrelated structures do not affect the samples. Each sampled tick must account for all 100 cores. The test makes no timing assertion.
 
 This measurement excludes other tickers, such as the tanks, cooling chambers, gears and shafts. It also excludes rendering and player traffic. Keep it separate from `aligned_extra`, which already includes 100 simulated core steps.
 

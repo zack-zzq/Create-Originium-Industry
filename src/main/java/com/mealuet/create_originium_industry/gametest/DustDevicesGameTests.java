@@ -218,8 +218,7 @@ public final class DustDevicesGameTests {
     public static void mountingPlatesStayFlushOnAllSixFaces(GameTestHelper helper) {
         BlockPos center = new BlockPos(1, 2, 1);
         helper.setBlock(center, AllBlocks.BASIN.getDefaultState());
-        for (Block plate : new Block[] {COIBlocks.DUST_SIEVE.get(), COIBlocks.ALLOY_SIEVE.get(),
-                COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get()}) {
+        for (Block plate : new Block[] {COIBlocks.DUST_SIEVE.get(), COIBlocks.ALLOY_SIEVE.get()}) {
             for (Direction face : Direction.values()) {
                 BlockPos pos = helper.absolutePos(center).relative(face);
                 var state = plate.defaultBlockState().setValue(BlockStateProperties.FACING, face);

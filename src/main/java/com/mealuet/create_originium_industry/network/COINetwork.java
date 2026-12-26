@@ -15,7 +15,7 @@ public final class COINetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(DustSyncPayload.TYPE, DustSyncPayload.STREAM_CODEC, DustSyncPayload::handle);
         registrar.playToClient(ExposureSyncPayload.TYPE, ExposureSyncPayload.STREAM_CODEC, ExposureSyncPayload::handle);
-        registrar.optional().playToClient(ViewerSyncPayload.TYPE, ViewerSyncPayload.STREAM_CODEC,
+        registrar.optional().versioned("2").playToClient(ViewerSyncPayload.TYPE, ViewerSyncPayload.STREAM_CODEC,
                 (payload, context) -> ClientViewerData.replace(payload.data()));
     }
 }

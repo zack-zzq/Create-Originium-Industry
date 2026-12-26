@@ -38,7 +38,7 @@ Players mine and process Originium with Create machines. Processing pollutes the
 Two industrial routes:
 
 1. **Alloy route** — molten originium + iron → originium alloy ingot (safer structural material).
-2. **Purest route** — basin sieve filters molten originium, heated mix with culture solution (培养液) produces cultured originium, then a cooling-chamber attachment + packed ice (no blaze heat) supercools it to purest originium. Superheating the culture by accident (or remelting the item) yields `purest_molten_originium` — a late intermediate / accident fluid, not the clean-route output. Meltdown will dump dust and that fluid; it does not explode.
+2. **Purest route** — filter molten originium in a Basin with a sieve, then mix in Originium Catalyst (培养液) over heat. Replace the burner with a Snow Golem Cooler and feed it blue ice. Mix 100 mB of Cultured Originium into one Purest Originium. Superheating the culture produces Purest Molten Originium, which the same cooler can recover.
 
 ## What's in this version (`0.0.11-dev`)
 
@@ -58,8 +58,9 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `purest_originium` | Purest Originium | 至纯源石 |
 | `originium_dust_sieve` | Originium Dust Sieve | 源石尘滤网 (Basin/process attachment; also kinetic-filter insert) |
 | `originium_dust_nozzle` | Originium Dust Nozzle | 源石尘分散滤网 (Encased Fan attachment) |
-| `originium_cooling_chamber` | Originium Cooling Chamber | 源石冷却室 (Basin supercooling + reactor cooling attachment) |
-| `originium_super_cooling_chamber` | Originium Super Cooling Chamber | 源石超级冷却室 (snow-golem super cooling attachment) |
+| `empty_snow_golem_cage` | Empty Snow Golem Cage | 空雪傀儡笼 |
+| `originium_cooling_chamber` | Snow Golem Cooler | 雪傀儡冷却室 |
+| `originium_super_cooling_chamber` | Reinforced Snow Golem Cooler | 加强型雪傀儡冷却室 |
 | `originium_respirator` | Originium Respirator | 源石防护面罩 (head slot) |
 | `originium_filter_canister` | Originium Filter Canister | 源石滤毒罐 (chest slot) |
 | `originium_sealed_canister` | Originium Sealed Canister | 源石密封滤毒罐 (alloy chest upgrade) |
@@ -75,8 +76,9 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `originium_dust_sieve` | Originium Dust Sieve | 源石尘滤网 |
 | `originium_dust_nozzle` | Originium Dust Nozzle | 源石尘分散滤网 |
 | `originium_dust_meter` | Originium Dust Meter | 源石尘计 |
-| `originium_cooling_chamber` | Originium Cooling Chamber | 源石冷却室 |
-| `originium_super_cooling_chamber` | Originium Super Cooling Chamber | 源石超级冷却室 |
+| `empty_snow_golem_cage` | Empty Snow Golem Cage | 空雪傀儡笼 |
+| `originium_cooling_chamber` | Snow Golem Cooler | 雪傀儡冷却室 |
+| `originium_super_cooling_chamber` | Reinforced Snow Golem Cooler | 加强型雪傀儡冷却室 |
 | `originium_power_core` | Originium Power Core | 源石动力核心 |
 | `originium_alloy_casing` | Originium Alloy Casing | 源石合金壳体 |
 | `originium_alloy_sieve` | Originium Alloy Sieve | 源石合金滤网 |
@@ -98,12 +100,28 @@ Right-click for the exact reading. Comparators still use the measured amount.
 | Front panel | What to check |
 |---|---|
 | Amber crystal | Idle or near equilibrium. Check fuel, housing and stability with an empty hand. |
-| Cyan crystal with a bright centre | Generating with positive stability. Keep the cooling chamber attached and the tanks supplied. |
+| Cyan crystal with a bright centre | Generating with positive stability. Keep the cooler fed and the tanks supplied. |
 | Red exclamation mark and striped vents | Unstable, over the warning threshold, or shut down. Check coolant and cooling before refuelling. |
 
-The filter and core have shaft connections at both ends. The filter shaft turns inside a recessed bearing. The thin sieves and
-cooling chambers sit flush against their support. Mount the hollow nozzle on the
+The filter and core have shaft connections at both ends. The filter shaft turns inside a recessed bearing. The thin sieves sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
+
+### Snow Golem Cooler
+
+![Empty cage, idle cooler, cooling, supercooling and reinforced cooler](docs/images/coolers.png)
+
+Right-click a snow golem with an empty cage, or craft a cooler with the cage, two snow blocks and a carved pumpkin. Place the cooler directly below a Basin. Feed it by hand or through a hopper. Aim the ice at the cage. Ice in the Basin will occupy an ingredient slot.
+
+| Feed | Effect | Time per item | Comparator |
+|---|---|---|---|
+| Snowball | Cooling | 10 seconds | 7 |
+| Ice | Cooling | 1 minute | 7 |
+| Packed ice | Cooling | 4 minutes | 7 |
+| Blue ice | Supercooling | 5 minutes | 15 |
+
+Cold runs down even when the Basin is idle. Blue ice takes priority and pauses the normal timer. Each timer stores up to 10 minutes, or 20 with the reinforced cage. An item that would overfill its timer stays in your hand or hopper. The ice melts away when the charge runs out and the comparator returns to zero. Existing coolers start empty after upgrading from the durability system.
+
+Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Supercooling also crystallizes cultured or purest molten originium. If the supply stops during mixing, the ingredients stay in the Basin.
 
 ### Fluids
 
@@ -117,7 +135,7 @@ Dark flecks mark the raw melt. The filtered melt has a single long drip and the 
 | `cultured_originium` | Cultured Originium | 培养源石液 |
 | `purest_molten_originium` | Purest Molten Originium | 至纯熔融源石 (accident / late remelt, not the clean output) |
 | `originium_catalyst` | Originium Catalyst | **培养液** (id stays `originium_catalyst`) |
-| `originium_coolant` | Originium Coolant | 源石冷却液 (reactor C; mix water + 培养液 + packed ice) |
+| `originium_coolant` | Originium Coolant | 源石冷却液 (reactor C; mix water + 培养液 over a fed cooler) |
 | `hot_water` | Hot Water | 热水 (unstable conversion / meltdown heat dump) |
 
 ### Processing (Create)
@@ -130,9 +148,9 @@ raw originium (mined from uncommon Overworld ore, iron pickaxe)
               ├─ mix with iron → originium alloy ingot
               └─ basin sieve mix → filtered molten originium
                     └─ heated mix + 培养液 → cultured originium
-                          ├─ cooling chamber + packed ice (no blaze heat) → purest originium
+                          ├─ mix over a cooler fed blue ice → purest originium
                           └─ superheated mix (accident) → purest molten originium
-                                └─ cooling chamber + blue ice (no blaze heat) → purest originium
+                                └─ mix over a cooler fed blue ice → purest originium
 
 purest originium (superheated mix) → purest molten originium (late reactor intermediate)
 
@@ -141,14 +159,15 @@ redstone + sugar + lapis + water (heated mix) → originium catalyst (培养液)
 originium dust (filter / sieve / spent protection / mined crystal clusters)
   └─ heated mix 4 dust → originium shard (recovery; still emits dust)
 
-originium alloy + blue ice + copper casing → originium cooling chamber
+4 iron bars + 2 originium alloy ingots + copper casing → empty snow golem cage
+empty cage + 2 snow blocks + carved pumpkin → snow golem cooler
 andesite casing + originium alloy → originium alloy casing
 originium dust sieve + originium alloy → originium alloy sieve
 filter canister + alloy casing + alloy ingot → originium sealed canister
-4 alloy casings + cooling chamber → originium core housing
+4 alloy casings + empty cage → originium core housing
 3 core housing + purest originium + shaft → originium power core
-cooling chamber + snow blocks + pumpkin + packed ice → originium super cooling chamber
-water + 培养液 + packed ice → originium coolant
+snow golem cooler + 2 alloy ingots + 2 brass sheets → reinforced snow golem cooler
+water + 培养液 (mix over a fed cooler) → originium coolant
 ```
 
 ### Crystal clusters
@@ -180,7 +199,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - Basin / process sieve (`originium_dust_sieve`) attaches to a Basin, mill, mixer, or crushing controller and captures process emission as byproduct (no GUI, no RPM). Alloy sieve is the same attachment with higher capture/durability.
 - Encased Fan nozzle (`originium_dust_nozzle`) redirects chunk dust downwind without voiding it
 - Dust meter (`originium_dust_meter`) shows chunk concentration, risk tier, and a protection hint (goggles / right-click / comparator)
-- Basin cooling chamber (`originium_cooling_chamber`) attaches to a Basin (supercooling recipes, no blaze heat) **or** a power core (stability M). Super snow-golem chamber (`originium_super_cooling_chamber`) is the higher-M tier.
+- A Snow Golem Cooler supplies the block directly above it. Feed snowballs, ice or packed ice for cooling and blue ice for supercooling.
 - Originium power core (`originium_power_core`) is a Create kinetic generator. Adjacent `reactor_housing` is required. Right-click purest originium to fuel; buckets / pipes move coolant, water, and hot water. Stability `S = C * M - H`. `S>=0` converts toward coolant; `S<0` converts toward hot water and leaks dust. Meltdown dumps chunk dust, remelts remaining fuel into a world leak of `purest_molten_originium`, and converts leftover tanks to hot water — **no explosion / TNT**. Kinetic output is `reactor.generatedRpm` (default **32**) and `reactor.stressCapacity` (default **256** SU). Runtime generation and Create's KineticStats RPM display share that config (Create stores RPM as an int snapshot; this mod re-reads it on COMMON config load/reload).
 - Originium alloy casing / core housing placed beside a processing machine cut process emission (10% / 20% per face, cap 50%) before filters run. Both are tagged `reactor_housing` for the power core.
 - Nearby chunk dust and local-player exposure/infection sync to clients at low frequency (dirty set / on-demand window — not the full map)
@@ -206,15 +225,13 @@ production line, including the seven filled buckets. On the Power Core or
 Dust Filter, hold **Ctrl** to see the controls for loading, checking status
 and removing fuel or a sieve. These hints work with Create alone.
 
-When wearing Engineer's Goggles, look at a cooling chamber to check its
-mount. A Basin needs the heat source removed before supercooling. A chamber
-on a Power Core shows its cooling tier.
+Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-click it with an empty hand to check the reserve.
 
 | Hold W over | What to look for |
 |---|---|
 | Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |
 | Dust Filter, sieve or Dust Nozzle | Insert a sieve into the powered filter, attach one to a machine, or move dust downwind with a fan. |
-| [Purest Originium](docs/images/ponder-purest.png) | Remove the burner before cooling. Put packed ice in the Basin for cultured fluid, or blue ice to recover molten fuel. |
+| [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | Crystal Cluster, protective gear or Originium Dust | Pickaxe drops, Silk Touch and heated recycling of four dust into one shard. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Power Core](docs/images/ponder-reactor.png) | Attach a housing and prepare cooling before adding fuel. With default settings, one regular chamber and three buckets of coolant give a positive margin. Sneak and right-click empty-handed to take fuel out one piece at a time. |

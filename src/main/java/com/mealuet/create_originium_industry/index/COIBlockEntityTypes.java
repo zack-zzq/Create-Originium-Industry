@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.DustNozzleBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
+import com.mealuet.create_originium_industry.client.CoolingChamberRenderer;
 import com.mealuet.create_originium_industry.client.ExposedShaftRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 
@@ -34,6 +35,7 @@ public class COIBlockEntityTypes {
     public static final BlockEntityEntry<CoolingChamberBlockEntity> COOLING_CHAMBER = CreateOriginiumIndustry.REGISTRATE
             .blockEntity("originium_cooling_chamber", CoolingChamberBlockEntity::new)
             .validBlocks(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)
+            .renderer(() -> CoolingChamberRenderer::new)
             .register();
 
     public static final BlockEntityEntry<PowerCoreBlockEntity> POWER_CORE = CreateOriginiumIndustry.REGISTRATE

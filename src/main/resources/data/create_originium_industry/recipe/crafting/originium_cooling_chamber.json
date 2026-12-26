@@ -2,20 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "P": {
+      "item": "minecraft:carved_pumpkin"
+    },
+    "S": {
+      "item": "minecraft:snow_block"
+    },
     "C": {
-      "item": "create:copper_casing"
-    },
-    "A": {
-      "item": "create_originium_industry:originium_alloy_ingot"
-    },
-    "B": {
-      "item": "minecraft:blue_ice"
+      "item": "create_originium_industry:empty_snow_golem_cage"
     }
   },
   "pattern": [
-    " B ",
-    "ACA",
-    " C "
+    " P ",
+    "SCS"
   ],
   "result": {
     "count": 1,

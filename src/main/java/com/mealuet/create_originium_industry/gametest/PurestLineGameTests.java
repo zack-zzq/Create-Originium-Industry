@@ -2,11 +2,9 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.compat.CreateProcessing;
-import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
-import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustProductionHelper;
 import com.mealuet.create_originium_industry.core.oridust.ProcessAttachments;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessIndex;
@@ -81,10 +79,10 @@ public final class PurestLineGameTests {
                 COIFluids.PUREST_MOLTEN_ORIGINIUM.getSource(), 100), "remelt → purest molten");
         helper.assertTrue(itemResultIs(recipe(helper, "mixing/purest_molten_supercooling"),
                 COIItems.PUREST_ORIGINIUM.get()), "recover → purest item");
-        helper.assertTrue(recipeUsesPackedIce(recipe(helper, "mixing/purest_originium_supercooling")),
-                "clean supercool consumes packed ice");
-        helper.assertTrue(recipeUsesBlueIce(recipe(helper, "mixing/purest_molten_supercooling")),
-                "accident recovery consumes blue ice");
+        for (String id : java.util.List.of("purest_originium_supercooling", "purest_molten_supercooling", "originium_coolant")) {
+            helper.assertTrue(recipe(helper, "mixing/" + id).getIngredients().isEmpty(),
+                    id + " takes ice at the chamber, not a second time in the basin");
+        }
         helper.succeed();
     }
 
@@ -159,11 +157,20 @@ public final class PurestLineGameTests {
         helper.assertFalse(BasinProcessRequirements.matches(level, basinPos, supercoolId), "no chamber");
         helper.assertTrue(BasinProcessRequirements.matches(level, basinPos, accidentId), "accident has no chamber gate");
 
-        helper.setBlock(chamberRel, COIBlocks.COOLING_CHAMBER.getDefaultState()
-                .setValue(CoolingChamberBlock.FACING, Direction.EAST));
-        CoolingChamberBlockEntity chamber = helper.getBlockEntity(chamberRel);
-        helper.assertTrue(chamber != null, "chamber BE");
-        chamber.activateForGameTest();
+        helper.setBlock(chamberRel, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity side = helper.getBlockEntity(chamberRel);
+        side.feed(Items.BLUE_ICE.getDefaultInstance(), false);
+        helper.assertFalse(BasinProcessRequirements.matches(level, basinPos, supercoolId), "no sideways cooling");
+        helper.setBlock(burnerRel, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity chamber = helper.getBlockEntity(burnerRel);
+        ResourceLocation coolant = id("mixing/originium_coolant");
+        helper.assertFalse(BasinProcessRequirements.matches(level, basinPos, coolant), "no free cold");
+        chamber.feed(Items.SNOWBALL.getDefaultInstance(), false);
+        helper.assertTrue(BasinProcessRequirements.matches(level, basinPos, coolant), "normal cooling");
+        helper.assertFalse(BasinProcessRequirements.matches(level, basinPos, supercoolId), "snow cannot purify");
+        helper.assertFalse(BasinProcessRequirements.matches(level, basinPos, recoverId), "snow cannot recover");
+        chamber.feed(Items.BLUE_ICE.getDefaultInstance(), false);
+        helper.assertTrue(BasinProcessRequirements.matches(level, basinPos, coolant), "super also supplies normal");
         helper.assertTrue(BasinProcessRequirements.matches(level, basinPos, supercoolId), "cold basin + chamber");
         helper.assertTrue(BasinProcessRequirements.matches(level, basinPos, recoverId), "recovery also needs chamber");
         helper.assertFalse(BasinProcessRequirements.isActivelyHeated(level, basinPos), "no burner yet");
@@ -178,23 +185,20 @@ public final class PurestLineGameTests {
     }
 
     @GameTest(template = "empty", batch = "purest_line")
-    public static void coolingChamberWearsOnApplyAndConfigDefault(GameTestHelper helper) {
-        helper.assertValueEqual(COIConfig.COOLING_CHAMBER_DURABILITY.get(), 250, "chamber durability default");
-        helper.assertValueEqual(COIConfig.coolingChamberDurability(), 250, "helper");
-
-        BlockPos basinRel = new BlockPos(1, 1, 1);
-        BlockPos chamberRel = new BlockPos(2, 1, 1);
-        helper.setBlock(basinRel, AllBlocks.BASIN.getDefaultState());
-        helper.setBlock(chamberRel, COIBlocks.COOLING_CHAMBER.getDefaultState()
-                .setValue(CoolingChamberBlock.FACING, Direction.EAST));
-        CoolingChamberBlockEntity chamber = helper.getBlockEntity(chamberRel);
-        helper.assertTrue(chamber != null, "chamber BE");
-        chamber.activateForGameTest();
-        int before = chamber.durability();
-        BasinProcessRequirements.onApplied(
-                helper.getLevel(), helper.absolutePos(basinRel), recipe(helper, "mixing/purest_originium_supercooling"));
-        helper.assertValueEqual(chamber.durability(), before - 1, "one supercool wears one durability");
-        helper.assertTrue(chamber.isChamberActive(), "still active");
+    public static void coolingStopsWhenTheLastSnowballExpires(GameTestHelper helper) {
+        BlockPos basin = new BlockPos(1, 2, 1);
+        helper.setBlock(basin, AllBlocks.BASIN.getDefaultState());
+        helper.setBlock(basin.below(), COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity chamber = helper.getBlockEntity(basin.below());
+        chamber.feed(Items.SNOWBALL.getDefaultInstance(), false);
+        for (int i = 0; i < 199; i++) chamber.tick();
+        var recipe = id("mixing/originium_coolant");
+        helper.assertTrue(BasinProcessRequirements.matches(helper.getLevel(), helper.absolutePos(basin), recipe),
+                "one tick left");
+        chamber.tick();
+        helper.assertFalse(BasinProcessRequirements.matches(helper.getLevel(), helper.absolutePos(basin), recipe),
+                "no cooling after expiry");
+        helper.assertTrue(helper.getBlockEntity(basin.below()) == chamber, "cage remains for refilling");
         helper.succeed();
     }
 
@@ -219,12 +223,13 @@ public final class PurestLineGameTests {
     }
 
     @GameTest(template = "empty", batch = "purest_line")
-    public static void coolingChamberCraftUsesAlloyAndBlueIce(GameTestHelper helper) {
+    public static void coolingChamberCanUseACraftedSnowGolem(GameTestHelper helper) {
+        Recipe<?> cage = recipe(helper, "crafting/empty_snow_golem_cage");
+        helper.assertTrue(cage.getIngredients().stream().anyMatch(ing -> ing.test(COIItems.ORIGINIUM_ALLOY_INGOT.asStack())),
+                "alloy gate on empty cage");
         Recipe<?> chamber = recipe(helper, "crafting/originium_cooling_chamber");
-        helper.assertTrue(chamber.getIngredients().stream().anyMatch(ing -> ing.test(COIItems.ORIGINIUM_ALLOY_INGOT.asStack())),
-                "alloy ingot gate");
-        helper.assertTrue(chamber.getIngredients().stream().anyMatch(ing -> ing.test(Items.BLUE_ICE.getDefaultInstance())),
-                "blue ice gate");
+        for (var item : java.util.List.of(COIBlocks.EMPTY_COOLING_CAGE.asItem(), Items.CARVED_PUMPKIN, Items.SNOW_BLOCK))
+            helper.assertTrue(chamber.getIngredients().stream().anyMatch(ing -> ing.test(item.getDefaultInstance())), item.toString());
         helper.succeed();
     }
 
@@ -239,14 +244,6 @@ public final class PurestLineGameTests {
 
     private static boolean itemResultIs(Recipe<?> recipe, net.minecraft.world.item.Item item) {
         return CreateProcessing.itemResults(recipe).stream().anyMatch(stack -> stack.is(item));
-    }
-
-    private static boolean recipeUsesPackedIce(Recipe<?> recipe) {
-        return recipe.getIngredients().stream().anyMatch(ing -> ing.test(Items.PACKED_ICE.getDefaultInstance()));
-    }
-
-    private static boolean recipeUsesBlueIce(Recipe<?> recipe) {
-        return recipe.getIngredients().stream().anyMatch(ing -> ing.test(Items.BLUE_ICE.getDefaultInstance()));
     }
 
     private static Recipe<?> recipe(GameTestHelper helper, String path) {

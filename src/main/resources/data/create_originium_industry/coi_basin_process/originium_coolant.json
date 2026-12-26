@@ -1,0 +1,5 @@
+{
+  "recipe": "create_originium_industry:mixing/originium_coolant",
+  "cooling": "cooling",
+  "reject_heat": true
+}

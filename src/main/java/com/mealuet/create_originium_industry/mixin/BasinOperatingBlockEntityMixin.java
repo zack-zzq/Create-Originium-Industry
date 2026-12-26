@@ -20,7 +20,7 @@ import java.util.Optional;
  * Mixin into {@link BasinOperatingBlockEntity}:
  * <ul>
  *   <li>Gate sieve / cooling-chamber / no-heat recipes on the purest line.</li>
- *   <li>Emit originium dust and wear the cooling chamber only when a basin
+ *   <li>Recheck timed cooling before taking inputs. Emit dust only when a basin
  *       recipe actually applies. Passes the live {@link Recipe} so
  *       {@link DustProductionHelper} can resolve {@code RecipeHolder.id()}.</li>
  * </ul>
@@ -53,6 +53,7 @@ public abstract class BasinOperatingBlockEntityMixin {
             )
     )
     private boolean coi$applyBasinRecipeWithProcess(BasinBlockEntity basin, Recipe<?> recipe) {
+        if (!BasinProcessRequirements.matches(basin, recipe)) return false;
         boolean applied = BasinRecipe.apply(basin, recipe);
         if (!applied) {
             return false;
@@ -60,7 +61,6 @@ public abstract class BasinOperatingBlockEntityMixin {
         BasinOperatingBlockEntity self = (BasinOperatingBlockEntity) (Object) this;
         if (self.getLevel() instanceof ServerLevel serverLevel) {
             DustProductionHelper.emitDustFromRecipe(serverLevel, self.getBlockPos(), recipe);
-            BasinProcessRequirements.onApplied(serverLevel, basin.getBlockPos(), recipe);
         }
         return true;
     }

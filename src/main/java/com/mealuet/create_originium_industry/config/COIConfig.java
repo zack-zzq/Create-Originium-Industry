@@ -589,10 +589,10 @@ public class COIConfig {
                 .comment("Heat capacity C contributed per mB of hot water")
                 .defineInRange("hotWaterHeatPerMb", 0.2, 0.0, 10.0);
         REACTOR_NORMAL_CHAMBER_COOLING = builder
-                .comment("M contribution of one originium_cooling_chamber attached to the core")
+                .comment("M contribution of one cooler fed snowballs, ice or packed ice")
                 .defineInRange("normalChamberCooling", 1.0, 0.0, 10.0);
         REACTOR_SUPER_CHAMBER_COOLING = builder
-                .comment("M contribution of one originium_super_cooling_chamber")
+                .comment("M contribution of one cooler fed blue ice")
                 .defineInRange("superChamberCooling", 2.5, 0.0, 10.0);
         REACTOR_STABILITY_EPSILON = builder
                 .comment("Absolute |S| treated as borderline (S ≈ 0)")
@@ -623,7 +623,7 @@ public class COIConfig {
                 .comment("Chunk dust leaked per second while S < 0 (risk byproduct into the dust loop)")
                 .defineInRange("unstableDustPerSecond", 10, 0, 10000);
         SUPER_COOLING_CHAMBER_DURABILITY = builder
-                .comment("Basin supercool operations a super cooling chamber survives (reactor cooling does not wear it)")
+                .comment("Legacy setting kept for existing packs. Reinforced coolers now store timed charges.")
                 .defineInRange("superCoolingChamberDurability", 800, 1, 10000);
 
         builder.pop();
@@ -662,7 +662,7 @@ public class COIConfig {
         ).push("purest_line");
 
         COOLING_CHAMBER_DURABILITY = builder
-                .comment("Operations a basin cooling-chamber attachment survives before it breaks")
+                .comment("Legacy setting kept for existing packs. Snow golem coolers now consume snowballs or ice.")
                 .defineInRange("coolingChamberDurability", 250, 1, 10000);
 
         builder.pop();

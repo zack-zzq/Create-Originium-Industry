@@ -194,7 +194,7 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
 
     private record Structure(boolean housed, double cooling) {}
 
-    /** Read each face once per step. Only a chamber facing away from this core can cool it. */
+    /** Read each face once per step. Only an active chamber below the core can cool it. */
     private Structure inspectStructure() {
         if (level == null) return new Structure(false, 0.0);
         var neighbor = new BlockPos.MutableBlockPos();
@@ -205,7 +205,7 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
             BlockState state = level.getBlockState(neighbor);
             housed |= state.is(COITags.Blocks.REACTOR_HOUSING);
             if (state.getBlock() instanceof CoolingChamberBlock
-                    && state.getValue(CoolingChamberBlock.FACING) == side
+                    && side == Direction.DOWN
                     && level.getBlockEntity(neighbor) instanceof CoolingChamberBlockEntity chamber) {
                 total += chamber.coolingFactor();
             }

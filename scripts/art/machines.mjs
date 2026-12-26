@@ -115,17 +115,6 @@ block('originium_dust_nozzle', nozzle)
 block('nozzle_rim', casing(copper, copper))
 block('attachment_edge', casing(iron, iron))
 
-// Copper piping on the two existing cooling plates.
-for (const boosted of [false, true]) {
-  const t = casing(boosted ? brass : iron, alloy)
-  for (const x of [3, 7, 11]) {
-    t.rect(x, 2, 2, 12, frost[boosted ? 3 : 1]).rect(x, 3, 1, 10, frost[boosted ? 6 : 4])
-    t.rect(x, 4, 1, 2, frost[7])
-  }
-  for (const y of [3, 11]) t.rect(2, y, 12, 2, copper[2]).rect(2, y, 12, 1, copper[5])
-  block('originium_' + (boosted ? 'super_' : '') + 'cooling_chamber', t)
-}
-
 const alarm = pal('470f0a 651610 8b2117 ac3020 d34525 e8683c ff9c53 fdd9a3')
 for (const [i, suffix] of ['', '_stable', '_alarm'].entries()) {
   const t = casing(alloy, copper)

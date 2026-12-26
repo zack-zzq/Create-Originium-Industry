@@ -35,7 +35,7 @@ public final class ViewerSyncGameTests {
         var amounts = new HashMap<ResourceLocation, Integer>();
         amounts.put(MILLING, 917);
         amounts.put(id("mixing/catalyst_mixing"), 0);
-        var gates = new BasinProcessSpec(true, true, true);
+        var gates = new BasinProcessSpec(true, com.mealuet.create_originium_industry.core.reactor.CoolingKind.SUPER, true);
         var remote = new ViewerData(Map.of(id("mixing/filtered_molten_originium"), gates), amounts,
                 Map.of(id("raw_originium"), 7), Map.of(id("dust_producing"), 13), 1499, 9000);
         amounts.clear();

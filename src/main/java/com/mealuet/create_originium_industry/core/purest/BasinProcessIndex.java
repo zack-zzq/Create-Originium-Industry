@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -21,7 +22,7 @@ import java.util.Map;
  * JSON lives at {@code data/<namespace>/coi_basin_process/*.json}:
  * <pre>
  * { "recipe": "modid:path", "require_sieve": true }
- * { "recipe": "modid:path", "require_cooling_chamber": true, "reject_heat": true }
+ * { "recipe": "modid:path", "cooling": "supercooling", "reject_heat": true }
  * </pre>
  */
 public final class BasinProcessIndex extends SimpleJsonResourceReloadListener {
@@ -67,7 +68,7 @@ public final class BasinProcessIndex extends SimpleJsonResourceReloadListener {
                 ResourceLocation recipe = parseId(GsonHelper.getAsString(json, "recipe"));
                 BasinProcessSpec spec = new BasinProcessSpec(
                         GsonHelper.getAsBoolean(json, "require_sieve", false),
-                        GsonHelper.getAsBoolean(json, "require_cooling_chamber", false),
+                        cooling(json),
                         GsonHelper.getAsBoolean(json, "reject_heat", false)
                 );
                 BasinProcessSpec previous = loaded.put(recipe, spec);
@@ -82,6 +83,14 @@ public final class BasinProcessIndex extends SimpleJsonResourceReloadListener {
         }
         this.specs = Map.copyOf(loaded);
         CreateOriginiumIndustry.LOGGER.debug("[Purest] Loaded {} basin process specs", loaded.size());
+    }
+
+    private static CoolingKind cooling(JsonObject json) {
+        if (!json.has("cooling")) {
+            return GsonHelper.getAsBoolean(json, "require_cooling_chamber", false)
+                    ? CoolingKind.NORMAL : CoolingKind.IDLE;
+        }
+        return CoolingKind.parse(GsonHelper.getAsString(json, "cooling"));
     }
 
     private static ResourceLocation parseId(String raw) {

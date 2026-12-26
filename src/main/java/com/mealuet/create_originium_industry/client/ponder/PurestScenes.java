@@ -1,20 +1,21 @@
 package com.mealuet.create_originium_industry.client.ponder;
 
+import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,7 +30,6 @@ public final class PurestScenes {
         var station = new MixingStation(scene, basin);
         var burner = basin.below();
         var attachment = basin.north();
-        Vec3 lip = util.vector().topOf(basin);
 
         // Start cold. A hidden, live burner would contradict the actual basin gate.
         scene.world().setBlock(burner, Blocks.AIR.defaultBlockState(), false);
@@ -56,13 +56,15 @@ public final class PurestScenes {
         scene.caption(util.vector().centerOf(burner)).colored(PonderPalette.INPUT);
         scene.overlay().showOutline(PonderPalette.RED, "heat", util.select().position(burner), 38);
         scene.idle(38);
-        scene.world().setBlock(attachment, COIBlocks.COOLING_CHAMBER.getDefaultState()
-                .setValue(BlockStateProperties.FACING, Direction.NORTH), false);
-        scene.overlay().showOutline(PonderPalette.BLUE, "chamber", util.select().position(attachment), 52);
-        scene.idle(60);
+        scene.world().setBlock(burner, COIBlocks.COOLING_CHAMBER.getDefaultState(), false);
+        Vec3 grille = util.vector().blockSurface(burner, Direction.NORTH);
+        scene.overlay().showControls(grille, Pointing.LEFT, 38).rightClick().withItem(new ItemStack(Items.SNOWBALL));
+        scene.idle(16);
+        scene.world().modifyBlock(burner, state -> state.setValue(CoolingChamberBlock.COOLING, CoolingKind.NORMAL), false);
+        scene.idle(44);
 
-        scene.caption(lip).colored(PonderPalette.GREEN);
-        cool(station, Items.PACKED_ICE, COIFluids.CULTURED_ORIGINIUM.getSource());
+        scene.caption(grille).colored(PonderPalette.GREEN);
+        cool(scene, station, burner, grille, COIFluids.CULTURED_ORIGINIUM.getSource());
         scene.idle(AFTER_MIX);
 
         // Rewind to the culture, then show the alternative route in the same basin.
@@ -74,16 +76,18 @@ public final class PurestScenes {
         station.showItem(new ItemStack(COIFluids.PUREST_MOLTEN_ORIGINIUM.get().getBucket()));
         scene.idle(AFTER_MIX);
 
-        scene.world().setBlock(burner, Blocks.AIR.defaultBlockState(), false);
-        scene.caption(lip).colored(PonderPalette.BLUE);
-        cool(station, Items.BLUE_ICE, COIFluids.PUREST_MOLTEN_ORIGINIUM.getSource());
+        scene.world().setBlock(burner, COIBlocks.COOLING_CHAMBER.getDefaultState(), false);
+        scene.caption(grille).colored(PonderPalette.BLUE);
+        cool(scene, station, burner, grille, COIFluids.PUREST_MOLTEN_ORIGINIUM.getSource());
         scene.finish(MixingStation.MIX_TICKS);
     }
 
-    private static void cool(MixingStation station, Item ice, Fluid fluid) {
-        var stack = new ItemStack(ice);
-        station.showItem(stack);
-        station.mix(stack, fluid);
+    private static void cool(IndustryScene scene, MixingStation station, net.minecraft.core.BlockPos pos,
+                             Vec3 grille, Fluid fluid) {
+        scene.overlay().showControls(grille, Pointing.LEFT, 36).rightClick().withItem(new ItemStack(Items.BLUE_ICE));
+        scene.idle(16);
+        scene.world().modifyBlock(pos, state -> state.setValue(CoolingChamberBlock.COOLING, CoolingKind.SUPER), false);
+        station.mix(ItemStack.EMPTY, fluid);
         station.product(COIItems.PUREST_ORIGINIUM.asStack());
     }
 }

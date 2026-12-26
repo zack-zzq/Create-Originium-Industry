@@ -2,8 +2,9 @@ package com.mealuet.create_originium_industry.block;
 
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.config.UiDetailLevel;
-import com.mealuet.create_originium_industry.core.oridust.ProcessAttachments;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
+import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -13,110 +14,166 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 
-/**
- * Supercooling attachment. Each successful supercooling recipe wears
- * durability; a worn-out chamber breaks (no GUI).
- */
+/** Supercooling pauses the normal charge. No free cold on placement or from legacy durability. */
 public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
-
-    private static final String NBT_DURABILITY = "ChamberDurability";
-    private static final String NBT_VERSION = "version";
-
-    private int durability;
+    private static final String KEY = "block.create_originium_industry.originium_cooling_chamber.";
+    private final IItemHandler feeder = new Feeder();
+    private int coolingTicks;
+    private int superTicks;
 
     public CoolingChamberBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        this.durability = coolingKind().durability();
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
+
+    public int limit() {
+        return getBlockState().is(COIBlocks.SUPER_COOLING_CHAMBER.get()) ? 24_000 : 12_000;
     }
 
     public CoolingKind coolingKind() {
-        return CoolingKind.fromBlock(getBlockState().getBlock());
+        return superTicks > 0 ? CoolingKind.SUPER : coolingTicks > 0 ? CoolingKind.NORMAL : CoolingKind.IDLE;
+    }
+
+    public int remainingTicks() {
+        return superTicks > 0 ? superTicks : coolingTicks;
     }
 
     public double coolingFactor() {
-        return isChamberActive() ? coolingKind().coolingFactor() : 0.0;
-    }
-
-    @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        return coolingKind().coolingFactor();
     }
 
     public boolean isChamberActive() {
-        return durability > 0;
+        return remainingTicks() > 0;
     }
 
-    public int durability() {
-        return durability;
+    public IItemHandler feeder() {
+        return feeder;
     }
 
-    /**
-     * GameTest helper: full durability without placing via item.
-     */
-    public void activateForGameTest() {
-        this.durability = coolingKind().durability();
-        setChanged();
-    }
-
-    public void consumeOperation() {
-        if (durability <= 0) {
-            return;
+    /** Account for a single item. The caller consumes it only after acceptance. */
+    public boolean feed(ItemStack stack, boolean simulate) {
+        var charge = CoolingKind.charge(stack);
+        if (isRemoved() || stack.isEmpty() || charge.kind() == CoolingKind.IDLE) return false;
+        boolean blue = charge.kind() == CoolingKind.SUPER;
+        int current = blue ? superTicks : coolingTicks;
+        if (current + charge.ticks() > limit()) return false;
+        if (simulate) return true;
+        if (level != null && level.isClientSide) return false;
+        if (blue) superTicks += charge.ticks();
+        else coolingTicks += charge.ticks();
+        syncStage();
+        if (level instanceof ServerLevel world) {
+            world.playSound(null, worldPosition, blue ? SoundEvents.GLASS_PLACE : SoundEvents.POWDER_SNOW_PLACE,
+                    SoundSource.BLOCKS, .65f, blue ? 1.45f : 1.15f);
         }
-        durability--;
-        if (durability <= 0 && level instanceof ServerLevel serverLevel) {
-            serverLevel.destroyBlock(worldPosition, false);
-        } else {
-            notifyUpdate();
-        }
-    }
-
-    public void sendStatusMessage(ServerPlayer player) {
-        int max = coolingKind().durability();
-        int percent = max > 0 ? (durability * 100 / max) : 0;
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_cooling_chamber.status",
-                durability, max, percent
-        ));
+        return true;
     }
 
     @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        if (COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL) {
-            return true;
+    public void initialize() {
+        super.initialize();
+        if (level instanceof ServerLevel && getBlockState().getValue(CoolingChamberBlock.COOLING) != coolingKind()) {
+            syncStage();
         }
-        int max = coolingKind().durability();
-        int percent = max > 0 ? (durability * 100 / max) : 0;
-        tooltip.add(Component.literal("    ").append(Component.translatable(
-                "block.create_originium_industry.originium_cooling_chamber.goggle.durability",
-                percent
-        )));
-        if (COIClientOptions.verboseUi()) {
-            tooltip.add(Component.literal("    ").append(Component.translatable(
-                    "block.create_originium_industry.originium_cooling_chamber.goggle.detail",
-                    durability, max
-            )));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!isChamberActive()) return;
+        // Client prediction is limited to the goggles countdown. Only the server changes the block.
+        int left = superTicks > 0 ? --superTicks : --coolingTicks;
+        if (!(level instanceof ServerLevel world)) return;
+        if (left == 0) syncStage();
+        else {
+            // Plain dirty marking avoids comparator updates or packets every tick.
+            world.blockEntityChanged(worldPosition);
+            if (left % 200 == 0) sendData();
         }
+    }
+
+    private void syncStage() {
         BlockState state = getBlockState();
-        BlockPos support = worldPosition.relative(state.getValue(CoolingChamberBlock.FACING).getOpposite());
-        String suffix = ProcessAttachments.isReactorSupport(level, support) ? ".goggle.core" : ".goggle.hint";
-        tooltip.add(Component.literal("    ").append(Component.translatable(state.getBlock().getDescriptionId() + suffix)));
+        if (level instanceof ServerLevel world && state.getValue(CoolingChamberBlock.COOLING) != coolingKind()) {
+            world.setBlock(worldPosition, state.setValue(CoolingChamberBlock.COOLING, coolingKind()), Block.UPDATE_ALL);
+            world.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
+        }
+        notifyUpdate();
+    }
+
+    private Component stage() {
+        return Component.translatable(KEY + coolingKind().getSerializedName());
+    }
+
+    private static int seconds(int ticks) {
+        return (ticks + 19) / 20;
+    }
+
+    public void sendStatusMessage(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable(KEY + "status",
+                stage(), seconds(remainingTicks()), seconds(limit())));
+        if (superTicks > 0 && coolingTicks > 0)
+            player.sendSystemMessage(Component.translatable(KEY + "queued", seconds(coolingTicks)));
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+        if (COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL) return true;
+        tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.durability",
+                stage(), seconds(remainingTicks()))));
+        if (COIClientOptions.verboseUi()) {
+            tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.detail",
+                    seconds(coolingTicks), seconds(superTicks))));
+        }
+        boolean tank = level != null && AllBlocks.FLUID_TANK.has(level.getBlockState(worldPosition.above()));
+        tooltip.add(Component.literal("    ").append(Component.translatable(getBlockState().getBlock()
+                .getDescriptionId() + (tank ? ".goggle.core" : ".goggle.hint"))));
         return true;
     }
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putInt(NBT_VERSION, 1);
-        tag.putInt(NBT_DURABILITY, durability);
+        tag.putInt("version", 2);
+        tag.putInt("CoolingTicks", coolingTicks);
+        tag.putInt("SuperTicks", superTicks);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        durability = tag.getInt(NBT_DURABILITY);
+        coolingTicks = Mth.clamp(tag.getInt("CoolingTicks"), 0, limit());
+        superTicks = Mth.clamp(tag.getInt("SuperTicks"), 0, limit());
+    }
+
+    private class Feeder implements IItemHandler {
+        @Override public int getSlots() { return 1; }
+        @Override public int getSlotLimit(int slot) { return 1; }
+        @Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return slot == 0 && CoolingKind.charge(stack).kind() != CoolingKind.IDLE;
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (slot != 0 || !feed(stack, simulate)) return stack;
+            return stack.copyWithCount(stack.getCount() - 1);
+        }
     }
 }

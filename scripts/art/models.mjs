@@ -131,7 +131,7 @@ write('template/attachment', {
     box([3, 3, 15], [13, 13, 16], 'front', { up: null, down: null, east: null, west: null }),
   ],
 })
-for (const id of ['dust_sieve', 'alloy_sieve', 'cooling_chamber', 'super_cooling_chamber']) {
+for (const id of ['dust_sieve', 'alloy_sieve']) {
   const name = 'originium_' + id
   write(name, { parent: path('template/attachment'), textures: { front: path(name) } })
   item(name)

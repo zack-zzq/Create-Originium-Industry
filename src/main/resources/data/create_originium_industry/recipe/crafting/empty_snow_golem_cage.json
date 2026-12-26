@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_bars"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "C": {
+      "item": "create:copper_casing"
+    }
+  },
+  "pattern": [
+    "I I",
+    "I I",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_originium_industry:empty_snow_golem_cage"
+  }
+}

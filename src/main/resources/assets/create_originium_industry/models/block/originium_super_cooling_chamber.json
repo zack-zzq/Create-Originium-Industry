@@ -1,6 +1,6 @@
 {
-  "parent": "create_originium_industry:block/template/attachment",
+  "parent": "create_originium_industry:block/originium_cooling_chamber",
   "textures": {
-    "front": "create_originium_industry:block/originium_super_cooling_chamber"
+    "cage": "create_originium_industry:block/originium_super_cooling_chamber"
   }
 }

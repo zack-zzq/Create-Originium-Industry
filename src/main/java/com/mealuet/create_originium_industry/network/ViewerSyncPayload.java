@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.network;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerData;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -22,7 +23,7 @@ public record ViewerSyncPayload(ViewerData data) implements CustomPacketPayload 
     private static final int MAX_ROWS = 16_384;
     private static final StreamCodec<ByteBuf, BasinProcessSpec> SPEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, BasinProcessSpec::requireSieve,
-            ByteBufCodecs.BOOL, BasinProcessSpec::requireCoolingChamber,
+            ByteBufCodecs.stringUtf8(16).map(CoolingKind::parse, CoolingKind::getSerializedName), BasinProcessSpec::cooling,
             ByteBufCodecs.BOOL, BasinProcessSpec::rejectHeat,
             BasinProcessSpec::new);
     private static final StreamCodec<ByteBuf, Map<ResourceLocation, Integer>> AMOUNTS =
@@ -61,7 +62,7 @@ public record ViewerSyncPayload(ViewerData data) implements CustomPacketPayload 
 
     private static boolean fits(ViewerData data) {
         // ResourceLocation is ASCII. Reserve 32 bytes for the six VarInts and at most
-        // 8 per entry for its length prefix and the amount or three requirement flags.
+        // 8 per entry for its length prefix and the amount or two flags and a cooling id.
         int remaining = 1_048_576 - 32;
         for (var map : List.of(data.processes(), data.recipes(), data.items(), data.tags())) {
             if (map.size() > MAX_ROWS) return false;

@@ -74,8 +74,10 @@ public final class WorkshopSyncGameTests {
                 chamberCopy.readClient(getUpdateTag(registry), registry);
             }
         };
-        chamber.consumeOperation();
-        helper.assertValueEqual(chamberCopy.durability(), 799, "chamber wear");
+        chamber.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
+        helper.assertValueEqual(chamberCopy.remainingTicks(), 1200, "ordinary cooling time");
+        chamber.feed(net.minecraft.world.item.Items.BLUE_ICE.getDefaultInstance(), false);
+        helper.assertValueEqual(chamberCopy.remainingTicks(), 6000, "supercooling takes priority");
         helper.succeed();
     }
 }

@@ -14,6 +14,8 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import net.minecraft.Util;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -30,13 +32,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
 /**
  * Coverage for issue #45: recipe-viewer pages for basin-process gates,
  * dust-emission datapack entries, and reactor fuel/cooling. Asserts the
- * JEI-free data layer so GameTestServer does not need JEI installed.
+ * common data layer so GameTestServer can run with either viewer or neither.
  */
 @GameTestHolder(CreateOriginiumIndustry.MODID)
 @PrefixGameTestTemplate(false)
@@ -227,16 +230,67 @@ public final class RecipeViewerGameTests {
     }
 
     @GameTest(template = "empty", batch = "recipe_viewer")
-    public static void jeiPluginShipsWithoutHardDependency(GameTestHelper helper) {
-        helper.assertFalse(
-                CreateOriginiumIndustry.class.getName().contains("compat.jei"),
-                "main mod class is not the JEI plugin"
-        );
-        helper.assertTrue(
-                RecipeViewerGameTests.class.getResource(
-                        "/com/mealuet/create_originium_industry/compat/jei/COIJeiPlugin.class") != null,
-                "JEI plugin class is compiled into the mod"
-        );
+    public static void originiumTagsHaveNamesInBothLanguages(GameTestHelper helper) {
+        var en = TestResources.readJson(TestResources.ASSETS + "lang/en_us.json");
+        var zh = TestResources.readJson(TestResources.ASSETS + "lang/zh_cn.json");
+        for (var registry : List.of(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK, BuiltInRegistries.FLUID)) {
+            var tags = registry.getTagNames().map(tag -> tag.location())
+                    .filter(id -> id.getNamespace().equals(CreateOriginiumIndustry.MODID)
+                            || id.getNamespace().equals("c")
+                            && (id.getPath().contains("originium") || id.getPath().equals("hot_water")))
+                    .toList();
+            helper.assertFalse(tags.isEmpty(), "loaded tags for " + registry.key().location());
+            for (var id : tags) {
+                var key = Util.makeDescriptionId("tag." + registry.key().location().getPath(), id);
+                helper.assertTrue(en.has(key) && zh.has(key), "missing tag name " + key);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "recipe_viewer")
+    public static void viewerIdsAreSeparateFromCraftsAndFromEachOther(GameTestHelper helper) {
+        var entries = entries(helper);
+        var ids = new HashSet<ResourceLocation>();
+        for (ViewerCategory category : ViewerCategory.values()) {
+            List<? extends ViewerPage> pages = switch (category) {
+                case BASIN_PROCESS -> entries.basinProcesses();
+                case DUST_EMISSION -> entries.dustEmissions();
+                case REACTOR -> entries.reactorInfo();
+            };
+            for (ViewerPage page : pages) {
+                var key = page.viewerId(category.id());
+                helper.assertTrue(key.getPath().startsWith("/"), "synthetic recipe " + key);
+                helper.assertTrue(ids.add(key), "duplicate viewer id " + key);
+                helper.assertTrue(recipes(helper).byKey(key).isEmpty(), "never replace a real recipe " + page.id());
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "recipe_viewer")
+    public static void matchingRecipeItemAndTagNamesRemainDistinct(GameTestHelper helper) {
+        var category = ViewerCategory.DUST_EMISSION.id();
+        var names = List.of(id("sample"), ResourceLocation.fromNamespaceAndPath("other", "sample"));
+        var ids = new HashSet<ResourceLocation>();
+        for (var name : names) {
+            for (var kind : DustEmissionDisplay.Kind.values()) {
+                var page = new DustEmissionDisplay(kind, name, 10, Component.empty(), List.of(), List.of());
+                var key = page.viewerId(category);
+                helper.assertTrue(ids.add(key), "collision for " + name + " and " + kind);
+                helper.assertValueEqual(page.viewerId(category), key, "stable page id");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "recipe_viewer")
+    public static void optionalPluginsShipWithoutBeingLoadedByTheServer(GameTestHelper helper) {
+        String root = "/com/mealuet/create_originium_industry/compat/";
+        for (String plugin : List.of("jei/COIJeiPlugin", "emi/COIEmiPlugin")) {
+            helper.assertTrue(RecipeViewerGameTests.class.getResource(root + plugin + ".class") != null,
+                    "missing optional plugin " + plugin);
+        }
         helper.succeed();
     }
 

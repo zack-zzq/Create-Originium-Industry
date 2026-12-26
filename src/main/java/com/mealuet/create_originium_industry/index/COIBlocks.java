@@ -10,11 +10,13 @@ import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.fml.event.config.ModConfigEvent;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.fml.event.config.ModConfigEvent;
 
 /**
  * Block registrations for Create: Originium Industry.
@@ -154,6 +156,22 @@ public class COIBlocks {
                     .strength(3.0f)
                     .sound(SoundType.METAL)
                     .noOcclusion()
+            )
+            .simpleItem()
+            .register();
+
+    /** Natural deposits grow upright. Silk Touch clusters can be mounted on any sturdy face. */
+    public static final BlockEntry<AmethystClusterBlock> ORIGINIUM_CRYSTAL_CLUSTER = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_crystal_cluster", p -> new AmethystClusterBlock(13, 2, p))
+            .properties(p -> p
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.5f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .noCollission()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)
+                    .lightLevel(state -> 3)
             )
             .simpleItem()
             .register();

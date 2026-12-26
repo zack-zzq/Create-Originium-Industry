@@ -43,6 +43,8 @@ public class COITags {
         public static final TagKey<Block> DUST_FILTERS = tag("dust_filters");
         /** Stone / deepslate raw originium ore blocks */
         public static final TagKey<Block> RAW_ORIGINIUM_ORES = tag("raw_originium_ores");
+        /** Natural supports for dust-grown clusters. Does not restrict player placement. */
+        public static final TagKey<Block> CRYSTAL_CLUSTER_SUBSTRATES = tag("crystal_cluster_substrates");
         /**
          * Pollution-resistant factory housing. Adjacent faces reduce machine
          * emission ({@link com.mealuet.create_originium_industry.core.oridust.AlloyHousing}).

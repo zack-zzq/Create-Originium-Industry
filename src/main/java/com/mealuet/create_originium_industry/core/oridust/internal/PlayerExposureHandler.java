@@ -9,6 +9,7 @@ import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposureData;
 import com.mealuet.create_originium_industry.core.oridust.ProtectionHooks;
 import com.mealuet.create_originium_industry.index.COIAttachments;
+import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIEffects;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -21,9 +22,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * <p>
  * <b>Exposure</b> (暴露值):
  * <ul>
- *   <li>Increases when player is in a chunk with dust above threshold</li>
- *   <li>Gain rate: {@code (dustLevel - threshold) / dustPerLevel * gainMultiplier * protection}</li>
- *   <li>Decays naturally when in a safe area (dust below threshold)</li>
+ *   <li>Increases in dusty air above the threshold or on contact with a crystal cluster</li>
+ *   <li>Gain rate: {@code (airborne + crystal contact) * gainMultiplier * protection}</li>
+ *   <li>Decays naturally when both sources are absent</li>
  *   <li>Drives {@code ori_dust_sickness} effect amplifier</li>
  * </ul>
  * <p>
@@ -50,14 +51,13 @@ public class PlayerExposureHandler {
         int beforeInfection = data.getInfection();
         ChunkPos chunkPos = WorldSpace.toDustChunk(serverPlayer);
         int dustLevel = OriginiumDustManager.getDust(serverPlayer.serverLevel(), chunkPos);
-        int threshold = COIConfig.DUST_EFFECT_THRESHOLD.get();
+        double exposure = baseExposure(serverPlayer, dustLevel);
 
         // --- Update Exposure ---
-        if (dustLevel > threshold) {
-            int perLevel = COIConfig.DUST_PER_EFFECT_LEVEL.get();
+        if (exposure > 0) {
             double gainMultiplier = COIConfig.EXPOSURE_GAIN_MULTIPLIER.get()
                     * ProtectionHooks.incomingExposureFactor(serverPlayer);
-            int gain = positiveGain((dustLevel - threshold) / (double) perLevel * gainMultiplier);
+            int gain = positiveGain(exposure * gainMultiplier);
             if (gain > 0) {
                 data.addExposure(gain);
                 COIAdvancements.dustExposure(serverPlayer);
@@ -119,6 +119,18 @@ public class PlayerExposureHandler {
                     serverPlayer.getName().getString(), data.getExposure(), data.getInfection(), dustLevel
             );
         }
+    }
+
+    /** Count crystal contact once per existing exposure check, including in cleaned-up chunks. */
+    private static double baseExposure(ServerPlayer player, int dustLevel) {
+        int excess = Math.max(0, dustLevel - COIConfig.DUST_EFFECT_THRESHOLD.get());
+        double airborne = excess / (double) COIConfig.DUST_PER_EFFECT_LEVEL.get();
+        int contact = COIConfig.CLUSTER_CONTACT_EXPOSURE.get();
+        if (contact > 0 && !player.isCreative() && !player.isSpectator()
+                && player.getInBlockState().is(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.get())) {
+            return airborne + contact;
+        }
+        return airborne;
     }
 
     /**

@@ -90,6 +90,11 @@ public final class COIJeiPlugin implements IModPlugin {
                 VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.create_originium_industry.info.originium_dust")
         );
+        registration.addIngredientInfo(
+                COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asStack(),
+                VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.create_originium_industry.info.originium_crystal_cluster")
+        );
     }
 
     @Override

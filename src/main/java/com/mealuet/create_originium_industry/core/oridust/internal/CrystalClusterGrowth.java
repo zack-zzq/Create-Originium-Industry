@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.core.oridust.internal;
 
+import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
@@ -9,12 +10,14 @@ import com.mealuet.create_originium_industry.index.COITags;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -29,6 +32,8 @@ public final class CrystalClusterGrowth {
 
     private static final int VERTICAL_RANGE = 8;
 
+    private enum Growth { NONE, DEVELOPING, MATURE }
+
     private CrystalClusterGrowth() {}
 
     @SubscribeEvent
@@ -38,7 +43,10 @@ public final class CrystalClusterGrowth {
         }
     }
 
-    /** One roll per distinct hot chunk in the 3×3 windows, even in a crowded factory. */
+    /**
+     * One roll per distinct hot chunk in the 3×3 windows, even in a crowded factory.
+     * Returns the number of changed sites, including turf and immature buds.
+     */
     public static int growNearPlayers(ServerLevel level, Iterable<? extends Player> players,
                                       long gameTime, RandomSource random) {
         if (!COIConfig.ENABLE_CRYSTAL_CLUSTERS.get()
@@ -69,10 +77,12 @@ public final class CrystalClusterGrowth {
                     LevelChunk loaded = level.getChunkSource().getChunkNow(x, z);
                     if (loaded == null) continue;
                     BlockPos column = growthColumn(level.getSeed(), chunk, feet.getY(), random.nextInt(4));
-                    if (placeInColumn(level, loaded, column)) {
+                    Growth result = advanceColumn(level, loaded, column);
+                    if (result == Growth.MATURE) {
+                        // Only a harvestable cluster takes the cost of one dust item.
                         OriginiumDustManager.addDust(level, chunk, -cost, DustReason.CRYSTALLIZATION);
-                        grown++;
                     }
+                    if (result != Growth.NONE) grown++;
                 }
             }
         }
@@ -99,9 +109,8 @@ public final class CrystalClusterGrowth {
     }
 
     /** Search nearest first so a cave floor takes priority over the top of its roof. */
-    private static boolean placeInColumn(ServerLevel level, LevelChunk chunk, BlockPos column) {
-        if (!level.getWorldBorder().isWithinBounds(column)) return false;
-        BlockState cluster = COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState();
+    private static Growth advanceColumn(ServerLevel level, LevelChunk chunk, BlockPos column) {
+        if (!level.getWorldBorder().isWithinBounds(column)) return Growth.NONE;
         for (BlockPos support : BlockPos.withinManhattan(column.below(), 0, VERTICAL_RANGE, 0)) {
             if (support.getY() < level.getMinBuildHeight() || support.getY() >= level.getMaxBuildHeight() - 1) {
                 continue;
@@ -109,14 +118,27 @@ public final class CrystalClusterGrowth {
             BlockState floor = chunk.getBlockState(support);
             if (!floor.is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES) || floor.hasBlockEntity()) continue;
             BlockPos pos = support.above();
-            if (!chunk.getBlockState(pos).isAir()
+            BlockState current = chunk.getBlockState(pos);
+            if (!current.getFluidState().isEmpty() || current.hasBlockEntity()) continue;
+
+            // Grass is also in #minecraft:dirt. Handle it before the rock/soil path.
+            boolean contaminated = COIBlocks.CONTAMINATED_GRASS.has(floor);
+            if (!contaminated && !current.isAir()) continue;
+            BlockState next = contaminated ? BuddingOriginiumBlock.nextStage(current, Direction.UP)
+                    : COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState();
+            if (next == null || !next.canSurvive(level, pos)
                     || !WorldSpace.toDustChunk(level, pos).equals(chunk.getPos())
-                    || !cluster.canSurvive(level, pos)
                     || !level.getEntities(null, new AABB(pos)).isEmpty()) {
                 continue;
             }
-            return level.setBlock(pos, cluster, Block.UPDATE_ALL);
+            if (floor.is(Blocks.GRASS_BLOCK)) {
+                if (!WorldSpace.toDustChunk(level, support).equals(chunk.getPos())) continue;
+                return level.setBlock(support, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), Block.UPDATE_ALL)
+                        ? Growth.DEVELOPING : Growth.NONE;
+            }
+            if (!level.setBlock(pos, next, Block.UPDATE_ALL)) return Growth.NONE;
+            return COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(next) ? Growth.MATURE : Growth.DEVELOPING;
         }
-        return false;
+        return Growth.NONE;
     }
 }

@@ -462,7 +462,8 @@ public class COIConfig {
         // ==================== Crystal clusters ====================
         builder.comment(
                 "Originium crystal clusters condense near players in dusty chunks.",
-                "One deposit costs filterByproductDustPerItem dust. Setting that value to 0 stops growth."
+                "Grass is contaminated first, then grows buds while dust stays high.",
+                "A mature deposit costs filterByproductDustPerItem dust. Setting that value to 0 stops growth."
         ).push("crystal_clusters");
 
         ENABLE_CRYSTAL_CLUSTERS = builder

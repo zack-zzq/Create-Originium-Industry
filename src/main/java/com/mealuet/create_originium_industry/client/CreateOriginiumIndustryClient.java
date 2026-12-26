@@ -2,12 +2,15 @@ package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
+import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.ToolDrive;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GrassColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -15,6 +18,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -26,6 +30,12 @@ public class CreateOriginiumIndustryClient {
 
     public CreateOriginiumIndustryClient(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::registerToolModels);
+        modEventBus.addListener(RegisterColorHandlersEvent.Block.class, event ->
+                event.register((state, level, pos, index) -> level == null || pos == null
+                                ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos),
+                        COIBlocks.CONTAMINATED_GRASS.get()));
+        modEventBus.addListener(RegisterColorHandlersEvent.Item.class, event ->
+                event.register((stack, index) -> GrassColor.getDefaultColor(), COIBlocks.CONTAMINATED_GRASS.asItem()));
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, PowerCoreRenderer::registerModels);

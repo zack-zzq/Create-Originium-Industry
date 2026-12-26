@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      { "model": "create_originium_industry:block/originium_contaminated_grass_block", "y": 0 },
+      { "model": "create_originium_industry:block/originium_contaminated_grass_block", "y": 90 },
+      { "model": "create_originium_industry:block/originium_contaminated_grass_block", "y": 180 },
+      { "model": "create_originium_industry:block/originium_contaminated_grass_block", "y": 270 }
+    ]
+  }
+}

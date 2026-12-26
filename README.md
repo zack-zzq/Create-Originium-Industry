@@ -86,6 +86,7 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `raw_originium_ore` | Raw Originium Ore | 粗制源石矿 |
 | `deepslate_raw_originium_ore` | Deepslate Raw Originium Ore | 深板岩粗制源石矿 |
 | `originium_matrix` | Originium Matrix | 源石晶岩 |
+| `originium_crystal_bed` | Originium Crystal Bed | 源石培晶床 |
 | `budding_originium` | Budding Originium | 源石母岩 |
 | `small_originium_bud` | Small Originium Bud | 小型源石晶芽 |
 | `medium_originium_bud` | Medium Originium Bud | 中型源石晶芽 |
@@ -210,6 +211,15 @@ When the dust meter reads **High Risk** or **Critical**, look for dark crystals 
 
 By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. An attempt targets one of four sites per chunk. Only a newly matured cluster removes 100 dust. Tune `crystal_clusters` in the common config or set `enabled = false` to stop dust-driven growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
 
+### Crystal farming
+
+1. Bring ordinary **Originium Matrix** home from a geode. Apply one to an **Originium Alloy Casing** by hand or with a Deployer. The result is a movable **Originium Crystal Bed**.
+2. Line up beds in a dusty chunk and keep the block above each bed dry and clear. Right-click with an empty hand to check the dust requirement. A comparator reads **0 → 3 → 7 → 11 → 15** as the crystal grows. Only the final step spends dust.
+3. Mount a **Mechanical Harvester** on the front of a barrel on a gantry. Run the blade across the row at bud height. It leaves immature buds in place. A full cluster gives one Originium Dust. Return the carriage and let the beds grow another crop.
+4. Mix four dust in a heated Basin for a shard. Wear protection when tending the farm. Clean air pauses every bed.
+
+The harvester can also tend contaminated grass and the faces of Budding Originium. Crystals placed for decoration on ordinary building blocks stay put. Create handles storage and drops excess dust when storage is full.
+
 ### Handheld tools
 
 Fit a Create Mechanical Saw or Mechanical Drill to a drive made from **2 Originium Alloy Ingots, 1 Purest Originium, 1 Shaft and 1 Cogwheel**. Both tools have 900 durability and take alloy ingots for anvil repairs. **Sneak and use** to switch the tool in your hand. A click, a message and the tool's appearance confirm the gear.
@@ -280,6 +290,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |
 | [Contaminated Grass](docs/images/ponder-grass.png), Crystal Cluster, protective gear or Originium Dust | Watch the turf change, protect yourself and harvest crystals. Heat and mix four dust into one shard. |
+| Crystal Bed, Alloy Casing, Originium Matrix or Mechanical Harvester | Fit a bed, check its comparator and run a gantry across the row. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing and shutting down. |
 
@@ -308,7 +319,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
-The reactor depends on the dust APIs and the purest fuel chain. The seven Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters and powered tools.
+The reactor depends on the dust APIs and the purest fuel chain. The eight Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming and powered tools.
 
 ## Documentation for contributors
 

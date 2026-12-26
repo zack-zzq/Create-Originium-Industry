@@ -185,7 +185,7 @@ public final class RecipeViewerGameTests {
                 });
         helper.assertTrue(ViewerCategory.BASIN_PROCESS.workstations().stream()
                 .anyMatch(stack -> stack.is(COIBlocks.SUPER_COOLING_CHAMBER.get().asItem())), "super chamber shortcut");
-        helper.assertValueEqual(ViewerInfo.all().size(), 8, "ingredient descriptions");
+        helper.assertValueEqual(ViewerInfo.all().size(), 9, "ingredient descriptions");
         helper.succeed();
     }
 

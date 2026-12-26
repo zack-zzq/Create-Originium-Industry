@@ -1,0 +1,10 @@
+{
+  "parent": "create_originium_industry:block/template/machine",
+  "textures": {
+    "front": "create_originium_industry:block/originium_crystal_bed",
+    "back": "#front",
+    "side": "#front",
+    "top": "create_originium_industry:block/originium_crystal_bed_top",
+    "bottom": "create_originium_industry:block/casing_lid"
+  }
+}

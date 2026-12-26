@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.index;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
+import com.mealuet.create_originium_industry.block.CrystalBedBlock;
 import com.mealuet.create_originium_industry.block.DustFilterBlock;
 import com.mealuet.create_originium_industry.block.DustMeterBlock;
 import com.mealuet.create_originium_industry.block.DustNozzleBlock;
@@ -176,6 +177,13 @@ public class COIBlocks {
             .block("originium_matrix", AmethystBlock::new)
             .properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5f)
                     .sound(SoundType.AMETHYST).requiresCorrectToolForDrops())
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<CrystalBedBlock> CRYSTAL_BED = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_crystal_bed", CrystalBedBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_BLACK).strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL).requiresCorrectToolForDrops())
             .simpleItem()
             .register();
 

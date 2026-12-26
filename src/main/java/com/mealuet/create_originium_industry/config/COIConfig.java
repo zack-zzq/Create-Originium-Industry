@@ -476,7 +476,7 @@ public class COIConfig {
                 .comment("Ticks between growth checks (200 = 10 seconds). Independent of diffusion.")
                 .defineInRange("growthIntervalTicks", 200, 20, 72000);
         CLUSTER_GROWTH_CHANCE = builder
-                .comment("Chance of one growth attempt per eligible chunk per interval.")
+                .comment("Chance per interval for each eligible natural chunk and each placed crystal bed.")
                 .defineInRange("growthChance", 0.2, 0.0, 1.0);
         CLUSTER_DIMENSIONS = builder
                 .comment("Dimension IDs allowed to grow clusters. Empty disables growth. All share the Overworld dust store.")

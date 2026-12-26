@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIDataComponents;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
+import com.simibubi.create.content.contraptions.actors.harvester.HarvesterBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
@@ -145,6 +146,70 @@ public final class FieldScenes {
         scene.idle(10);
         scene.overlay().showControls(top, Pointing.DOWN, 49).withItem(drop);
         scene.idle(58);
+    }
+
+    public static void farming(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new IndustryScene(builder, COIPonderKeys.CRYSTAL_FARMING);
+        var bed = util.grid().at(3, 1, 3);
+        var tip = bed.above();
+        var row = util.select().fromTo(bed.west(), bed.east());
+        var meter = util.grid().at(5, 1, 2);
+        var rail = util.select().fromTo(0, 2, 5, 5, 2, 5);
+        var blade = util.grid().at(1, 2, 3);
+
+        scene.world().showSection(row, Direction.DOWN);
+        scene.idle(14);
+        scene.caption(util.vector().topOf(bed));
+        scene.overlay().showControls(util.vector().topOf(bed), Pointing.DOWN, 38)
+                .rightClick().withItem(COIBlocks.ORIGINIUM_MATRIX.asStack());
+        scene.idle(36);
+        for (int x = 2; x <= 4; x++) {
+            scene.world().setBlock(util.grid().at(x, 1, 3), COIBlocks.CRYSTAL_BED.getDefaultState(), true);
+            scene.idle(8);
+        }
+        scene.world().showSection(util.select().position(meter), Direction.DOWN);
+        scene.idle(38);
+
+        scene.caption(util.vector().blockSurface(meter, Direction.NORTH)).colored(PonderPalette.INPUT);
+        scene.effects().emitParticles(util.vector().topOf(tip),
+                scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, -.05, 0)), .3f, 40);
+        scene.idle(28);
+        scene.world().showSection(util.select().fromTo(tip.west(), tip.east()), Direction.UP);
+        scene.world().showSection(util.select().position(bed.north()), Direction.DOWN);
+        scene.idle(70);
+
+        scene.caption(util.vector().topOf(bed.north()));
+        growCrystal(scene, tip);
+        scene.effects().indicateSuccess(bed.north());
+        scene.idle(14);
+
+        scene.world().showSection(rail, Direction.DOWN);
+        var cart = scene.world().showIndependentSection(util.select().fromTo(0, 2, 3, 1, 2, 4), Direction.DOWN);
+        scene.idle(20);
+        scene.caption(util.vector().centerOf(blade));
+        scene.idle(28);
+        scene.world().setKineticSpeed(rail, -32);
+        scene.world().modifyBlockEntity(blade, HarvesterBlockEntity.class, be -> be.setAnimatedSpeed(-160));
+        scene.world().moveSection(cart, new Vec3(5, 0, 0), 80);
+        scene.idle(10);
+        scene.world().destroyBlock(tip.west());
+        scene.idle(16);
+        scene.world().destroyBlock(tip);
+        scene.world().modifyBlock(bed.north(), state -> state.setValue(
+                net.minecraft.world.level.block.ComparatorBlock.POWERED, false), false);
+        scene.idle(54);
+        scene.world().modifyBlockEntity(blade, HarvesterBlockEntity.class, be -> be.setAnimatedSpeed(0));
+        scene.world().setKineticSpeed(rail, 0);
+        scene.idle(8);
+
+        var barrel = tip.east(2);
+        scene.caption(util.vector().blockSurface(barrel, Direction.NORTH)).colored(PonderPalette.GREEN);
+        scene.overlay().showControls(util.vector().topOf(barrel), Pointing.DOWN, 58)
+                .withItem(COIItems.ORIGINIUM_DUST.asStack(2));
+        scene.idle(36);
+        scene.world().setBlock(tip.west(), COIBlocks.SMALL_ORIGINIUM_BUD.getDefaultState(), false);
+        scene.effects().indicateSuccess(bed.west());
+        scene.finish(36);
     }
 
     public static void tools(SceneBuilder builder, SceneBuildingUtil util) {

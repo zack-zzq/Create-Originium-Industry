@@ -23,6 +23,7 @@ public record ViewerInfo(ItemStack stack, String key) {
                 new ViewerInfo(COIItems.ORIGINIUM_DUST.asStack(), "originium_dust"),
                 new ViewerInfo(COIBlocks.CONTAMINATED_GRASS.asStack(), "originium_contaminated_grass_block"),
                 new ViewerInfo(COIBlocks.BUDDING_ORIGINIUM.asStack(), "budding_originium"),
+                new ViewerInfo(COIBlocks.CRYSTAL_BED.asStack(), "originium_crystal_bed"),
                 new ViewerInfo(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asStack(), "originium_crystal_cluster")
         );
     }

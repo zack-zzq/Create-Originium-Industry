@@ -93,8 +93,9 @@ public final class OriginiumDustManager {
      * @param reason why the dust is being added
      */
     public static void addDust(ServerLevel level, ChunkPos pos, int amount, DustReason reason) {
-        int current = OriDustSavedData.get(level).get(pos);
-        int newLevel = OriDustSavedData.get(level).add(pos, amount);
+        OriDustSavedData data = OriDustSavedData.get(level);
+        int current = data.get(pos);
+        int newLevel = data.set(pos.toLong(), (long) current + amount);
 
         if (newLevel != current) {
             DustCacheManager.markWritten(level, pos);
@@ -129,8 +130,9 @@ public final class OriginiumDustManager {
      * Sets the dust level for a logical chunk directly. Clamped to [0, maxDustLevel].
      */
     public static void setDust(ServerLevel level, ChunkPos pos, int newDust, DustReason reason) {
-        int current = OriDustSavedData.get(level).get(pos);
-        int clamped = OriDustSavedData.get(level).set(pos, newDust);
+        OriDustSavedData data = OriDustSavedData.get(level);
+        int current = data.get(pos);
+        int clamped = data.set(pos, newDust);
         DustCacheManager.markWritten(level, pos);
         if (clamped != current) {
             DustSyncTracker.markDustDirty(pos);
@@ -149,9 +151,10 @@ public final class OriginiumDustManager {
      * Clears all dust from a logical chunk (sets to 0).
      */
     public static void clearDust(ServerLevel level, ChunkPos pos, DustReason reason) {
-        int current = OriDustSavedData.get(level).get(pos);
+        OriDustSavedData data = OriDustSavedData.get(level);
+        int current = data.get(pos);
         if (current > 0) {
-            OriDustSavedData.get(level).set(pos, 0);
+            data.set(pos, 0);
             DustCacheManager.markWritten(level, pos);
             DustSyncTracker.markDustDirty(pos);
             logDustChange(pos, current, 0, reason);
@@ -164,11 +167,7 @@ public final class OriginiumDustManager {
      * Machine hooks and commands should use {@link #addDust} / {@link #setDust}.
      */
     public static void applySimulated(ServerLevel level, ChunkPos pos, int newDust) {
-        int current = OriDustSavedData.get(level).get(pos);
-        int clamped = OriDustSavedData.get(level).set(pos, newDust);
-        if (clamped != current) {
-            DustSyncTracker.markDustDirty(pos);
-        }
+        DustCacheManager.applySimulated(OriDustSavedData.get(level), pos.toLong(), newDust);
     }
 
     // ==================== Internal ====================

@@ -147,6 +147,59 @@ public final class ReactorGameTests {
     }
 
     @GameTest(template = "empty", batch = "reactor")
+    public static void structureAndCoolingAreLiveAcrossConsecutiveSteps(GameTestHelper helper) {
+        var level = helper.getLevel();
+        PowerCoreBlockEntity core = placeCore(helper, true);
+        core.configureForGameTest(2, 4000, 0, 0, 0.0);
+        var above = new BlockPos(2, 2, 1);
+        helper.setBlock(above, COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState()
+                .setValue(CoolingChamberBlock.FACING, Direction.UP));
+        core.tickReactor(level);
+        helper.assertValueEqual(core.snapshot().cooling(), 3.5, "vertical super and horizontal regular chambers");
+
+        // The same chamber can face away from a different core. It must only cool its own support.
+        helper.setBlock(new BlockPos(1, 2, 1), COIBlocks.POWER_CORE.getDefaultState());
+        helper.setBlock(above, COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState()
+                .setValue(CoolingChamberBlock.FACING, Direction.EAST));
+        helper.assertTrue(helper.getBlockState(above).is(COIBlocks.SUPER_COOLING_CHAMBER.get()), "still mounted");
+        core.tickReactor(level);
+        helper.assertValueEqual(core.snapshot().cooling(), 1.0, "adjacent but facing another core");
+
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
+        core.tickReactor(level);
+        helper.assertValueEqual(core.getGeneratedSpeed(), 0f, "no housing");
+        helper.assertValueEqual(core.snapshot().heat(), 0.0, "inactive heat");
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.INDUSTRIAL, "idle indicator");
+        helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
+        core.tickReactor(level);
+        helper.assertValueEqual(core.getGeneratedSpeed(), COIConfig.reactorGeneratedRpm(), "housing restored");
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.STABLE, "stable again");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reactor")
+    public static void finalFuelItemStopsRotationAndIndicatorInSameStep(GameTestHelper helper) {
+        PowerCoreBlockEntity core = placeCore(helper, true);
+        int period = COIConfig.reactorFuelTicksPerItem();
+        try {
+            COIConfig.REACTOR_FUEL_TICKS_PER_ITEM.set(2);
+            core.configureForGameTest(1, 4000, 0, 0, 0.0);
+            core.tickReactor(helper.getLevel());
+            helper.assertTrue(core.isGenerating(), "first tick has fuel");
+            core.tickReactor(helper.getLevel());
+            helper.assertValueEqual(core.fuelCount(), 0, "last item consumed");
+            helper.assertValueEqual(core.getGeneratedSpeed(), 0f, "no residual rotation");
+            helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                    WorkshopIndicator.INDUSTRIAL, "no stale stable indicator");
+            helper.succeed();
+        } finally {
+            COIConfig.REACTOR_FUEL_TICKS_PER_ITEM.set(period);
+        }
+    }
+
+    @GameTest(template = "empty", batch = "reactor")
     public static void powerCoreUnstableTickConvertsCoolant(GameTestHelper helper) {
         PowerCoreBlockEntity core = placeCore(helper, false);
         core.configureForGameTest(1, 4000, 0, 0, 0.0);

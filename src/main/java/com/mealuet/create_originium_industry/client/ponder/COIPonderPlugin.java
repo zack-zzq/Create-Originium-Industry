@@ -39,7 +39,7 @@ public class COIPonderPlugin implements PonderPlugin {
                     COIBlocks.DUST_SIEVE, COIBlocks.ALLOY_SIEVE, COIItems.PUREST_ORIGINIUM),
             lesson(COIPonderKeys.POWER_CORE, ReactorScenes::stability,
                     COIBlocks.POWER_CORE, COIBlocks.SUPER_COOLING_CHAMBER, COIBlocks.CORE_HOUSING,
-                    COIBlocks.ALLOY_CASING, COIBlocks.COOLING_CHAMBER),
+                    COIBlocks.COOLING_CHAMBER, AllBlocks.FLUID_TANK, AllBlocks.SHAFT),
             lesson(COIPonderKeys.CRYSTAL_CLUSTERS, FieldScenes::clusters,
                     COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER, COIBlocks.DUST_METER, COIItems.ORIGINIUM_DUST,
                     COIItems.ORIGINIUM_SHARD, COIItems.ORIGINIUM_RESPIRATOR, COIItems.ORIGINIUM_FILTER_CANISTER,

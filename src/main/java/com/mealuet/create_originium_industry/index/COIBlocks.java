@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.block.DustMeterBlock;
 import com.mealuet.create_originium_industry.block.DustNozzleBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
+import com.mealuet.create_originium_industry.block.ReactorShaftBlock;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.item.EmptyCoolingCageItem;
 import com.simibubi.create.api.stress.BlockStressValues;
@@ -129,10 +130,7 @@ public class COIBlocks {
                 .register();
     }
 
-    /**
-     * M3 originium power core. Create kinetic generator. Requires adjacent
-     * {@code reactor_housing} and cooling-chamber attachments.
-     */
+    /** Tank-mounted piston. Its separate cross-shaft is the only kinetic source. */
     public static final BlockEntry<PowerCoreBlock> POWER_CORE = CreateOriginiumIndustry.REGISTRATE
             .block("originium_power_core", PowerCoreBlock::new)
             .properties(p -> p
@@ -145,6 +143,13 @@ public class COIBlocks {
             )
             .onRegister(COIBlocks::registerPowerCoreStress)
             .simpleItem()
+            .register();
+
+    // No item registration. The pick-block and loot results are create:shaft.
+    public static final BlockEntry<ReactorShaftBlock> REACTOR_SHAFT = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_reactor_shaft", ReactorShaftBlock::new)
+            .properties(p -> p.strength(1.5f).sound(SoundType.METAL).noOcclusion())
+            .onRegister(COIBlocks::registerPowerCoreStress)
             .register();
 
     public static final BlockEntry<DustMeterBlock> DUST_METER = CreateOriginiumIndustry.REGISTRATE

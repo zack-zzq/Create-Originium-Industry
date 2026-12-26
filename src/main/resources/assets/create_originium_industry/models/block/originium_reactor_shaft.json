@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_originium_industry:block/reactor/hardware"
+  }
+}

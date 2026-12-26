@@ -8,6 +8,7 @@
     "create_originium_industry:empty_snow_golem_cage",
     "create_originium_industry:originium_cooling_chamber",
     "create_originium_industry:originium_super_cooling_chamber",
+    "create_originium_industry:originium_reactor_shaft",
     "create_originium_industry:originium_power_core"
   ]
 }

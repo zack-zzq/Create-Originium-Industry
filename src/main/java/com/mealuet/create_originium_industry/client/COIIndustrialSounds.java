@@ -88,23 +88,23 @@ public final class COIIndustrialSounds {
         if (mc.level == null || player == null) {
             return IndustrialSoundPolicy.ReactorCue.NONE;
         }
-        PowerCoreBlockEntity nearest = nearestGeneratingCore(mc, player);
+        PowerCoreBlockEntity nearest = nearestRunningCore(mc, player);
         if (nearest == null) {
             return IndustrialSoundPolicy.ReactorCue.NONE;
         }
         return IndustrialSoundPolicy.reactorCue(
-                nearest.isGenerating(),
+                nearest.isRunning(),
                 nearest.snapshot().stability(),
                 nearest.instability()
         );
     }
 
     private static void tickReactor(Minecraft mc, LocalPlayer player) {
-        PowerCoreBlockEntity nearest = nearestGeneratingCore(mc, player);
+        PowerCoreBlockEntity nearest = nearestRunningCore(mc, player);
         IndustrialSoundPolicy.ReactorCue cue = nearest == null
                 ? IndustrialSoundPolicy.ReactorCue.NONE
                 : IndustrialSoundPolicy.reactorCue(
-                        nearest.isGenerating(),
+                        nearest.isRunning(),
                         nearest.snapshot().stability(),
                         nearest.instability()
                 );
@@ -185,11 +185,11 @@ public final class COIIndustrialSounds {
         }
     }
 
-    private static PowerCoreBlockEntity nearestGeneratingCore(Minecraft mc, LocalPlayer player) {
+    private static PowerCoreBlockEntity nearestRunningCore(Minecraft mc, LocalPlayer player) {
         PowerCoreBlockEntity nearest = null;
         double best = HEAR_RANGE_SQR;
         for (BlockEntity be : nearbyBlockEntities(mc.level, player)) {
-            if (be instanceof PowerCoreBlockEntity core && core.isGenerating()) {
+            if (be instanceof PowerCoreBlockEntity core && core.isRunning()) {
                 double d = distanceSqr(player, be.getBlockPos());
                 if (d < best) {
                     best = d;

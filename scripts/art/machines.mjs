@@ -114,18 +114,3 @@ block('nozzle_barrel', barrel)
 block('originium_dust_nozzle', nozzle)
 block('nozzle_rim', casing(copper, copper))
 block('attachment_edge', casing(iron, iron))
-
-const alarm = pal('470f0a 651610 8b2117 ac3020 d34525 e8683c ff9c53 fdd9a3')
-for (const [i, suffix] of ['', '_stable', '_alarm'].entries()) {
-  const t = casing(alloy, copper)
-  const p = [brass, frost, alarm][i]
-  t.rect(3, 3, 10, 10, copper[1]).rect(4, 4, 8, 8, p[2]).rect(5, 5, 6, 6, p[4])
-    .rect(6, 6, 4, 4, p[6]).rect(6, 6, 2, 2, p[7])
-  if (i === 2) t.rect(7, 5, 2, 4, p[0]).rect(7, 10, 2, 1, p[0])
-  block('originium_power_core' + suffix, t)
-  const vents = casing(alloy)
-  for (const y of [3, 9]) for (let x = 3; x < 13; x += 2)
-    vents.rect(x, y, 1, 4, p[3]).dot(x, y, p[5])
-  if (i === 2) for (const x of [3, 6, 9, 12]) vents.line(x - 1, 8, x + 1, 6, p[6])
-  block('core_vents' + suffix, vents)
-}

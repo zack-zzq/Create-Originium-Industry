@@ -606,7 +606,7 @@ public class COIConfig {
         REACTOR_GENERATED_RPM = builder
                 .comment(
                         "Create RPM generated while the core is running. Single source for",
-                        "PowerCoreBlockEntity.getGeneratedSpeed and Create's BlockStressValues RPM",
+                        "ReactorShaftBlockEntity.getGeneratedSpeed and Create's BlockStressValues RPM",
                         "display (KineticStats tooltip). Create stores RPM as an int snapshot, not a",
                         "supplier — this mod re-reads the live value on COMMON config load/reload.",
                         "Default " + DEFAULT_REACTOR_GENERATED_RPM + " matches the previous hardcoded generator speed."

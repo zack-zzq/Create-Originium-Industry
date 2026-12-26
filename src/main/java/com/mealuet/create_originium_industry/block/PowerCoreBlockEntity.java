@@ -10,12 +10,13 @@ import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.perf.PerfProbe;
 import com.mealuet.create_originium_industry.core.purest.MeltdownPolicy;
 import com.mealuet.create_originium_industry.core.reactor.ReactorFluidHandler;
-import com.mealuet.create_originium_industry.core.reactor.ReactorFluids;
+import com.mealuet.create_originium_industry.core.reactor.ReactorCircuit;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
-import com.mealuet.create_originium_industry.index.COITags;
-import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -24,27 +25,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.List;
 
-/**
- * Power-core simulation. Fuel is {@code purest_originium} (right-click).
- * Adjacent {@code reactor_housing} is required to run. Cooling chambers
- * attached to faces contribute {@code M}. Fluids convert along
- * coolant ↔ water ↔ hot water from {@code S}. Meltdown dumps dust and leaks
- * {@code purest_molten_originium} into the world — never an explosion.
- */
-public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
-
-    private static final Direction[] SIDES = Direction.values();
-
+/** Simulation lives on the mounted core. Only the separate cross-shaft emits rotation. */
+public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     private static final String NBT_VERSION = "version";
     private static final String NBT_FUEL = "FuelCount";
     private static final String NBT_FUEL_TICKS = "FuelTicks";
@@ -61,7 +55,7 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     private final FluidTank coolant = new TypedTank(() -> COIFluids.ORIGINIUM_COOLANT.getSource());
     private final FluidTank water = new TypedTank(() -> Fluids.WATER);
     private final FluidTank hotWater = new TypedTank(() -> COIFluids.HOT_WATER.getSource());
-    private final ReactorFluidHandler fluids = new ReactorFluidHandler(coolant, water, hotWater);
+    private final ReactorFluidHandler fluids = new ReactorFluidHandler(coolant, water, hotWater, this::supply);
 
     private int fuelCount;
     private int fuelTicks;
@@ -71,12 +65,87 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     private double capacity;
     private double cooling;
     private double stability;
-    private boolean lastGenerating;
-    private boolean structureDirty = true;
+    private static final String KEY = "block.create_originium_industry.originium_power_core.";
+    private boolean burning;
+    private boolean reversed;
+    private boolean generating;
+    private String status = "tank";
+    private int tankSize;
+    private int tankAmount;
+    private float syncedRpm;
+    private boolean simulating;
 
     public PowerCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        setLazyTickRate(20);
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
+
+    public Direction outward() {
+        return getBlockState().getValue(PowerCoreBlock.FACING);
+    }
+
+    public BlockPos shaftPos() {
+        return worldPosition.relative(outward(), 2);
+    }
+
+    @Override
+    protected AABB createRenderBoundingBox() {
+        return new AABB(worldPosition).minmax(new AABB(shaftPos())).inflate(.25);
+    }
+
+    private FluidTank supply() {
+        if (level == null || isRemoved()) return null;
+        var tank = ReactorTank.find(level, worldPosition, outward());
+        return tank == null || tank.boiler.isActive() || tank.getTotalTankSize() < 2 ? null : tank.getTankInventory();
+    }
+
+    public void reverse() {
+        reversed = !reversed;
+        refreshShaft();
+        notifyUpdate();
+    }
+
+    public boolean isRunning() {
+        return burning;
+    }
+
+    public boolean isGenerating() {
+        return generating;
+    }
+
+    public float outputSpeed() {
+        if (!generating) return 0;
+        if (level != null && level.isClientSide) return syncedRpm;
+        float rpm = COIConfig.reactorGeneratedRpm();
+        return reversed ? -rpm : rpm;
+    }
+
+    private void refreshShaft() {
+        if (level instanceof ServerLevel world && world.hasChunkAt(shaftPos())
+                && ReactorShaftBlock.belongsTo(world.getBlockState(shaftPos()), outward())
+                && world.getBlockEntity(shaftPos()) instanceof ReactorShaftBlockEntity shaft) {
+            shaft.drive(outputSpeed());
+        }
+    }
+
+    private ReactorCircuit circuit(FluidTank main) {
+        return new ReactorCircuit(main, coolant, water, hotWater);
+    }
+
+    public double attachedChamberCooling() {
+        var tank = level instanceof ServerLevel world ? ReactorTank.inspect(world, worldPosition, outward()) : null;
+        return tank == null || !tank.available() ? 0 : tank.cooling();
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        if (!(level instanceof ServerLevel world)) return;
+        int intact = fuelCount - (fuelTicks > 0 ? 1 : 0);
+        if (intact > 0) Block.popResource(world, worldPosition, COIItems.PUREST_ORIGINIUM.asStack(intact));
+        fuelCount = 0;
     }
 
     public ReactorFluidHandler fluidHandler() {
@@ -111,13 +180,15 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         return new StabilityMath.Snapshot(heat, capacity, cooling, stability);
     }
 
-    public void markStructureDirty() {
-        structureDirty = true;
-    }
-
-    public void onFluidsChanged() {
-        // Create's notifyUpdate also calls setChanged, which already updates comparators.
-        notifyUpdate();
+    /** Preserve only the internal product buffers on a mined or wrenched core. */
+    void packBuffers(ItemStack stack) {
+        if (level == null) return;
+        CompoundTag tag = new CompoundTag();
+        var registries = level.registryAccess();
+        if (!coolant.isEmpty()) tag.put(NBT_COOLANT, coolant.writeToNBT(registries, new CompoundTag()));
+        if (!water.isEmpty()) tag.put(NBT_WATER, water.writeToNBT(registries, new CompoundTag()));
+        if (!hotWater.isEmpty()) tag.put(NBT_HOT_WATER, hotWater.writeToNBT(registries, new CompoundTag()));
+        if (!tag.isEmpty()) BlockItem.setBlockEntityData(stack, getType(), tag);
     }
 
     public boolean insertFuel(ItemStack stack, boolean creative) {
@@ -136,7 +207,6 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
             stack.shrink(1);
         }
         notifyUpdate();
-        refreshRotation();
         return true;
     }
 
@@ -144,11 +214,17 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         if (fuelCount <= 0) {
             return ItemStack.EMPTY;
         }
-        fuelCount--;
-        fuelTicks = 0;
+        // Withdraw unused items first. Quenching the burning item stops the
+        // engine but must not mint a fresh fuel item in a second reactor.
+        boolean spent = --fuelCount == 0 && fuelTicks > 0;
+        if (fuelCount == 0) {
+            fuelTicks = 0;
+            generating = burning = false;
+            if ("running".equals(status)) status = "fuel";
+        }
         notifyUpdate();
-        refreshRotation();
-        return new ItemStack(COIItems.PUREST_ORIGINIUM.get());
+        refreshShaft();
+        return spent ? ItemStack.EMPTY : COIItems.PUREST_ORIGINIUM.asStack();
     }
 
     /**
@@ -158,7 +234,6 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         shutdown = false;
         instability = 0.0;
         notifyUpdate();
-        refreshRotation();
     }
 
     /**
@@ -173,57 +248,8 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         coolant.setFluid(coolantMb <= 0 ? FluidStack.EMPTY : fluidOf(COIFluids.ORIGINIUM_COOLANT.getSource(), Math.min(cap, coolantMb)));
         water.setFluid(waterMb <= 0 ? FluidStack.EMPTY : fluidOf(Fluids.WATER, Math.min(cap, waterMb)));
         hotWater.setFluid(hotMb <= 0 ? FluidStack.EMPTY : fluidOf(COIFluids.HOT_WATER.getSource(), Math.min(cap, hotMb)));
-        structureDirty = true;
+        generating = burning = false;
         setChanged();
-    }
-
-    public boolean hasHousing() {
-        if (level == null) return false;
-        var neighbor = new BlockPos.MutableBlockPos();
-        for (Direction side : SIDES) {
-            if (level.getBlockState(neighbor.setWithOffset(worldPosition, side)).is(COITags.Blocks.REACTOR_HOUSING)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public double attachedChamberCooling() {
-        return inspectStructure().cooling();
-    }
-
-    private record Structure(boolean housed, double cooling) {}
-
-    /** Read each face once per step. Only an active chamber below the core can cool it. */
-    private Structure inspectStructure() {
-        if (level == null) return new Structure(false, 0.0);
-        var neighbor = new BlockPos.MutableBlockPos();
-        boolean housed = false;
-        double total = 0.0;
-        for (Direction side : SIDES) {
-            neighbor.setWithOffset(worldPosition, side);
-            BlockState state = level.getBlockState(neighbor);
-            housed |= state.is(COITags.Blocks.REACTOR_HOUSING);
-            if (state.getBlock() instanceof CoolingChamberBlock
-                    && side == Direction.DOWN
-                    && level.getBlockEntity(neighbor) instanceof CoolingChamberBlockEntity chamber) {
-                total += chamber.coolingFactor();
-            }
-        }
-        return new Structure(housed, total);
-    }
-
-    public boolean isRunning() {
-        return !shutdown && fuelCount > 0 && hasHousing();
-    }
-
-    public boolean isGenerating() {
-        return isRunning();
-    }
-
-    @Override
-    public float getGeneratedSpeed() {
-        return isGenerating() ? COIConfig.reactorGeneratedRpm() : 0f;
     }
 
     @Override
@@ -241,72 +267,84 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     public void tickReactor(ServerLevel serverLevel) {
         long start = System.nanoTime();
         try {
+            simulating = true;
             tickReactorInner(serverLevel);
         } finally {
+            simulating = false;
             PerfProbe.addReactor(serverLevel.getGameTime(), System.nanoTime() - start);
         }
     }
 
-    private void tickReactorInner(ServerLevel serverLevel) {
-        Structure structure = inspectStructure();
-        boolean running = !shutdown && fuelCount > 0 && structure.housed();
-        var current = new ReactorFluids.Amounts(
-                coolant.getFluidAmount(), water.getFluidAmount(), hotWater.getFluidAmount());
-        StabilityMath.Snapshot snap = StabilityMath.compute(
-                running,
-                true,
-                current.coolant(), current.water(), current.hotWater(),
-                structure.cooling()
-        );
-        boolean changed = running || heat != snap.heat() || capacity != snap.capacity()
+    private void tickReactorInner(ServerLevel world) {
+        var tank = ReactorTank.inspect(world, worldPosition, outward());
+        boolean assembled = tank != null && tank.available();
+        var face = outward();
+        ReactorShaftBlockEntity shaft = assembled ? ReactorShaftBlock.connect(world, worldPosition, face) : null;
+        if (shaft == null) ReactorShaftBlock.release(world, worldPosition, face);
+
+        var loop = circuit(assembled ? tank.inventory() : null);
+        boolean supplied = loop.supplied();
+        double cold = assembled ? tank.cooling() : 0;
+        boolean ready = shaft != null && cold > 0 && supplied;
+        // Refuse a dry start. Losing cooling mid-burn cuts output immediately
+        // but the current fuel still produces heat, dust and a risk of meltdown.
+        boolean active = !shutdown && fuelCount > 0 && shaft != null && (ready || burning && fuelTicks > 0);
+        var current = loop.amounts();
+        var snap = StabilityMath.compute(active, true,
+                current.coolant(), current.water(), current.hotWater(), cold);
+        boolean changed = active || heat != snap.heat() || capacity != snap.capacity()
                 || cooling != snap.cooling() || stability != snap.stability();
         heat = snap.heat();
         capacity = snap.capacity();
         cooling = snap.cooling();
         stability = snap.stability();
 
-        if (running) {
-            ReactorFluids.Amounts next = ReactorFluids.convert(
-                    current,
-                    stability,
-                    COIConfig.reactorCoolantMinimumFlow(),
-                    COIConfig.reactorTankCapacity()
-            );
-            if (!current.equals(next)) {
-                applyAmounts(next);
-            }
+        boolean wasGenerating = generating;
+        if (active) {
+            loop.convert(current, stability);
             consumeFuelTick();
             instability = StabilityMath.nextInstability(instability, stability);
             if (COIConfig.reactorMeltdownEnabled()
                     && instability >= COIConfig.reactorMeltdownThreshold()) {
-                triggerMeltdown(serverLevel);
+                meltDown(world, loop);
             } else {
-                leakUnstableDust(serverLevel);
+                leakUnstableDust(world);
             }
         }
+        burning = active && !shutdown && fuelCount > 0 && (fuelTicks > 0 || ready);
+        generating = burning && ready;
+        if (shaft != null) shaft.drive(outputSpeed());
+        if (generating && !wasGenerating) COIAdvancements.powerCoreStarted(world, worldPosition);
 
-        // Consuming the last item or melting down can stop generation during this step.
-        boolean generating = running && !shutdown && fuelCount > 0;
-        WorkshopIndicator indicator = WorkshopIndicator.forCore(shutdown, generating, stability, instability);
-        BlockState state = getBlockState();
+        String reason = assemblyStatus(world, tank, shaft, supplied);
+        int size = tank == null ? 0 : tank.controller().getTotalTankSize();
+        int amount = assembled ? tank.inventory().getFluidAmount() : 0;
+        boolean transition = generating != wasGenerating || !reason.equals(status) || size != tankSize;
+        changed |= amount != tankAmount;
+        status = reason;
+        tankSize = size;
+        tankAmount = amount;
+        var indicator = WorkshopIndicator.forCore(shutdown, burning, stability, instability);
+        var state = getBlockState();
         if (state.getValue(PowerCoreBlock.INDICATOR) != indicator) {
-            serverLevel.setBlock(worldPosition, state.setValue(PowerCoreBlock.INDICATOR, indicator), Block.UPDATE_CLIENTS);
+            world.setBlock(worldPosition, state.setValue(PowerCoreBlock.INDICATOR, indicator), Block.UPDATE_CLIENTS);
+            transition = true;
         }
-        boolean switched = generating != lastGenerating;
-        if (generating && switched) {
-            COIAdvancements.powerCoreStarted(serverLevel, worldPosition);
-        }
-        if (switched || structureDirty) {
-            lastGenerating = generating;
-            structureDirty = false;
-            refreshRotation();
-        }
-        // Send transitions and idle changes once. An active core persists each fuel tick.
-        if (switched || (changed && (!generating || serverLevel.getGameTime() % 10 == 0))) {
+        if (transition || (changed && (!active || world.getGameTime() % 10 == 0))) {
             notifyUpdate();
         } else if (changed) {
-            setChanged();
+            world.blockEntityChanged(worldPosition);
         }
+    }
+
+    private String assemblyStatus(ServerLevel world, ReactorTank tank, ReactorShaftBlockEntity shaft, boolean supplied) {
+        if (shutdown) return "shutdown";
+        if (tank == null) return "tank";
+        if (!tank.available()) return "occupied";
+        if (shaft == null) return ReactorShaftBlock.clear(world, worldPosition, outward()) ? "shaft" : "blocked";
+        if (tank.cooling() <= 0) return "cooler";
+        if (!supplied) return "fluid";
+        return fuelCount == 0 ? "fuel" : "running";
     }
 
     private void consumeFuelTick() {
@@ -331,60 +369,47 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         }
     }
 
-    public void triggerMeltdown(ServerLevel serverLevel) {
-        if (MeltdownPolicy.explodesBlocks() || MeltdownPolicy.spawnsTnt()) {
-            return;
-        }
-        MeltdownPolicy.dumpDust(serverLevel, worldPosition);
-        MeltdownPolicy.leakMolten(serverLevel, worldPosition, fuelCount);
+    public void triggerMeltdown(ServerLevel world) {
+        var tank = ReactorTank.inspect(world, worldPosition, outward());
+        meltDown(world, circuit(tank != null && tank.available() ? tank.inventory() : null));
+        refreshShaft();
+        notifyUpdate();
+    }
+
+    private void meltDown(ServerLevel world, ReactorCircuit loop) {
+        if (shutdown || MeltdownPolicy.explodesBlocks() || MeltdownPolicy.spawnsTnt()) return;
+        MeltdownPolicy.dumpDust(world, worldPosition);
+        MeltdownPolicy.leakMolten(world, worldPosition, fuelCount);
         fuelCount = 0;
         fuelTicks = 0;
         shutdown = true;
+        generating = burning = false;
         instability = 0.0;
-        applyAmounts(ReactorFluids.dumpHeat(
-                new ReactorFluids.Amounts(coolant.getFluidAmount(), water.getFluidAmount(), hotWater.getFluidAmount()),
-                COIConfig.reactorTankCapacity()
-        ));
-        refreshRotation();
-        notifyUpdate();
-        COIAdvancements.powerCoreMeltdown(serverLevel, worldPosition);
-    }
-
-    private void applyAmounts(ReactorFluids.Amounts amounts) {
-        int cap = COIConfig.reactorTankCapacity();
-        coolant.setCapacity(cap);
-        water.setCapacity(cap);
-        hotWater.setCapacity(cap);
-        coolant.setFluid(amounts.coolant() <= 0
-                ? FluidStack.EMPTY
-                : fluidOf(COIFluids.ORIGINIUM_COOLANT.getSource(), amounts.coolant()));
-        water.setFluid(amounts.water() <= 0
-                ? FluidStack.EMPTY
-                : fluidOf(Fluids.WATER, amounts.water()));
-        hotWater.setFluid(amounts.hotWater() <= 0
-                ? FluidStack.EMPTY
-                : fluidOf(COIFluids.HOT_WATER.getSource(), amounts.hotWater()));
+        loop.dumpHeat();
+        COIAdvancements.powerCoreMeltdown(world, worldPosition);
     }
 
     private static FluidStack fluidOf(net.minecraft.world.level.material.Fluid fluid, int amount) {
         return new FluidStack(fluid, amount);
     }
 
-    private void refreshRotation() {
-        if (level != null && !level.isClientSide) {
-            updateGeneratedRotation();
-        }
-    }
-
     public int comparatorSignal() {
-        if (shutdown) {
+        if (!burning || shutdown) {
             return 0;
         }
         double h = Math.max(1.0, heat);
         return Mth.clamp((int) Math.round((stability / h + 1.0) * 7.5), 0, 15);
     }
 
+    private Component assemblyHint() {
+        if (fuelCount > 0 && ("fuel".equals(status) || "shutdown".equals(status)) && !shutdown) {
+            return Component.translatable(KEY + "assembly.loaded", fuelCount);
+        }
+        return Component.translatable(KEY + "assembly." + status, tankSize, tankAmount, (int) outputSpeed());
+    }
+
     public void sendStatusMessage(ServerPlayer player) {
+        player.sendSystemMessage(assemblyHint());
         player.sendSystemMessage(Component.translatable(
                 "block.create_originium_industry.originium_power_core.status",
                 format(stability),
@@ -411,21 +436,17 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
         appendOriginiumGoggleLines(tooltip);
         return true;
     }
 
-    /**
-     * COI goggle lines only. Safe on a dedicated / GameTest server — Create's
-     * kinetic {@code super.addToGoggleTooltip} pulls in client {@code Minecraft}.
-     */
     public void appendOriginiumGoggleLines(List<Component> tooltip) {
         boolean minimal = COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL;
         if (minimal && !AccessibilityCues.showMinimalCriticalCues()) {
             return;
         }
         if (!minimal) {
+            tooltip.add(Component.literal("    ").append(assemblyHint()));
             tooltip.add(Component.literal("    ").append(Component.translatable(
                     "block.create_originium_industry.originium_power_core.goggle.s",
                     format(stability)
@@ -462,7 +483,16 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putInt(NBT_VERSION, 1);
+        tag.putInt(NBT_VERSION, 2);
+        tag.putBoolean("Burning", burning);
+        tag.putBoolean("Reversed", reversed);
+        if (clientPacket) {
+            tag.putBoolean("Driving", generating);
+            tag.putFloat("OutputRpm", outputSpeed());
+            tag.putString("Assembly", status);
+            tag.putInt("TankSize", tankSize);
+            tag.putInt("TankAmount", tankAmount);
+        }
         tag.putInt(NBT_FUEL, fuelCount);
         tag.putInt(NBT_FUEL_TICKS, fuelTicks);
         tag.putDouble(NBT_INSTABILITY, instability);
@@ -479,10 +509,20 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        fuelCount = tag.getInt(NBT_FUEL);
-        fuelTicks = tag.getInt(NBT_FUEL_TICKS);
-        instability = tag.getDouble(NBT_INSTABILITY);
+        fuelCount = Mth.clamp(tag.getInt(NBT_FUEL), 0, 64);
+        fuelTicks = Mth.clamp(tag.getInt(NBT_FUEL_TICKS), 0, COIConfig.reactorFuelTicksPerItem() - 1);
+        reversed = tag.getBoolean("Reversed");
         shutdown = tag.getBoolean(NBT_SHUTDOWN);
+        if (fuelCount == 0) fuelTicks = 0;
+        burning = !shutdown && tag.getBoolean("Burning") && fuelCount > 0;
+        generating = burning && clientPacket && tag.getBoolean("Driving");
+        syncedRpm = clientPacket ? tag.getFloat("OutputRpm") : 0;
+        if (clientPacket) {
+            status = tag.getString("Assembly");
+            tankSize = tag.getInt("TankSize");
+            tankAmount = tag.getInt("TankAmount");
+        }
+        instability = tag.getDouble(NBT_INSTABILITY);
         heat = tag.getDouble(NBT_HEAT);
         capacity = tag.getDouble(NBT_CAPACITY);
         cooling = tag.getDouble(NBT_COOLING);
@@ -517,7 +557,8 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
 
         @Override
         protected void onContentsChanged() {
-            PowerCoreBlockEntity.this.onFluidsChanged();
+            // Simulation coalesces the three buffer notifications on its own schedule.
+            if (!simulating && level instanceof ServerLevel) notifyUpdate();
         }
     }
 }

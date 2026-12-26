@@ -99,7 +99,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `empty_snow_golem_cage` | 空雪傀儡笼 | Empty Snow Golem Cage | Right-click a snow golem or craft with 2 snow blocks and 1 carved pumpkin |
 | `originium_cooling_chamber` | 雪傀儡冷却室 | Snow Golem Cooler | Feed under a Basin or Fluid Tank |
 | `originium_super_cooling_chamber` | 加强型雪傀儡冷却室 | Reinforced Snow Golem Cooler | Same stages, twice the storage |
-| `originium_power_core` | 源石动力核心 | Originium Power Core | M3 kinetic generator (BlockItem) |
+| `originium_power_core` | 源石动力核心 | Originium Power Core | M3 tank-mounted engine (BlockItem) |
 | `originium_debug_wand` | 源石调试器 | Originium Debug Wand | Debug-only; do not add survival recipes |
 | `originium_respirator` | 源石防护面罩 | Originium Respirator | Head-slot Equipable; tagged `originium_protection` |
 | `originium_filter_canister` | 源石滤毒罐 | Originium Filter Canister | Chest-slot Equipable; tagged `originium_protection` |
@@ -132,7 +132,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `empty_snow_golem_cage` | Placeable empty cage, no block entity |
 | `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. Legacy `ChamberDurability` supplies no charge. |
 | `originium_super_cooling_chamber` | Reinforced cooler with the same BE. Both blocks serialize the `cooling` property as `idle`, `cooling` or `supercooling`. |
-| `originium_power_core` | Kinetic generator (block + BE). BE NBT: `version` (1), `FuelCount`, `FuelTicks`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` tanks |
+| `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. |
+| `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
 | `originium_crystal_cluster` | Dust deposit. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
@@ -460,10 +461,13 @@ remelts into that spray), and leftover coolant / water become hot water.
 
 ### Power core (M3)
 
-`originium_power_core` is a Create kinetic generator. Adjacent
-`#create_originium_industry:reactor_housing` is required to run. Insert
-`purest_originium` by right-click (no GUI). Internal tanks hold coolant /
-water / hot water; pipes and buckets work through a fluid capability.
+A core fits directly onto an ordinary Create Fluid Tank. A valid reactor needs a connected group of two or more tanks without an active boiler. One core at a time can use a controller. The claim lives on the controller and is rechecked when tanks change or chunks reload. The old `reactor_housing` tag stays available to data packs. Old unmounted cores can be drained and collected.
+
+A standard shaft two blocks along the core's outward normal becomes `originium_reactor_shaft`. Its axis must be perpendicular to that normal. Keep one block of air clear for the rod. Removing the core, splitting the tanks below minimum size or blocking the rod releases the shaft with its original axis and waterlogging. The shaft joins Create's kinetic network. Wrenching the mounted core changes the rotation direction.
+
+One charged Snow Golem Cooler under any bottom tank is enough to start. The cooling contributions of all chambers under that footprint add up. Insert `purest_originium` by right-clicking. With no drive, cooling or suitable fluid, a cold reactor stays idle. A running reactor cuts power immediately on losing cooling or fluid, but its current charge can still overheat. Sneak and right-click empty-handed to remove intact fuel. The final click extinguishes any partially burned charge.
+
+The Create controller stores the working fluid. The core exposes its three product buffers for extraction and routes bucket and pipe input to the tank. A converted product stays in a separate buffer until the supply changes fluid type. Conversion pauses when there is no room. Dropped cores preserve these buffers in `minecraft:block_entity_data`. They never copy the controller inventory. Version 1 internal fluids remain available through the buffers.
 
 Kinetic output knobs (COMMON `reactor` section):
 
@@ -478,7 +482,7 @@ Stability: **S = C × M − H**.
 
 - **H** = `coreHeatValue` × (`purestHeatCapacity` when fueled)
 - **C** = Σ tank mB × per-mB heat capacity (`coolantHeatPerMb` / `waterHeatPerMb` / `hotWaterHeatPerMb`)
-- **M** = `coolingMultiplier` × attached chamber cooling (`normalChamberCooling` / `superChamberCooling`)
+- **M** = `coolingMultiplier` × the sum of cooling under the tank (`normalChamberCooling` / `superChamberCooling`)
 - **S > 0** stable: fluids convert toward coolant
 - **S ≈ 0** (`|S| ≤ stabilityEpsilon`) borderline
 - **S < 0** unstable: fluids convert toward hot water; dust leaks into the chunk
@@ -516,7 +520,7 @@ the mixer ingredients. Optional recipe-viewer sync version 2 sends a single byte
   into the existing filter (`SieveKind` is additive NBT).
 - **Sealed canister** — alloy chest protection (see protection tags above).
 - **Core housing** — 4 casings + empty cage. 20% seal per face. Tagged
-  `reactor_housing` for M3.
+  `reactor_housing` for pack compatibility.
 
 Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 
@@ -552,8 +556,8 @@ Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 | `block/dust_sources` | blocks that emit dust | present (empty; future COI machines) |
 | `block/dust_filters` | blocks that remove/modify dust | present (`originium_dust_filter`, `originium_dust_sieve`, `originium_alloy_sieve`, `originium_dust_nozzle`) |
 | `block/pollution_resistant` | adjacent housing that seals process emission | present (`originium_alloy_casing`, `originium_core_housing`) |
-| `block/reactor_housing` | M3 shell contract | present (same as pollution_resistant) |
-| `block/reactor_cooling` | Power-core cooling attachments | present (cooling chamber + super chamber) |
+| `block/reactor_housing` | Legacy casing group | present (same as pollution_resistant) |
+| `block/reactor_cooling` | Cooling chambers beneath the tanks | present (cooling chamber + super chamber) |
 | `block/raw_originium_ores` | stone + deepslate raw originium ore | present |
 | `block/crystal_cluster_substrates` | Natural cluster growth surfaces | present (Overworld and Nether base stone, dirt, sand, gravel, end stone) |
 | `fluid/originium_fluids` | all originium fluids | present (includes filtered + cultured + coolant; not hot water) |
@@ -660,7 +664,7 @@ Both viewers use the existing JEI category and information keys.
 |---|---|
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
-| `jei.create_originium_industry.reactor` | Power-core fuel, coolant conversion, housing |
+| `jei.create_originium_industry.reactor` | Power-core fuel duration, tank group, cooling and connecting rod |
 | `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
@@ -670,7 +674,7 @@ Ponder scene ids (additive; do not rename once shipped):
 | `dust_generation` | `ponder/dust_generation.nbt` | dust meter, both raw ores, raw originium, originium dust, millstone |
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
 | `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, either cooler, either sieve, purest originium |
-| `power_core` | `ponder/power_core.nbt` | power core, either chamber, core housing, alloy casing |
+| `power_core` | `ponder/power_core.nbt` | power core, either cooler, core housing, Fluid Tank and Shaft |
 | `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 

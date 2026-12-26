@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.ReactorMount;
 import com.mealuet.create_originium_industry.core.oridust.OriDustData;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposureData;
 import net.neoforged.bus.api.IEventBus;
@@ -35,6 +36,11 @@ public class COIAttachments {
     public static final Supplier<AttachmentType<PlayerExposureData>> PLAYER_EXPOSURE_TYPE = ATTACHMENT_TYPES.register(
             "player_exposure_data",
             () -> AttachmentType.serializable(PlayerExposureData::new).copyOnDeath().build()
+    );
+
+    /** Runtime ownership only. Never serialize a reference from a Create tank to a core. */
+    public static final Supplier<AttachmentType<ReactorMount>> REACTOR_MOUNT = ATTACHMENT_TYPES.register(
+            "reactor_mount", () -> AttachmentType.builder(ReactorMount::new).build()
     );
 
     public static Optional<OriDustData> getChunkDustData(IAttachmentHolder holder) {

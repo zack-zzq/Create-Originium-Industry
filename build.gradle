@@ -263,6 +263,7 @@ tasks.named('jar').configure {
     // GameTests stay on the main compile classpath for runGameTestServer, but
     // are not shipped in the published artifact.
     exclude 'com/mealuet/create_originium_industry/gametest/**'
+    exclude 'data/create_originium_industry/structure/test_*.nbt'
 }
 
 tasks.register('assertNoSableInJar') {

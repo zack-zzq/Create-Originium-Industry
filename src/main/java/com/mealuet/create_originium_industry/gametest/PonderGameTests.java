@@ -142,32 +142,38 @@ public final class PonderGameTests {
         helper.assertTrue(purest.values().stream().noneMatch(state -> id(state).endsWith("_ice")),
                 "feed a cooler, never place an ice block");
         var reactor = blocks(schematic(COIPonderKeys.POWER_CORE));
-        helper.assertTrue(reactor.get(new BlockPos(3, 1, 2)).is(COIBlocks.COOLING_CHAMBER.get()),
-                "cooler under core");
-        var front = reactor.get(new BlockPos(3, 2, 2)).getValue(BlockStateProperties.HORIZONTAL_FACING);
-        helper.assertTrue(front == Direction.NORTH && !reactor.containsKey(new BlockPos(3, 2, 1)), "visible indicator");
+        var pos = new BlockPos(3, 3, 3);
+        helper.assertTrue(reactor.get(pos.south().below(2)).is(COIBlocks.COOLING_CHAMBER.get()), "under tank");
+        var front = reactor.get(pos).getValue(PowerCoreBlock.FACING);
+        helper.assertTrue(front == Direction.NORTH && !reactor.containsKey(pos.north()), "clear rod gap");
+        helper.assertValueEqual(id(reactor.get(pos.south())), "create:fluid_tank", "tank mount");
+        helper.assertValueEqual(reactor.get(pos.north(2)).getValue(BlockStateProperties.AXIS),
+                Direction.Axis.X, "transverse shaft");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "ponder")
+    @GameTest(template = "test_workshop", batch = "ponder")
     public static void reactorLessonCanStartAndStop(GameTestHelper helper) throws IOException {
         var layout = blocks(schematic(COIPonderKeys.POWER_CORE));
-        var pos = new BlockPos(3, 2, 2);
+        var pos = new BlockPos(3, 3, 3);
+        var lower = pos.south().below();
+        helper.setBlock(lower, layout.get(lower));
+        helper.setBlock(lower.above(), layout.get(lower.above()));
+        ReactorRig.form(helper, lower);
         helper.setBlock(pos, layout.get(pos));
-        helper.setBlock(pos.east(), layout.get(pos.east()));
-        helper.setBlock(pos.below(), layout.get(pos.below()));
-        com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity cooler = helper.getBlockEntity(pos.below());
-        cooler.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
+        helper.setBlock(pos.north(2), layout.get(pos.north(2)));
+        ReactorRig.cool(helper, lower.below());
         PowerCoreBlockEntity core = helper.getBlockEntity(pos);
-        core.configureForGameTest(1, 3000, 0, 0, 0.0);
+        ReactorRig.charge(core, 2, 3000);
         core.tickReactor(helper.getLevel());
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.STABLE, "one chamber and three buckets");
-        helper.destroyBlock(pos.below());
+        helper.destroyBlock(lower.below());
         core.tickReactor(helper.getLevel());
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.ALARM, "loss of cooling");
-        helper.assertTrue(core.extractFuel().is(COIItems.PUREST_ORIGINIUM.get()), "withdraw fuel");
+        helper.assertTrue(core.extractFuel().is(COIItems.PUREST_ORIGINIUM.get()), "withdraw unburned fuel");
+        helper.assertTrue(core.extractFuel().isEmpty(), "quench spent fuel without duplicating it");
         core.tickReactor(helper.getLevel());
         helper.assertFalse(core.isRunning(), "stop on last withdrawal");
         helper.assertTrue(layout.containsKey(pos.above()), "leak must be within the Ponder bounds");

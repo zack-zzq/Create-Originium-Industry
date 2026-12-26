@@ -202,6 +202,15 @@ caches live in `core.oridust.internal` and are not a compatibility contract.
 
 ### In-game tutorials
 
+Hover over an item in your inventory. Hold **Shift** for its role in the
+production line, including the seven filled buckets. On the Power Core or
+Dust Filter, hold **Ctrl** to see the controls for loading, checking status
+and removing fuel or a sieve. These hints work with Create alone.
+
+When wearing Engineer's Goggles, look at a cooling chamber to check its
+mount. A Basin needs the heat source removed before supercooling. A chamber
+on a Power Core shows its cooling tier.
+
 | Hold W over | What to look for |
 |---|---|
 | Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |

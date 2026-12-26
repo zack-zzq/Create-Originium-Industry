@@ -571,9 +571,15 @@ Pattern: `<category>.create_originium_industry.<path>`
 | `subtitles` | `subtitles.create_originium_industry.filter_work` |
 | `jei` | `jei.create_originium_industry.basin_process` / `.dust_emission` / `.reactor` / `.info.*` |
 
-Ponder copy is registered through `Component.translatable`. Keep `en_us` and `zh_cn` in lockstep; do not rename scene ids once shipped.
+Keep `en_us` and `zh_cn` in lockstep. Ponder uses `Component.translatable`
+with stable scene ids.
 
-`en_us` and `zh_cn` must stay in lockstep.
+Create looks up `<description id>.tooltip.summary` for Shift. Most block
+items use a `block.` key. Keep any existing `item.` alias in sync. The
+Power Core and Dust Filter also use numbered `tooltip.controlN` and
+`tooltip.actionN` pairs for Ctrl. Start at 1 without gaps. Only the
+mounting face selects the chamber's goggle hint, even if the Basin and
+Power Core both touch the chamber.
 
 ### Known missing keys (do not delete; still referenced in Java)
 

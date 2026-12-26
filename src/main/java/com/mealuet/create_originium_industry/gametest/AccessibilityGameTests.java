@@ -2,6 +2,8 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
+import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
@@ -13,8 +15,10 @@ import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.simibubi.create.AllBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -267,6 +271,26 @@ public final class AccessibilityGameTests {
                 "core still shows S sign"
         );
         helper.assertFalse(containsText(coreTip, AccessibilityCues.ICON_REACTOR + " "), "core default has no icon");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "a11y")
+    public static void chamberHintsFollowTheMountingFace(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 1, 1);
+        helper.setBlock(pos.west(), AllBlocks.BASIN.getDefaultState());
+        helper.setBlock(pos.east(), COIBlocks.POWER_CORE.getDefaultState());
+        for (var chamber : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
+            String key = chamber.get().getDescriptionId() + ".goggle.";
+            for (Direction face : List.of(Direction.EAST, Direction.WEST)) {
+                helper.setBlock(pos, chamber.getDefaultState().setValue(CoolingChamberBlock.FACING, face));
+                CoolingChamberBlockEntity be = helper.getBlockEntity(pos);
+                List<Component> lines = new ArrayList<>();
+                be.addToGoggleTooltip(lines, false);
+                boolean onCore = face == Direction.WEST;
+                helper.assertTrue(containsKey(lines, key + "core") == onCore, key + "core " + face);
+                helper.assertTrue(containsKey(lines, key + "hint") != onCore, key + "basin " + face);
+            }
+        }
         helper.succeed();
     }
 

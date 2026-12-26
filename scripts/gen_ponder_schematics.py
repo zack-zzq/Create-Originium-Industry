@@ -347,6 +347,9 @@ def scenes():
         ((3, 3, 1), create("shaft", axis="x")),
         ((4, 3, 1), create("shaft", axis="x")),
         ((5, 3, 1), create("cogwheel", axis="x")),
+        # Keep the gap clear for the crank and the west face clear for the indicator.
+        ((4, 3, 3), palette_entry("minecraft:hopper", {"facing": "west"})),
+        ((3, 2, 3), palette_entry("minecraft:redstone_block")),
         # The leak only appears in the last scene.
         ((3, 4, 3), palette_entry("create_originium_industry:purest_molten_originium", {"level": "0"})),
     ])

@@ -175,8 +175,16 @@ public class PowerCoreBlock extends Block implements IBE<PowerCoreBlockEntity>, 
         }
         PowerCoreBlockEntity core = getBlockEntity(level, pos);
         if (core != null && stack.is(COIItems.PUREST_ORIGINIUM.get())) {
-            if (!level.isClientSide && core.insertFuel(stack, player.getAbilities().instabuild)
-                    && player instanceof ServerPlayer serverPlayer) core.sendStatusMessage(serverPlayer);
+            if (!level.isClientSide) {
+                // A Create Deployer also travels through the player interaction path.
+                if (player.isFakePlayer()) {
+                    if (!core.feedAutomatically(stack, false)) return ItemInteractionResult.FAIL;
+                    stack.shrink(1);
+                } else if (core.insertFuel(stack, player.getAbilities().instabuild)
+                        && player instanceof ServerPlayer sp) {
+                    core.sendStatusMessage(sp);
+                }
+            }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (core != null && (level.isClientSide ? FluidUtil.getFluidHandler(stack).isPresent()

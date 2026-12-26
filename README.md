@@ -158,6 +158,12 @@ Both readouts distinguish a missing cooler from one that needs feeding. An [idle
 
 Charging more coolers anywhere under the tank footprint increases the cooling margin. Losing cooling or draining the tank cuts power immediately. The current charge still gives off heat and may cause a dust leak or meltdown. Restore cooling or quench the fuel. Removing the core releases the original shaft. A recovered core carries its small product buffers with it.
 
+#### Fuel and redstone control
+
+A [hopper on the core](docs/images/reactor-hopper.png) or an inward-facing Create funnel can load Purest Originium from a free face of the core. Leave the connecting rod clear. The core holds up to 64 charges, including the one in use. Automated inputs accept one charge at a time. A hopper below the core cannot withdraw fuel.
+
+Power the **core** with redstone to prevent the next ignition. You can stock a cold reactor while the signal is high. An active charge [finishes its burn](docs/images/reactor-stopping.png), so **keep cooling until the shaft stops and the crystal turns amber**. Loss of cooling can also stop the shaft while the core is still hot. Remove the signal to resume. After a meltdown, restore cooling and insert a charge by hand to enable automatic feeding again.
+
 Older freestanding cores stay accessible for recovery. Empty them or collect them with a wrench and refit them to a tank. The casing and core housing still seal adjacent processing machines.
 
 ### Fluids
@@ -306,7 +312,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Contaminated Grass](docs/images/ponder-grass.png), Crystal Cluster, protective gear or Originium Dust | Watch the turf change, protect yourself and harvest crystals. Heat and mix four dust into one shard. |
 | Crystal Bed, Alloy Casing, Originium Matrix or Mechanical Harvester | Fit a bed, check its comparator and run a gantry across the row. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
-| [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing and shutting down. |
+| [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing the drive, loading fuel with a hopper and stopping at a fuel boundary with redstone. |
 
 ### Reading JEI and EMI pages
 

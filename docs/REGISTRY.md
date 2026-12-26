@@ -542,6 +542,16 @@ A standard shaft two blocks along the core's outward normal becomes `originium_r
 
 One charged Snow Golem Cooler under any bottom tank is enough to start. The cooling contributions of all chambers under that footprint add up. Insert `purest_originium` by right-clicking. With no drive, cooling or suitable fluid, a cold reactor stays idle. A running reactor cuts power immediately on losing cooling or fluid, but its current charge can still overheat. Sneak and right-click empty-handed to remove intact fuel. The final click extinguishes any partially burned charge.
 
+The core exposes an insert-only NeoForge item handler alongside its fluid handler.
+A hopper, Create funnel or Deployer can load one `purest_originium` per transfer
+up to a shared limit of 64. A shutdown rejects automation, including simulated
+transfers and player interactions from fake players. Loading by hand resets the trip.
+
+A redstone signal at the core inhibits ignition. The client shows `stopping` until
+the current charge is spent and `held` while the loaded reactor waits for the
+signal to drop. Cooling faults take precedence. A signal never quenches a burning
+charge or changes the comparator's stability scale. No new persistent field is needed.
+
 The `Assembly` client field distinguishes a missing cooler (`install_cooler`) from a cooler with empty timers (`cooler`). `ReactorReadout` uses the same messages for empty-hand inspection and Engineer's Goggles. The sign of S describes a burn only. A cold core can have positive capacity or zero balance with no heat. A burning core with `Driving` false still shows the thermal state and explicitly warns about stopped output. A shutdown shows the recovery instruction once.
 
 The Create controller stores the working fluid. The core exposes its three product buffers for extraction and routes bucket and pipe input to the tank. A converted product stays in a separate buffer until the supply changes fluid type. Conversion pauses when there is no room. Dropped cores preserve these buffers in `minecraft:block_entity_data`. They never copy the controller inventory. Version 1 internal fluids remain available through the buffers.

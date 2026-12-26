@@ -113,6 +113,30 @@ public final class ReactorScenes {
         scene.effects().rotationSpeedIndicator(shaft.east(2));
         scene.idle(68);
 
+        var hopper = core.east();
+        var signal = core.below();
+        scene.world().showSection(util.select().position(hopper), Direction.WEST);
+        scene.idle(15);
+        scene.caption(util.vector().centerOf(hopper)).colored(PonderPalette.INPUT);
+        scene.overlay().showControls(util.vector().topOf(hopper), Pointing.DOWN, 52)
+                .withItem(COIItems.PUREST_ORIGINIUM.asStack());
+        scene.idle(98);
+
+        scene.world().showSection(util.select().position(signal), Direction.UP);
+        scene.idle(12);
+        scene.caption(util.vector().blockSurface(signal, Direction.NORTH)).colored(PonderPalette.RED);
+        // Finish the current charge, then hold the next one until the signal drops.
+        scene.idle(47);
+        scene.world().setKineticSpeed(drive, 0);
+        scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.INDUSTRIAL), false);
+        scene.idle(51);
+        scene.world().hideSection(util.select().position(signal), Direction.DOWN);
+        scene.idle(10);
+        scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.STABLE), false);
+        scene.world().setKineticSpeed(drive, -COIConfig.DEFAULT_REACTOR_GENERATED_RPM);
+        scene.world().hideSection(util.select().position(hopper), Direction.EAST);
+        scene.idle(30);
+
         scene.world().modifyBlock(chamber, state -> state.setValue(CoolingChamberBlock.COOLING, CoolingKind.IDLE), false);
         scene.world().setKineticSpeed(drive, 0);
         scene.world().modifyBlock(core, state -> state.setValue(PowerCoreBlock.INDICATOR, WorkshopIndicator.ALARM), false);

@@ -32,6 +32,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -39,6 +40,7 @@ import java.util.Objects;
 
 /** Simulation lives on the mounted core. Only the separate cross-shaft emits rotation. */
 public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+    private static final int FUEL_LIMIT = 64;
     private static final String NBT_VERSION = "version";
     private static final String NBT_FUEL = "FuelCount";
     private static final String NBT_FUEL_TICKS = "FuelTicks";
@@ -56,6 +58,8 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     private final FluidTank water = new TypedTank(() -> Fluids.WATER);
     private final FluidTank hotWater = new TypedTank(() -> COIFluids.HOT_WATER.getSource());
     private final ReactorFluidHandler fluids = new ReactorFluidHandler(coolant, water, hotWater, this::supply);
+
+    private final IItemHandler feeder = new MachineInput(PowerCoreBlockEntity::isFuel, this::feedAutomatically);
 
     private int fuelCount;
     private int fuelTicks;
@@ -197,20 +201,33 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (!tag.isEmpty()) BlockItem.setBlockEntityData(stack, getType(), tag);
     }
 
+    public IItemHandler feeder() {
+        return feeder;
+    }
+
+    private static boolean isFuel(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(COIItems.PUREST_ORIGINIUM.get());
+    }
+
+    /** Loading by hand acknowledges a trip. A hopper must never reset a damaged reactor. */
     public boolean insertFuel(ItemStack stack, boolean creative) {
-        if (stack == null || stack.isEmpty() || !stack.is(COIItems.PUREST_ORIGINIUM.get())) {
-            return false;
-        }
-        if (fuelCount >= 64) {
-            return false;
-        }
+        if (!acceptFuel(stack, false)) return false;
+        if (!creative) stack.shrink(1);
+        return true;
+    }
+
+    boolean feedAutomatically(ItemStack stack, boolean simulate) {
+        return !shutdown && acceptFuel(stack, simulate);
+    }
+
+    private boolean acceptFuel(ItemStack stack, boolean simulate) {
+        if (!isFuel(stack) || isRemoved() || fuelCount >= FUEL_LIMIT) return false;
+        if (simulate) return true;
+        if (level != null && level.isClientSide) return false;
         fuelCount++;
         if (shutdown) {
             shutdown = false;
             instability = 0.0;
-        }
-        if (!creative) {
-            stack.shrink(1);
         }
         notifyUpdate();
         return true;
@@ -226,7 +243,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (fuelCount == 0) {
             fuelTicks = 0;
             generating = burning = false;
-            if ("running".equals(status)) status = "fuel";
+            if ("running".equals(status) || "stopping".equals(status) || "held".equals(status)) status = "fuel";
         }
         notifyUpdate();
         refreshShaft();
@@ -308,9 +325,11 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         boolean supplied = loop.supplied();
         double cold = assembled ? tank.cooling() : 0;
         boolean ready = shaft != null && cold > 0 && supplied;
-        // Refuse a dry start. Losing cooling mid-burn cuts output immediately
-        // but the current fuel still produces heat, dust and a risk of meltdown.
-        boolean active = !shutdown && fuelCount > 0 && shaft != null && (ready || burning && fuelTicks > 0);
+        // Redstone inhibits ignition. A charge already burning still needs cooling,
+        // including when rotation has stopped after a loss of coolant.
+        boolean held = world.hasNeighborSignal(worldPosition);
+        boolean canIgnite = ready && !held;
+        boolean active = !shutdown && fuelCount > 0 && shaft != null && (canIgnite || burning && fuelTicks > 0);
         var current = loop.amounts();
         var snap = StabilityMath.compute(active, true,
                 current.coolant(), current.water(), current.hotWater(), cold);
@@ -333,12 +352,12 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
                 leakUnstableDust(world);
             }
         }
-        burning = active && !shutdown && fuelCount > 0 && (fuelTicks > 0 || ready);
+        burning = active && !shutdown && fuelCount > 0 && (fuelTicks > 0 || canIgnite);
         generating = burning && ready;
         if (shaft != null) shaft.drive(outputSpeed());
         if (generating && !wasGenerating) COIAdvancements.powerCoreStarted(world, worldPosition);
 
-        String reason = assemblyStatus(world, tank, shaft, supplied);
+        String reason = assemblyStatus(world, tank, shaft, supplied, held);
         int size = tank == null ? 0 : tank.controller().getTotalTankSize();
         int amount = assembled ? tank.inventory().getFluidAmount() : 0;
         var nextShell = assembled ? ReactorShell.of(worldPosition, tank.controller(), shell) : null;
@@ -362,7 +381,8 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         }
     }
 
-    private String assemblyStatus(ServerLevel world, ReactorTank tank, ReactorShaftBlockEntity shaft, boolean supplied) {
+    private String assemblyStatus(ServerLevel world, ReactorTank tank, ReactorShaftBlockEntity shaft,
+                                  boolean supplied, boolean held) {
         if (shutdown) return "shutdown";
         if (tank == null) return "tank";
         if (!tank.available()) return "occupied";
@@ -370,7 +390,9 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (!tank.hasCooler()) return "install_cooler";
         if (tank.cooling() <= 0) return "cooler";
         if (!supplied) return "fluid";
-        return fuelCount == 0 ? "fuel" : "running";
+        if (fuelCount == 0) return "fuel";
+        if (held) return burning ? "stopping" : "held";
+        return "running";
     }
 
     private void consumeFuelTick() {
@@ -476,7 +498,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        fuelCount = Mth.clamp(tag.getInt(NBT_FUEL), 0, 64);
+        fuelCount = Mth.clamp(tag.getInt(NBT_FUEL), 0, FUEL_LIMIT);
         fuelTicks = Mth.clamp(tag.getInt(NBT_FUEL_TICKS), 0, COIConfig.reactorFuelTicksPerItem() - 1);
         reversed = tag.getBoolean("Reversed");
         shutdown = tag.getBoolean(NBT_SHUTDOWN);

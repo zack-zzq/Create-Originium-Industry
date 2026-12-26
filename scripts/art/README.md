@@ -17,8 +17,9 @@ node scripts/art/build.mjs build/art-preview
 
 The first command compares rendered files with the game resources without
 writing anything. It lists missing or changed files and exits with a failure
-status on differences. Text checks tolerate CRLF. PNG comparison is byte for
-byte. CI uses Node 24 on Linux.
+status on differences. Text checks tolerate CRLF. If a PNG was re-encoded, the project JDK (Java 21 on
+`PATH`) compares dimensions and decoded pixels so lossless image optimization
+works. CI uses Node 24 on Linux.
 
 The second command renders into a new or empty directory. The output has
 the same paths as `src/main/resources/assets/create_originium_industry/`.

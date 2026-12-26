@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,21 +21,34 @@ for (const module of ['crystal', 'machines', 'models', 'tools', 'materials', 'we
 }
 
 const differences = []
+const reencoded = []
 for (const [name, bytes] of assets) {
   const path = join(root, name)
   if (verify) {
     if (!existsSync(path)) differences.push('Missing ' + name)
     else {
       const existing = readFileSync(path)
-      const identical = name.endsWith('.png')
-        ? bytes.equals(existing)
-        : existing.toString().replaceAll('\r\n', '\n') === bytes.toString()
-      if (!identical) differences.push('Changed ' + name)
+      if (bytes.equals(existing)) continue
+      if (name.endsWith('.png')) {
+        reencoded.push(name + '\t' + bytes.toString('base64'))
+      } else if (existing.toString().replaceAll('\r\n', '\n') !== bytes.toString()) {
+        differences.push('Changed ' + name)
+      }
     }
   } else {
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, bytes, { flag: 'wx' })
   }
+}
+// ImgBot may repack the exact same pixels. Decode all such files in one JVM.
+if (reencoded.length) {
+  const verifier = fileURLToPath(new URL('./VerifyPng.java', import.meta.url))
+  const changed = execFileSync('java', ['-Djava.awt.headless=true', verifier, root], {
+    encoding: 'utf8',
+    input: reencoded.join('\n') + '\n\n',
+    timeout: 30000,
+  })
+  if (changed.trim()) differences.push(changed.trim())
 }
 if (differences.length) {
   console.error(differences.join('\n'))

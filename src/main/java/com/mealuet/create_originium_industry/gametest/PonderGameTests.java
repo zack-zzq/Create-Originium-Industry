@@ -244,7 +244,11 @@ public final class PonderGameTests {
     @GameTest(template = "test_workshop", batch = "ponder", timeoutTicks = 155)
     public static void crystalFarmingLessonCollectsOnlyRipeCrops(GameTestHelper helper) throws IOException {
         var layout = blocks(schematic(COIPonderKeys.CRYSTAL_FARMING));
-        var offset = new BlockPos(1, 0, 1);
+        // GameTestServer picks X up to ±15 million. Create 6.0.4 uses float for the shaft
+        // midpoint, so beyond 2^23 an odd end X rounds up and the carriage overshoots by
+        // one block. Translate the entire scene to land on even X within our 9-wide template.
+        int originX = helper.absolutePos(BlockPos.ZERO).getX();
+        var offset = new BlockPos((originX & 1) == 0 ? 1 : 2, 0, 1);
         for (int x = 2; x <= 4; x++) {
             var bed = new BlockPos(x, 1, 3);
             helper.assertTrue(COIBlocks.ALLOY_CASING.has(layout.get(bed)), "casing to convert");

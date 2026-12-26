@@ -1,0 +1,44 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { assets } from './assets.mjs'
+
+const target = process.argv[2]
+if (process.argv.length !== 3 || (target.startsWith('-') && target !== '--check')) {
+  console.error('Run node scripts/art/build.mjs --check or specify an empty output directory.')
+  process.exit(2)
+}
+const verify = target === '--check'
+const root = verify
+  ? fileURLToPath(new URL('../../src/main/resources/assets/create_originium_industry/', import.meta.url))
+  : resolve(target)
+if (!verify && existsSync(root) && readdirSync(root).length)
+  throw new Error('Choose an empty output directory.')
+
+for (const module of ['crystal', 'machines', 'models', 'tools', 'materials', 'wear', 'liquids']) {
+  await import('./' + module + '.mjs')
+}
+
+const differences = []
+for (const [name, bytes] of assets) {
+  const path = join(root, name)
+  if (verify) {
+    if (!existsSync(path)) differences.push('Missing ' + name)
+    else {
+      const existing = readFileSync(path)
+      const identical = name.endsWith('.png')
+        ? bytes.equals(existing)
+        : existing.toString().replaceAll('\r\n', '\n') === bytes.toString()
+      if (!identical) differences.push('Changed ' + name)
+    }
+  } else {
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, bytes, { flag: 'wx' })
+  }
+}
+if (differences.length) {
+  console.error(differences.join('\n'))
+  process.exitCode = 1
+} else {
+  console.log((verify ? 'Verified ' : 'Generated ') + assets.size + ' assets in ' + root)
+}

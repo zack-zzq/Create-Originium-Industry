@@ -1,0 +1,57 @@
+# Originium artwork
+
+This directory contains the source for every PNG under
+`assets/create_originium_industry/textures`, the animation metadata, and the
+models and blockstates generated alongside them. Minecraft and Gradle use the
+checked-in files directly. Editing art requires Node.js 22.2 or newer with
+`node:zlib`. There are no npm dependencies.
+
+## Preview a change
+
+Run these commands at the project root. Pick an empty output directory.
+
+```sh
+node scripts/art/build.mjs --check
+node scripts/art/build.mjs build/art-preview
+```
+
+The first command compares rendered files with the game resources without
+writing anything. It lists missing or changed files and exits with a failure
+status on differences. Text checks tolerate CRLF. PNG comparison is byte for
+byte. CI uses Node 24 on Linux.
+
+The second command renders into a new or empty directory. The output has
+the same paths as `src/main/resources/assets/create_originium_industry/`.
+It contains only generated files. Keep the hand-authored transforms, references
+and blockstates in the game resources. Copy just the changed files back, run
+`--check` again, and include both the source and its output in the PR.
+
+## Where to edit
+
+| File | Artwork |
+|---|---|
+| `pixel.mjs` | Palette ramps, seeded noise and pixel drawing primitives |
+| `machines.mjs` | Casings, vents, five dial readings, three core states, sieves and cooling hardware |
+| `models.mjs` | Machine and attachment templates, orientation and state variants |
+| `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
+| `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
+| `crystal.mjs` | Cluster facets, prisms and stone base |
+| `tools.mjs` | Standard and overdrive saw and drill heads |
+| `liquids.mjs` | Bucket markings and the seven fluid families |
+| `assets.mjs` | Shared PNG and model writers, duplicate path checks |
+
+## Visual checks
+
+Light comes from the upper left. Keep the blue-black metal outline, copper
+connections and porcelain edge highlights distinct at inventory scale.
+An amber centre marks idle industrial machinery. A cyan centre shows stable
+generation. Warning stripes and an exclamation mark remain visible without
+colour or particles.
+
+For moving materials, check the loop boundary and both flow directions.
+The purest crystal sheet has 20 frames. Each liquid has 16 still frames and
+16 flowing frames. Verify the result in `./gradlew runClient` after a resource
+reload with F3 + T. The [workshop](../../docs/images/workshop.png),
+[material chart](../../docs/images/materials.png) and
+[attachments](../../docs/images/machines.png) show the original lighting
+and viewing scale of this set.

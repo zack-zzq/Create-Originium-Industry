@@ -658,6 +658,8 @@ Ponder scene ids (additive; do not rename once shipped):
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
 | `purest_supercooling` | `ponder/purest_supercooling.nbt` | either cooling chamber, either sieve, purest originium |
 | `power_core` | `ponder/power_core.nbt` | power core, either chamber, core housing, alloy casing |
+| `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal cluster, dust meter, dust, shard, respirator, either canister |
+| `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 
 Tag id: `originium_industry`.
 
@@ -673,7 +675,11 @@ Each call to `IndustryScene.caption` adds one keyframe. Keep the count in
 check block states, attachment positions and caption keys. For a client
 check, hold **W** on the item, jump between keyframes and replay. In the
 purest line look for the burner disappearing before each ice input. The
-core must stop when emptied. Meltdown is a separate outcome.
+core must stop when emptied. Meltdown is a separate outcome. In the field
+lessons verify the two pickaxe drops, the heated recycling step, the
+overdrive models and the repair material. The in-game index comes from
+the same item lists as the shortcuts. The Millstone keeps its shortcut
+and stays in Create's index.
 
 ### Advancements (additive)
 

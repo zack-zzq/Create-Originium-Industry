@@ -5,8 +5,10 @@ import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.block.WorkshopIndicator;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
+import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,6 +47,32 @@ public final class PonderGameTests {
         helper.assertTrue(ids.containsAll(Set.of("dust_generation", "dust_filter", "purest_supercooling", "power_core")),
                 "preserve the four original scenes");
         helper.assertValueEqual(new COIPonderPlugin().getModId(), CreateOriginiumIndustry.MODID, "plugin modid");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void inventoryShortcutsReachEveryLesson(GameTestHelper helper) {
+        // Use the same immutable bindings as the plugin. PonderSceneRegistry loads ClientLevel.
+        var bindings = new HashMap<ResourceLocation, Set<String>>();
+        for (var lesson : COIPonderPlugin.LESSONS) {
+            for (var item : lesson.items()) {
+                helper.assertTrue(BuiltInRegistries.ITEM.containsKey(item), "known shortcut " + item);
+                helper.assertTrue(bindings.computeIfAbsent(item, ignored -> new HashSet<>()).add(lesson.keys().id()),
+                        "duplicate scene " + lesson.keys().id() + " for " + item);
+            }
+        }
+        var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
+        var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+        helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
+        for (var item : Set.of(COIItems.FLYWHEEL_SAW.getId(), COIItems.IMPACT_DRILL.getId(),
+                COIItems.ORIGINIUM_ALLOY_INGOT.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("powered_tools"), "tools from " + item);
+        }
+        for (var item : Set.of(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId(), COIItems.ORIGINIUM_DUST.getId(),
+                COIItems.ORIGINIUM_RESPIRATOR.getId(), COIItems.ORIGINIUM_FILTER_CANISTER.getId(),
+                COIItems.ORIGINIUM_SEALED_CANISTER.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("crystal_clusters"), "clusters from " + item);
+        }
         helper.succeed();
     }
 
@@ -143,6 +171,33 @@ public final class PonderGameTests {
         var leak = layout.get(pos.above()).getFluidState();
         helper.assertTrue(leak.isSource() && leak.getType().isSame(COIFluids.PUREST_MOLTEN_ORIGINIUM.getSource()),
                 "molten fuel above the core");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void fieldLessonsUseRealSubstratesAndTools(GameTestHelper helper) throws IOException {
+        var deposits = blocks(schematic(COIPonderKeys.CRYSTAL_CLUSTERS));
+        for (var pos : Set.of(new BlockPos(3, 2, 2), new BlockPos(2, 2, 2))) {
+            helper.assertTrue(deposits.get(pos.below()).is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES),
+                    "cluster substrate at " + pos);
+            helper.assertValueEqual(deposits.get(pos), COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState(),
+                    "naturally growing upright cluster");
+        }
+        var rig = blocks(schematic(COIPonderKeys.PUREST_SUPERCOOLING));
+        for (var entry : rig.entrySet()) {
+            var pos = entry.getKey();
+            if (pos.getY() > 0 && pos.getZ() == 3) {
+                helper.assertValueEqual(deposits.get(pos), entry.getValue(), "shared mixing station at " + pos);
+            }
+        }
+        var tools = blocks(schematic(COIPonderKeys.POWERED_TOOLS));
+        var anvil = new BlockPos(3, 1, 2);
+        helper.assertValueEqual(id(tools.get(anvil)), "minecraft:anvil", "alloy repair");
+        helper.assertValueEqual(id(tools.get(anvil.east())), "create:depot", "drill depot");
+        helper.assertValueEqual(id(tools.get(anvil.west())), "create:depot", "saw depot");
+        var ore = tools.get(anvil.east().south(2));
+        helper.assertTrue(ore.is(COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE.get())
+                && COIItems.IMPACT_DRILL.asStack().isCorrectToolForDrops(ore), "harvestable drill target");
         helper.succeed();
     }
 

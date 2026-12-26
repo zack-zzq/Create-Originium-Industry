@@ -12,8 +12,10 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys DUST_FILTER = new COIPonderKeys("dust_filter", 4);
     public static final COIPonderKeys PUREST_SUPERCOOLING = new COIPonderKeys("purest_supercooling", 6);
     public static final COIPonderKeys POWER_CORE = new COIPonderKeys("power_core", 8);
+    public static final COIPonderKeys CRYSTAL_CLUSTERS = new COIPonderKeys("crystal_clusters", 5);
+    public static final COIPonderKeys POWERED_TOOLS = new COIPonderKeys("powered_tools", 5);
     public static final List<COIPonderKeys> SCENES = List.of(
-            DUST_GENERATION, DUST_FILTER, PUREST_SUPERCOOLING, POWER_CORE);
+            DUST_GENERATION, DUST_FILTER, PUREST_SUPERCOOLING, POWER_CORE, CRYSTAL_CLUSTERS, POWERED_TOOLS);
 
     public static final String TAG_ORIGINIUM_INDUSTRY = "originium_industry";
     private static final String PREFIX = CreateOriginiumIndustry.MODID + ".ponder.";

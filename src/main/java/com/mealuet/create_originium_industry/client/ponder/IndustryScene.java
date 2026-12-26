@@ -17,10 +17,13 @@ final class IndustryScene extends CreateSceneBuilder {
         this.keys = keys;
         title(keys.id(), COIPonderKeys.copy(keys.header()));
         configureBasePlate(0, 0, 7);
-        // Leave space below the plate for the timeline at larger GUI scales.
-        var window = Minecraft.getInstance().getWindow();
-        float scale = Math.min(window.getGuiScaledWidth() / 440f, window.getGuiScaledHeight() / 322f);
-        scaleSceneView(Math.clamp(scale, 0.75f, 1.22f));
+        // Ponder also compiles stories without a world for language generation.
+        if (getScene().getWorld() != null) {
+            var window = Minecraft.getInstance().getWindow();
+            // Keep the mixer clear of the title and the front corner above the playback controls.
+            float scale = Math.min(window.getGuiScaledWidth() / 440f, (window.getGuiScaledHeight() - 100) / 240f);
+            scaleSceneView(Math.clamp(scale, 0.63f, 1.22f));
+        }
         showBasePlate();
         idle(10);
     }

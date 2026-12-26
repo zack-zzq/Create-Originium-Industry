@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.compat.CreateProcessing;
 import com.mealuet.create_originium_industry.block.DustFilterBlockEntity;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
@@ -11,7 +12,6 @@ import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -52,9 +52,9 @@ public final class DustProcessingGameTests {
         Recipe<?> superheated = recipe(helper, "mixing/originium_mixing");
         Recipe<?> alloy = recipe(helper, "mixing/molten_originium_iron_ingot_mixing");
 
-        helper.assertValueEqual(requiredHeat(heated), HeatCondition.HEATED, "shard mix is heated");
-        helper.assertValueEqual(requiredHeat(superheated), HeatCondition.SUPERHEATED, "melt is superheated");
-        helper.assertValueEqual(requiredHeat(alloy), HeatCondition.NONE, "alloy mix is unheated");
+        helper.assertValueEqual(CreateProcessing.heat(heated), HeatCondition.HEATED, "shard mix is heated");
+        helper.assertValueEqual(CreateProcessing.heat(superheated), HeatCondition.SUPERHEATED, "melt is superheated");
+        helper.assertValueEqual(CreateProcessing.heat(alloy), HeatCondition.NONE, "alloy mix is unheated");
 
         helper.assertValueEqual(
                 DustProductionHelper.resolveRecipeId(level, milling),
@@ -77,8 +77,7 @@ public final class DustProcessingGameTests {
                 "superheated mix holder id"
         );
 
-        // Create 6 stores the recipe type on ProcessingRecipe.id; that must not
-        // be the emission key. Holder resolution still maps the frozen amounts.
+        // Holder paths and recipe type keys must remain distinct.
         assertTypeIdIsNotTheEmissionKey(helper, milling, COIConfig.DUST_FROM_MILLING.get());
         assertTypeIdIsNotTheEmissionKey(helper, heated, COIConfig.DUST_FROM_SHARD_MIXING.get());
         assertTypeIdIsNotTheEmissionKey(helper, superheated, COIConfig.DUST_FROM_ORIGINIUM_MELTING.get());
@@ -115,7 +114,7 @@ public final class DustProcessingGameTests {
         OriginiumDustManager.clearDust(level, chunk, DustReason.DEBUG);
 
         Recipe<?> catalyst = recipe(helper, "mixing/catalyst_mixing");
-        helper.assertValueEqual(requiredHeat(catalyst), HeatCondition.HEATED, "catalyst is heated");
+        helper.assertValueEqual(CreateProcessing.heat(catalyst), HeatCondition.HEATED, "catalyst is heated");
         helper.assertValueEqual(DustProductionHelper.mappedAmount(id("mixing/catalyst_mixing")), 0, "explicit datapack 0");
         helper.assertValueEqual(DustProductionHelper.getDustForRecipe(level, catalyst), 0, "no dust from catalyst");
         helper.assertValueEqual(DustProductionHelper.heatAwareFallback(catalyst), 0, "no originium feedstock");
@@ -132,9 +131,8 @@ public final class DustProcessingGameTests {
         DustProductionHelper.clearRecipeIdCache();
 
         ResourceLocation withoutManager = DustProductionHelper.resolveRecipeId(null, superheated);
-        if (superheated instanceof ProcessingRecipe<?> processing && processing.id != null) {
-            helper.assertValueEqual(withoutManager, processing.id, "null level uses ProcessingRecipe.id");
-        }
+        helper.assertValueEqual(withoutManager, ResourceLocation.fromNamespaceAndPath("create", "mixing"),
+                "type fallback without a recipe manager");
         helper.assertValueEqual(
                 DustProductionHelper.resolveRecipeId(level, superheated),
                 id("mixing/originium_mixing"),
@@ -283,23 +281,9 @@ public final class DustProcessingGameTests {
                 expected,
                 "resolved recipe amount"
         );
-        if (recipe instanceof ProcessingRecipe<?> processing
-                && processing.id != null
-                && "create".equals(processing.id.getNamespace())
-                && !processing.id.getPath().contains("/")) {
-            helper.assertValueEqual(
-                    DustProductionHelper.getDustForRecipe(processing.id),
-                    0,
-                    "Create type id must not map to frozen amounts"
-            );
-        }
-    }
-
-    private static HeatCondition requiredHeat(Recipe<?> recipe) {
-        if (recipe instanceof ProcessingRecipe<?> processing) {
-            return processing.getRequiredHeat();
-        }
-        return HeatCondition.NONE;
+        ResourceLocation type = CreateProcessing.typeId(recipe);
+        helper.assertTrue(type != null && "create".equals(type.getNamespace()), "Create recipe type");
+        helper.assertValueEqual(DustProductionHelper.getDustForRecipe(type), 0, "no emission for type id");
     }
 
     private static Recipe<?> recipe(GameTestHelper helper, String path) {

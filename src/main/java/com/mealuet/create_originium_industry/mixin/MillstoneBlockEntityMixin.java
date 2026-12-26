@@ -15,8 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * when milling originium recipes complete.
  * <p>
  * Passes the live {@link MillingRecipe} so {@link DustProductionHelper} can
- * resolve {@code RecipeHolder.id()} — Create 6 stores {@code create:milling}
- * on {@code ProcessingRecipe.id}, not the datapack path.
+ * resolve the datapack path through its recipe holder.
  */
 @Mixin(value = MillstoneBlockEntity.class, remap = false)
 public abstract class MillstoneBlockEntityMixin {

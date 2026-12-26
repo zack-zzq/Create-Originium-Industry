@@ -19,8 +19,12 @@ Pre-release **`0.0.11-dev`**. The loop is playable: Overworld ore, the dust fact
 ## Requirements
 
 - Minecraft **1.21.1**
-- NeoForge **21.1.x**
-- Create **6.0.4+**
+- NeoForge **21.1.147 or later in 21.1.x**
+- Create **6.0.4 or later in 6.0.x**
+
+For a new installation, use **Create 6.0.10 with NeoForge 21.1.219**.
+Create 6.0.10 and 6.0.11 require at least that NeoForge version.
+See the [tested combinations](docs/REGISTRY.md#create-compatibility) for older packs.
 
 Optional (the game loads without them):
 

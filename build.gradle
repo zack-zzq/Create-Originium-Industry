@@ -160,8 +160,10 @@ dependencies {
     // For all intends and purposes: You can treat this dependency as if it is a normal library you would use.
     implementation "net.neoforged:neoforge:${neo_version}"
 
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-    implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
+    // 6.0.4 and 6.0.10 publish slim jars. Later 6.0.x builds use the default artifact.
+    def createArtifact = "com.simibubi.create:create-${minecraft_version}:${create_version}"
+    implementation(create_classifier ? "${createArtifact}:${create_classifier}" : createArtifact) { transitive = false }
+    implementation("net.createmod.ponder:${ponder_artifact}:${ponder_version}")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")

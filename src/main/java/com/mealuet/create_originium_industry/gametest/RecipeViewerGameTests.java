@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.compat.recipeviewer.BasinProcessDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.DustEmissionDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ReactorInfoDisplay;
+import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeInputs;
 import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeViewerEntries;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
@@ -29,6 +30,21 @@ import java.util.List;
 public final class RecipeViewerGameTests {
 
     private RecipeViewerGameTests() {}
+
+    @GameTest(template = "empty", batch = "recipe_viewer")
+    public static void createFluidIngredientsKeepTheirAmounts(GameTestHelper helper) {
+        var recipe = recipes(helper).byKey(id("mixing/originium_coolant")).orElseThrow().value();
+        var inputs = RecipeInputs.fluidIngredients(recipe);
+        helper.assertValueEqual(inputs.size(), 2, "two distinct fluid inputs");
+        helper.assertTrue(inputs.stream().anyMatch(stack -> stack.getFluid().isSame(Fluids.WATER)
+                && stack.getAmount() == 200), "200 mB water");
+        helper.assertTrue(inputs.stream().anyMatch(stack -> stack.getFluid().isSame(COIFluids.ORIGINIUM_CATALYST.getSource())
+                && stack.getAmount() == 50), "50 mB catalyst");
+        var outputs = RecipeInputs.fluidResults(recipe);
+        helper.assertValueEqual(outputs.size(), 1, "one fluid result");
+        helper.assertValueEqual(outputs.getFirst().getAmount(), 250, "250 mB coolant");
+        helper.succeed();
+    }
 
     @GameTest(template = "empty", batch = "recipe_viewer")
     public static void basinProcessPagesCoverDatapackGates(GameTestHelper helper) {

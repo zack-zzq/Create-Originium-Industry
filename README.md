@@ -40,6 +40,10 @@ Two industrial routes:
 
 ### Items
 
+See the [in-game material chart](docs/images/materials.png) for the ore, processing stages and protective gear.
+The [respirator and canisters](docs/images/protection.png) fit the head and chest slots respectively.
+The regular tank has a teal window and the sealed tank carries an amber crystal.
+
 | Id | English | 中文 |
 |---|---|---|
 | `raw_originium` | Raw Originium | 粗制源石 |
@@ -98,6 +102,10 @@ cooling chambers sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
 
 ### Fluids
+
+The [seven liquids and their buckets](docs/images/fluids.png) are shown together in the workshop.
+Read the stamps on similar-looking buckets. A flame marks molten originium, two bars mark
+filtered molten originium, and a star marks purest molten originium.
 
 | Id | English | 中文 |
 |---|---|---|

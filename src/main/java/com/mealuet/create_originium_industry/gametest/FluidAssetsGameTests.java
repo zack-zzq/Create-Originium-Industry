@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIFluids;
+import com.mealuet.create_originium_industry.util.NoColorFluidAttributes;
 import com.tterrag.registrate.util.entry.FluidEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -109,6 +110,25 @@ public final class FluidAssetsGameTests {
     }
 
     @GameTest(template = "empty", batch = "fluid_assets")
+    public static void fluidsUseVisibleTintAndMatchingBuckets(GameTestHelper helper) {
+        for (var entry : COIFluids.ALL) {
+            var source = entry.getSource();
+            String id = blockId(entry);
+            var type = (NoColorFluidAttributes) source.getFluidType();
+            helper.assertValueEqual(type.getTintColor(source.defaultFluidState(), helper.getLevel(), BlockPos.ZERO),
+                    0xFFFFFFFF, id + " world sprite has full alpha and unchanged colours");
+            String bucket = BuiltInRegistries.ITEM.getKey(source.getBucket()).getPath();
+            helper.assertValueEqual(bucket, id + "_bucket", id);
+            var texture = TestResources.readJson(TestResources.ASSETS + "models/item/" + bucket + ".json")
+                    .getAsJsonObject("textures").get("layer0").getAsString();
+            helper.assertValueEqual(texture, CreateOriginiumIndustry.MODID + ":item/" + bucket, bucket);
+            var sprite = TestResources.pngSize(TestResources.ASSETS + "textures/item/" + bucket + ".png");
+            helper.assertValueEqual(sprite, new TestResources.PngSize(32, 32), bucket);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "fluid_assets")
     public static void blocksAtlasListsEveryFluidSprite(GameTestHelper helper) {
         JsonObject atlas = TestResources.readJson("/assets/minecraft/atlases/blocks.json");
         Set<String> resources = new HashSet<>();
@@ -164,7 +184,9 @@ public final class FluidAssetsGameTests {
 
     private static void assertPng(GameTestHelper helper, String resource) {
         var size = TestResources.pngSize(resource);
-        helper.assertTrue(size.width() > 0 && size.height() % size.width() == 0, resource + " square frames");
+        helper.assertValueEqual(size, new TestResources.PngSize(32, 32 * 16), resource + " sixteen frames");
+        var animation = TestResources.readJson(resource + ".mcmeta").getAsJsonObject("animation");
+        helper.assertTrue(animation.get("frametime").getAsInt() > 0, resource + " animation");
     }
 
     private static ResourceLocation id(String path) {

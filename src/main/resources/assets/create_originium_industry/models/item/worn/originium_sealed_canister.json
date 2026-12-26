@@ -1,0 +1,6 @@
+{
+  "parent": "create_originium_industry:item/worn/harness",
+  "textures": {
+    "tank": "create_originium_industry:item/originium_sealed_canister"
+  }
+}

@@ -157,6 +157,8 @@ Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Su
 
 ### Originium Reactor
 
+Try the [reactor schematic](src/main/resources/data/create_originium_industry/structure/example/originium_reactor.nbt?raw=1) with a Create Schematic Table. The [illustrated Chinese guide](docs/REACTOR.zh-CN.md) includes the parts list and a command for test worlds. The assembled example starts empty. Add three buckets of Originium Coolant, feed one blue ice to each of the four coolers and insert one Purest Originium in the core.
+
 | Connected tanks | Core fitted | Power delivered |
 | --- | --- | --- |
 | [![Connected copper tanks](docs/images/tanks.png)](docs/images/tanks.png) | [![Copper hoops, iron panels and a resting gauge](docs/images/idle-vessel.png)](docs/images/idle-vessel.png) | [![The crank driving a shaft and cogwheel](docs/images/reactor.png)](docs/images/reactor.png) |

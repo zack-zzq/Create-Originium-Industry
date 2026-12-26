@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write gzip-compressed structure NBTs for Ponder scenes (MC 1.21.1)."""
+"""Write gzip-compressed structure NBTs for Ponder scenes and the example reactor (MC 1.21.1)."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,7 @@ import gzip
 import io
 import struct
 from pathlib import Path
+from typing import NamedTuple
 
 TAG_END = 0
 TAG_BYTE = 1
@@ -194,18 +195,57 @@ def palette_entry(name: str, props: dict[str, str] | None = None) -> dict:
     return {"Name": name, "Properties": props or {}}
 
 
-def encode_structure(name: str, size: tuple[int, int, int], palette: list[dict],
-                     blocks: list[tuple[tuple[int, int, int], int]]) -> bytes:
+Pos = tuple[int, int, int]
+
+
+class DisplayLink(NamedTuple):
+    source: str
+    label: str
+    target: Pos
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        # Only link settings travel with the example. All machine inventories start empty.
+        w.compound_start("nbt")
+        w.string_named("id", "create:display_link")
+        w.named(TAG_INT_ARRAY, "TargetOffset")
+        offset = [dest - start for dest, start in zip(self.target, pos)]
+        w.buf.write(struct.pack(">iiii", 3, *offset))
+        w.int_named("TargetLine", 0)
+        w.compound_start("Source")
+        w.string_named("Id", "create_originium_industry:" + self.source)
+        w.string_named("Label", self.label)
+        w.end()
+        w.end()
+
+
+def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
+                     links: dict[Pos, DisplayLink] | None = None) -> bytes:
+    palette = []
+    blocks = {}
+    for pos, state in parts:
+        if len(pos) != 3 or pos in blocks or not all(0 <= p < n for p, n in zip(pos, size)):
+            raise ValueError(f"{name}: invalid or occupied position {pos}")
+        if state not in palette:
+            palette.append(state)
+        blocks[pos] = palette.index(state)
+
+    links = links or {}
+    for pos, link in links.items():
+        if pos not in blocks or palette[blocks[pos]]["Name"] != "create:display_link" or link.target not in blocks:
+            raise ValueError(f"{name}: invalid display link {pos} -> {link.target}")
+
     w = NbtWriter()
     w.compound_start("")
     w.int_list("size", list(size))
     w.list_start("entities", TAG_COMPOUND, 0)
 
     w.list_start("blocks", TAG_COMPOUND, len(blocks))
-    for pos, state in blocks:
+    for pos, state in blocks.items():
         def write_block(pos=pos, state=state) -> None:
             w.int_list("pos", list(pos))
             w.int_named("state", state)
+            if pos in links:
+                links[pos].write(w, pos)
 
         w.unnamed_compound(write_block)
 
@@ -238,33 +278,21 @@ def encode_structure(name: str, size: tuple[int, int, int], palette: list[dict],
 
 
 SIZE = 7
-ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/create_originium_industry/ponder"
+RESOURCES = Path(__file__).resolve().parents[1] / "src/main/resources"
+ROOT = RESOURCES / "assets/create_originium_industry/ponder"
+REACTOR = RESOURCES / "data/create_originium_industry/structure/example/originium_reactor.nbt"
 
 
-def stage(name: str, parts: list[tuple[tuple[int, int, int], dict]]) -> tuple[str, bytes]:
-    palette = []
-    blocks = []
-    positions = set()
-
-    def add(pos: tuple[int, int, int], state: dict) -> None:
-        x, y, z = pos
-        if pos in positions or not (0 <= x < SIZE and 0 <= z < SIZE and y >= 0):
-            raise ValueError(f"{name}: invalid or occupied position {pos}")
-        positions.add(pos)
-        if state not in palette:
-            palette.append(state)
-        blocks.append((pos, palette.index(state)))
-
+def stage(name: str, parts: list[tuple[Pos, dict]]) -> tuple[str, bytes]:
+    plate = []
     for x in range(SIZE):
         for z in range(SIZE):
             edges = int(x in (0, SIZE - 1)) + int(z in (0, SIZE - 1))
             tile = ("smooth_stone", "polished_andesite", "cut_copper")[edges]
-            add((x, 0, z), palette_entry("minecraft:" + tile))
+            plate.append(((x, 0, z), palette_entry("minecraft:" + tile)))
 
-    for pos, state in parts:
-        add(pos, state)
-    height = max(y for x, y, z in positions) + 1
-    return name, encode_structure(name, (SIZE, height, SIZE), palette, blocks)
+    height = max(pos[1] for pos, _ in parts) + 1
+    return name, encode_structure(name, (SIZE, height, SIZE), plate + parts)
 
 
 def coi(block: str, **properties: str) -> dict:
@@ -273,6 +301,40 @@ def coi(block: str, **properties: str) -> dict:
 
 def create(block: str, **properties: str) -> dict:
     return palette_entry("create:" + block, properties)
+
+
+def reactor_example() -> bytes:
+    """Playable 2x2x3 tank bank with an independent shaft and three labelled Nixie rows."""
+    parts = []
+    for x in range(4):
+        parts.extend(((x, y, 0), create("andesite_casing")) for y in range(4))
+        parts.append(((x, 0, 1), create("brass_casing")))
+        for y, prefix in enumerate(("red_", "", "light_blue_"), 1):
+            tube = create(prefix + "nixie_tube", facing="east", double_face="floor", waterlogged="false")
+            parts.append(((x, y, 1), tube))
+    for x in (5, 6):
+        for z in (0, 1):
+            parts.append(((x, 0, z), coi("cooling_chamber", cooling="idle")))
+            for y in (1, 2, 3):
+                tank = create("fluid_tank", top=str(y == 3).lower(), bottom=str(y == 1).lower())
+                parts.append(((x, y, z), tank))
+
+    # Print ordinary shafts. The core claims one after the tanks connect.
+    parts.extend([
+        ((7, 2, 1), coi("power_core", facing="east", indicator="industrial")),
+        ((9, 2, 0), create("large_cogwheel", axis="z", waterlogged="false")),
+        ((9, 2, 1), create("shaft", axis="z", waterlogged="false")),
+        ((9, 2, 2), create("shaft", axis="z", waterlogged="false")),
+    ])
+    links = {}
+    for pos, face, link in [
+        ((7, 2, 0), "north", DisplayLink("reactor_rpm", "RPM", (2, 3, 1))),
+        ((7, 3, 1), "up", DisplayLink("reactor_burn_seconds", "BURN", (2, 2, 1))),
+        ((7, 1, 1), "down", DisplayLink("reactor_alarm", "ALARM", (2, 1, 1))),
+    ]:
+        parts.append((pos, create("display_link", facing=face, powered="false")))
+        links[pos] = link
+    return encode_structure("originium_reactor", (10, 4, 3), parts, links)
 
 
 def mixing_station():
@@ -398,19 +460,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify the packaged NBT without rewriting it")
     args = parser.parse_args()
-    if not args.check:
-        ROOT.mkdir(parents=True, exist_ok=True)
+    outputs = [(ROOT / f"{name}.nbt", raw) for name, raw in scenes()]
+    outputs.append((REACTOR, reactor_example()))
     expected = set()
-    for name, raw in scenes():
-        path = ROOT / f"{name}.nbt"
+    for path, raw in outputs:
         if path in expected:
-            raise ValueError(f"duplicate scene {name}")
+            raise ValueError(f"duplicate schematic {path}")
         expected.add(path)
         if args.check:
             # Different zlib versions may compress the same NBT differently.
             if not path.is_file() or gzip.decompress(path.read_bytes()) != raw:
                 raise SystemExit(f"Missing or stale {path}. Run python3 scripts/gen_ponder_schematics.py")
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("wb") as stream, gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as f:
                 f.write(raw)
             print(f"wrote {path} ({path.stat().st_size} bytes)")

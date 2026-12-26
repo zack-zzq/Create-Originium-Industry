@@ -1,10 +1,7 @@
 package com.mealuet.create_originium_industry.block;
 
 import com.mealuet.create_originium_industry.advancement.COIAdvancements;
-import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.config.COIConfig;
-import com.mealuet.create_originium_industry.config.UiDetailLevel;
-import com.mealuet.create_originium_industry.core.a11y.AccessibilityCues;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.perf.PerfProbe;
@@ -65,7 +62,6 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     private double capacity;
     private double cooling;
     private double stability;
-    private static final String KEY = "block.create_originium_industry.originium_power_core.";
     private boolean burning;
     private boolean reversed;
     private boolean generating;
@@ -342,6 +338,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (tank == null) return "tank";
         if (!tank.available()) return "occupied";
         if (shaft == null) return ReactorShaftBlock.clear(world, worldPosition, outward()) ? "shaft" : "blocked";
+        if (!tank.hasCooler()) return "install_cooler";
         if (tank.cooling() <= 0) return "cooler";
         if (!supplied) return "fluid";
         return fuelCount == 0 ? "fuel" : "running";
@@ -401,83 +398,23 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         return Mth.clamp((int) Math.round((stability / h + 1.0) * 7.5), 0, 15);
     }
 
-    private Component assemblyHint() {
-        if (fuelCount > 0 && ("fuel".equals(status) || "shutdown".equals(status)) && !shutdown) {
-            return Component.translatable(KEY + "assembly.loaded", fuelCount);
-        }
-        return Component.translatable(KEY + "assembly." + status, tankSize, tankAmount, (int) outputSpeed());
+    private ReactorReadout readout() {
+        return new ReactorReadout(this, status, tankSize, tankAmount);
     }
 
     public void sendStatusMessage(ServerPlayer player) {
-        player.sendSystemMessage(assemblyHint());
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_power_core.status",
-                format(stability),
-                format(heat),
-                format(capacity),
-                format(cooling)
-        ));
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_power_core.status.detail",
-                fuelCount,
-                format(instability),
-                shutdown ? Component.translatable("block.create_originium_industry.originium_power_core.shutdown")
-                        : Component.translatable(signLangKey())
-        ));
-    }
-
-    private String signLangKey() {
-        return switch (StabilityMath.sign(stability)) {
-            case POSITIVE -> "block.create_originium_industry.originium_power_core.sign.positive";
-            case ZERO -> "block.create_originium_industry.originium_power_core.sign.zero";
-            case NEGATIVE -> "block.create_originium_industry.originium_power_core.sign.negative";
-        };
+        readout().sendTo(player);
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        int before = tooltip.size();
         appendOriginiumGoggleLines(tooltip);
-        return true;
+        return tooltip.size() > before;
     }
 
     public void appendOriginiumGoggleLines(List<Component> tooltip) {
-        boolean minimal = COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL;
-        if (minimal && !AccessibilityCues.showMinimalCriticalCues()) {
-            return;
-        }
-        if (!minimal) {
-            tooltip.add(Component.literal("    ").append(assemblyHint()));
-            tooltip.add(Component.literal("    ").append(Component.translatable(
-                    "block.create_originium_industry.originium_power_core.goggle.s",
-                    format(stability)
-            )));
-            if (COIClientOptions.verboseUi()) {
-                tooltip.add(Component.literal("    ").append(Component.translatable(
-                        "block.create_originium_industry.originium_power_core.goggle.hcm",
-                        format(heat), format(capacity), format(cooling)
-                )));
-                tooltip.add(Component.literal("    ").append(Component.translatable(
-                        "block.create_originium_industry.originium_power_core.goggle.fuel",
-                        fuelCount, format(instability)
-                )));
-            }
-        }
-        tooltip.add(Component.literal("    ").append(AccessibilityCues.reactorSignLabel(
-                StabilityMath.sign(stability),
-                signLangKey()
-        )));
-        if (shutdown) {
-            tooltip.add(Component.literal("    ").append(Component.translatable(
-                    "block.create_originium_industry.originium_power_core.shutdown"
-            )));
-        }
-        if (instability >= COIConfig.reactorInstabilityWarning()) {
-            tooltip.add(Component.literal("    ").append(AccessibilityCues.reactorWarnLabel()));
-        }
-    }
-
-    private static String format(double value) {
-        return String.format("%.1f", value);
+        readout().appendGoggles(tooltip);
     }
 
     @Override

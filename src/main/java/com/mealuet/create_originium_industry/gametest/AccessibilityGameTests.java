@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
@@ -22,13 +23,17 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Coverage for issue #60: CLIENT accessibility knobs, non-color critical-state
@@ -243,7 +248,7 @@ public final class AccessibilityGameTests {
     }
 
     @GameTest(template = "empty", batch = "a11y")
-    public static void meterAndReactorGogglesDefaultUnchanged(GameTestHelper helper) {
+    public static void meterRiskAndUnassembledCoreHints(GameTestHelper helper) {
         BlockPos meterRel = new BlockPos(1, 1, 1);
         helper.setBlock(meterRel, COIBlocks.DUST_METER.getDefaultState());
         DustMeterBlockEntity meter = helper.getBlockEntity(meterRel);
@@ -263,14 +268,70 @@ public final class AccessibilityGameTests {
         helper.assertTrue(core != null, "core BE");
         List<Component> coreTip = new ArrayList<>();
         core.appendOriginiumGoggleLines(coreTip);
-        helper.assertTrue(
-                containsKey(coreTip, "block.create_originium_industry.originium_power_core.sign.positive")
-                        || containsKey(coreTip, "block.create_originium_industry.originium_power_core.sign.zero")
-                        || containsKey(coreTip, "block.create_originium_industry.originium_power_core.sign.negative"),
-                "core still shows S sign"
-        );
+        String root = COIBlocks.POWER_CORE.get().getDescriptionId() + ".";
+        helper.assertTrue(containsKey(coreTip, root + "assembly.tank"), "missing tank");
+        helper.assertTrue(containsKey(coreTip, root + "status.idle"), "unassembled core is cold");
+        helper.assertFalse(containsKey(coreTip, root + "goggle.s"), "cold core has no stability readout");
         helper.assertFalse(containsText(coreTip, AccessibilityCues.ICON_REACTOR + " "), "core default has no icon");
         helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "a11y")
+    public static void reactorInspectionTracksHeatSeparatelyFromRotation(GameTestHelper helper) {
+        var world = helper.getLevel();
+        var core = ReactorRig.place(helper, false);
+        ReactorRig.charge(core, 0, 4000);
+        core.tickReactor(world);
+        verifyCore(helper, core, "install_cooler", null);
+        helper.setBlock(ReactorRig.COOLER, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        core.tickReactor(world);
+        verifyCore(helper, core, "cooler", null);
+
+        CoolingChamberBlockEntity cooler = helper.getBlockEntity(ReactorRig.COOLER);
+        cooler.feed(Items.ICE.getDefaultInstance(), false);
+        core.tickReactor(world);
+        helper.assertTrue(core.snapshot().stability() > 0, "positive reserve without fuel");
+        verifyCore(helper, core, "fuel", null);
+
+        ReactorRig.charge(core, 2, 4000);
+        core.tickReactor(world);
+        helper.assertTrue(core.isGenerating(), "shaft engaged");
+        verifyCore(helper, core, "running", "positive");
+        helper.setBlock(ReactorRig.COOLER, Blocks.AIR);
+        core.tickReactor(world);
+        helper.assertTrue(core.isRunning() && !core.isGenerating(), "hot with shaft stopped");
+        verifyCore(helper, core, "install_cooler", "negative");
+        core.extractFuel();
+        core.extractFuel();
+        verifyCore(helper, core, "install_cooler", null);
+        core.triggerMeltdown(world);
+        verifyCore(helper, core, "shutdown", null);
+        helper.succeed();
+    }
+
+    private static void verifyCore(GameTestHelper helper, PowerCoreBlockEntity core, String assembly, String sign) {
+        String root = COIBlocks.POWER_CORE.get().getDescriptionId() + ".";
+        List<Component> chat = new ArrayList<>();
+        core.sendStatusMessage(new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "coi-reader")) {
+            @Override
+            public void sendSystemMessage(Component message) {
+                chat.add(message);
+            }
+        });
+        List<Component> goggles = new ArrayList<>();
+        helper.assertTrue(core.addToGoggleTooltip(goggles, false), assembly + " visible");
+        boolean hot = sign != null;
+        helper.assertTrue(containsKey(chat, root + "status") == hot, assembly + " chat values");
+        helper.assertTrue(containsKey(goggles, root + "goggle.s") == hot, assembly + " goggle values");
+        for (var lines : List.of(chat, goggles)) {
+            helper.assertTrue(containsKey(lines, root + "assembly." + assembly), assembly + " in " + lines);
+            helper.assertTrue(containsKey(lines, root + "status.idle") == (!hot && !core.shutdown()), assembly + " idle");
+            helper.assertTrue(containsKey(lines, root + "residual") == (hot && !core.isGenerating()), assembly + " heat");
+            for (String suffix : List.of("positive", "zero", "negative")) {
+                helper.assertTrue(containsKey(lines, root + "sign." + suffix) == suffix.equals(sign), assembly + " " + suffix);
+            }
+            if (core.shutdown()) helper.assertValueEqual(lines.size(), 1, "one shutdown message");
+        }
     }
 
     @GameTest(template = "empty", batch = "a11y")
@@ -310,8 +371,11 @@ public final class AccessibilityGameTests {
     }
 
     private static boolean hasKey(Component component, String key) {
-        if (component.getContents() instanceof TranslatableContents contents && key.equals(contents.getKey())) {
-            return true;
+        if (component.getContents() instanceof TranslatableContents contents) {
+            if (key.equals(contents.getKey())) return true;
+            for (Object arg : contents.getArgs()) {
+                if (arg instanceof Component text && hasKey(text, key)) return true;
+            }
         }
         for (Component sibling : component.getSiblings()) {
             if (hasKey(sibling, key)) {

@@ -139,6 +139,8 @@ Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Su
 4. Right-click the core with Purest Originium. At the default settings this example drives the shaft at **32 RPM**. Connect machinery to either end of the shaft. Right-click the core with a Wrench to reverse it.
 5. Check assembly and stability with an empty hand or Engineer's Goggles. Sneak and right-click empty-handed to take out unused fuel one at a time. The last click quenches the burning charge.
 
+Both readouts distinguish a missing cooler from one that needs feeding. While idle, the core shows the fuel count and stored instability. During a burn, the readout shows the stability margin and warns if the shaft has lost power while the fuel is still hot.
+
 Charging more coolers anywhere under the tank footprint increases the cooling margin. Losing cooling or draining the tank cuts power immediately. The current charge still gives off heat and may cause a dust leak or meltdown. Restore cooling or quench the fuel. Removing the core releases the original shaft. A recovered core carries its small product buffers with it.
 
 Older freestanding cores stay accessible for recovery. Empty them or collect them with a wrench and refit them to a tank. The casing and core housing still seal adjacent processing machines.

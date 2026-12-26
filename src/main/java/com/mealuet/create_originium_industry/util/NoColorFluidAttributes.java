@@ -19,6 +19,7 @@ public class NoColorFluidAttributes extends AllFluids.TintedFluidType {
 
     @Override
     public int getTintColor(FluidState state, BlockAndTintGetter world, BlockPos pos) {
-        return 0x00ffffff;
+        // NeoForge multiplies the sprite by ARGB, including the high byte.
+        return NO_TINT;
     }
 }

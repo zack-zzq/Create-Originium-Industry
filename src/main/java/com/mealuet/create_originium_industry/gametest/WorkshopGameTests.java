@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.mealuet.create_originium_industry.index.COIItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,6 +13,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.mealuet.create_originium_industry.gametest.TestResources.ASSETS;
@@ -40,18 +42,82 @@ public final class WorkshopGameTests {
                 helper.assertTrue(variants.has(key), id + " missing variant " + key);
                 String model = variants.getAsJsonObject(key).get("model").getAsString();
                 if (models.add(model)) {
-                    checkModel(helper, model);
+                    checkModel(helper, model, 32);
                 }
             }
         }
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "workshop")
+    public static void oreVariantsUseStoneScaleTextures(GameTestHelper helper) {
+        for (var block : List.of(COIBlocks.RAW_ORIGINIUM_ORE, COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE)) {
+            String name = block.getId().getPath();
+            var variants = readJson(ASSETS + "blockstates/" + name + ".json")
+                    .getAsJsonObject("variants").getAsJsonArray("");
+            var models = new HashSet<String>();
+            for (var element : variants) {
+                String model = element.getAsJsonObject().get("model").getAsString();
+                helper.assertTrue(model.startsWith(CreateOriginiumIndustry.MODID + ":block/" + name), model);
+                checkModel(helper, model, 16);
+                models.add(model);
+            }
+            helper.assertTrue(models.size() >= 3, name + " needs distinct vein layouts");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void materialStacksAndInventorySprites(GameTestHelper helper) {
+        for (var entry : List.of(COIItems.RAW_ORIGINIUM, COIItems.ORIGINIUM_SHARD,
+                COIItems.ORIGINIUM_DUST, COIItems.ORIGINIUM, COIItems.PUREST_ORIGINIUM,
+                COIItems.ORIGINIUM_ALLOY_INGOT)) {
+            String name = entry.getId().getPath();
+            helper.assertValueEqual(entry.asStack().getMaxStackSize(), 64, name + " stack limit");
+            checkItem(helper, name, entry == COIItems.PUREST_ORIGINIUM ? 20 : 1);
+        }
+        checkItem(helper, COIItems.ORIGINIUM_DEBUG_WAND.getId().getPath(), 1);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void protectionGearHasWornAndInventoryModels(GameTestHelper helper) {
+        var item = readJson(ASSETS + "models/item/originium_respirator.json");
+        helper.assertValueEqual(item.getAsJsonObject("base").getAsJsonObject("textures").get("layer0").getAsString(),
+                "create_originium_industry:item/originium_respirator", "inventory mask");
+        for (String sprite : List.of("equipment_fittings", "originium_respirator")) {
+            helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + sprite + ".png"),
+                    new TestResources.PngSize(32, 32), sprite);
+        }
+        helper.assertValueEqual(item.getAsJsonObject("perspectives").getAsJsonObject("head")
+                .get("parent").getAsString(), "create_originium_industry:item/worn/respirator", "head model");
+        helper.assertTrue(readJson(ASSETS + "models/item/worn/respirator.json")
+                .getAsJsonArray("elements").size() > 1, "mask depth");
+        for (String kind : List.of("filter", "sealed")) {
+            String id = "originium_" + kind + "_canister";
+            checkItem(helper, id, 1);
+            var worn = readJson(ASSETS + "models/item/worn/" + id + ".json");
+            helper.assertValueEqual(worn.getAsJsonObject("textures").get("tank").getAsString(),
+                    "create_originium_industry:item/" + id, "worn tank");
+        }
+        helper.assertTrue(readJson(ASSETS + "models/item/worn/harness.json")
+                .getAsJsonArray("elements").size() > 1, "harness depth");
+        helper.succeed();
+    }
+
+    private static void checkItem(GameTestHelper helper, String id, int frames) {
+        var json = readJson(ASSETS + "models/item/" + id + ".json");
+        helper.assertValueEqual(json.getAsJsonObject("textures").get("layer0").getAsString(),
+                "create_originium_industry:item/" + id, id);
+        helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + id + ".png"),
+                new TestResources.PngSize(32, 32 * frames), id);
+    }
+
     private static <T extends Comparable<T>> String serialized(BlockState state, Property<T> property) {
         return property.getName(state.getValue(property));
     }
 
-    private static void checkModel(GameTestHelper helper, String model) {
+    private static void checkModel(GameTestHelper helper, String model, int pixels) {
         String prefix = CreateOriginiumIndustry.MODID + ":";
         var parents = new HashSet<String>();
         while (model.startsWith(prefix)) {
@@ -61,8 +127,7 @@ public final class WorkshopGameTests {
                 String name = texture.getValue().getAsString();
                 if (name.startsWith(prefix)) {
                     var size = TestResources.pngSize(ASSETS + "textures/" + name.substring(prefix.length()) + ".png");
-                    helper.assertValueEqual(size.width(), 32, name);
-                    helper.assertValueEqual(size.height(), 32, name);
+                    helper.assertValueEqual(size, new TestResources.PngSize(pixels, pixels), name);
                 }
             }
             model = json.get("parent").getAsString();

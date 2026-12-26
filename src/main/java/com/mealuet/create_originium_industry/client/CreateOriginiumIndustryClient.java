@@ -13,6 +13,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -24,6 +26,8 @@ public class CreateOriginiumIndustryClient {
 
     public CreateOriginiumIndustryClient(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::registerToolModels);
+        modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
+        modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
     }

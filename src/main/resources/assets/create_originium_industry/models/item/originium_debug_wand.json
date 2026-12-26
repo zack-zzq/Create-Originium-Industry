@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "create_originium_industry:item/originium_debug_wand"
+  }
+}

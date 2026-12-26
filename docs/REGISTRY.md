@@ -139,10 +139,12 @@ drives comparator output or kinetics. Models point north and use the existing
 | `originium_coolant` | 源石冷却液 | Originium Coolant | Reactor heat-capacity fluid (C). Mix water + 培养液 + packed ice |
 | `hot_water` | 热水 | Hot Water | Unstable conversion / meltdown heat dump. Not an originium fluid |
 
-Client fluid assets (required for each id in `COIFluids.ALL`):
+Each fluid in `COIFluids.ALL` uses the following client assets. Keep the full alpha byte in
+both tint paths. `NO_TINT` lets the sprites supply the colour in the world and in tanks.
 
 - Still / flowing textures: `textures/fluid/<id>_still.png` and
-  `textures/fluid/<id>_flow.png`
+  `textures/fluid/<id>_flow.png` with 16 frames at 32×32 each and matching `.mcmeta`
+- A stamped bucket at `textures/item/<id>_bucket.png` and its item model
 - LiquidBlock blockstates: `blockstates/<id>.json` with `level=0..15` (Registrate
   `defaultBlock()` registers the block)
 - Particle models: `models/block/<id>.json`
@@ -380,6 +382,10 @@ window of chunk dust (`multiplayer.syncDustToClients`, default on). Meter
 goggles, debug overlay, and debug tooltips read `VisibleDust` so two
 clients looking at the same chunk agree after a short delay. Exposure and
 infection sync only to the local player.
+
+The respirator uses a head-specific item model. The client renders a shared harness and
+one of two tank models on players and armour stands. The slot, protection tags and durability
+still come from the equipped item. Neither piece gives armour points.
 
 Protection gear (`originium_respirator` head, `originium_filter_canister` chest)
 is tagged `originium_protection`. A full set is **2** pieces (`protection.protectionFullSetPieces`;

@@ -1,7 +1,15 @@
 {
   "variants": {
-    "": {
-      "model": "create_originium_industry:block/deepslate_raw_originium_ore"
-    }
+    "": [
+      {
+        "model": "create_originium_industry:block/deepslate_raw_originium_ore"
+      },
+      {
+        "model": "create_originium_industry:block/deepslate_raw_originium_ore_2"
+      },
+      {
+        "model": "create_originium_industry:block/deepslate_raw_originium_ore_3"
+      }
+    ]
   }
 }

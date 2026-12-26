@@ -248,6 +248,14 @@
   "block.create_originium_industry.originium_power_core.sign.zero": "临界 (S≈0)",
   "block.create_originium_industry.originium_power_core.sign.negative": "失稳 (S<0)",
 
+  "create_originium_industry.display_source.reactor_rpm": "转轴转速（RPM）",
+  "create_originium_industry.display_source.reactor_fuel": "燃料总数（含当前燃料）",
+  "create_originium_industry.display_source.reactor_burn_seconds": "当前燃料剩余时间（秒）",
+  "create_originium_industry.display_source.reactor_alarm": "反应炉报警（报警时为 1）",
+  "create_originium_industry.display_source.cooling_seconds": "当前冷却档剩余时间（秒）",
+  "create_originium_industry.display_source.chunk_dust": "区块粉尘浓度",
+  "create_originium_industry.display_source.sieve_uses": "滤网剩余耐久",
+
   "block.create_originium_industry.originium_dust_nozzle.no_airflow": "没有鼓风机气流",
   "block.create_originium_industry.originium_dust_nozzle.status": "气流 %s — 上次向下游转移 %s 粉尘",
   "block.create_originium_industry.originium_dust_nozzle.goggle.no_airflow": "无气流",
@@ -421,6 +429,7 @@
   "jei.create_originium_industry.reactor.cooling.body": "S = C × M − H。S ≥ 0 时生成冷却液，S < 0 时转为热水并泄漏粉尘。",
   "jei.create_originium_industry.reactor.structure": "组装储罐与连杆",
   "jei.create_originium_industry.reactor.structure.body": "至少两罐。罐底供冷，侧面装核心。右键核心安装横轴，中间留空一格。",
+  "jei.create_originium_industry.info.display_link": "先右击显示目标，再把链接器装到设备上。核心可显示转速、燃料总数、本枚剩余秒数或报警值（1 表示报警）。冷却室显示当前档剩余秒数，源石尘计显示区块粉尘，滤网机和工作盆滤网显示剩余耐久。",
   "jei.create_originium_industry.info.power_core": "在相连的储罐上装一个核心，手持转轴右键核心，留一格给连杆。注入冷却液并给罐底冷却室投喂。可用漏斗补充至纯源石。输入红石信号会暂停下次点火，当前燃料仍需冷却。熔毁后手动装料复位。",
   "jei.create_originium_industry.info.purest_originium": "用滤网过滤熔融源石，再加入培养液加热搅拌。把工作盆下的燃烧室换成雪傀儡冷却室，投喂蓝冰并搅拌，得到至纯源石。",
   "jei.create_originium_industry.info.originium_coolant": "将水和培养液倒入工作盆。给下方冷却室喂雪球或冰，搅拌制成冷却液。",

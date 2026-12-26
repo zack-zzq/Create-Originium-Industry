@@ -12,6 +12,7 @@ import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ReactorShaftBlock;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.item.EmptyCoolingCageItem;
+import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.world.level.block.AmethystBlock;
@@ -37,6 +38,7 @@ public class COIBlocks {
             )
             .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.getEntry(),
                     prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+            .transform(DisplaySource.displaySource(COIDisplaySources.SIEVE))
             .simpleItem()
             .register();
 
@@ -51,6 +53,7 @@ public class COIBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
             )
+            .transform(DisplaySource.displaySource(COIDisplaySources.SIEVE))
             .simpleItem()
             .register();
 
@@ -65,6 +68,7 @@ public class COIBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
             )
+            .transform(DisplaySource.displaySource(COIDisplaySources.SIEVE))
             .simpleItem()
             .register();
 
@@ -129,6 +133,7 @@ public class COIBlocks {
                 .block(id, CoolingChamberBlock::new)
                 .properties(p -> p.strength(strength).sound(SoundType.COPPER).noOcclusion()
                         .lightLevel(state -> state.getValue(CoolingChamberBlock.COOLING).light))
+                .transform(DisplaySource.displaySource(COIDisplaySources.COOLING))
                 .simpleItem()
                 .register();
     }
@@ -145,6 +150,10 @@ public class COIBlocks {
                     .noOcclusion()
             )
             .onRegister(COIBlocks::registerPowerCoreStress)
+            .transform(DisplaySource.displaySource(COIDisplaySources.SPEED))
+            .transform(DisplaySource.displaySource(COIDisplaySources.FUEL))
+            .transform(DisplaySource.displaySource(COIDisplaySources.BURN))
+            .transform(DisplaySource.displaySource(COIDisplaySources.ALARM))
             .simpleItem()
             .register();
 
@@ -162,6 +171,7 @@ public class COIBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
             )
+            .transform(DisplaySource.displaySource(COIDisplaySources.DUST))
             .simpleItem()
             .register();
 

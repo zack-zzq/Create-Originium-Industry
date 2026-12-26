@@ -12,6 +12,7 @@ import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -276,7 +277,7 @@ public final class PonderGameTests {
             helper.setBlock(drive, AllBlocks.CREATIVE_MOTOR.getDefaultState()
                     .setValue(BlockStateProperties.FACING, Direction.WEST));
             CreativeMotorBlockEntity motor = helper.getBlockEntity(drive);
-            motor.generatedSpeed.setValue(32);
+            motor.getBehaviour(ScrollValueBehaviour.TYPE).setValue(32);
         });
         helper.succeedWhen(() -> {
             var barrel = offset.offset(5, 2, 3);

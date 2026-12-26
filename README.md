@@ -105,9 +105,9 @@ Right-click for the exact reading. Comparators still use the measured amount.
 
 | Front panel | What to check |
 |---|---|
-| Amber bar | Idle or near equilibrium. Check fuel, tanks and stability with an empty hand. |
+| Amber bar | Idle or near equilibrium. Check fuel, tanks and any stored instability with an empty hand. |
 | Cyan crystal with a bright centre | Generating with positive stability. Keep the cooler fed and the tanks supplied. |
-| Red exclamation mark | Unstable, over the warning threshold, or shut down. Check coolant and cooling before refuelling. |
+| Red exclamation mark | Unstable burn, high instability during a burn, or shutdown. Check coolant and cooling before refuelling. |
 
 The filter shaft turns inside a recessed bearing and connects at both ends. The thin sieves sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
@@ -139,7 +139,7 @@ Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Su
 4. Right-click the core with Purest Originium. At the default settings this example drives the shaft at **32 RPM**. Connect machinery to either end of the shaft. Right-click the core with a Wrench to reverse it.
 5. Check assembly and stability with an empty hand or Engineer's Goggles. Sneak and right-click empty-handed to take out unused fuel one at a time. The last click quenches the burning charge.
 
-Both readouts distinguish a missing cooler from one that needs feeding. While idle, the core shows the fuel count and stored instability. During a burn, the readout shows the stability margin and warns if the shaft has lost power while the fuel is still hot.
+Both readouts distinguish a missing cooler from one that needs feeding. An [idle core](docs/images/idle-core.png) shows the fuel count and stored instability. During a burn, the readout shows the stability margin and warns if the [shaft has lost power while the fuel is still hot](docs/images/hot-core.png).
 
 Charging more coolers anywhere under the tank footprint increases the cooling margin. Losing cooling or draining the tank cuts power immediately. The current charge still gives off heat and may cause a dust leak or meltdown. Restore cooling or quench the fuel. Removing the core releases the original shaft. A recovered core carries its small product buffers with it.
 
@@ -285,13 +285,13 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 
 ### Reading JEI and EMI pages
 
-Check the uses of a process sieve or cooling chamber for basin restrictions.
+Check the uses of a process sieve or cooling chamber for [basin restrictions in JEI](docs/images/jei.png).
 When two pieces of equipment alternate in one slot, either one works.
 Check the uses of Originium Dust for emissions **before filtration**. Only
 actual products appear to the right of the arrow. A percentage marks a
 chance result. Hover over the heading to see the full id and notes.
 For example, the millstone gives three shards and a 60% chance of a fourth.
-See the same millstone recipe in [JEI](docs/images/jei.png) and [EMI](docs/images/emi.png).
+See the [millstone example in EMI](docs/images/emi.png).
 
 The power core's uses show fuel duration, the tank and drive assembly and coolant
 conversion. EMI treats these pages as references and excludes them from the

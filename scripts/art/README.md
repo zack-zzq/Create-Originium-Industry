@@ -36,7 +36,8 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `workshop.mjs` | Shared casing materials, board grain and cuboid helpers |
 | `machines.mjs` | Casings, vents, five dial readings and sieves |
 | `cooler.mjs` | Snow golem head and body, empty cage, cooler item and three ice levels |
-| `reactor.mjs` | Tank saddle, three jacket indicators, piston, connecting rod and crank weights |
+| `reactor.mjs` | Saddle, piston gland, crystal indicators, stability gauge, connecting rod and crank weights |
+| `vessel.mjs` | Side and cap texture sheets. Each 64×64 sheet contains sixteen 16×16 connected panels |
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
 | `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
@@ -54,6 +55,8 @@ with common items such as raw iron, gunpowder, an ingot and a bucket. Use
 broad light and shadow planes, a few highlights and an outline in the darkest
 local colour. Ore pockets follow the stone, with a dark upper lip and a light
 lower edge. Save copper for pipework and brass for straps and moving parts.
+
+The panel index is a sum of four edge flags in face UV space. Left adds 1, right adds 2, top adds 4 and bottom adds 8. Check the corners, top and underside of a single column and both wider banks. A [bare tank](../../docs/images/tanks.png) should regain its windows when the core comes off.
 
 Still fluids are 16 pixels wide. Each flowing frame repeats the same 16-pixel
 period in both directions to cover a 32-pixel square. Check for seams between

@@ -132,13 +132,19 @@ Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Su
 
 ### Originium Reactor
 
-![A tank bank above fed coolers drives a separate shaft and cogwheel](docs/images/reactor.png)
+| Connected tanks | Core fitted | Power delivered |
+| --- | --- | --- |
+| [![Connected copper tanks](docs/images/tanks.png)](docs/images/tanks.png) | [![Copper hoops, iron panels and a resting gauge](docs/images/idle-vessel.png)](docs/images/idle-vessel.png) | [![The crank driving a shaft and cogwheel](docs/images/reactor.png)](docs/images/reactor.png) |
 
 1. Connect at least two ordinary Create Fluid Tanks. Leave room below the bottom layer for a Snow Golem Cooler. A group with an active boiler cannot run a reactor.
 2. Attach one Originium Power Core to an exposed tank face. Right-click the core with a Shaft. The crank reaches two blocks out, across one block of air. An existing plain shaft works if it runs perpendicular to the rod.
 3. Feed the cooler and fill the group with three buckets of Originium Coolant. Use the tanks or a bucket or pipe on the core. Water and hot water also work, with less heat capacity per bucket.
 4. Right-click the core with Purest Originium. At the default settings this example drives the shaft at **32 RPM**. Connect machinery to either end of the shaft. Right-click the core with a Wrench to reverse it.
 5. Check assembly and stability with an empty hand or Engineer's Goggles. Sneak and right-click empty-handed to take out unused fuel one at a time. The last click quenches the burning charge.
+
+The core fits the entire tank group with a copper-banded iron casing before you add fuel or a shaft. Each clear wall has a stability gauge. A pipe or another fitting takes priority over the dial. Removing the core restores the original tank windows and leaves the stored fluid in place.
+
+The needle hangs down at rest. During a burn it points right toward teal when stable and left toward red when cooling falls short. The crystal window on the core changes from an amber shard to a cyan gem or a [red warning mark](docs/images/reactor-alarm.png). A tripped core stays on red until reset.
 
 Both readouts distinguish a missing cooler from one that needs feeding. An [idle core](docs/images/idle-core.png) shows the fuel count and stored instability. During a burn, the readout shows the stability margin and warns if the [shaft has lost power while the fuel is still hot](docs/images/hot-core.png).
 

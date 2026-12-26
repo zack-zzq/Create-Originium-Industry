@@ -211,6 +211,17 @@ public final class WorkshopGameTests {
         return property.getName(state.getValue(property));
     }
 
+    @GameTest(template = "empty", batch = "workshop")
+    public static void vesselModelsAndDialTextures(GameTestHelper helper) {
+        var root = CreateOriginiumIndustry.MODID + ":block/reactor/";
+        checkModel(helper, root + "vessel", 64);
+        checkModel(helper, root + "gauge", 32);
+        for (String part : new String[]{"needle", "plunger", "rod", "crank"}) {
+            checkModel(helper, root + part, 16);
+        }
+        helper.succeed();
+    }
+
     private static void checkModel(GameTestHelper helper, String model, int pixels) {
         String prefix = CreateOriginiumIndustry.MODID + ":";
         var parents = new HashSet<String>();

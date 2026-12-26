@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "create_originium_industry:block/reactor/vessel_side",
+    "top": "create_originium_industry:block/reactor/vessel_cap",
+    "bottom": "#top",
+    "particle": "#side"
+  }
+}

@@ -209,10 +209,12 @@ public final class ReactorDriveGameTests {
         second.insertFuel(COIItems.PUREST_ORIGINIUM.asStack(), false);
         second.tickReactor(world);
         helper.assertTrue(first.isGenerating() && !second.isRunning(), "one generator");
+        helper.assertTrue(first.shell() != null && second.shell() == null, "one jacket owner");
         helper.assertTrue(AllBlocks.SHAFT.has(helper.getBlockState(SHAFT.above())), "second shaft untouched");
         helper.setBlock(CORE, Blocks.AIR);
         second.tickReactor(world);
         helper.assertTrue(second.isGenerating(), "new owner after removal");
+        helper.assertValueEqual(second.shell().owner(), second.getBlockPos(), "jacket follows the new owner");
         helper.succeed();
     }
 
@@ -225,6 +227,7 @@ public final class ReactorDriveGameTests {
         base.boiler.attachedEngines = 1;
         core.tickReactor(world);
         helper.assertFalse(core.isRunning(), "steam engine present");
+        helper.assertTrue(core.shell() == null, "steam boiler keeps its own casing");
         helper.assertTrue(core.fluidHandler().drain(500, FluidAction.EXECUTE).isEmpty(), "boiler supply reserved");
         base.boiler.attachedEngines = 0;
         tank(helper).setFluid(new FluidStack(Fluids.LAVA, 1000));

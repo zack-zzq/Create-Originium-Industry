@@ -1,0 +1,14 @@
+{
+  "parent": "create_originium_industry:item/powered_tool",
+  "textures": {
+    "layer0": "create_originium_industry:item/originium_flywheel_saw"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "create_originium_industry:overdrive": 1
+      },
+      "model": "create_originium_industry:item/originium_flywheel_saw_overdrive"
+    }
+  ]
+}

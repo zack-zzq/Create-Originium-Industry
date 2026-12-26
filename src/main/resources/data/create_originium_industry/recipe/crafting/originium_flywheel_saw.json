@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  H",
+    "APA",
+    "SC "
+  ],
+  "key": {
+    "H": {
+      "item": "create:mechanical_saw"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:originium_flywheel_saw",
+    "count": 1
+  }
+}

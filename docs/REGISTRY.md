@@ -82,6 +82,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_respirator` | 源石防护面罩 | Originium Respirator | Head-slot Equipable; tagged `originium_protection` |
 | `originium_filter_canister` | 源石滤毒罐 | Originium Filter Canister | Chest-slot Equipable; tagged `originium_protection` |
 | `originium_sealed_canister` | 源石密封滤毒罐 | Originium Sealed Canister | Alloy chest upgrade; also tagged `originium_reinforced_protection` |
+| `originium_flywheel_saw` | 源石飞轮锯 | Originium Flywheel Saw | Sword with switchable overdrive |
+| `originium_impact_drill` | 源石冲击钻 | Originium Impact Drill | Single-block pickaxe with switchable overdrive |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -251,6 +253,19 @@ In Survival and Adventure, contact adds to airborne exposure before the
 gain multiplier and gear reduction. Both sources share a single protection
 wear check.
 
+### Tool drive
+
+The persistent, synchronized item component `create_originium_industry:overdrive` is a
+unit marker. Absence means standard gear. Sneak-use sets or removes it on the held
+stack. The client item predicate has the same id. The saw is in `minecraft:swords`
+and the drill in `minecraft:pickaxes`. Both repair with `originium_alloy_ingot`.
+
+Overdrive uses `DustSubmission` with `DustReason.TOOL_USE` at the operator's feet.
+The saw vents 20 on a melee hit. The drill vents 10 for a positive-hardness block
+that the drill can harvest as a pickaxe. Nearby purifiers can capture this dust.
+Machine casing reduction applies only to machine processing. Turning off
+`enableDustProduction` stops the exhaust while preserving the wear cost.
+
 ## Frozen recipe ids
 
 Datapack path is the recipe id (`create_originium_industry:<path>`).
@@ -276,6 +291,8 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_sealed_canister` | `minecraft:crafting_shaped` | filter canister + alloy casing + alloy ingot |
 | `crafting/originium_core_housing` | `minecraft:crafting_shaped` | 4 alloy casings + cooling chamber |
 | `crafting/originium_power_core` | `minecraft:crafting_shaped` | 3 core housing + purest originium + shaft |
+| `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
+| `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_super_cooling_chamber` | `minecraft:crafting_shaped` | cooling chamber + snow blocks + pumpkin + packed ice |
 | `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | basin cooling chamber (alloy + blue ice + copper casing) |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |
@@ -578,6 +595,7 @@ Datapack path is the advancement id (`create_originium_industry:<path>`).
 | `dust_purified` | `create_originium_industry:dust_purified` | Kinetic filter ambient absorb or nearby sieve/filter capture |
 | `start_power_core` | `create_originium_industry:power_core_started` | Power core begins generating |
 | `obtain_alloy` | `minecraft:inventory_changed` | First `originium_alloy_ingot` |
+| `obtain_power_tool` | `minecraft:inventory_changed` | Obtain either handheld tool after `obtain_alloy` |
 | `obtain_protection` | `minecraft:inventory_changed` | Any item tagged `originium_protection` |
 | `infection_stage` | `create_originium_industry:infection_stage` | First symptomatic infection stage (weakness+) |
 | `power_core_meltdown` | `create_originium_industry:power_core_meltdown` | Nearby players when a core actually melts down |

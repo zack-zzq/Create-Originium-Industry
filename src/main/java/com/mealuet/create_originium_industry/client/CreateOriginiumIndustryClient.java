@@ -2,11 +2,17 @@ package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
+import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.ToolDrive;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -17,7 +23,18 @@ import net.neoforged.neoforge.common.NeoForge;
 public class CreateOriginiumIndustryClient {
 
     public CreateOriginiumIndustryClient(IEventBus modEventBus, ModContainer modContainer) {
+        modEventBus.addListener(this::registerToolModels);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
+    }
+
+    private void registerToolModels(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            ResourceLocation property = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "overdrive");
+            for (Item tool : new Item[] {COIItems.FLYWHEEL_SAW.get(), COIItems.IMPACT_DRILL.get()}) {
+                ItemProperties.register(tool, property,
+                        (stack, level, entity, seed) -> ToolDrive.engaged(stack) ? 1.0f : 0.0f);
+            }
+        });
     }
 }

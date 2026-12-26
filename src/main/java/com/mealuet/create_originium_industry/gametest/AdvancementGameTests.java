@@ -52,6 +52,7 @@ public final class AdvancementGameTests {
             "start_power_core",
             "obtain_protection",
             "obtain_alloy",
+            "obtain_power_tool",
             "infection_stage",
             "power_core_meltdown"
     );
@@ -70,6 +71,7 @@ public final class AdvancementGameTests {
         assertParent(helper, "dust_purified", "dust_exposure");
         assertParent(helper, "start_power_core", "dust_purified");
         assertParent(helper, "obtain_alloy", "obtain_raw_originium");
+        assertParent(helper, "obtain_power_tool", "obtain_alloy");
         assertParent(helper, "obtain_protection", "dust_exposure");
         assertParent(helper, "infection_stage", "dust_exposure");
         assertParent(helper, "power_core_meltdown", "start_power_core");

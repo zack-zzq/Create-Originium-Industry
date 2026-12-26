@@ -24,7 +24,9 @@ public enum DustReason {
     /** Unknown or unspecified */
     UNKNOWN("unknown"),
     /** Airborne dust condensed into a mineable crystal cluster */
-    CRYSTALLIZATION("crystallization");
+    CRYSTALLIZATION("crystallization"),
+    /** Exhaust from an overdriven handheld tool */
+    TOOL_USE("tool_use");
 
     private final String id;
 

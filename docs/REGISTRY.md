@@ -552,6 +552,13 @@ the current charge is spent and `held` while the loaded reactor waits for the
 signal to drop. Cooling faults take precedence. A signal never quenches a burning
 charge or changes the comparator's stability scale. No new persistent field is needed.
 
+The client adds reactor data after Create's own fluid tooltip on each part of a
+claimed tank group. The hook checks both the current controller and the core's
+bounds. It never claims a tank or loads an adjacent chunk. The core includes
+`BurnSeconds` in its regular update packet. The server rounds the remaining
+time up using its configured period. The value is zero when cold and is never
+written to the save. The reserve excludes the burning item.
+
 The `Assembly` client field distinguishes a missing cooler (`install_cooler`) from a cooler with empty timers (`cooler`). `ReactorReadout` uses the same messages for empty-hand inspection and Engineer's Goggles. The sign of S describes a burn only. A cold core can have positive capacity or zero balance with no heat. A burning core with `Driving` false still shows the thermal state and explicitly warns about stopped output. A shutdown shows the recovery instruction once.
 
 The Create controller stores the working fluid. The core exposes its three product buffers for extraction and routes bucket and pipe input to the tank. A converted product stays in a separate buffer until the supply changes fluid type. Conversion pauses when there is no room. Dropped cores preserve these buffers in `minecraft:block_entity_data`. They never copy the controller inventory. Version 1 internal fluids remain available through the buffers.

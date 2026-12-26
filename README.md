@@ -154,6 +154,8 @@ The core fits the entire tank group with a copper-banded iron casing before you 
 
 The needle hangs down at rest. During a burn it points right toward teal when stable and left toward red when cooling falls short. The crystal window on the core changes from an amber shard to a cyan gem or a [red warning mark](docs/images/reactor-alarm.png). A tripped core stays on red until reset.
 
+With Engineer's Goggles, aim at [any tank in the reactor](docs/images/reactor-wall.png) to see the core's status below the original fluid details. During a burn the countdown covers the current charge. The reserve counts only unused fuel. The same timer appears when you look directly at the core.
+
 Both readouts distinguish a missing cooler from one that needs feeding. An [idle core](docs/images/idle-core.png) shows the fuel count and stored instability. During a burn, the readout shows the stability margin and warns if the [shaft has lost power while the fuel is still hot](docs/images/hot-core.png).
 
 Charging more coolers anywhere under the tank footprint increases the cooling margin. Losing cooling or draining the tank cuts power immediately. The current charge still gives off heat and may cause a dust leak or meltdown. Restore cooling or quench the fuel. Removing the core releases the original shaft. A recovered core carries its small product buffers with it.

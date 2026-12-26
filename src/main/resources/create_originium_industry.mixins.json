@@ -9,5 +9,8 @@
     "BasinOperatingBlockEntityMixin",
     "CrushingWheelControllerBlockEntityMixin",
     "HarvesterMovementBehaviourMixin"
+  ],
+  "client": [
+    "FluidTankGogglesMixin"
   ]
 }

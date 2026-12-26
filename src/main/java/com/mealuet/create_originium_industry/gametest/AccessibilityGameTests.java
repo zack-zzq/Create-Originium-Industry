@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
+import com.mealuet.create_originium_industry.block.ReactorMount;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.core.a11y.AccessibilityCues;
@@ -14,8 +15,10 @@ import com.mealuet.create_originium_industry.core.oridust.DustLevel;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
+import com.mealuet.create_originium_industry.index.COIAttachments;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -314,6 +317,71 @@ public final class AccessibilityGameTests {
         core.triggerMeltdown(world);
         verifyCore(helper, core, "shutdown", null);
         helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "a11y")
+    public static void everyVesselWallKeepsCreateFluidDataAndShowsTheBurn(GameTestHelper helper) {
+        var core = ReactorRig.place(helper, true);
+        ReactorRig.charge(core, 3, 4000);
+        var world = helper.getLevel();
+        FluidTankBlockEntity lower = helper.getBlockEntity(ReactorRig.TANK);
+        FluidTankBlockEntity upper = helper.getBlockEntity(ReactorRig.TANK.above());
+        var fluid = inspectWall(lower);
+        helper.assertValueEqual(fluid.size(), 1, "no extra section before the first claim");
+        helper.assertFalse(lower.hasData(COIAttachments.REACTOR_MOUNT), "inspecting a tank cannot claim it");
+        core.tickReactor(world);
+        String root = COIBlocks.POWER_CORE.get().getDescriptionId() + ".";
+        for (var part : List.of(lower, upper)) {
+            var lines = inspectWall(part);
+            helper.assertValueEqual(lines.subList(0, fluid.size()), fluid, "fluid section intact");
+            helper.assertTrue(containsKey(lines, root + "goggle.vessel_rpm"), "rotational speed");
+            helper.assertTrue(containsKey(lines, root + "goggle.charge"), "burn countdown");
+            helper.assertTrue(containsKey(lines, root + "sign.positive"), "stability");
+            helper.assertFalse(containsKey(lines, root + "assembly.running"), "do not repeat fluid amount");
+        }
+        helper.setBlock(ReactorRig.CORE.south(), Blocks.REDSTONE_BLOCK);
+        core.tickReactor(world);
+        helper.assertTrue(containsKey(inspectWall(upper), root + "assembly.stopping"), "stopping");
+        helper.setBlock(ReactorRig.COOLER, Blocks.AIR);
+        core.tickReactor(world);
+        helper.assertTrue(containsKey(inspectWall(upper), root + "residual"), "hot after cooling fault");
+        core.triggerMeltdown(world);
+        var tripped = inspectWall(upper);
+        helper.assertTrue(containsKey(tripped, root + "assembly.shutdown"), "meltdown warning");
+        helper.assertFalse(containsKey(tripped, root + "goggle.charge"), "no active charge");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "a11y")
+    public static void reactorReadoutNeverLeaksToUnclaimedTanks(GameTestHelper helper) {
+        var core = ReactorRig.place(helper, true);
+        var world = helper.getLevel();
+        core.tickReactor(world);
+        FluidTankBlockEntity part = helper.getBlockEntity(ReactorRig.TANK);
+        helper.assertTrue(ReactorMount.attachedCore(part) == core, "mounted owner");
+        var spare = ReactorRig.TANK.south(2);
+        helper.setBlock(spare, AllBlocks.FLUID_TANK.getDefaultState());
+        FluidTankBlockEntity neighbour = helper.getBlockEntity(spare);
+        helper.assertTrue(ReactorMount.attachedCore(neighbour) == null, "independent tank");
+        helper.assertFalse(neighbour.hasData(COIAttachments.REACTOR_MOUNT), "no new attachment");
+        part.boiler.attachedEngines = 1;
+        helper.assertTrue(ReactorMount.attachedCore(part) == null, "boiler takes precedence");
+        part.boiler.attachedEngines = 0;
+        helper.setBlock(ReactorRig.CORE, Blocks.AIR);
+        helper.assertTrue(ReactorMount.attachedCore(part) == null, "no stale claim after removal");
+        helper.assertFalse(containsKey(inspectWall(part), COIBlocks.POWER_CORE.get().getDescriptionId() +
+                ".goggle.vessel"), "ordinary fluid tank again");
+        helper.succeed();
+    }
+
+    private static List<Component> inspectWall(FluidTankBlockEntity tank) {
+        List<Component> lines = new ArrayList<>();
+        // Create's own fluid formatter needs Minecraft.getInstance(). Exercise the same
+        // append hook in a dedicated server with a pre-existing fluid line.
+        lines.add(Component.translatable("create.gui.goggles.fluid_container"));
+        boolean added = ReactorMount.appendGoggles(tank, lines);
+        if (added != (lines.size() > 1)) throw new AssertionError("tooltip visibility changed");
+        return lines;
     }
 
     private static void verifyCore(GameTestHelper helper, PowerCoreBlockEntity core, String assembly, String sign) {

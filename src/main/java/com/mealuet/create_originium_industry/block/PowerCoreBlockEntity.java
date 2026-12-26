@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -287,6 +288,11 @@ public class PowerCoreBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         boolean generating = isGenerating();
+        WorkshopIndicator indicator = WorkshopIndicator.forCore(shutdown, generating, stability, instability);
+        BlockState state = getBlockState();
+        if (state.getValue(PowerCoreBlock.INDICATOR) != indicator) {
+            serverLevel.setBlock(worldPosition, state.setValue(PowerCoreBlock.INDICATOR, indicator), Block.UPDATE_CLIENTS);
+        }
         if (generating && !lastGenerating) {
             COIAdvancements.powerCoreStarted(serverLevel, worldPosition);
         }

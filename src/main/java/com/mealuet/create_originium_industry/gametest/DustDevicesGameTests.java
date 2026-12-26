@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.DustMeterBlock;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.DustNozzleBlock;
 import com.mealuet.create_originium_industry.block.DustNozzleBlockEntity;
@@ -28,6 +29,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -182,6 +185,52 @@ public final class DustDevicesGameTests {
         helper.assertValueEqual(meter.protectionPercent(), 0, "no protection gear");
         int expectedSignal = (int) Math.ceil(1500 * 15.0 / COIConfig.METER_COMPARATOR_FULL_DUST.get());
         helper.assertValueEqual(meter.comparatorSignal(), expectedSignal, "comparator scale");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "dust_devices")
+    public static void meterDialTracksBothRefreshPathsAndOldSnapshots(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, COIBlocks.DUST_METER.getDefaultState().setValue(DustMeterBlock.FACING, Direction.EAST));
+        DustMeterBlockEntity meter = helper.getBlockEntity(pos);
+        ServerLevel level = helper.getLevel();
+        ChunkPos chunk = WorldSpace.toDustChunk(level, meter.getBlockPos());
+        for (DustLevel risk : DustLevel.values()) {
+            OriginiumDustManager.setDust(level, chunk, risk.getMinDust(), DustReason.DEBUG);
+            meter.lazyTick();
+            helper.assertValueEqual(helper.getBlockState(pos).getValue(DustMeterBlock.RISK), risk, "dial");
+            helper.assertTrue(level.getBlockEntity(meter.getBlockPos()) == meter, "same meter BE");
+        }
+        // Upgrade path: the snapshot agrees with SavedData, but the old block lacked the risk property.
+        level.setBlock(meter.getBlockPos(), meter.getBlockState().setValue(DustMeterBlock.RISK, DustLevel.SAFE),
+                Block.UPDATE_CLIENTS);
+        meter.refreshFromServer();
+        helper.assertValueEqual(meter.getBlockState().getValue(DustMeterBlock.RISK), DustLevel.CRITICAL, "restored");
+        helper.assertValueEqual(meter.getBlockState().getValue(DustMeterBlock.FACING), Direction.EAST, "facing");
+        OriginiumDustManager.setDust(level, chunk, 0, DustReason.DEBUG);
+        meter.refreshFromServer();
+        helper.assertValueEqual(meter.getBlockState().getValue(DustMeterBlock.RISK), DustLevel.SAFE, "reset");
+        helper.assertValueEqual(meter.comparatorSignal(), 0, "reset redstone");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "dust_devices")
+    public static void mountingPlatesStayFlushOnAllSixFaces(GameTestHelper helper) {
+        BlockPos center = new BlockPos(1, 2, 1);
+        helper.setBlock(center, AllBlocks.BASIN.getDefaultState());
+        for (Block plate : new Block[] {COIBlocks.DUST_SIEVE.get(), COIBlocks.ALLOY_SIEVE.get(),
+                COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get()}) {
+            for (Direction face : Direction.values()) {
+                BlockPos pos = helper.absolutePos(center).relative(face);
+                var state = plate.defaultBlockState().setValue(BlockStateProperties.FACING, face);
+                helper.assertTrue(state.canSurvive(helper.getLevel(), pos), "basin supports " + face);
+                var shape = state.getShape(helper.getLevel(), pos);
+                double start = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 0 : 14 / 16.0;
+                helper.assertValueEqual(shape.min(face.getAxis()), start, "rear edge " + face);
+                helper.assertValueEqual(shape.max(face.getAxis()), start + 2 / 16.0, "front edge " + face);
+                helper.assertFalse(state.canSurvive(helper.getLevel(), pos.relative(face)), "unsupported " + face);
+            }
+        }
         helper.succeed();
     }
 

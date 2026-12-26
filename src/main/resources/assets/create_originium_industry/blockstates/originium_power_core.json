@@ -1,8 +1,16 @@
 {
   "variants": {
-    "facing=north": { "model": "create_originium_industry:block/originium_power_core" },
-    "facing=south": { "model": "create_originium_industry:block/originium_power_core", "y": 180 },
-    "facing=west": { "model": "create_originium_industry:block/originium_power_core", "y": 270 },
-    "facing=east": { "model": "create_originium_industry:block/originium_power_core", "y": 90 }
+    "facing=north,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core" },
+    "facing=south,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "y": 180 },
+    "facing=west,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "y": 270 },
+    "facing=east,indicator=industrial": { "model": "create_originium_industry:block/originium_power_core", "y": 90 },
+    "facing=north,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable" },
+    "facing=south,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "y": 180 },
+    "facing=west,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "y": 270 },
+    "facing=east,indicator=stable": { "model": "create_originium_industry:block/originium_power_core_stable", "y": 90 },
+    "facing=north,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm" },
+    "facing=south,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 180 },
+    "facing=west,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 270 },
+    "facing=east,indicator=alarm": { "model": "create_originium_industry:block/originium_power_core_alarm", "y": 90 }
   }
 }

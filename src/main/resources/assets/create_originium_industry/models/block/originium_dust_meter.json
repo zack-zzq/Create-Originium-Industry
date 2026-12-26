@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "create_originium_industry:block/template/machine",
   "textures": {
-    "all": "create_originium_industry:block/originium_dust_meter"
+    "front": "create_originium_industry:block/originium_dust_meter",
+    "side": "create_originium_industry:block/meter_pipes",
+    "top": "create_originium_industry:block/enamel_panel",
+    "back": "create_originium_industry:block/enamel_panel",
+    "bottom": "create_originium_industry:block/enamel_panel"
   }
 }

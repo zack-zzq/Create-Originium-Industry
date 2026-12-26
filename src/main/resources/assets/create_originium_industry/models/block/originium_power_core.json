@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "create_originium_industry:block/template/machine",
   "textures": {
-    "all": "create_originium_industry:block/originium_power_core"
+    "front": "create_originium_industry:block/originium_power_core",
+    "side": "create_originium_industry:block/core_vents",
+    "top": "create_originium_industry:block/core_hatch",
+    "back": "create_originium_industry:block/shaft_port",
+    "bottom": "create_originium_industry:block/core_hatch"
   }
 }

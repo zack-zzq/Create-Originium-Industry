@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
 import com.mealuet.create_originium_industry.config.COIConfig;
+import net.minecraft.util.StringRepresentable;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -9,7 +10,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * {@code dust_diffusion.dustLevel*} so packs can retune display without
  * changing exposure math.
  */
-public enum DustLevel {
+public enum DustLevel implements StringRepresentable {
     SAFE(0, 499, "safe", "§a"),
     LOW(500, 1499, "low", "§e"),
     MEDIUM(1500, 3999, "medium", "§6"),
@@ -46,6 +47,11 @@ public enum DustLevel {
 
     private static int threshold(ModConfigSpec.IntValue value, int fallback) {
         return COIConfig.COMMON_SPEC.isLoaded() ? value.get() : fallback;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return id;
     }
 
     public String getId() {

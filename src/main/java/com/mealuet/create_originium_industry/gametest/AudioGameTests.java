@@ -2,7 +2,6 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
@@ -24,8 +23,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 
@@ -68,7 +65,7 @@ public final class AudioGameTests {
 
     @GameTest(template = "empty", batch = "audio")
     public static void soundsJsonAndOggPlaceholdersLoad(GameTestHelper helper) {
-        JsonObject root = readJson("/assets/create_originium_industry/sounds.json");
+        JsonObject root = TestResources.readJson("/assets/create_originium_industry/sounds.json");
         helper.assertValueEqual(root.size(), EVENTS.size(), "sounds.json event count");
         for (String path : EVENTS) {
             helper.assertTrue(root.has(path), "sounds.json missing " + path);
@@ -97,8 +94,8 @@ public final class AudioGameTests {
 
     @GameTest(template = "empty", batch = "audio")
     public static void subtitleKeysAreBilingualAndLockstep(GameTestHelper helper) {
-        JsonObject en = readJson("/assets/create_originium_industry/lang/en_us.json");
-        JsonObject zh = readJson("/assets/create_originium_industry/lang/zh_cn.json");
+        JsonObject en = TestResources.readJson("/assets/create_originium_industry/lang/en_us.json");
+        JsonObject zh = TestResources.readJson("/assets/create_originium_industry/lang/zh_cn.json");
         helper.assertValueEqual(en.size(), zh.size(), "en_us/zh_cn key count");
         for (String key : en.keySet()) {
             helper.assertTrue(zh.has(key), "zh_cn missing " + key);
@@ -176,17 +173,6 @@ public final class AudioGameTests {
         helper.assertTrue(result.captured() > 0, "sieve captured");
         COISounds.playFilterWork(helper.getLevel(), helper.absolutePos(sieveRel));
         helper.succeed();
-    }
-
-    private static JsonObject readJson(String resource) {
-        try (InputStream in = AudioGameTests.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                throw new IllegalStateException("missing " + resource);
-            }
-            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException e) {
-            throw new IllegalStateException(resource, e);
-        }
     }
 
     private static ResourceLocation id(String path) {

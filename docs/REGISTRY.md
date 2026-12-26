@@ -114,6 +114,19 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
 | `originium_crystal_cluster` | Dust deposit. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
 
+### Machine display states
+
+| Block | Property | Values in order |
+|---|---|---|
+| `originium_dust_meter` | `risk` | `safe`, `low`, `medium`, `high`, `critical` |
+| `originium_power_core` | `indicator` | `industrial`, `stable`, `alarm` |
+
+Both properties are derived on the server. An older block without the property
+starts at the first value and reconciles on its next normal update. The meter
+keeps the existing `Dust`, `Risk` and `ProtectionPercent` tags. Neither property
+drives comparator output or kinetics. Models point north and use the existing
+`facing` rotations. Attachment models occupy the rear two pixels of a block.
+
 ### Fluids
 
 | Registry id | zh_cn | en_us | Notes |

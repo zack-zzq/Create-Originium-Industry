@@ -5,6 +5,9 @@
     "create_originium_industry:originium_crystal_cluster",
     "create_originium_industry:originium_alloy_casing",
     "create_originium_industry:originium_core_housing",
+    "create_originium_industry:empty_snow_golem_cage",
+    "create_originium_industry:originium_cooling_chamber",
+    "create_originium_industry:originium_super_cooling_chamber",
     "create_originium_industry:originium_power_core"
   ]
 }

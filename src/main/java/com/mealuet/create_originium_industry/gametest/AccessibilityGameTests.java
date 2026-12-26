@@ -2,7 +2,6 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
-import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
@@ -275,20 +274,18 @@ public final class AccessibilityGameTests {
     }
 
     @GameTest(template = "empty", batch = "a11y")
-    public static void chamberHintsFollowTheMountingFace(GameTestHelper helper) {
+    public static void chamberHintsFollowTheMachineAbove(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 1);
-        helper.setBlock(pos.west(), AllBlocks.BASIN.getDefaultState());
-        helper.setBlock(pos.east(), COIBlocks.POWER_CORE.getDefaultState());
         for (var chamber : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
             String key = chamber.get().getDescriptionId() + ".goggle.";
-            for (Direction face : List.of(Direction.EAST, Direction.WEST)) {
-                helper.setBlock(pos, chamber.getDefaultState().setValue(CoolingChamberBlock.FACING, face));
+            helper.setBlock(pos, chamber.getDefaultState());
+            for (boolean tank : List.of(false, true)) {
+                helper.setBlock(pos.above(), tank ? AllBlocks.FLUID_TANK.getDefaultState() : AllBlocks.BASIN.getDefaultState());
                 CoolingChamberBlockEntity be = helper.getBlockEntity(pos);
                 List<Component> lines = new ArrayList<>();
                 be.addToGoggleTooltip(lines, false);
-                boolean onCore = face == Direction.WEST;
-                helper.assertTrue(containsKey(lines, key + "core") == onCore, key + "core " + face);
-                helper.assertTrue(containsKey(lines, key + "hint") != onCore, key + "basin " + face);
+                helper.assertTrue(containsKey(lines, key + "core") == tank, key + "tank");
+                helper.assertTrue(containsKey(lines, key + "hint") != tank, key + "basin");
             }
         }
         helper.succeed();

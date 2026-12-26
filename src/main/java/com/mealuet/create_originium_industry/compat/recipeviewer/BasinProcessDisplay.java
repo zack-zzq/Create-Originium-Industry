@@ -1,9 +1,11 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
 
@@ -27,7 +29,10 @@ public record BasinProcessDisplay(
         }
         if (spec.requireCoolingChamber()) {
             attachments.add(new ItemInput(Ingredient.of(COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get())));
-            notes.add(Component.translatable(KEY + "require_cooling_chamber"));
+            boolean supercooled = spec.cooling() == CoolingKind.SUPER;
+            attachments.add(new ItemInput(supercooled ? Ingredient.of(Items.BLUE_ICE)
+                    : Ingredient.of(Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE)));
+            notes.add(Component.translatable(KEY + (supercooled ? "require_supercooling" : "require_cooling_chamber")));
         }
         if (spec.rejectHeat()) notes.add(Component.translatable(KEY + "reject_heat"));
         return new BasinProcessDisplay(id, spec, recipe.title(), recipe.inputs(), recipe.outputs(),

@@ -5,9 +5,6 @@
       "type": "fluid_stack",
       "amount": 100,
       "fluid": "create_originium_industry:purest_molten_originium"
-    },
-    {
-      "item": "minecraft:blue_ice"
     }
   ],
   "results": [

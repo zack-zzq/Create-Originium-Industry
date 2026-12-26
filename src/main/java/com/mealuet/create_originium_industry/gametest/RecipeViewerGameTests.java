@@ -65,7 +65,7 @@ public final class RecipeViewerGameTests {
     @GameTest(template = "empty", batch = "recipe_viewer")
     public static void basinProcessPagesCoverDatapackGates(GameTestHelper helper) {
         List<BasinProcessDisplay> pages = entries(helper).basinProcesses();
-        helper.assertValueEqual(pages.size(), 3, "three gated basin processes");
+        helper.assertValueEqual(pages.size(), 4, "four gated basin processes");
 
         BasinProcessDisplay filter = require(helper, pages, "mixing/filtered_molten_originium");
         helper.assertTrue(filter.spec().requireSieve(), "filter require_sieve");
@@ -81,6 +81,13 @@ public final class RecipeViewerGameTests {
         helper.assertTrue(supercool.attachments().getFirst() instanceof ViewerPage.ItemInput chamber
                 && chamber.ingredient().test(COIBlocks.COOLING_CHAMBER.asStack())
                 && chamber.ingredient().test(COIBlocks.SUPER_COOLING_CHAMBER.asStack()), "either chamber works");
+        var fuel = (ViewerPage.ItemInput) supercool.attachments().get(1);
+        helper.assertTrue(fuel.ingredient().test(net.minecraft.world.item.Items.BLUE_ICE.getDefaultInstance())
+                && fuel.ingredient().getItems().length == 1, "supercooling requires feeding blue ice");
+        var coolant = require(helper, pages, "mixing/originium_coolant");
+        var snow = (ViewerPage.ItemInput) coolant.attachments().get(1);
+        helper.assertTrue(snow.ingredient().test(net.minecraft.world.item.Items.SNOWBALL.getDefaultInstance()),
+                "a snowball is enough for coolant");
         helper.assertTrue(supercool.spec().rejectHeat(), "supercool reject_heat");
         helper.assertTrue(supercool.outputs().getFirst() instanceof ViewerPage.ItemOutput, "supercool shows purest output");
 

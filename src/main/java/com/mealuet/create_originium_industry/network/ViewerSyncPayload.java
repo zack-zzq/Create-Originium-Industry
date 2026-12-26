@@ -3,7 +3,9 @@ package com.mealuet.create_originium_industry.network;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerData;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,9 +22,22 @@ public record ViewerSyncPayload(ViewerData data) implements CustomPacketPayload 
             ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "viewer_sync"));
 
     private static final int MAX_ROWS = 16_384;
+    // A fixed byte per tier keeps every process within the bound in fits().
+    private static final StreamCodec<ByteBuf, CoolingKind> TIER = ByteBufCodecs.BYTE.map(
+            id -> switch (id) {
+                case 0 -> CoolingKind.IDLE;
+                case 1 -> CoolingKind.NORMAL;
+                case 2 -> CoolingKind.SUPER;
+                default -> throw new DecoderException("Unknown cooler stage " + id);
+            },
+            stage -> (byte) switch (stage) {
+                case IDLE -> 0;
+                case NORMAL -> 1;
+                case SUPER -> 2;
+            });
     private static final StreamCodec<ByteBuf, BasinProcessSpec> SPEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, BasinProcessSpec::requireSieve,
-            ByteBufCodecs.BOOL, BasinProcessSpec::requireCoolingChamber,
+            TIER, BasinProcessSpec::cooling,
             ByteBufCodecs.BOOL, BasinProcessSpec::rejectHeat,
             BasinProcessSpec::new);
     private static final StreamCodec<ByteBuf, Map<ResourceLocation, Integer>> AMOUNTS =
@@ -61,7 +76,7 @@ public record ViewerSyncPayload(ViewerData data) implements CustomPacketPayload 
 
     private static boolean fits(ViewerData data) {
         // ResourceLocation is ASCII. Reserve 32 bytes for the six VarInts and at most
-        // 8 per entry for its length prefix and the amount or three requirement flags.
+        // 8 per entry for its length prefix and the amount or two flags and a cooling id.
         int remaining = 1_048_576 - 32;
         for (var map : List.of(data.processes(), data.recipes(), data.items(), data.tags())) {
             if (map.size() > MAX_ROWS) return false;

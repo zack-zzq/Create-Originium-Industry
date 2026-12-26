@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
-import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
@@ -10,7 +9,6 @@ import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
-import com.mealuet.create_originium_industry.core.oridust.ProcessAttachments;
 import com.mealuet.create_originium_industry.core.purest.MeltdownPolicy;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.core.reactor.ReactorFluids;
@@ -151,19 +149,12 @@ public final class ReactorGameTests {
         var level = helper.getLevel();
         PowerCoreBlockEntity core = placeCore(helper, true);
         core.configureForGameTest(2, 4000, 0, 0, 0.0);
-        var above = new BlockPos(2, 2, 1);
-        helper.setBlock(above, COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState()
-                .setValue(CoolingChamberBlock.FACING, Direction.UP));
+        CoolingChamberBlockEntity lower = helper.getBlockEntity(new BlockPos(2, 0, 1));
         core.tickReactor(level);
-        helper.assertValueEqual(core.snapshot().cooling(), 3.5, "vertical super and horizontal regular chambers");
-
-        // The same chamber can face away from a different core. It must only cool its own support.
-        helper.setBlock(new BlockPos(1, 2, 1), COIBlocks.POWER_CORE.getDefaultState());
-        helper.setBlock(above, COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState()
-                .setValue(CoolingChamberBlock.FACING, Direction.EAST));
-        helper.assertTrue(helper.getBlockState(above).is(COIBlocks.SUPER_COOLING_CHAMBER.get()), "still mounted");
+        helper.assertValueEqual(core.snapshot().cooling(), 1.0, "normal below");
+        lower.feed(net.minecraft.world.item.Items.BLUE_ICE.getDefaultInstance(), false);
         core.tickReactor(level);
-        helper.assertValueEqual(core.snapshot().cooling(), 1.0, "adjacent but facing another core");
+        helper.assertValueEqual(core.snapshot().cooling(), 2.5, "blue ice changes the live tier");
 
         helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
         core.tickReactor(level);
@@ -300,13 +291,15 @@ public final class ReactorGameTests {
                 coreRecipe.getIngredients().stream().anyMatch(ing -> ing.test(COIBlocks.CORE_HOUSING.asStack())),
                 "core consumes housing"
         );
+        helper.assertTrue(recipePresent(helper, "crafting/empty_snow_golem_cage"), "empty cage craft");
         var superRecipe = recipe(helper, "crafting/originium_super_cooling_chamber");
         helper.assertTrue(
                 superRecipe.getIngredients().stream().anyMatch(ing -> ing.test(COIBlocks.COOLING_CHAMBER.asStack())),
                 "super upgrades the basin chamber"
         );
         helper.assertTrue(
-                superRecipe.getIngredients().stream().anyMatch(ing -> ing.test(Items.CARVED_PUMPKIN.getDefaultInstance())),
+                recipe(helper, "crafting/originium_cooling_chamber").getIngredients().stream()
+                        .anyMatch(ing -> ing.test(Items.CARVED_PUMPKIN.getDefaultInstance())),
                 "snow-golem pumpkin"
         );
 
@@ -365,18 +358,15 @@ public final class ReactorGameTests {
     }
 
     @GameTest(template = "empty", batch = "reactor")
-    public static void chamberAttachesToPowerCore(GameTestHelper helper) {
-        helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.POWER_CORE.getDefaultState());
-        helper.assertTrue(ProcessAttachments.isReactorSupport(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))),
-                "core is cooling support");
-        helper.assertTrue(ProcessAttachments.isCoolingSupport(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))),
-                "cooling support includes core");
-        helper.setBlock(new BlockPos(2, 1, 1), COIBlocks.COOLING_CHAMBER.getDefaultState()
-                .setValue(CoolingChamberBlock.FACING, Direction.EAST));
-        CoolingChamberBlockEntity chamber = helper.getBlockEntity(new BlockPos(2, 1, 1));
-        helper.assertTrue(chamber != null, "chamber BE on core");
-        helper.assertTrue(chamber.getBlockState().canSurvive(helper.getLevel(), helper.absolutePos(new BlockPos(2, 1, 1))),
-                "chamber survives on core");
+    public static void chamberStandsAloneAndDoesNotCoolSideways(GameTestHelper helper) {
+        PowerCoreBlockEntity core = placeCore(helper, false);
+        BlockPos side = new BlockPos(2, 1, 2);
+        helper.setBlock(side, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity chamber = helper.getBlockEntity(side);
+        chamber.feed(net.minecraft.world.item.Items.BLUE_ICE.getDefaultInstance(), false);
+        helper.assertValueEqual(core.attachedChamberCooling(), 0.0, "only cools above");
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.AIR);
+        helper.assertTrue(helper.getBlockEntity(side) == chamber, "does not require a support");
         helper.succeed();
     }
 
@@ -415,11 +405,10 @@ public final class ReactorGameTests {
         helper.setBlock(coreRel, COIBlocks.POWER_CORE.getDefaultState());
         helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
         if (withChamber) {
-            helper.setBlock(new BlockPos(2, 1, 2), COIBlocks.COOLING_CHAMBER.getDefaultState()
-                    .setValue(CoolingChamberBlock.FACING, Direction.SOUTH));
-            CoolingChamberBlockEntity chamber = helper.getBlockEntity(new BlockPos(2, 1, 2));
+            helper.setBlock(coreRel.below(), COIBlocks.COOLING_CHAMBER.getDefaultState());
+            CoolingChamberBlockEntity chamber = helper.getBlockEntity(coreRel.below());
             helper.assertTrue(chamber != null, "chamber BE");
-            chamber.activateForGameTest();
+            chamber.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
         }
         PowerCoreBlockEntity core = helper.getBlockEntity(coreRel);
         helper.assertTrue(core != null, "power core BE");

@@ -311,14 +311,14 @@ def scenes():
         ((3, 2, 2), coi("dust_sieve", facing="north")),
     ])
     yield stage("power_core", [
-        ((3, 1, 2), coi("power_core", facing="north", indicator="industrial")),
+        ((3, 2, 2), coi("power_core", facing="north", indicator="industrial")),
         # Ponder skips block changes outside the template bounds. Reveal this source only on meltdown.
-        ((3, 2, 2), palette_entry("create_originium_industry:purest_molten_originium", {"level": "0"})),
-        ((4, 1, 2), coi("alloy_casing")),
-        ((2, 1, 2), coi("cooling_chamber", facing="west")),
-        ((3, 1, 3), create("shaft", axis="z")),
-        ((3, 1, 4), create("shaft", axis="z")),
-        ((3, 1, 5), create("cogwheel", axis="z")),
+        ((3, 3, 2), palette_entry("create_originium_industry:purest_molten_originium", {"level": "0"})),
+        ((4, 2, 2), coi("alloy_casing")),
+        ((3, 1, 2), coi("cooling_chamber", cooling="idle")),
+        ((3, 2, 3), create("shaft", axis="z")),
+        ((3, 2, 4), create("shaft", axis="z")),
+        ((3, 2, 5), create("cogwheel", axis="z")),
     ])
 
     # Natural rock in front of the station. The mixer is revealed after harvesting.

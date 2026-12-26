@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Runtime gates for the purest line: basin sieve, cooling-chamber attachment,
+ * Runtime gates for the purest line: basin sieve, active cooler below,
  * and "no active blaze heat" for supercooling. Callers go through
  * {@link com.mealuet.create_originium_industry.mixin.BasinOperatingBlockEntityMixin}.
  */
@@ -43,31 +43,14 @@ public final class BasinProcessRequirements {
         if (spec.requireSieve() && findActiveSieve(level, basinPos) == null) {
             return false;
         }
-        if (spec.requireCoolingChamber() && findActiveChamber(level, basinPos) == null) {
-            return false;
+        if (spec.requireCoolingChamber()) {
+            CoolingChamberBlockEntity chamber = findActiveChamber(level, basinPos);
+            if (chamber == null || !chamber.coolingKind().satisfies(spec.cooling())) return false;
         }
         if (spec.rejectHeat() && isActivelyHeated(level, basinPos)) {
             return false;
         }
         return true;
-    }
-
-    /**
-     * Wear the cooling chamber after a matching recipe actually applied.
-     * Sieve durability is already consumed through dust capture.
-     */
-    public static void onApplied(ServerLevel level, BlockPos basinPos, Recipe<?> recipe) {
-        if (level == null || basinPos == null || recipe == null) {
-            return;
-        }
-        ResourceLocation id = DustProductionHelper.resolveRecipeId(level, recipe);
-        BasinProcessSpec spec = BasinProcessIndex.get(id);
-        if (spec.requireCoolingChamber()) {
-            CoolingChamberBlockEntity chamber = findActiveChamber(level, basinPos);
-            if (chamber != null) {
-                chamber.consumeOperation();
-            }
-        }
     }
 
     public static boolean isActivelyHeated(Level level, BlockPos basinPos) {
@@ -87,13 +70,8 @@ public final class BasinProcessRequirements {
     }
 
     public static CoolingChamberBlockEntity findActiveChamber(Level level, BlockPos basinPos) {
-        for (BlockPos pos : aroundBasin(basinPos)) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof CoolingChamberBlockEntity chamber && chamber.isChamberActive()) {
-                return chamber;
-            }
-        }
-        return null;
+        return level.getBlockEntity(basinPos.below()) instanceof CoolingChamberBlockEntity chamber
+                && chamber.isChamberActive() ? chamber : null;
     }
 
     private static BlockPos[] aroundBasin(BlockPos basinPos) {

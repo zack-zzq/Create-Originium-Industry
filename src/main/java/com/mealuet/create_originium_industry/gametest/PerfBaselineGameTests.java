@@ -1,7 +1,6 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
-import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustFilterBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
@@ -252,11 +251,10 @@ public final class PerfBaselineGameTests {
         BlockPos coreRel = new BlockPos(2, 1, 1);
         helper.setBlock(coreRel, COIBlocks.POWER_CORE.getDefaultState());
         helper.setBlock(new BlockPos(1, 1, 1), COIBlocks.CORE_HOUSING.getDefaultState());
-        helper.setBlock(new BlockPos(2, 1, 2), COIBlocks.COOLING_CHAMBER.getDefaultState()
-                .setValue(CoolingChamberBlock.FACING, Direction.SOUTH));
-        CoolingChamberBlockEntity chamber = helper.getBlockEntity(new BlockPos(2, 1, 2));
+        helper.setBlock(coreRel.below(), COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity chamber = helper.getBlockEntity(coreRel.below());
         helper.assertTrue(chamber != null, "chamber BE");
-        chamber.activateForGameTest();
+        chamber.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
         PowerCoreBlockEntity core = helper.getBlockEntity(coreRel);
         helper.assertTrue(core != null, "power core BE");
         core.configureForGameTest(8, 4000, 0, 0, 0.0);

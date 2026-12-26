@@ -6,7 +6,7 @@
       "item": "create_originium_industry:originium_alloy_casing"
     },
     "H": {
-      "item": "create_originium_industry:originium_cooling_chamber"
+      "item": "create_originium_industry:empty_snow_golem_cage"
     }
   },
   "pattern": [

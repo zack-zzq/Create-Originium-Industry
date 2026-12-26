@@ -10,9 +10,6 @@
       "type": "fluid_stack",
       "amount": 50,
       "fluid": "create_originium_industry:originium_catalyst"
-    },
-    {
-      "item": "minecraft:packed_ice"
     }
   ],
   "results": [

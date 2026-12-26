@@ -2,23 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "minecraft:carved_pumpkin"
+    "B": {
+      "item": "create:brass_sheet"
     },
-    "S": {
-      "item": "minecraft:snow_block"
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
     },
     "C": {
       "item": "create_originium_industry:originium_cooling_chamber"
-    },
-    "I": {
-      "item": "minecraft:packed_ice"
     }
   },
   "pattern": [
-    " P ",
-    "SCS",
-    " I "
+    " B ",
+    "ACA",
+    " B "
   ],
   "result": {
     "count": 1,

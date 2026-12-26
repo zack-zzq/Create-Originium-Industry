@@ -78,8 +78,8 @@ public final class AlloyPartsGameTests {
                 "core housing consumes casing"
         );
         helper.assertTrue(
-                housing.getIngredients().stream().anyMatch(ing -> ing.test(COIBlocks.COOLING_CHAMBER.asStack())),
-                "core housing consumes cooling chamber (M2/M3 link)"
+                housing.getIngredients().stream().anyMatch(ing -> ing.test(COIBlocks.EMPTY_COOLING_CAGE.asStack())),
+                "housing uses an empty cage, without sacrificing a snow golem"
         );
         helper.succeed();
     }

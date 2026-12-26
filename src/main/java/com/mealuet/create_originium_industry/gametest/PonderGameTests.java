@@ -140,27 +140,30 @@ public final class PonderGameTests {
         helper.assertValueEqual(id(purest.get(basin.above(2))), "create:mechanical_mixer", "mixer height");
         helper.assertValueEqual(id(purest.get(basin.below())), "create:blaze_burner", "heat directly below");
         helper.assertTrue(purest.values().stream().noneMatch(state -> id(state).endsWith("_ice")),
-                "ice belongs inside the basin as an ingredient");
+                "feed a cooler, never place an ice block");
         var reactor = blocks(schematic(COIPonderKeys.POWER_CORE));
-        checkAttachment(helper, reactor, new BlockPos(2, 1, 2), "create_originium_industry:originium_power_core");
-        var front = reactor.get(new BlockPos(3, 1, 2)).getValue(BlockStateProperties.HORIZONTAL_FACING);
-        helper.assertTrue(front == Direction.NORTH && !reactor.containsKey(new BlockPos(3, 1, 1)), "visible indicator");
+        helper.assertTrue(reactor.get(new BlockPos(3, 1, 2)).is(COIBlocks.COOLING_CHAMBER.get()),
+                "cooler under core");
+        var front = reactor.get(new BlockPos(3, 2, 2)).getValue(BlockStateProperties.HORIZONTAL_FACING);
+        helper.assertTrue(front == Direction.NORTH && !reactor.containsKey(new BlockPos(3, 2, 1)), "visible indicator");
         helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "ponder")
     public static void reactorLessonCanStartAndStop(GameTestHelper helper) throws IOException {
         var layout = blocks(schematic(COIPonderKeys.POWER_CORE));
-        var pos = new BlockPos(3, 1, 2);
+        var pos = new BlockPos(3, 2, 2);
         helper.setBlock(pos, layout.get(pos));
         helper.setBlock(pos.east(), layout.get(pos.east()));
-        helper.setBlock(pos.west(), layout.get(pos.west()));
+        helper.setBlock(pos.below(), layout.get(pos.below()));
+        com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity cooler = helper.getBlockEntity(pos.below());
+        cooler.feed(net.minecraft.world.item.Items.ICE.getDefaultInstance(), false);
         PowerCoreBlockEntity core = helper.getBlockEntity(pos);
         core.configureForGameTest(1, 3000, 0, 0, 0.0);
         core.tickReactor(helper.getLevel());
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.STABLE, "one chamber and three buckets");
-        helper.destroyBlock(pos.west());
+        helper.destroyBlock(pos.below());
         core.tickReactor(helper.getLevel());
         helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
                 WorkshopIndicator.ALARM, "loss of cooling");

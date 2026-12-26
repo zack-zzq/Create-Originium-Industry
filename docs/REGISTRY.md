@@ -96,8 +96,9 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `purest_originium` | 至纯源石 | Purest Originium | Survival: filter → 培养液 culture → supercool |
 | `originium_dust_sieve` | 源石尘滤网 | Originium Dust Sieve | Placeable Basin/process attachment; also inserted into the kinetic filter |
 | `originium_dust_nozzle` | 源石尘分散滤网 | Originium Dust Nozzle | Encased Fan attachment (block + BlockItem, same id) |
-| `originium_cooling_chamber` | 源石冷却室 | Originium Cooling Chamber | Basin supercooling + reactor cooling attachment |
-| `originium_super_cooling_chamber` | 源石超级冷却室 | Originium Super Cooling Chamber | Super snow-golem cooling attachment |
+| `empty_snow_golem_cage` | 空雪傀儡笼 | Empty Snow Golem Cage | Right-click a snow golem or craft with 2 snow blocks and 1 carved pumpkin |
+| `originium_cooling_chamber` | 雪傀儡冷却室 | Snow Golem Cooler | Feed under a Basin or Fluid Tank |
+| `originium_super_cooling_chamber` | 加强型雪傀儡冷却室 | Reinforced Snow Golem Cooler | Same stages, twice the storage |
 | `originium_power_core` | 源石动力核心 | Originium Power Core | M3 kinetic generator (BlockItem) |
 | `originium_debug_wand` | 源石调试器 | Originium Debug Wand | Debug-only; do not add survival recipes |
 | `originium_respirator` | 源石防护面罩 | Originium Respirator | Head-slot Equipable; tagged `originium_protection` |
@@ -128,8 +129,9 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_core_housing` | Denser M3 shell. Same tags as the casing; stronger per-face emission seal. No BE. |
 | `originium_dust_nozzle` | Encased Fan nozzle (block + BE share this path with the item). BE NBT: `LastMoved`, `HasFlow` |
 | `originium_dust_meter` | Dust gauge. BE NBT: `Dust`, `Risk`, `ProtectionPercent` (client packet snapshot; goggles prefer nearby `VisibleDust` cache) |
-| `originium_cooling_chamber` | Basin supercooling + reactor cooling attachment (block + BE). BE NBT: `ChamberDurability`, additive `version` (1) |
-| `originium_super_cooling_chamber` | Super snow-golem cooling. Shares `originium_cooling_chamber` BE type. New id. |
+| `empty_snow_golem_cage` | Placeable empty cage, no block entity |
+| `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. Legacy `ChamberDurability` supplies no charge. |
+| `originium_super_cooling_chamber` | Reinforced cooler with the same BE. Both blocks serialize the `cooling` property as `idle`, `cooling` or `supercooling`. |
 | `originium_power_core` | Kinetic generator (block + BE). BE NBT: `version` (1), `FuelCount`, `FuelTicks`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` tanks |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
@@ -146,7 +148,7 @@ Both properties are derived on the server. An older block without the property
 starts at the first value and reconciles on its next normal update. The meter
 keeps the existing `Dust`, `Risk` and `ProtectionPercent` tags. Neither property
 drives comparator output or kinetics. Models point north and use the existing
-`facing` rotations. Attachment models occupy the rear two pixels of a block.
+`facing` rotations. Sieve and nozzle models occupy the rear two pixels. Coolers fill an entire block.
 
 ### Fluids
 
@@ -157,7 +159,7 @@ drives comparator output or kinetics. Models point north and use the existing
 | `cultured_originium` | 培养源石液 | Cultured Originium | Heated mix of filtered molten + 培养液 |
 | `purest_molten_originium` | 至纯熔融源石 | Purest Molten Originium | **Late intermediate / accident state** — not the clean-route output. Superheating cultured originium (or remelting the purest item) produces this fluid. Recover with a cooling chamber + blue ice. M3 reactor fuel/accident dumps use this; **meltdown does not explode**. |
 | `originium_catalyst` | 培养液 | Originium Catalyst | **Never rename.** Display name is 培养液 |
-| `originium_coolant` | 源石冷却液 | Originium Coolant | Reactor heat-capacity fluid (C). Mix water + 培养液 + packed ice |
+| `originium_coolant` | 源石冷却液 | Originium Coolant | Reactor heat-capacity fluid (C). Mix water and 培养液 over a cooler fed snowballs or ice |
 | `hot_water` | 热水 | Hot Water | Unstable conversion / meltdown heat dump. Not an originium fluid |
 
 Each fluid in `COIFluids.ALL` uses the following client assets. Keep the full alpha byte in
@@ -232,7 +234,7 @@ Common config spec is `COIConfig.COMMON_SPEC`. Top-level keys:
 - `infection` *(additive; stage thresholds)*
 - `reactor` *(additive; power-core knobs. Frozen keys keep names; coolant/chamber/RPM keys added beside them. `generatedRpm` (default 32) is the single source for `PowerCoreBlockEntity.getGeneratedSpeed` and Create `BlockStressValues.RPM` display. Create's RPM registry is an int snapshot, not a supplier — this mod re-reads the live config on COMMON load/reload. `stressCapacity` (default 256) is a live `DoubleSupplier`. Additive `meltdownMoltenSources` caps the world leak of `purest_molten_originium`. Meltdown never explodes.)*
 - `multiplayer` *(additive; dedicated-server spread policy + nearby client dust sync)*
-- `purest_line` *(additive; cooling-chamber durability)*
+- `purest_line` keeps the old durability option for pack compatibility. Both cooler durability options have no effect on timers.
 - `alloy_parts` *(additive; housing seal, alloy sieve, sealed canister bonus)*
 - `debug`
 
@@ -325,19 +327,20 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_alloy_sieve` | `minecraft:crafting_shapeless` | dust sieve + alloy ingot |
 | `item_application/originium_alloy_sieve` | `create:item_application` | same sieve upgrade |
 | `crafting/originium_sealed_canister` | `minecraft:crafting_shaped` | filter canister + alloy casing + alloy ingot |
-| `crafting/originium_core_housing` | `minecraft:crafting_shaped` | 4 alloy casings + cooling chamber |
+| `crafting/originium_core_housing` | `minecraft:crafting_shaped` | 4 alloy casings + empty cage |
 | `crafting/originium_power_core` | `minecraft:crafting_shaped` | 3 core housing + purest originium + shaft |
 | `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
-| `crafting/originium_super_cooling_chamber` | `minecraft:crafting_shaped` | cooling chamber + snow blocks + pumpkin + packed ice |
-| `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | basin cooling chamber (alloy + blue ice + copper casing) |
+| `crafting/originium_super_cooling_chamber` | `minecraft:crafting_shaped` | cooler + 2 brass sheets + 2 alloy ingots |
+| `crafting/empty_snow_golem_cage` | `minecraft:crafting_shaped` | 4 iron bars + copper casing + 2 alloy ingots |
+| `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | empty cage + 2 snow blocks + carved pumpkin |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |
 | `mixing/cultured_originium` | `create:mixing` + heated | cultured originium from filtered + 培养液 |
-| `mixing/purest_originium_supercooling` | `create:mixing` + cooling chamber, **no blaze heat**, packed ice | purest originium item |
+| `mixing/purest_originium_supercooling` | `create:mixing` over a cooler fed blue ice | purest originium item |
 | `mixing/purest_molten_accident` | `create:mixing` + superheated | accident: cultured → purest molten |
 | `mixing/purest_originium_melting` | `create:mixing` + superheated | late remelt: purest item → purest molten |
-| `mixing/purest_molten_supercooling` | `create:mixing` + cooling chamber, **no blaze heat**, blue ice | recover purest item from accident fluid |
-| `mixing/originium_coolant` | `create:mixing` | water + 培养液 + packed ice → originium coolant |
+| `mixing/purest_molten_supercooling` | `create:mixing` over a cooler fed blue ice | recover purest item from accident fluid |
+| `mixing/originium_coolant` | `create:mixing` | water + 培养液 over a cooler → originium coolant |
 | `mixing/originium_dust_recycling` | `create:mixing` + heated | 4 captured dust → 1 shard (recovery, not a 1:1 compact) |
 
 Dust production for frozen recipe ids is keyed in datapack JSON under
@@ -359,10 +362,10 @@ Heat tiers (intentional):
 | `mixing/catalyst_mixing` | heated | **0** |
 | `mixing/filtered_molten_originium` | none (sieve-gated) | 80 |
 | `mixing/cultured_originium` | heated | 40 |
-| `mixing/purest_originium_supercooling` | none (chamber, reject heat) | 30 |
+| `mixing/purest_originium_supercooling` | none (supercooling below, reject heat) | 30 |
 | `mixing/purest_molten_accident` | superheated | 250 |
 | `mixing/purest_originium_melting` | superheated | 200 |
-| `mixing/purest_molten_supercooling` | none (chamber, reject heat) | 80 |
+| `mixing/purest_molten_supercooling` | none (supercooling below, reject heat) | 80 |
 | `mixing/originium_dust_recycling` | heated | 80 (datapack only; no `dust_production.*` override) |
 
 **Intentional omissions**
@@ -438,16 +441,16 @@ infection. `ori_dust_sickness` stays the exposure-layer effect.
 `create_originium_industry:example/datapack_only` is a shipped mapping (amount
 33) for GameTests / pack authors. It is **not** a real recipe.
 
-### Purest line (basin attachments)
+### Purest line and Snow Golem Cooler
 
 Clean route: **basin sieve** filters molten originium → heated mix with 培养液
-(`originium_catalyst`, never renamed) → **cooling chamber** + packed ice and
+(`originium_catalyst`, never renamed) → **supercooling** from a cooler below and
 **no blaze heat** → `purest_originium`. Dust still emits on every step
 (sieve converts captured emission to `originium_dust`).
 
 `purest_molten_originium` is **not** that output. Superheating the cultured
 fluid (or remelting the purest item) yields the accident / late intermediate
-fluid. Recover it with a cooling chamber + blue ice. M3 meltdown dumps
+fluid. Feed the cooler blue ice and mix the fluid again to recover it. M3 meltdown dumps
 this fluid and chunk dust — never explode blocks or spawn TNT
 (`MeltdownPolicy.explodesBlocks()` is false). The power core follows the
 same contract: meltdown dumps `meltdownDustBurst` into the chunk,
@@ -481,20 +484,26 @@ Stability: **S = C × M − H**.
 - **S < 0** unstable: fluids convert toward hot water; dust leaks into the chunk
 - Instability accumulates via `instabilityGainPerTick` / `instabilityDecayPerTick`. At `meltdownThreshold` (if `enableReactorMeltdown`) the core shuts down, dumps `meltdownDustBurst` dust, leaks remaining fuel as world `purest_molten_originium` (`meltdownMoltenSources` cap), and converts leftover tanks to hot water. Never explodes.
 
-The basin `originium_cooling_chamber` also attaches to the core (normal
-tier). `originium_super_cooling_chamber` is the snow-golem super tier.
+Each charged cooler contributes the multiplier for its active tier. The normal timer
+stores 200 ticks per snowball, 1200 per ice or 4800 per packed ice. Blue ice adds
+6000 ticks of supercooling and pauses the normal timer. Each timer holds 12000
+ticks, or 24000 on a reinforced cooler. Idle, cooling and supercooling give
+comparator outputs of 0, 7 and 15. Manual use or item automation inserts one
+whole charge if it fits. Breaking the cage resets its timers.
 
 Create mixing JSON cannot express the sieve / chamber / no-heat gates. Extra
 matching lives at `data/<namespace>/coi_basin_process/*.json`:
 
 ```json
 { "recipe": "create_originium_industry:mixing/filtered_molten_originium", "require_sieve": true }
-{ "recipe": "create_originium_industry:mixing/purest_originium_supercooling", "require_cooling_chamber": true, "reject_heat": true }
+{ "recipe": "create_originium_industry:mixing/purest_originium_supercooling", "cooling": "supercooling", "reject_heat": true }
 ```
 
 `reject_heat` fails when the block under the Basin is a fading/kindled/seething
-blaze burner. Unlock timing: superheat (melt) + alloy ingot + blue ice for the
-chamber craft; packed ice per supercool.
+blaze burner. Use `"cooling": "cooling"` for a recipe that accepts either
+active tier. Legacy `require_cooling_chamber: true` means the same. The mixer
+rechecks before consuming inputs. Ice is fuel for the cooler, separate from
+the mixer ingredients. Optional recipe-viewer sync version 2 sends a single byte for the tier (0, 1 or 2).
 
 ### Alloy housing
 
@@ -506,7 +515,7 @@ chamber craft; packed ice per supercool.
   kinetic-filter capture; 1500 durability. Same attachment rules; insertable
   into the existing filter (`SieveKind` is additive NBT).
 - **Sealed canister** — alloy chest protection (see protection tags above).
-- **Core housing** — 4 casings + cooling chamber. 20% seal per face. Tagged
+- **Core housing** — 4 casings + empty cage. 20% seal per face. Tagged
   `reactor_housing` for M3.
 
 Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
@@ -577,9 +586,7 @@ with stable scene ids.
 Create looks up `<description id>.tooltip.summary` for Shift. Most block
 items use a `block.` key. Keep any existing `item.` alias in sync. The
 Power Core and Dust Filter also use numbered `tooltip.controlN` and
-`tooltip.actionN` pairs for Ctrl. Start at 1 without gaps. Only the
-mounting face selects the chamber's goggle hint, even if the Basin and
-Power Core both touch the chamber.
+`tooltip.actionN` pairs for Ctrl. Start at 1 without gaps. The cooler's goggle hint shows the active tier and time left. It checks for a Fluid Tank directly above the cage.
 
 ### Known missing keys (do not delete; still referenced in Java)
 
@@ -662,7 +669,7 @@ Ponder scene ids (additive; do not rename once shipped):
 |---|---|---|
 | `dust_generation` | `ponder/dust_generation.nbt` | dust meter, both raw ores, raw originium, originium dust, millstone |
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
-| `purest_supercooling` | `ponder/purest_supercooling.nbt` | either cooling chamber, either sieve, purest originium |
+| `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, either cooler, either sieve, purest originium |
 | `power_core` | `ponder/power_core.nbt` | power core, either chamber, core housing, alloy casing |
 | `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
@@ -674,7 +681,7 @@ Schematics are gzip vanilla structure NBTs at
 `python3 scripts/gen_ponder_schematics.py`. Pass `--check` to compare the
 uncompressed structures against the generator without modifying any files.
 All scenes use a 7 × 7 plate. Keep the indicator faces visible from the
-northwest and put each attachment's support opposite its facing.
+northwest and put each sieve and nozzle support opposite its facing. A cooler stands directly below the Basin.
 
 Each call to `IndustryScene.caption` adds one keyframe. Keep the count in
 `COIPonderKeys` and both languages in sync. GameTests load each template,

@@ -8,6 +8,7 @@ import com.mealuet.create_originium_industry.block.DustNozzleBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.config.COIConfig;
+import com.mealuet.create_originium_industry.item.EmptyCoolingCageItem;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.world.level.block.AmethystClusterBlock;
@@ -80,7 +81,7 @@ public class COIBlocks {
 
     /**
      * M3 reactor shell precursor. Denser housing than the casing; crafted from
-     * casings plus a cooling chamber.
+     * casings plus an empty cage.
      */
     public static final BlockEntry<Block> CORE_HOUSING = CreateOriginiumIndustry.REGISTRATE
             .block("originium_core_housing", Block::new)
@@ -106,32 +107,27 @@ public class COIBlocks {
             .simpleItem()
             .register();
 
-    /**
-     * Basin supercooling attachment. New id — not a rename of any frozen path.
-     */
-    public static final BlockEntry<CoolingChamberBlock> COOLING_CHAMBER = CreateOriginiumIndustry.REGISTRATE
-            .block("originium_cooling_chamber", CoolingChamberBlock::new)
-            .properties(p -> p
-                    .strength(1.5f)
-                    .sound(SoundType.COPPER)
-                    .noOcclusion()
-            )
-            .simpleItem()
+    public static final BlockEntry<Block> EMPTY_COOLING_CAGE = CreateOriginiumIndustry.REGISTRATE
+            .block("empty_snow_golem_cage", Block::new)
+            .properties(p -> p.strength(1.5f).sound(SoundType.METAL).noOcclusion())
+            .item(EmptyCoolingCageItem::new).build()
             .register();
 
-    /**
-     * Super snow-golem cooling chamber. New id — not a rename of the basin chamber.
-     * Same attachment BE; higher {@code M} on a power core.
-     */
-    public static final BlockEntry<CoolingChamberBlock> SUPER_COOLING_CHAMBER = CreateOriginiumIndustry.REGISTRATE
-            .block("originium_super_cooling_chamber", CoolingChamberBlock::new)
-            .properties(p -> p
-                    .strength(1.8f)
-                    .sound(SoundType.COPPER)
-                    .noOcclusion()
-            )
-            .simpleItem()
-            .register();
+    public static final BlockEntry<CoolingChamberBlock> COOLING_CHAMBER =
+            chamber("originium_cooling_chamber", 1.5f);
+
+    /** Original id retained for existing worlds. Reinforcement doubles storage, never the tier. */
+    public static final BlockEntry<CoolingChamberBlock> SUPER_COOLING_CHAMBER =
+            chamber("originium_super_cooling_chamber", 1.8f);
+
+    private static BlockEntry<CoolingChamberBlock> chamber(String id, float strength) {
+        return CreateOriginiumIndustry.REGISTRATE
+                .block(id, CoolingChamberBlock::new)
+                .properties(p -> p.strength(strength).sound(SoundType.COPPER).noOcclusion()
+                        .lightLevel(state -> state.getValue(CoolingChamberBlock.COOLING).light))
+                .simpleItem()
+                .register();
+    }
 
     /**
      * M3 originium power core. Create kinetic generator. Requires adjacent

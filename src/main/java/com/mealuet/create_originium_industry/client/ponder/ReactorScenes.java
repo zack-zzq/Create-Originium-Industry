@@ -1,6 +1,8 @@
 package com.mealuet.create_originium_industry.client.ponder;
 
+import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.block.WorkshopIndicator;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
@@ -14,6 +16,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,9 +25,9 @@ public final class ReactorScenes {
 
     public static void stability(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new IndustryScene(builder, COIPonderKeys.POWER_CORE);
-        var core = util.grid().at(3, 1, 2);
+        var core = util.grid().at(3, 2, 2);
         var housing = core.east();
-        var chamber = core.west();
+        var chamber = core.below();
         var drive = util.select().fromTo(core, core.south(3));
         Vec3 hatch = util.vector().topOf(core);
         Vec3 face = util.vector().blockSurface(core, Direction.NORTH);
@@ -41,7 +44,12 @@ public final class ReactorScenes {
 
         scene.world().showSection(util.select().position(chamber), Direction.EAST);
         scene.idle(10);
-        scene.caption(util.vector().blockSurface(core, Direction.WEST)).colored(PonderPalette.INPUT);
+        var cooler = util.vector().blockSurface(chamber, Direction.NORTH);
+        scene.caption(cooler).colored(PonderPalette.INPUT);
+        scene.overlay().showControls(cooler, Pointing.LEFT, 24).rightClick().withItem(new ItemStack(Items.ICE));
+        scene.idle(12);
+        scene.world().modifyBlock(chamber, state -> state.setValue(CoolingChamberBlock.COOLING, CoolingKind.NORMAL), false);
+        scene.idle(14);
         for (int i = 0; i < 3; i++) {
             scene.overlay().showControls(hatch, Pointing.DOWN, 26).rightClick()
                     .withItem(new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()));

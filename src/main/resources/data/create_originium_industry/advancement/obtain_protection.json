@@ -1,5 +1,5 @@
 {
-  "parent": "create_originium_industry:dust_exposure",
+  "parent": "create_originium_industry:obtain_raw_originium",
   "display": {
     "icon": {
       "id": "create_originium_industry:originium_respirator"

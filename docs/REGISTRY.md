@@ -743,17 +743,24 @@ and stays in Create's index.
 
 ### Advancements (additive)
 
-Datapack path is the advancement id (`create_originium_industry:<path>`).
+The datapack path is the advancement id (`create_originium_industry:<path>`).
+The 13-node tree uses parent links for display. Each criterion is independent,
+so a player can earn milestones out of order. Retain the ids and the names of
+existing criteria to keep saved progress. The three nearby events use the
+block bounds expanded by 16 blocks on each axis in the same level.
 
 | Advancement id | Trigger | Notes |
 |---|---|---|
 | `root` | `minecraft:tick` | Tab root |
 | `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
+| `obtain_crystal_cluster` | `minecraft:inventory_changed` | Intact mature cluster from either growth path |
+| `obtain_cooling_chamber` | `minecraft:inventory_changed` | Standard or reinforced snow golem cooler. Empty cages do not count. |
+| `obtain_purest_originium` | `minecraft:inventory_changed` | Solid Purest Originium |
 | `dust_exposure` | `create_originium_industry:dust_exposure` | First exposure gain from dust fog or crystal contact |
-| `dust_purified` | `create_originium_industry:dust_purified` | Kinetic filter ambient absorb or nearby sieve/filter capture |
-| `start_power_core` | `create_originium_industry:power_core_started` | Power core begins generating |
+| `dust_purified` | `create_originium_industry:dust_purified` | Nearby positive capture by a kinetic filter or sieve, including partial yields |
+| `start_power_core` | `create_originium_industry:power_core_started` | Nearby assembled reactor starts powering the external shaft |
 | `obtain_alloy` | `minecraft:inventory_changed` | First `originium_alloy_ingot` |
-| `obtain_power_tool` | `minecraft:inventory_changed` | Obtain either handheld tool after `obtain_alloy` |
+| `obtain_power_tool` | `minecraft:inventory_changed` | Obtain either powered tool |
 | `obtain_protection` | `minecraft:inventory_changed` | Any item tagged `originium_protection` |
 | `infection_stage` | `create_originium_industry:infection_stage` | First symptomatic infection stage (weakness+) |
 | `power_core_meltdown` | `create_originium_industry:power_core_meltdown` | Nearby players when a core actually melts down |

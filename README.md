@@ -222,6 +222,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 ### Systems
 
 - Per-chunk originium dust, diffusion, and decay (overworld)
+- Overworld [geodes](#originium-geodes) on fresh terrain and [contaminated grass](#crystal-clusters) where dust stays high, including in existing chunks
 - Uncommon Overworld raw originium ore (`raw_originium_ore` / `deepslate_raw_originium_ore`, config `worldgen.*`)
 - Create mill / crush / mix hooks that emit dust via `IOridustProducer` (datapack `coi_dust_emission` JSON; config overrides frozen recipe ids). Heated shard mix and superheated melt emit more than cold milling; `catalyst_mixing` is heated but ships amount 0 (no originium feedstock). No furnace/fan recipes.
 - Player exposure, Originium Exposure Sickness, and a 4-stage infection course (weakness → restricted → growth → bargain)
@@ -241,7 +242,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - Fluid world blocks ship `level=0..15` blockstates, particle models, still/flow textures, and `assets/minecraft/atlases/blocks.json` entries so leaked / piped fluids render.
 - Common + client config (`create_originium_industry-common.toml` / `-client.toml`): dust, exposure, infection stages, filter, worldgen, crystal clusters, protection gear, alloy parts, reactor (heat / cooling / stability / meltdown), dedicated-server spread policy, accessibility, industrial SFX
 - `/coi_debug` and the debug wand for inspection
-- Advancements: obtain raw originium → first dust exposure → first filter/sieve capture → first power-core start. Side milestones: first alloy, first protection gear, first infection stage, first power-core meltdown.
+- The [advancement tree](#advancements) covers crystal harvesting, clean production, tools, early symptoms and the full cooler-to-shaft path.
 - Industrial SFX (`sounds.json`): filter work, high-dust ambience, reactor steady / alarm. Subtitles in `en_us` / `zh_cn`. Client `enableIndustrialSounds` / `soundDensity` plus `reduceFlicker` / particle knobs.
 - Accessibility (CLIENT, defaults preserve current feel): `reduceFlicker` steadies HUD / reactor-alarm pulse; `highContrastIndicators` brightens HUD, dust-meter goggles, and reactor warn lines; `simplifyParticles` / `particleDensity` thin the dust fog; `nonColorAlerts` adds ASCII icons and reuses `high_dust` / `reactor_alarm` subtitles so high dust, exposure, and reactor-unstable are not color-only.
 
@@ -249,6 +250,17 @@ The dust Java API is stable: `OriginiumDustManager`, `IOridustProducer` /
 `IDustPurifier`, `PlayerExposure`, and `VisibleDust`. Tick engines and client
 caches live in `core.oridust.internal` and are not a compatibility contract.
 **Do not rename registry ids** — see [docs/REGISTRY.md](docs/REGISTRY.md).
+
+### Advancements
+
+Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). Its 13 milestones show several routes through the mod. Work on them in any order.
+
+- Collect an intact crystal cluster with Silk Touch. Leave budding rock in place for a second harvest.
+- After mining ore, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.
+- Make alloy and pick up a powered drill or saw.
+- Obtain either snow golem cooler, crystallize Purest Originium and start a tank reactor. The start milestone fires once the core supplies the external shaft.
+
+Exposure, infection and meltdown have their own milestones. You can unlock all production goals while staying safe. Existing worlds keep completed advancements.
 
 ### In-game tutorials
 

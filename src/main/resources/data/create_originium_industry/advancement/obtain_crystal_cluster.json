@@ -1,0 +1,31 @@
+{
+  "parent": "create_originium_industry:root",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:originium_crystal_cluster"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.obtain_crystal_cluster.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.obtain_crystal_cluster.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_cluster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_originium_industry:originium_crystal_cluster"
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

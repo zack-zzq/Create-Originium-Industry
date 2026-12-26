@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.gametest;
 
+import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
@@ -103,6 +104,53 @@ public final class WorkshopGameTests {
         helper.assertTrue(readJson(ASSETS + "models/item/worn/harness.json")
                 .getAsJsonArray("elements").size() > 1, "harness depth");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void survivalItemsExplainTheirUseInBothLanguages(GameTestHelper helper) {
+        for (String locale : List.of("en_us", "zh_cn")) {
+            var lang = readJson(ASSETS + "lang/" + locale + ".json");
+            for (var item : BuiltInRegistries.ITEM) {
+                var id = BuiltInRegistries.ITEM.getKey(item);
+                if (!id.getNamespace().equals(CreateOriginiumIndustry.MODID)
+                        || item == COIItems.ORIGINIUM_DEBUG_WAND.get()) continue;
+                // Create looks up the actual description id. BlockItems normally use block.*.
+                String summary = item.getDescriptionId() + ".tooltip.summary";
+                checkHint(helper, lang, summary);
+                String alias = "item." + id.getNamespace() + "." + id.getPath() + ".tooltip.summary";
+                if (!summary.equals(alias) && lang.has(alias)) {
+                    helper.assertValueEqual(lang.get(alias), lang.get(summary), locale + " " + alias);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void machineActionsAndChamberHintsAreComplete(GameTestHelper helper) {
+        for (String locale : List.of("en_us", "zh_cn")) {
+            var lang = readJson(ASSETS + "lang/" + locale + ".json");
+            for (var machine : List.of(COIBlocks.DUST_FILTER.asItem(), COIBlocks.POWER_CORE.asItem())) {
+                String prefix = machine.getDescriptionId() + ".tooltip.";
+                for (int action = 1; action <= 3; action++) {
+                    checkHint(helper, lang, prefix + "control" + action);
+                    checkHint(helper, lang, prefix + "action" + action);
+                }
+            }
+            for (var chamber : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
+                String prefix = chamber.get().getDescriptionId() + ".goggle.";
+                checkHint(helper, lang, prefix + "core");
+                checkHint(helper, lang, prefix + "hint");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void checkHint(GameTestHelper helper, JsonObject lang, String key) {
+        helper.assertTrue(lang.has(key), "Missing " + key);
+        String text = lang.get(key).getAsString();
+        helper.assertFalse(text.isBlank(), key);
+        helper.assertTrue(text.chars().filter(c -> c == '_').count() % 2 == 0, key + " unmatched highlight");
     }
 
     private static void checkItem(GameTestHelper helper, String id, int frames) {

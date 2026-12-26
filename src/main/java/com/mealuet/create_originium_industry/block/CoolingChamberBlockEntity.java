@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.block;
 
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.config.UiDetailLevel;
+import com.mealuet.create_originium_industry.core.oridust.ProcessAttachments;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -98,11 +99,10 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
                     durability, max
             )));
         }
-        tooltip.add(Component.literal("    ").append(Component.translatable(
-                coolingKind() == CoolingKind.SUPER
-                        ? "block.create_originium_industry.originium_super_cooling_chamber.goggle.hint"
-                        : "block.create_originium_industry.originium_cooling_chamber.goggle.hint"
-        )));
+        BlockState state = getBlockState();
+        BlockPos support = worldPosition.relative(state.getValue(CoolingChamberBlock.FACING).getOpposite());
+        String suffix = ProcessAttachments.isReactorSupport(level, support) ? ".goggle.core" : ".goggle.hint";
+        tooltip.add(Component.literal("    ").append(Component.translatable(state.getBlock().getDescriptionId() + suffix)));
         return true;
     }
 

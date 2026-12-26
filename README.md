@@ -185,7 +185,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - Originium power core (`originium_power_core`) is a Create kinetic generator. Adjacent `reactor_housing` is required. Right-click purest originium to fuel; buckets / pipes move coolant, water, and hot water. Stability `S = C * M - H`. `S>=0` converts toward coolant; `S<0` converts toward hot water and leaks dust. Meltdown dumps chunk dust, remelts remaining fuel into a world leak of `purest_molten_originium`, and converts leftover tanks to hot water — **no explosion / TNT**. Kinetic output is `reactor.generatedRpm` (default **32**) and `reactor.stressCapacity` (default **256** SU). Runtime generation and Create's KineticStats RPM display share that config (Create stores RPM as an int snapshot; this mod re-reads it on COMMON config load/reload).
 - Originium alloy casing / core housing placed beside a processing machine cut process emission (10% / 20% per face, cap 50%) before filters run. Both are tagged `reactor_housing` for the power core.
 - Nearby chunk dust and local-player exposure/infection sync to clients at low frequency (dirty set / on-demand window — not the full map)
-- Ponder scenes (hold W on the relevant item): dust generation & diffusion, kinetic filter / sieve recovery, supercooling the purest line, power-core stability `S = C × M − H`. No GUI; copy is `Component.translatable`.
+- Hold **W** over an item to open its Ponder lessons. Select a mark on the timeline to replay a step.
 - The optional JEI and EMI plugins share the same process diagrams, ingredient descriptions and server data. Neither viewer is bundled.
 - Optional Create: Aeronautics / Sable (`compat.WorldSpace`): when `sable` is loaded, plot-grid positions remap to the ship's logical overworld chunk so dust does not travel with the ship. Without Sable the mapping is identity. Neither Sable nor Aeronautics is packaged in this jar.
 - Fluid world blocks ship `level=0..15` blockstates, particle models, still/flow textures, and `assets/minecraft/atlases/blocks.json` entries so leaked / piped fluids render.
@@ -199,6 +199,15 @@ The dust Java API is stable: `OriginiumDustManager`, `IOridustProducer` /
 `IDustPurifier`, `PlayerExposure`, and `VisibleDust`. Tick engines and client
 caches live in `core.oridust.internal` and are not a compatibility contract.
 **Do not rename registry ids** — see [docs/REGISTRY.md](docs/REGISTRY.md).
+
+### In-game tutorials
+
+| Hold W over | What to look for |
+|---|---|
+| Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |
+| Dust Filter, sieve or Dust Nozzle | Insert a sieve into the powered filter, attach one to a machine, or move dust downwind with a fan. |
+| [Purest Originium](docs/images/ponder-purest.png) | Remove the burner before cooling. Put packed ice in the Basin for cultured fluid, or blue ice to recover molten fuel. |
+| [Power Core](docs/images/ponder-reactor.png) | Attach a housing and prepare cooling before adding fuel. With default settings, one regular chamber and three buckets of coolant give a positive margin. Sneak and right-click empty-handed to take fuel out one piece at a time. |
 
 ### Reading JEI and EMI pages
 

@@ -1,129 +1,179 @@
 package com.mealuet.create_originium_industry.gametest;
 
-import com.google.gson.JsonParser;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.PowerCoreBlock;
+import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
+import com.mealuet.create_originium_industry.block.WorkshopIndicator;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
+import com.mealuet.create_originium_industry.index.COIFluids;
+import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.io.BufferedInputStream;
-import java.io.DataInputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
-import java.util.zip.GZIPInputStream;
+import java.util.stream.Collectors;
 
-/**
- * Coverage for issue #19: Ponder scenes for dust, filter, supercooling, and
- * the power core. Copy is {@code Component.translatable}; zh_cn / en_us lockstep.
- */
 @GameTestHolder(CreateOriginiumIndustry.MODID)
 @PrefixGameTestTemplate(false)
 public final class PonderGameTests {
-
     private PonderGameTests() {}
 
     @GameTest(template = "empty", batch = "ponder")
-    public static void fourScenesAndPlugin(GameTestHelper helper) {
-        helper.assertValueEqual(COIPonderKeys.SCENE_IDS.size(), 4, "four ponder scenes");
-        helper.assertTrue(COIPonderKeys.SCENE_IDS.contains(COIPonderKeys.DUST_GENERATION), "dust generation");
-        helper.assertTrue(COIPonderKeys.SCENE_IDS.contains(COIPonderKeys.DUST_FILTER), "filter recovery");
-        helper.assertTrue(COIPonderKeys.SCENE_IDS.contains(COIPonderKeys.PUREST_SUPERCOOLING), "supercooling");
-        helper.assertTrue(COIPonderKeys.SCENE_IDS.contains(COIPonderKeys.POWER_CORE), "power core");
+    public static void scenesAndPlugin(GameTestHelper helper) {
+        var ids = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
+        helper.assertValueEqual(ids.size(), COIPonderKeys.SCENES.size(), "unique scene ids");
+        helper.assertTrue(ids.containsAll(Set.of("dust_generation", "dust_filter", "purest_supercooling", "power_core")),
+                "preserve the four original scenes");
         helper.assertValueEqual(new COIPonderPlugin().getModId(), CreateOriginiumIndustry.MODID, "plugin modid");
         helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "ponder")
-    public static void copyGoesThroughTranslatable(GameTestHelper helper) {
-        Language language = Language.getInstance();
-        for (String key : COIPonderKeys.ALL) {
-            var component = COIPonderKeys.component(key);
-            helper.assertTrue(
-                    component.getContents() instanceof TranslatableContents,
-                    key + " must use Component.translatable");
-            helper.assertTrue(language.has(key), "en_us loaded " + key);
-            String resolved = COIPonderKeys.copy(key);
-            helper.assertFalse(resolved.equals(key), "en_us must translate " + key);
-            helper.assertFalse(resolved.isBlank(), key + " is not blank");
+    public static void captionNumbersMatchBothLanguages(GameTestHelper helper) {
+        var en = TestResources.readJson(TestResources.ASSETS + "lang/en_us.json");
+        var zh = TestResources.readJson(TestResources.ASSETS + "lang/zh_cn.json");
+        var keys = new HashSet<>(Set.of(COIPonderKeys.TAG_TITLE, COIPonderKeys.TAG_DESCRIPTION));
+        COIPonderKeys.SCENES.forEach(scene -> keys.addAll(scene.keys()));
+        for (String key : keys) {
+            helper.assertTrue(Language.getInstance().has(key), "English fallback for " + key);
+            helper.assertFalse(COIPonderKeys.copy(key).equals(key), "resolved caption " + key);
+            helper.assertTrue(en.has(key) && !en.get(key).getAsString().isBlank(), "missing English " + key);
+            helper.assertTrue(zh.has(key) && !zh.get(key).getAsString().isBlank(), "missing Chinese " + key);
+        }
+        helper.assertTrue(en.keySet().equals(zh.keySet()), "bilingual resources");
+        for (String key : en.keySet()) {
+            if (key.startsWith(CreateOriginiumIndustry.MODID + ".ponder.")) {
+                helper.assertTrue(keys.contains(key), "unreferenced caption " + key);
+            }
         }
         helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "ponder")
-    public static void langFilesLockstep(GameTestHelper helper) throws Exception {
-        Set<String> en = loadLangKeys("en_us");
-        Set<String> zh = loadLangKeys("zh_cn");
-        Set<String> onlyEn = new HashSet<>(en);
-        onlyEn.removeAll(zh);
-        Set<String> onlyZh = new HashSet<>(zh);
-        onlyZh.removeAll(en);
-        helper.assertTrue(onlyEn.isEmpty(), "zh_cn missing " + onlyEn);
-        helper.assertTrue(onlyZh.isEmpty(), "en_us missing " + onlyZh);
-        helper.assertTrue(en.containsAll(COIPonderKeys.ALL), "ponder keys present in en_us");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = "ponder")
-    public static void schematicResourcesExist(GameTestHelper helper) throws Exception {
-        helper.assertValueEqual(COIPonderKeys.SCHEMATICS.size(), 4, "four schematics");
-        for (String name : COIPonderKeys.SCHEMATICS) {
-            String path = "/assets/create_originium_industry/ponder/" + name;
-            try (InputStream in = PonderGameTests.class.getResourceAsStream(path)) {
-                helper.assertTrue(in != null, "missing " + path);
-                int b1 = in.read();
-                int b2 = in.read();
-                helper.assertValueEqual(b1, 0x1f, name + " gzip 1");
-                helper.assertValueEqual(b2, 0x8b, name + " gzip 2");
+    public static void schematicResourcesExist(GameTestHelper helper) throws IOException {
+        for (var scene : COIPonderKeys.SCENES) {
+            var nbt = schematic(scene);
+            var template = new StructureTemplate();
+            template.load(BuiltInRegistries.BLOCK.asLookup(), nbt);
+            var size = template.getSize();
+            helper.assertTrue(size.getX() == 7 && size.getZ() == 7 && size.getY() > 1, scene.id() + " stage");
+            var palette = nbt.getList("palette", Tag.TAG_COMPOUND);
+            for (int i = 0; i < palette.size(); i++) {
+                var entry = palette.getCompound(i);
+                var id = ResourceLocation.parse(entry.getString("Name"));
+                var block = BuiltInRegistries.BLOCK.getOptional(id).orElseThrow();
+                var properties = entry.getCompound("Properties");
+                for (String key : properties.getAllKeys()) {
+                    var property = block.getStateDefinition().getProperty(key);
+                    helper.assertTrue(property != null && property.getValue(properties.getString(key)).isPresent(),
+                            scene.id() + " invalid state " + id + " " + key);
+                }
             }
-            // Same read path as PonderSceneRegistry.loadSchematic: GZIP + NbtIo.read.
-            // A gzip magic-only check missed truncated list-of-compound payloads (EOFException).
-            try (InputStream in = PonderGameTests.class.getResourceAsStream(path);
-                    DataInputStream stream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(in)))) {
-                CompoundTag nbt = NbtIo.read(stream, NbtAccounter.create(0x20000000L));
-                helper.assertTrue(nbt.contains("size", Tag.TAG_LIST), name + " has size");
-                helper.assertTrue(nbt.contains("palette", Tag.TAG_LIST), name + " has palette");
-                helper.assertTrue(nbt.contains("blocks", Tag.TAG_LIST), name + " has blocks");
-                ListTag blocks = nbt.getList("blocks", Tag.TAG_COMPOUND);
-                helper.assertFalse(blocks.isEmpty(), name + " blocks not empty");
-                CompoundTag firstBlock = blocks.getCompound(0);
-                helper.assertTrue(firstBlock.contains("pos", Tag.TAG_LIST), name + " block.pos at top level");
-                helper.assertTrue(firstBlock.contains("state", Tag.TAG_INT), name + " block.state at top level");
-                ListTag palette = nbt.getList("palette", Tag.TAG_COMPOUND);
-                helper.assertFalse(palette.isEmpty(), name + " palette not empty");
-                helper.assertTrue(palette.getCompound(0).contains("Name", Tag.TAG_STRING), name + " palette.Name");
-
-                StructureTemplate template = new StructureTemplate();
-                template.load(BuiltInRegistries.BLOCK.asLookup(), nbt);
-                helper.assertTrue(template.getSize().getX() > 0, name + " template width");
-                helper.assertTrue(template.getSize().getY() > 0, name + " template height");
-                helper.assertTrue(template.getSize().getZ() > 0, name + " template depth");
+            var blocks = blocks(nbt);
+            helper.assertTrue(blocks.size() > 49, scene.id() + " machines above the plate");
+            helper.assertValueEqual(blocks.size(), nbt.getList("blocks", Tag.TAG_COMPOUND).size(), "unique positions");
+            for (var pos : blocks.keySet()) {
+                helper.assertTrue(pos.getX() >= 0 && pos.getX() < size.getX()
+                        && pos.getY() >= 0 && pos.getY() < size.getY()
+                        && pos.getZ() >= 0 && pos.getZ() < size.getZ(), scene.id() + " bounds " + pos);
             }
         }
         helper.succeed();
     }
 
-    private static Set<String> loadLangKeys(String locale) throws Exception {
-        String path = "/assets/create_originium_industry/lang/" + locale + ".json";
-        try (InputStream in = PonderGameTests.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IllegalStateException("missing " + path);
-            }
-            String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            return JsonParser.parseString(json).getAsJsonObject().keySet();
+    @GameTest(template = "empty", batch = "ponder")
+    public static void tutorialAttachmentsFaceAwayFromSupports(GameTestHelper helper) throws IOException {
+        var filter = blocks(schematic(COIPonderKeys.DUST_FILTER));
+        checkAttachment(helper, filter, new BlockPos(4, 1, 1), "create:basin");
+        checkAttachment(helper, filter, new BlockPos(4, 1, 3), "create:encased_fan");
+        var purest = blocks(schematic(COIPonderKeys.PUREST_SUPERCOOLING));
+        checkAttachment(helper, purest, new BlockPos(3, 2, 2), "create:basin");
+        var basin = new BlockPos(3, 2, 3);
+        helper.assertValueEqual(id(purest.get(basin.above(2))), "create:mechanical_mixer", "mixer height");
+        helper.assertValueEqual(id(purest.get(basin.below())), "create:blaze_burner", "heat directly below");
+        helper.assertTrue(purest.values().stream().noneMatch(state -> id(state).endsWith("_ice")),
+                "ice belongs inside the basin as an ingredient");
+        var reactor = blocks(schematic(COIPonderKeys.POWER_CORE));
+        checkAttachment(helper, reactor, new BlockPos(2, 1, 2), "create_originium_industry:originium_power_core");
+        var front = reactor.get(new BlockPos(3, 1, 2)).getValue(BlockStateProperties.HORIZONTAL_FACING);
+        helper.assertTrue(front == Direction.NORTH && !reactor.containsKey(new BlockPos(3, 1, 1)), "visible indicator");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void reactorLessonCanStartAndStop(GameTestHelper helper) throws IOException {
+        var layout = blocks(schematic(COIPonderKeys.POWER_CORE));
+        var pos = new BlockPos(3, 1, 2);
+        helper.setBlock(pos, layout.get(pos));
+        helper.setBlock(pos.east(), layout.get(pos.east()));
+        helper.setBlock(pos.west(), layout.get(pos.west()));
+        PowerCoreBlockEntity core = helper.getBlockEntity(pos);
+        core.configureForGameTest(1, 3000, 0, 0, 0.0);
+        core.tickReactor(helper.getLevel());
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.STABLE, "one chamber and three buckets");
+        helper.destroyBlock(pos.west());
+        core.tickReactor(helper.getLevel());
+        helper.assertValueEqual(core.getBlockState().getValue(PowerCoreBlock.INDICATOR),
+                WorkshopIndicator.ALARM, "loss of cooling");
+        helper.assertTrue(core.extractFuel().is(COIItems.PUREST_ORIGINIUM.get()), "withdraw fuel");
+        core.tickReactor(helper.getLevel());
+        helper.assertFalse(core.isRunning(), "stop on last withdrawal");
+        helper.assertTrue(layout.containsKey(pos.above()), "leak must be within the Ponder bounds");
+        var leak = layout.get(pos.above()).getFluidState();
+        helper.assertTrue(leak.isSource() && leak.getType().isSame(COIFluids.PUREST_MOLTEN_ORIGINIUM.getSource()),
+                "molten fuel above the core");
+        helper.succeed();
+    }
+
+    private static void checkAttachment(GameTestHelper helper, Map<BlockPos, BlockState> blocks,
+                                        BlockPos pos, String support) {
+        var facing = blocks.get(pos).getValue(BlockStateProperties.FACING);
+        helper.assertValueEqual(id(blocks.get(pos.relative(facing.getOpposite()))), support, "support at " + pos);
+    }
+
+    private static String id(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+    }
+
+    private static Map<BlockPos, BlockState> blocks(CompoundTag nbt) {
+        var palette = nbt.getList("palette", Tag.TAG_COMPOUND);
+        Map<BlockPos, BlockState> blocks = new HashMap<>();
+        for (var tag : nbt.getList("blocks", Tag.TAG_COMPOUND)) {
+            var block = (CompoundTag) tag;
+            var pos = block.getList("pos", Tag.TAG_INT);
+            var state = palette.getCompound(block.getInt("state"));
+            blocks.put(new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2)),
+                    NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), state));
+        }
+        return blocks;
+    }
+
+    private static CompoundTag schematic(COIPonderKeys scene) throws IOException {
+        String path = TestResources.ASSETS + "ponder/" + scene.id() + ".nbt";
+        try (var in = PonderGameTests.class.getResourceAsStream(path)) {
+            if (in == null) throw new IOException("Missing " + path);
+            return NbtIo.readCompressed(in, NbtAccounter.create(2 * 1024 * 1024));
         }
     }
 }

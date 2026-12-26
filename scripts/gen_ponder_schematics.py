@@ -2,9 +2,9 @@
 """Write gzip-compressed structure NBTs for Ponder scenes (MC 1.21.1)."""
 from __future__ import annotations
 
+import argparse
 import gzip
 import io
-import os
 import struct
 from pathlib import Path
 
@@ -194,7 +194,8 @@ def palette_entry(name: str, props: dict[str, str] | None = None) -> dict:
     return {"Name": name, "Properties": props or {}}
 
 
-def write_structure(path: Path, size: tuple[int, int, int], palette: list[dict], blocks: list[tuple[tuple[int, int, int], int]]) -> None:
+def encode_structure(name: str, size: tuple[int, int, int], palette: list[dict],
+                     blocks: list[tuple[tuple[int, int, int], int]]) -> bytes:
     w = NbtWriter()
     w.compound_start("")
     w.int_list("size", list(size))
@@ -224,89 +225,120 @@ def write_structure(path: Path, size: tuple[int, int, int], palette: list[dict],
     w.int_named("DataVersion", DATA_VERSION)
     w.end()
 
-    path.parent.mkdir(parents=True, exist_ok=True)
     raw = w.raw()
     parsed = parse_named_nbt(raw)
     if not isinstance(parsed, dict) or "size" not in parsed or "palette" not in parsed or "blocks" not in parsed:
-        raise RuntimeError(f"generated NBT missing structure keys: {path}")
+        raise RuntimeError(f"generated NBT missing structure keys: {name}")
     if not parsed["blocks"] or "pos" not in parsed["blocks"][0] or "state" not in parsed["blocks"][0]:
-        raise RuntimeError(f"block list elements must expose pos/state at the top level: {path}")
+        raise RuntimeError(f"block list elements must expose pos/state at the top level: {name}")
     if not parsed["palette"] or "Name" not in parsed["palette"][0]:
-        raise RuntimeError(f"palette list elements must expose Name at the top level: {path}")
+        raise RuntimeError(f"palette list elements must expose Name at the top level: {name}")
 
-    with gzip.open(path, "wb") as f:
-        f.write(raw)
-    print(f"wrote {path} ({path.stat().st_size} bytes, {len(blocks)} blocks)")
+    return raw
 
 
-def plate(size: int, extra: list[tuple[tuple[int, int, int], dict]]) -> tuple[list[dict], list[tuple[tuple[int, int, int], int]]]:
-    palette: list[dict] = [palette_entry("minecraft:smooth_stone")]
-    index: dict[str, int] = {"minecraft:smooth_stone|": 0}
-    blocks: list[tuple[tuple[int, int, int], int]] = []
-    for x in range(size):
-        for z in range(size):
-            blocks.append(((x, 0, z), 0))
+SIZE = 7
+ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/create_originium_industry/ponder"
 
-    def state_index(entry: dict) -> int:
-        props = entry.get("Properties") or {}
-        key = entry["Name"] + "|" + ",".join(f"{k}={v}" for k, v in sorted(props.items()))
-        if key not in index:
-            index[key] = len(palette)
-            palette.append(entry)
-        return index[key]
 
-    for pos, entry in extra:
-        blocks.append((pos, state_index(entry)))
-    return palette, blocks
+def stage(name: str, parts: list[tuple[tuple[int, int, int], dict]]) -> tuple[str, bytes]:
+    palette = []
+    blocks = []
+    positions = set()
+
+    def add(pos: tuple[int, int, int], state: dict) -> None:
+        x, y, z = pos
+        if pos in positions or not (0 <= x < SIZE and 0 <= z < SIZE and y >= 0):
+            raise ValueError(f"{name}: invalid or occupied position {pos}")
+        positions.add(pos)
+        if state not in palette:
+            palette.append(state)
+        blocks.append((pos, palette.index(state)))
+
+    for x in range(SIZE):
+        for z in range(SIZE):
+            edges = int(x in (0, SIZE - 1)) + int(z in (0, SIZE - 1))
+            tile = ("smooth_stone", "polished_andesite", "cut_copper")[edges]
+            add((x, 0, z), palette_entry("minecraft:" + tile))
+
+    for pos, state in parts:
+        add(pos, state)
+    height = max(y for x, y, z in positions) + 1
+    return name, encode_structure(name, (SIZE, height, SIZE), palette, blocks)
+
+
+def coi(block: str, **properties: str) -> dict:
+    return palette_entry("create_originium_industry:originium_" + block, properties)
+
+
+def create(block: str, **properties: str) -> dict:
+    return palette_entry("create:" + block, properties)
+
+
+def scenes():
+    # The camera sees the north and west faces. Leave both the dials and the shafts visible.
+    yield stage("dust_generation", [
+        ((2, 1, 3), create("millstone")),
+        ((3, 1, 3), create("cogwheel", axis="y")),
+        ((4, 1, 3), create("cogwheel", axis="y")),
+        ((4, 1, 1), coi("dust_meter", facing="north", risk="safe")),
+    ])
+    yield stage("dust_filter", [
+        ((2, 1, 2), coi("dust_filter", facing="north")),
+        ((2, 1, 3), create("shaft", axis="z")),
+        ((2, 1, 4), create("shaft", axis="z")),
+        ((2, 1, 5), create("cogwheel", axis="z")),
+        ((4, 1, 2), create("basin")),
+        ((4, 1, 1), coi("dust_sieve", facing="north")),
+        ((4, 1, 4), create("encased_fan", facing="north")),
+        ((4, 1, 3), coi("dust_nozzle", facing="north")),
+        ((4, 1, 5), create("shaft", axis="z")),
+    ])
+    yield stage("purest_supercooling", [
+        ((3, 1, 3), create("blaze_burner", blaze="kindled")),
+        ((3, 2, 3), create("basin")),
+        ((3, 4, 3), create("mechanical_mixer")),
+        ((4, 4, 3), create("cogwheel", axis="y")),
+        ((4, 3, 3), create("shaft", axis="y")),
+        ((4, 2, 3), create("shaft", axis="y")),
+        ((4, 1, 3), create("shaft", axis="y")),
+        ((3, 2, 2), coi("dust_sieve", facing="north")),
+    ])
+    yield stage("power_core", [
+        ((3, 1, 2), coi("power_core", facing="north", indicator="industrial")),
+        # Ponder skips block changes outside the template bounds. Reveal this source only on meltdown.
+        ((3, 2, 2), palette_entry("create_originium_industry:purest_molten_originium", {"level": "0"})),
+        ((4, 1, 2), coi("alloy_casing")),
+        ((2, 1, 2), coi("cooling_chamber", facing="west")),
+        ((3, 1, 3), create("shaft", axis="z")),
+        ((3, 1, 4), create("shaft", axis="z")),
+        ((3, 1, 5), create("cogwheel", axis="z")),
+    ])
 
 
 def main() -> None:
-    root = Path(__file__).resolve().parents[1] / "src/main/resources/assets/create_originium_industry/ponder"
-    size = 7
-
-    # Dust generation: mill + cog + shaft + meter
-    pal, blocks = plate(size, [
-        ((2, 1, 2), palette_entry("create:millstone")),
-        ((3, 1, 2), palette_entry("create:cogwheel", {"axis": "y"})),
-        ((4, 1, 2), palette_entry("create:shaft", {"axis": "x"})),
-        ((5, 1, 4), palette_entry("create_originium_industry:originium_dust_meter", {"facing": "west"})),
-    ])
-    write_structure(root / "dust_generation.nbt", (size, 3, size), pal, blocks)
-
-    # Filter / sieve: kinetic filter + shafts + basin sieve
-    pal, blocks = plate(size, [
-        ((2, 1, 2), palette_entry("create:shaft", {"axis": "z"})),
-        ((2, 1, 3), palette_entry("create_originium_industry:originium_dust_filter", {"facing": "south"})),
-        ((2, 1, 4), palette_entry("create:shaft", {"axis": "z"})),
-        ((5, 1, 3), palette_entry("create:basin")),
-        ((4, 1, 3), palette_entry("create_originium_industry:originium_dust_sieve", {"facing": "west"})),
-        ((5, 1, 4), palette_entry("create_originium_industry:originium_alloy_sieve", {"facing": "south"})),
-        ((1, 1, 5), palette_entry("create:encased_fan", {"facing": "west"})),
-        ((0, 1, 5), palette_entry("create_originium_industry:originium_dust_nozzle", {"facing": "west"})),
-    ])
-    write_structure(root / "dust_filter.nbt", (size, 3, size), pal, blocks)
-
-    # Supercooling / purest: basin + mixer + sieve + cooling chamber
-    pal, blocks = plate(size, [
-        ((3, 1, 3), palette_entry("create:basin")),
-        ((3, 3, 3), palette_entry("create:mechanical_mixer")),
-        ((2, 1, 3), palette_entry("create_originium_industry:originium_dust_sieve", {"facing": "west"})),
-        ((4, 1, 3), palette_entry("create_originium_industry:originium_cooling_chamber", {"facing": "east"})),
-        ((3, 1, 4), palette_entry("minecraft:packed_ice")),
-    ])
-    write_structure(root / "purest_supercooling.nbt", (size, 5, size), pal, blocks)
-
-    # Power core: housing, shaft, super chamber on top
-    pal, blocks = plate(size, [
-        ((3, 1, 3), palette_entry("create_originium_industry:originium_power_core", {"facing": "east"})),
-        ((3, 1, 2), palette_entry("create_originium_industry:originium_core_housing")),
-        ((3, 1, 4), palette_entry("create_originium_industry:originium_alloy_casing")),
-        ((2, 1, 3), palette_entry("create_originium_industry:originium_cooling_chamber", {"facing": "west"})),
-        ((3, 2, 3), palette_entry("create_originium_industry:originium_super_cooling_chamber", {"facing": "up"})),
-        ((4, 1, 3), palette_entry("create:shaft", {"axis": "x"})),
-        ((5, 1, 3), palette_entry("create:shaft", {"axis": "x"})),
-    ])
-    write_structure(root / "power_core.nbt", (size, 4, size), pal, blocks)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the packaged NBT without rewriting it")
+    args = parser.parse_args()
+    if not args.check:
+        ROOT.mkdir(parents=True, exist_ok=True)
+    expected = set()
+    for name, raw in scenes():
+        path = ROOT / f"{name}.nbt"
+        if path in expected:
+            raise ValueError(f"duplicate scene {name}")
+        expected.add(path)
+        if args.check:
+            # Different zlib versions may compress the same NBT differently.
+            if not path.is_file() or gzip.decompress(path.read_bytes()) != raw:
+                raise SystemExit(f"Missing or stale {path}. Run python3 scripts/gen_ponder_schematics.py")
+        else:
+            with path.open("wb") as stream, gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as f:
+                f.write(raw)
+            print(f"wrote {path} ({path.stat().st_size} bytes)")
+    extra = set(ROOT.glob("*.nbt")) - expected
+    if args.check and extra:
+        raise SystemExit(f"Untracked schematics in the Ponder directory: {sorted(extra)}")
 
 
 if __name__ == "__main__":

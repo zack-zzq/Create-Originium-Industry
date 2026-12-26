@@ -139,7 +139,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `empty_snow_golem_cage` | Placeable empty cage, no block entity |
 | `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. Legacy `ChamberDurability` supplies no charge. |
 | `originium_super_cooling_chamber` | Reinforced cooler with the same BE. Both blocks serialize the `cooling` property as `idle`, `cooling` or `supercooling`. |
-| `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. |
+| `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. The client receives `VesselOrigin`, `VesselWidth` and `TankSize` for the claimed tank only. The jacket and dials are transient. The tank retains its fluid, window settings and Create block ID. |
 | `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |

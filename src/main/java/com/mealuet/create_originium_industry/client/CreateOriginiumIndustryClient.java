@@ -39,6 +39,8 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, PowerCoreRenderer::registerModels);
+        modEventBus.addListener(ModelEvent.RegisterAdditional.class, ReactorTankModel::registerModels);
+        modEventBus.addListener(ModelEvent.BakingCompleted.class, ReactorTankModel::bake);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
@@ -46,6 +48,7 @@ public class CreateOriginiumIndustryClient {
 
     private void registerToolModels(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            ReactorTankModel.register();
             ResourceLocation property = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "overdrive");
             for (Item tool : new Item[] {COIItems.FLYWHEEL_SAW.get(), COIItems.IMPACT_DRILL.get()}) {
                 ItemProperties.register(tool, property,

@@ -8,6 +8,7 @@ import com.mealuet.create_originium_industry.core.perf.PerfProbe;
 import com.mealuet.create_originium_industry.core.purest.MeltdownPolicy;
 import com.mealuet.create_originium_industry.core.reactor.ReactorFluidHandler;
 import com.mealuet.create_originium_industry.core.reactor.ReactorCircuit;
+import com.mealuet.create_originium_industry.core.reactor.ReactorShell;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
@@ -32,7 +33,9 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
+import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Objects;
 
 /** Simulation lives on the mounted core. Only the separate cross-shaft emits rotation. */
 public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
@@ -68,6 +71,8 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     private String status = "tank";
     private int tankSize;
     private int tankAmount;
+    private ReactorShell shell;
+    private ReactorShell renderedShell;
     private float syncedRpm;
     private boolean simulating;
 
@@ -88,7 +93,12 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     @Override
     protected AABB createRenderBoundingBox() {
-        return new AABB(worldPosition).minmax(new AABB(shaftPos())).inflate(.25);
+        var box = new AABB(worldPosition).minmax(new AABB(shaftPos()));
+        if (shell != null) {
+            int side = shell.width() - 1;
+            box = box.minmax(new AABB(shell.origin()).expandTowards(side, shell.height() - 1, side));
+        }
+        return box.inflate(.5);
     }
 
     private FluidTank supply() {
@@ -251,10 +261,26 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        tickReactor(serverLevel);
+        if (level instanceof ServerLevel world) tickReactor(world);
+        else if (level != null && level.isClientSide && shell != renderedShell) applyShell(shell);
+    }
+
+    @Nullable
+    public ReactorShell shell() {
+        return shell;
+    }
+
+    private void applyShell(@Nullable ReactorShell next) {
+        if (level == null || !level.isClientSide || Objects.equals(renderedShell, next)) return;
+        ReactorJackets.replace(level, renderedShell, next);
+        renderedShell = next;
+        invalidateRenderBoundingBox();
+    }
+
+    @Override
+    public void invalidate() {
+        applyShell(null);
+        super.invalidate();
     }
 
     /**
@@ -315,7 +341,10 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         String reason = assemblyStatus(world, tank, shaft, supplied);
         int size = tank == null ? 0 : tank.controller().getTotalTankSize();
         int amount = assembled ? tank.inventory().getFluidAmount() : 0;
-        boolean transition = generating != wasGenerating || !reason.equals(status) || size != tankSize;
+        var nextShell = assembled ? ReactorShell.of(worldPosition, tank.controller(), shell) : null;
+        boolean transition = generating != wasGenerating || !reason.equals(status) || size != tankSize
+                || !Objects.equals(shell, nextShell);
+        shell = nextShell;
         changed |= amount != tankAmount;
         status = reason;
         tankSize = size;
@@ -429,6 +458,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
             tag.putString("Assembly", status);
             tag.putInt("TankSize", tankSize);
             tag.putInt("TankAmount", tankAmount);
+            if (shell != null) shell.write(tag);
         }
         tag.putInt(NBT_FUEL, fuelCount);
         tag.putInt(NBT_FUEL_TICKS, fuelTicks);
@@ -458,6 +488,11 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
             status = tag.getString("Assembly");
             tankSize = tag.getInt("TankSize");
             tankAmount = tag.getInt("TankAmount");
+            var next = ReactorShell.read(tag, worldPosition, outward(), tankSize);
+            if (!Objects.equals(shell, next)) {
+                shell = next;
+                applyShell(shell);
+            }
         }
         instability = tag.getDouble(NBT_INSTABILITY);
         heat = tag.getDouble(NBT_HEAT);

@@ -29,6 +29,7 @@ public final class PowerCoreRenderer extends SafeBlockEntityRenderer<PowerCoreBl
     }
 
     static void registerModels(ModelEvent.RegisterAdditional event) {
+        ReactorGauge.registerModels(event);
         event.register(PISTON);
         event.register(ROD);
         event.register(CRANK);
@@ -38,8 +39,10 @@ public final class PowerCoreRenderer extends SafeBlockEntityRenderer<PowerCoreBl
     protected void renderSafe(PowerCoreBlockEntity core, float partialTicks, PoseStack pose,
                               MultiBufferSource buffers, int light, int overlay) {
         var world = core.getLevel();
+        if (world == null) return;
+        if (core.shell() != null) ReactorGauge.draw(parts, core, core.shell(), pose, buffers, overlay);
         var pos = core.shaftPos();
-        if (world == null || !world.hasChunkAt(pos)) return;
+        if (!world.hasChunkAt(pos)) return;
         var state = world.getBlockState(pos);
         var out = core.outward();
         if (!ReactorShaftBlock.belongsTo(state, out) && !(core.isVirtual() && AllBlocks.SHAFT.has(state))) return;

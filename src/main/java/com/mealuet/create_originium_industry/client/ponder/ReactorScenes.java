@@ -2,7 +2,9 @@ package com.mealuet.create_originium_industry.client.ponder;
 
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
+import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
+import com.mealuet.create_originium_industry.core.reactor.ReactorShell;
 import com.mealuet.create_originium_industry.block.WorkshopIndicator;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIBlocks;
@@ -56,7 +58,17 @@ public final class ReactorScenes {
         scene.overlay().showControls(fill, Pointing.DOWN, 32).rightClick().withItem(COIBlocks.POWER_CORE.asStack());
         scene.idle(26);
         scene.world().showSection(util.select().position(core), Direction.SOUTH);
-        scene.idle(72);
+        scene.idle(8);
+        // Ponder has no server simulation. Send its virtual core the same bounds as a real mount.
+        scene.world().modifyBlockEntity(core, PowerCoreBlockEntity.class, engine -> {
+            var registries = engine.getLevel().registryAccess();
+            var packet = engine.getUpdateTag(registries);
+            packet.putInt("TankSize", 2);
+            new ReactorShell(core, bottom, 1, 2).write(packet);
+            engine.readClient(packet, registries);
+        });
+        scene.addInstruction(s -> s.getBaseWorldSection().queueRedraw());
+        scene.idle(64);
 
         scene.caption(face);
         scene.overlay().showControls(hatch, Pointing.DOWN, 40).rightClick().withItem(AllBlocks.SHAFT.asStack());
@@ -94,7 +106,7 @@ public final class ReactorScenes {
         scene.caption(face);
         scene.idle(98);
 
-        scene.caption(face).colored(PonderPalette.GREEN);
+        scene.caption(util.vector().blockSurface(bottom, Direction.WEST)).colored(PonderPalette.GREEN);
         scene.overlay().showControls(hatch, Pointing.DOWN, 40).rightClick().withItem(AllItems.WRENCH.asStack());
         scene.idle(30);
         scene.world().setKineticSpeed(drive, -COIConfig.DEFAULT_REACTOR_GENERATED_RPM);

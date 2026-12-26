@@ -243,7 +243,7 @@ Common config spec is `COIConfig.COMMON_SPEC`. Top-level keys:
 - `crystal_clusters` *(additive, runtime growth and contact exposure)*
 - `protection` *(additive; respirator + canister)*
 - `infection` *(additive; stage thresholds)*
-- `reactor` *(additive; power-core knobs. Frozen keys keep names; coolant/chamber/RPM keys added beside them. `generatedRpm` (default 32) is the single source for `PowerCoreBlockEntity.getGeneratedSpeed` and Create `BlockStressValues.RPM` display. Create's RPM registry is an int snapshot, not a supplier — this mod re-reads the live config on COMMON load/reload. `stressCapacity` (default 256) is a live `DoubleSupplier`. Additive `meltdownMoltenSources` caps the world leak of `purest_molten_originium`. Meltdown never explodes.)*
+- `reactor` *(additive; power-core knobs. Frozen keys keep names; coolant/chamber/RPM keys added beside them. `generatedRpm` (default 32) is the single source for `ReactorShaftBlockEntity.getGeneratedSpeed` and Create `BlockStressValues.RPM` display. Create's RPM registry is an int snapshot, not a supplier — this mod re-reads the live config on COMMON load/reload. `stressCapacity` (default 256) is a live `DoubleSupplier`. Additive `meltdownMoltenSources` caps the world leak of `purest_molten_originium`. Meltdown never explodes.)*
 - `multiplayer` *(additive; dedicated-server spread policy + nearby client dust sync)*
 - `purest_line` keeps the old durability option for pack compatibility. Both cooler durability options have no effect on timers.
 - `alloy_parts` *(additive; housing seal, alloy sieve, sealed canister bonus)*
@@ -509,13 +509,15 @@ A standard shaft two blocks along the core's outward normal becomes `originium_r
 
 One charged Snow Golem Cooler under any bottom tank is enough to start. The cooling contributions of all chambers under that footprint add up. Insert `purest_originium` by right-clicking. With no drive, cooling or suitable fluid, a cold reactor stays idle. A running reactor cuts power immediately on losing cooling or fluid, but its current charge can still overheat. Sneak and right-click empty-handed to remove intact fuel. The final click extinguishes any partially burned charge.
 
+The `Assembly` client field distinguishes a missing cooler (`install_cooler`) from a cooler with empty timers (`cooler`). `ReactorReadout` uses the same messages for empty-hand inspection and Engineer's Goggles. The sign of S describes a burn only. A cold core can have positive capacity or zero balance with no heat. A burning core with `Driving` false still shows the thermal state and explicitly warns about stopped output. A shutdown shows the recovery instruction once.
+
 The Create controller stores the working fluid. The core exposes its three product buffers for extraction and routes bucket and pipe input to the tank. A converted product stays in a separate buffer until the supply changes fluid type. Conversion pauses when there is no room. Dropped cores preserve these buffers in `minecraft:block_entity_data`. They never copy the controller inventory. Version 1 internal fluids remain available through the buffers.
 
 Kinetic output knobs (COMMON `reactor` section):
 
 | Key | Default | Role |
 |---|---|---|
-| `generatedRpm` | 32 | RPM while the core is running. Same value for `getGeneratedSpeed` and Create's `BlockStressValues.RPM` / KineticStats tooltip. Create stores a `GeneratedRpm(int)` snapshot. The mod refreshes it and invalidates the provider cache on config load or reload. |
+| `generatedRpm` | 32 | RPM magnitude while the core supplies the shaft. Same value for `getGeneratedSpeed` and Create's `BlockStressValues.RPM` / KineticStats tooltip. Create stores a `GeneratedRpm(int)` snapshot. The mod refreshes it and invalidates the provider cache on config load or reload. |
 | `stressCapacity` | 256 | SU at 1 RPM. Live `BlockStressValues.CAPACITIES` `DoubleSupplier`. |
 
 Do not hardcode a second RPM at registration. Existing worlds keep the 32 RPM feel unless `generatedRpm` is changed.
@@ -775,8 +777,8 @@ Criterion trigger ids (`dust_exposure`, `dust_purified`, `power_core_started`, `
 |---|---|---|
 | `filter_work` | Kinetic filter loop + process-sieve capture one-shot | `subtitles.create_originium_industry.filter_work` |
 | `high_dust` | Client ambience at HIGH / CRITICAL chunk dust | `subtitles.create_originium_industry.high_dust` |
-| `reactor_steady` | Power core generating with S≥0 and instability below warning | `subtitles.create_originium_industry.reactor_steady` |
-| `reactor_alarm` | Power core generating while S<0 or instability ≥ warning | `subtitles.create_originium_industry.reactor_alarm` |
+| `reactor_steady` | Power core burning fuel with S≥0 and instability below warning | `subtitles.create_originium_industry.reactor_steady` |
+| `reactor_alarm` | Power core burning fuel while S<0 or instability ≥ warning | `subtitles.create_originium_industry.reactor_alarm` |
 
 High-dust volume follows `simplifyParticles` / `particleDensity`. `reduceFlicker` holds alarm volume steady instead of pulsing. `enableIndustrialSounds` / `soundDensity` mute or scale the set.
 

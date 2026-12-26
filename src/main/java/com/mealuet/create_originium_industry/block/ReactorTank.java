@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /** The Create controller owns the fluid. Never assume the tank touching the core is the controller. */
-record ReactorTank(FluidTankBlockEntity controller, double cooling, boolean available) {
+record ReactorTank(FluidTankBlockEntity controller, double cooling, boolean hasCooler, boolean available) {
     FluidTank inventory() {
         return controller.getTankInventory();
     }
@@ -22,16 +22,18 @@ record ReactorTank(FluidTankBlockEntity controller, double cooling, boolean avai
         BlockPos floor = tank.getBlockPos().below();
         var cursor = new BlockPos.MutableBlockPos();
         double total = 0;
+        boolean hasCooler = false;
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < width; z++) {
                 cursor.setWithOffset(floor, x, 0, z);
                 if (!world.hasChunkAt(cursor)) return null;
                 if (world.getBlockEntity(cursor) instanceof CoolingChamberBlockEntity cooler) {
+                    hasCooler = true;
                     total += cooler.coolingFactor();
                 }
             }
         }
-        return new ReactorTank(tank, total, tank.getData(COIAttachments.REACTOR_MOUNT).claim(world, tank, core));
+        return new ReactorTank(tank, total, hasCooler, tank.getData(COIAttachments.REACTOR_MOUNT).claim(world, tank, core));
     }
 
     static FluidTankBlockEntity find(Level world, BlockPos core, Direction out) {

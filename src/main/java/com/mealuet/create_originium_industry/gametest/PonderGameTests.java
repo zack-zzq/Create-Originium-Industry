@@ -147,6 +147,12 @@ public final class PonderGameTests {
     @GameTest(template = "empty", batch = "ponder")
     public static void tutorialAttachmentsFaceAwayFromSupports(GameTestHelper helper) throws IOException {
         var filter = blocks(schematic(COIPonderKeys.DUST_FILTER));
+        var machine = new BlockPos(2, 2, 2);
+        helper.assertTrue(filter.get(machine).is(COIBlocks.DUST_FILTER.get()), "filter above receiver");
+        helper.assertValueEqual(id(filter.get(machine.below())), "minecraft:barrel", "collect dust below");
+        helper.assertValueEqual(id(filter.get(machine.above())), "minecraft:hopper", "supply spare sieves");
+        helper.assertValueEqual(filter.get(machine.west()).getValue(BlockStateProperties.HORIZONTAL_FACING),
+                Direction.EAST, "comparator reads filter");
         checkAttachment(helper, filter, new BlockPos(4, 1, 1), "create:basin");
         checkAttachment(helper, filter, new BlockPos(4, 1, 3), "create:encased_fan");
         var purest = blocks(schematic(COIPonderKeys.PUREST_SUPERCOOLING));

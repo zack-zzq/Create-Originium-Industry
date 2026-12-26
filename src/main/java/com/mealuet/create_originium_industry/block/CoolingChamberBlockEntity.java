@@ -28,7 +28,8 @@ import java.util.List;
 /** Supercooling pauses the normal charge. No free cold on placement or from legacy durability. */
 public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     private static final String KEY = "block.create_originium_industry.originium_cooling_chamber.";
-    private final IItemHandler feeder = new Feeder();
+    private final IItemHandler feeder = new MachineInput(
+            stack -> CoolingKind.charge(stack).kind() != CoolingKind.IDLE, this::feed);
     private int coolingTicks;
     private int superTicks;
 
@@ -157,23 +158,5 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
         super.read(tag, registries, clientPacket);
         coolingTicks = Mth.clamp(tag.getInt("CoolingTicks"), 0, limit());
         superTicks = Mth.clamp(tag.getInt("SuperTicks"), 0, limit());
-    }
-
-    private class Feeder implements IItemHandler {
-        @Override public int getSlots() { return 1; }
-        @Override public int getSlotLimit(int slot) { return 1; }
-        @Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == 0 && CoolingKind.charge(stack).kind() != CoolingKind.IDLE;
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot != 0 || !feed(stack, simulate)) return stack;
-            return stack.copyWithCount(stack.getCount() - 1);
-        }
     }
 }

@@ -9,7 +9,7 @@ import java.util.List;
 /** Ponder numbers text from one in registration order. Scene ids are shared with the NBT files. */
 public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys DUST_GENERATION = new COIPonderKeys("dust_generation", 4);
-    public static final COIPonderKeys DUST_FILTER = new COIPonderKeys("dust_filter", 4);
+    public static final COIPonderKeys DUST_FILTER = new COIPonderKeys("dust_filter", 5);
     public static final COIPonderKeys PUREST_SUPERCOOLING = new COIPonderKeys("purest_supercooling", 6);
     public static final COIPonderKeys POWER_CORE = new COIPonderKeys("power_core", 9);
     public static final COIPonderKeys ORIGINIUM_GEODE = new COIPonderKeys("originium_geode", 5);

@@ -462,6 +462,18 @@ placed `originium_dust_sieve` on the emit block / a neighbouring face / a
 Basin beside a mixer, captures a configured fraction and converts it to
 `originium_dust` (remainder stays in `ByproductBuffer`).
 
+The filter's item handler accepts one usable sieve from any side when empty.
+Its comparator reads the fraction of uses left, rounded up to 1–15, or 0 if empty.
+Filters and process sieves offer dust to the top of the inventory immediately
+below them and drop any remainder. A sieve mounted on top of its support skips
+that inventory so collected dust cannot change the recipe.
+
+A dropped filter keeps its `CapturedDust` and ejects its insert separately.
+Both sieve grades use the vanilla `minecraft:block_entity_data` component
+with the shared sieve type for `SieveDurability` and any `CapturedDust`
+from the process attachment. Inserting that attachment transfers its partial
+batch to the filter once. Pristine inserts stack as before.
+
 `originium_dust_nozzle` attaches to an Encased Fan (`IAirCurrentSource`) and
 redirects chunk dust into the downwind neighbouring chunk (`DustReason.DIFFUSER`).
 It never voids dust.

@@ -113,6 +113,14 @@ Right-click for the exact reading. Comparators still use the measured amount.
 The filter shaft turns inside a recessed bearing and connects at both ends. The thin sieves sit flush against their support. Mount the hollow nozzle on the
 airflow face of an Encased Fan. The indicator shapes stay visible with particles off.
 
+### Automated dust recovery
+
+[![Dust meter, hopper-fed filter, barrel, comparator and lamp](docs/images/filter-line.png)](docs/images/filter-line.png)
+
+Drive a Dust Filter from either end of its shaft. Point a hopper of ordinary or alloy sieves into the filter and put a barrel underneath. A comparator reads 15 with a fresh sieve, drops to 1 for the last few uses, and reads 0 when the slot is empty. The hopper fits one replacement when the old sieve breaks.
+
+A sieve on the side of a Basin can also feed a barrel directly below it. Excess dust drops if the container fills up. When moving a filter, collect both the machine and its insert. The machine keeps the partial batch. A sieve keeps its remaining uses even when moved between a Basin and a filter.
+
 ### Snow Golem Cooler
 
 ![Empty cage, idle cooler, cooling, supercooling and reinforced cooler](docs/images/coolers.png)
@@ -292,7 +300,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | Hold W over | What to look for |
 |---|---|
 | Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |
-| Dust Filter, sieve or Dust Nozzle | Insert a sieve into the powered filter, attach one to a machine, or move dust downwind with a fan. |
+| Dust Filter, sieve or Dust Nozzle | Feed sieves with a hopper, collect dust in a barrel, check wear, or move dust downwind with a fan. |
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |
 | [Contaminated Grass](docs/images/ponder-grass.png), Crystal Cluster, protective gear or Originium Dust | Watch the turf change, protect yourself and harvest crystals. Heat and mix four dust into one shard. |

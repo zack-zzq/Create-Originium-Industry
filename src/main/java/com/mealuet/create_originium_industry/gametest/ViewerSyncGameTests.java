@@ -10,6 +10,7 @@ import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerPage;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustEmissionIndex;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
+import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.network.ViewerSyncPayload;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
@@ -35,7 +36,7 @@ public final class ViewerSyncGameTests {
         var amounts = new HashMap<ResourceLocation, Integer>();
         amounts.put(MILLING, 917);
         amounts.put(id("mixing/catalyst_mixing"), 0);
-        var gates = new BasinProcessSpec(true, com.mealuet.create_originium_industry.core.reactor.CoolingKind.SUPER, true);
+        var gates = new BasinProcessSpec(true, CoolingKind.SUPER, true);
         var remote = new ViewerData(Map.of(id("mixing/filtered_molten_originium"), gates), amounts,
                 Map.of(id("raw_originium"), 7), Map.of(id("dust_producing"), 13), 1499, 9000);
         amounts.clear();
@@ -108,6 +109,38 @@ public final class ViewerSyncGameTests {
             ViewerSyncPayload.STREAM_CODEC.decode(buffer);
             helper.fail("unbounded map length accepted");
         } catch (DecoderException expected) {
+            helper.succeed();
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @GameTest(template = "empty", batch = "viewer_sync")
+    public static void largeSupercoolingPackFitsAndInvalidTierIsRejected(GameTestHelper helper) {
+        var rules = new HashMap<ResourceLocation, BasinProcessSpec>();
+        var rule = new BasinProcessSpec(true, CoolingKind.SUPER, true);
+        for (int i = 0; i < 16_000; i++) {
+            String suffix = Integer.toString(i);
+            rules.put(ResourceLocation.fromNamespaceAndPath("test", "x".repeat(45 - suffix.length()) + suffix), rule);
+        }
+        var data = new ViewerData(rules, Map.of(), Map.of(), Map.of(), 1200, 4000);
+        var buffer = Unpooled.buffer();
+        try {
+            ViewerSyncPayload.STREAM_CODEC.encode(buffer, ViewerSyncPayload.from(data));
+            helper.assertTrue(buffer.readableBytes() <= 1_048_576, "encoded payload fits in 1 MiB");
+            helper.assertValueEqual(ViewerSyncPayload.STREAM_CODEC.decode(buffer).data().processes().size(),
+                    rules.size(), "all valid rules survive");
+            buffer.clear();
+            VarInt.write(buffer, 1);
+            ResourceLocation.STREAM_CODEC.encode(buffer, MILLING);
+            buffer.writeBoolean(false);
+            buffer.writeByte(3);
+            buffer.writeBoolean(false);
+            for (int i = 0; i < 5; i++) VarInt.write(buffer, 0);
+            ViewerSyncPayload.STREAM_CODEC.decode(buffer);
+            helper.fail("unknown cooling tier accepted");
+        } catch (DecoderException expected) {
+            helper.assertTrue(expected.getMessage().contains("Unknown cooler stage"), "decoder rejects unknown tier");
             helper.succeed();
         } finally {
             buffer.release();

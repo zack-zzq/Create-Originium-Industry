@@ -503,7 +503,7 @@ matching lives at `data/<namespace>/coi_basin_process/*.json`:
 blaze burner. Use `"cooling": "cooling"` for a recipe that accepts either
 active tier. Legacy `require_cooling_chamber: true` means the same. The mixer
 rechecks before consuming inputs. Ice is fuel for the cooler, separate from
-the mixer ingredients. Optional recipe-viewer sync version 2 sends the tier name.
+the mixer ingredients. Optional recipe-viewer sync version 2 sends a single byte for the tier (0, 1 or 2).
 
 ### Alloy housing
 

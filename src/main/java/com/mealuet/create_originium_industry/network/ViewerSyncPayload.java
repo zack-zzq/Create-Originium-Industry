@@ -5,6 +5,7 @@ import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerData;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -21,9 +22,22 @@ public record ViewerSyncPayload(ViewerData data) implements CustomPacketPayload 
             ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "viewer_sync"));
 
     private static final int MAX_ROWS = 16_384;
+    // A fixed byte per tier keeps every process within the bound in fits().
+    private static final StreamCodec<ByteBuf, CoolingKind> TIER = ByteBufCodecs.BYTE.map(
+            id -> switch (id) {
+                case 0 -> CoolingKind.IDLE;
+                case 1 -> CoolingKind.NORMAL;
+                case 2 -> CoolingKind.SUPER;
+                default -> throw new DecoderException("Unknown cooler stage " + id);
+            },
+            stage -> (byte) switch (stage) {
+                case IDLE -> 0;
+                case NORMAL -> 1;
+                case SUPER -> 2;
+            });
     private static final StreamCodec<ByteBuf, BasinProcessSpec> SPEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, BasinProcessSpec::requireSieve,
-            ByteBufCodecs.stringUtf8(16).map(CoolingKind::parse, CoolingKind::getSerializedName), BasinProcessSpec::cooling,
+            TIER, BasinProcessSpec::cooling,
             ByteBufCodecs.BOOL, BasinProcessSpec::rejectHeat,
             BasinProcessSpec::new);
     private static final StreamCodec<ByteBuf, Map<ResourceLocation, Integer>> AMOUNTS =

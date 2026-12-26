@@ -2,11 +2,11 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.config.COIConfig;
-import com.mealuet.create_originium_industry.core.oridust.Oridust;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposure;
 import com.mealuet.create_originium_industry.core.oridust.internal.CrystalClusterGrowth;
 import com.mealuet.create_originium_industry.core.oridust.internal.PlayerExposureHandler;
+import com.mealuet.create_originium_industry.gametest.CrystalPlot.FixedRoll;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
@@ -30,16 +30,13 @@ import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /** Issue #61: deterministic checks of the same growth path used by the level tick. */
@@ -51,7 +48,7 @@ public final class CrystalClusterGameTests {
 
     @GameTest(template = "empty", batch = "crystal_clusters")
     public static void hotChunkCondensesOneItemOnlyOnce(GameTestHelper helper) {
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             int high = COIConfig.DUST_LEVEL_HIGH.get();
             int cost = COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get();
             plot.dust(high - 1);
@@ -71,7 +68,7 @@ public final class CrystalClusterGameTests {
 
     @GameTest(template = "empty", batch = "crystal_clusters")
     public static void sustainedPollutionCannotCoverAFlatFloor(GameTestHelper helper) {
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             plot.dust(8000);
             FixedRoll hits = new FixedRoll(0);
             int interval = COIConfig.CLUSTER_GROWTH_INTERVAL.get();
@@ -92,7 +89,7 @@ public final class CrystalClusterGameTests {
 
     @GameTest(template = "empty", batch = "crystal_clusters")
     public static void growthRespectsIntervalChanceAndSharedWindows(GameTestHelper helper) {
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             plot.dust(9000);
             int interval = COIConfig.CLUSTER_GROWTH_INTERVAL.get();
             Player second = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -124,7 +121,7 @@ public final class CrystalClusterGameTests {
         int high = COIConfig.DUST_LEVEL_HIGH.get();
         double chance = COIConfig.CLUSTER_GROWTH_CHANCE.get();
         boolean enabled = COIConfig.ENABLE_CRYSTAL_CLUSTERS.get();
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             helper.assertValueEqual(dimensions, List.of("minecraft:overworld"), "Overworld only by default");
             plot.dust(5000);
             COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(false);
@@ -165,7 +162,7 @@ public final class CrystalClusterGameTests {
 
     @GameTest(template = "empty", batch = "crystal_clusters")
     public static void depositsRespectTerrainAndFluids(GameTestHelper helper) {
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             plot.dust(8000);
             plot.level.setBlockAndUpdate(plot.site, Blocks.WATER.defaultBlockState());
             helper.assertValueEqual(plot.grow(), 0, "no underwater growth");
@@ -185,7 +182,7 @@ public final class CrystalClusterGameTests {
 
     @GameTest(template = "empty", batch = "crystal_clusters")
     public static void caveFloorHasPriorityOverRoof(GameTestHelper helper) {
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             BlockPos roof = plot.site.above(4);
             helper.assertTrue(plot.level.isEmptyBlock(roof) && plot.level.isEmptyBlock(roof.above()), "empty roof");
             try {
@@ -204,7 +201,7 @@ public final class CrystalClusterGameTests {
 
     @GameTest(template = "empty", batch = "crystal_clusters")
     public static void depositsAvoidEntitiesAndRespectVerticalRange(GameTestHelper helper) {
-        try (Plot plot = new Plot(helper)) {
+        try (CrystalPlot plot = new CrystalPlot(helper)) {
             plot.dust(8000);
             Vec3 center = Vec3.atBottomCenterOf(plot.site);
             ArmorStand obstacle = new ArmorStand(plot.level, center.x, center.y, center.z);
@@ -343,86 +340,5 @@ public final class CrystalClusterGameTests {
                     ? COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asItem() : COIItems.ORIGINIUM_DUST.get()), "drop " + tool);
         }
         helper.succeed();
-    }
-
-    private static final class FixedRoll extends LegacyRandomSource {
-        private final double roll;
-        private int rolls;
-        private int nextSite;
-
-        FixedRoll(double roll) {
-            super(0);
-            this.roll = roll;
-        }
-
-        @Override
-        public double nextDouble() {
-            rolls++;
-            return roll;
-        }
-
-        @Override
-        public int nextInt(int bound) {
-            // Start at site 0 and cycle all sites on successive hits.
-            return nextSite++ % bound;
-        }
-    }
-
-    /** Isolate the four possible sites in open air above the tiny 3×3 test structures. */
-    private static final class Plot implements AutoCloseable {
-        final ServerLevel level;
-        final Player player;
-        final ChunkPos chunk;
-        final BlockPos[] sites = new BlockPos[4];
-        final BlockPos site;
-        private final Map<ChunkPos, Integer> original = new HashMap<>();
-
-        Plot(GameTestHelper helper) {
-            level = helper.getLevel();
-            BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1)).above(24);
-            player = helper.makeMockPlayer(GameType.SURVIVAL);
-            player.setPos(Vec3.atBottomCenterOf(center));
-            chunk = new ChunkPos(center);
-            for (int i = 0; i < sites.length; i++) {
-                BlockPos pos = CrystalClusterGrowth.growthColumn(level.getSeed(), chunk, center.getY(), i);
-                helper.assertTrue(level.isEmptyBlock(pos) && level.isEmptyBlock(pos.below()), "empty test plot");
-                sites[i] = pos;
-            }
-            site = sites[0];
-            ChunkPos.rangeClosed(chunk, 1).forEach(pos -> {
-                original.put(pos, OriginiumDustManager.getDust(level, pos));
-                OriginiumDustManager.applySimulated(level, pos, 0);
-            });
-            for (BlockPos pos : sites) {
-                level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
-            }
-        }
-
-        void dust(int value) {
-            OriginiumDustManager.applySimulated(level, chunk, value);
-        }
-
-        int dust() {
-            return OriginiumDustManager.getDust(level, chunk);
-        }
-
-        BlockState state() {
-            return level.getBlockState(site);
-        }
-
-        int grow() {
-            return CrystalClusterGrowth.growNearPlayers(level, List.of(player),
-                    COIConfig.CLUSTER_GROWTH_INTERVAL.get(), new FixedRoll(0));
-        }
-
-        @Override
-        public void close() {
-            for (BlockPos pos : sites) {
-                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-                level.setBlockAndUpdate(pos.below(), Blocks.AIR.defaultBlockState());
-            }
-            original.forEach((pos, dust) -> OriginiumDustManager.applySimulated(level, pos, dust));
-            Oridust.unmarkWritten(chunk);
-        }
     }
 }

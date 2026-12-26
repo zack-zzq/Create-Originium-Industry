@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "create_originium_industry:block/originium_contaminated_grass_block_soil",
+    "soil": "create_originium_industry:block/originium_contaminated_grass_block_soil",
+    "top": "create_originium_industry:block/originium_contaminated_grass_block_top",
+    "edge": "create_originium_industry:block/originium_contaminated_grass_block_edge",
+    "roots": "create_originium_industry:block/originium_contaminated_grass_block_roots",
+    "veins": "create_originium_industry:block/originium_contaminated_grass_block_veins"
+  },
+  "elements": [
+    {
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "north": { "texture": "#soil", "cullface": "north" },
+        "south": { "texture": "#soil", "cullface": "south" },
+        "east": { "texture": "#soil", "cullface": "east" },
+        "west": { "texture": "#soil", "cullface": "west" },
+        "down": { "texture": "#soil", "cullface": "down" }
+      }
+    },
+    {
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "north": { "texture": "#edge", "cullface": "north", "tintindex": 0 },
+        "south": { "texture": "#edge", "cullface": "south", "tintindex": 0 },
+        "east": { "texture": "#edge", "cullface": "east", "tintindex": 0 },
+        "west": { "texture": "#edge", "cullface": "west", "tintindex": 0 },
+        "up": { "texture": "#top", "cullface": "up", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "north": { "texture": "#veins", "cullface": "north" },
+        "south": { "texture": "#veins", "cullface": "south" },
+        "east": { "texture": "#veins", "cullface": "east" },
+        "west": { "texture": "#veins", "cullface": "west" },
+        "up": { "texture": "#roots", "cullface": "up" }
+      }
+    }
+  ]
+}

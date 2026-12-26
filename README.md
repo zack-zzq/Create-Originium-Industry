@@ -90,6 +90,7 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `small_originium_bud` | Small Originium Bud | 小型源石晶芽 |
 | `medium_originium_bud` | Medium Originium Bud | 中型源石晶芽 |
 | `large_originium_bud` | Large Originium Bud | 大型源石晶芽 |
+| `originium_contaminated_grass_block` | Originium-Contaminated Grass Block | 受源石污染的草方块 |
 | `originium_crystal_cluster` | Originium Crystal Cluster | 源石结晶簇 |
 
 ### Reading the machines
@@ -199,9 +200,13 @@ A pickaxe recovers one Originium Dust from a mature cluster. Silk Touch preserve
 
 ### Crystal clusters
 
+![A mature Originium cluster above contaminated grass](docs/images/contaminated-grass.png)
+
+On exposed **Grass Blocks**, contamination starts with dark veins and an amber crack. When a later growth check selects that spot, the next stage appears. A small bud becomes a medium bud, then a large bud and finally a cluster. Clean the air to pause growth. Dig out the contaminated block for dirt or use Silk Touch to recover ordinary grass. Short grass, flowers, snow, water and machinery already occupying a site stay in place.
+
 When the dust meter reads **High Risk** or **Critical**, look for dark crystals with orange veins on exposed ground, including cave floors. They persist after the air clears. Standing in a cluster adds exposure, so wear protection and mine it with a pickaxe. Each cluster yields **one Originium Dust**. Silk Touch collects the intact cluster instead, and Fortune adds no extra dust.
 
-By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. A successful attempt removes 100 dust from the chunk. Tune `crystal_clusters` in the common config or set `enabled = false` to stop dust-driven growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
+By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. An attempt targets one of four sites per chunk. Only a newly matured cluster removes 100 dust. Tune `crystal_clusters` in the common config or set `enabled = false` to stop dust-driven growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
 
 ### Handheld tools
 
@@ -260,7 +265,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | Dust Filter, sieve or Dust Nozzle | Insert a sieve into the powered filter, attach one to a machine, or move dust downwind with a fan. |
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |
-| Crystal Cluster, protective gear or Originium Dust | Pickaxe drops, Silk Touch and heated recycling of four dust into one shard. |
+| [Contaminated Grass](docs/images/ponder-grass.png), Crystal Cluster, protective gear or Originium Dust | Watch the turf change, protect yourself and harvest crystals. Heat and mix four dust into one shard. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing and shutting down. |
 

@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -73,7 +74,8 @@ public final class PonderGameTests {
                 COIItems.ORIGINIUM_ALLOY_INGOT.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("powered_tools"), "tools from " + item);
         }
-        for (var item : Set.of(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId(), COIItems.ORIGINIUM_DUST.getId(),
+        for (var item : Set.of(COIBlocks.CONTAMINATED_GRASS.getId(), COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getId(),
+                COIItems.ORIGINIUM_DUST.getId(),
                 COIItems.ORIGINIUM_RESPIRATOR.getId(), COIItems.ORIGINIUM_FILTER_CANISTER.getId(),
                 COIItems.ORIGINIUM_SEALED_CANISTER.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("crystal_clusters"), "clusters from " + item);
@@ -207,8 +209,10 @@ public final class PonderGameTests {
         for (var pos : Set.of(new BlockPos(3, 2, 2), new BlockPos(2, 2, 2))) {
             helper.assertTrue(deposits.get(pos.below()).is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES),
                     "cluster substrate at " + pos);
-            helper.assertValueEqual(deposits.get(pos), COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState(),
-                    "naturally growing upright cluster");
+            boolean turf = pos.getX() == 2;
+            helper.assertTrue(deposits.get(pos.below()).is(turf ? Blocks.GRASS_BLOCK : Blocks.STONE), "ground type");
+            helper.assertValueEqual(deposits.get(pos), turf ? COIBlocks.SMALL_ORIGINIUM_BUD.getDefaultState()
+                    : COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState(), "first visible stage");
         }
         var rig = blocks(schematic(COIPonderKeys.PUREST_SUPERCOOLING));
         for (var entry : rig.entrySet()) {

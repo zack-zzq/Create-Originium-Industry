@@ -114,6 +114,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `small_originium_bud` | 小型源石晶芽 | Small Originium Bud | Silk Touch bud |
 | `medium_originium_bud` | 中型源石晶芽 | Medium Originium Bud | Silk Touch bud |
 | `large_originium_bud` | 大型源石晶芽 | Large Originium Bud | Silk Touch bud |
+| `originium_contaminated_grass_block` | 受源石污染的草方块 | Originium-Contaminated Grass Block | Creative and recipe viewer example of a contaminated site |
 | `originium_crystal_cluster` | 源石结晶簇 | Originium Crystal Cluster | Silk Touch keeps this BlockItem, placeable on a sturdy face |
 | `molten_originium_bucket` | 熔融源石桶 | Molten Originium Bucket | Generated with the fluid |
 | `filtered_molten_originium_bucket` | 过滤熔融源石桶 | Filtered Molten Originium Bucket | Generated with the fluid |
@@ -144,6 +145,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_matrix` | Solid inner lining of geodes. Decorative, mineable with a pickaxe. |
 | `budding_originium` | Random-ticking geode lining. No loot, even with Silk Touch. Pistons break it. |
 | `small_originium_bud`, `medium_originium_bud`, `large_originium_bud` | Directional, waterloggable growth stages. Heights 5, 8 and 11 pixels. Silk Touch preserves each stage. |
+| `originium_contaminated_grass_block` | Dust-contaminated soil. A shovel recovers dirt, Silk Touch recovers ordinary grass. No block entity or random tick. |
 | `originium_crystal_cluster` | Mature crystal. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
 
 ### Machine display states
@@ -306,13 +308,27 @@ load. It runs independently of dust diffusion.
 Each attempt picks one of four seed-based columns per chunk and searches
 within eight blocks of the player's elevation, nearest floor first. A single
 flat floor can hold at most four naturally grown clusters per chunk.
-Growth requires unoccupied air inside the world border and a sturdy top face in
-`#create_originium_industry:crystal_cluster_substrates`. A pack can override
-that block tag without changing where players can mount a harvested cluster.
+The space above the support must be dry, inside the world border and clear
+of entities. Growth needs a sturdy top face in `#create_originium_industry:crystal_cluster_substrates`.
+Pack authors can override that tag without changing the rules for placing
+a harvested cluster. Keep both grass and contaminated turf in the tag to
+allow the whole surface cycle.
 
-Growth spends exactly `dust_filter.filterByproductDustPerItem` (default 100)
-after placement. Insufficient dust, a failed attempt or a cost of 0 leaves
-the chunk unchanged. The default loot table gives no Fortune bonus. Four
+| Surface | Effect of one successful visit |
+|---|---|
+| Exposed `minecraft:grass_block` | Convert the soil to contaminated grass. Leave the space above it empty. |
+| Contaminated grass with air above it | Grow an upward-facing small bud. |
+| Contaminated grass with a dry upward bud | Advance one stage. A large bud matures into a cluster. |
+| Other substrates with air above them | Deposit a mature cluster. |
+
+Only the geode path accepts source water. Nothing replaces a plant, a
+waterlogged bud, an unrelated crystal or a block entity. Low dust and
+disabled growth leave the turf, buds and mature clusters in place. Harvesting
+a cluster exposes the contaminated turf for another cycle at that site.
+
+A newly matured cluster spends exactly `dust_filter.filterByproductDustPerItem`
+(default 100). Contamination and intermediate stages spend nothing. A cost
+of 0, insufficient dust or a failed placement leaves the chunk unchanged. The default loot table gives no Fortune bonus. Four
 recovered dust feed the existing `mixing/originium_dust_recycling` recipe.
 In Survival and Adventure, contact adds to airborne exposure before the
 gain multiplier and gear reduction. Both sources share a single protection
@@ -585,7 +601,7 @@ Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 | `block/reactor_housing` | Legacy casing group | present (same as pollution_resistant) |
 | `block/reactor_cooling` | Cooling chambers beneath the tanks | present (cooling chamber + super chamber) |
 | `block/raw_originium_ores` | stone + deepslate raw originium ore | present |
-| `block/crystal_cluster_substrates` | Natural cluster growth surfaces | present (Overworld and Nether base stone, dirt, sand, gravel, end stone) |
+| `block/crystal_cluster_substrates` | Natural cluster growth surfaces | present (Overworld and Nether base stone, dirt, contaminated grass, sand, gravel, end stone) |
 | `fluid/originium_fluids` | all originium fluids | present (includes filtered + cultured + coolant; not hot water) |
 
 Do not put `originium_debug_wand` in material tags. Alloy ingot is an ingot,
@@ -691,7 +707,7 @@ Both viewers use the existing JEI category and information keys.
 | `jei.create_originium_industry.basin_process` | Basin sieve / cooling-chamber / no-heat gates |
 | `jei.create_originium_industry.dust_emission` | `coi_dust_emission` recipe / item / tag amounts |
 | `jei.create_originium_industry.reactor` | Power-core fuel duration, tank group, cooling and connecting rod |
-| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `budding_originium`, `originium_crystal_cluster`) |
+| `jei.create_originium_industry.info.*` | Ingredient info pages (`power_core`, `purest_originium`, `originium_coolant`, `dust_sieve`, `originium_dust`, `originium_contaminated_grass_block`, `budding_originium`, `originium_crystal_cluster`) |
 
 Ponder scene ids (additive; do not rename once shipped):
 
@@ -702,7 +718,7 @@ Ponder scene ids (additive; do not rename once shipped):
 | `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, either cooler, either sieve, purest originium |
 | `power_core` | `ponder/power_core.nbt` | power core, either cooler, core housing, Fluid Tank and Shaft |
 | `originium_geode` | `ponder/originium_geode.nbt` | matrix, budding originium, all three buds and the mature cluster |
-| `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal cluster, dust meter, dust, shard, respirator, either canister |
+| `crystal_clusters` | `ponder/crystal_clusters.nbt` | contaminated grass, crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 
 Tag id: `originium_industry`.

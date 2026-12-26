@@ -3,6 +3,7 @@
     "#minecraft:base_stone_overworld",
     "#minecraft:base_stone_nether",
     "#minecraft:dirt",
+    "create_originium_industry:originium_contaminated_grass_block",
     "#minecraft:sand",
     "minecraft:gravel",
     "minecraft:end_stone"

@@ -86,9 +86,21 @@ public final class FieldScenes {
                 scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, -0.05, 0)), 0.4f, 38);
         scene.idle(26);
         scene.world().showSection(util.select().position(deposit), Direction.UP);
-        scene.idle(22);
+        scene.idle(72);
+
+        var turf = second.below();
+        scene.caption(util.vector().topOf(turf)).colored(PonderPalette.INPUT);
+        scene.effects().emitParticles(util.vector().centerOf(second),
+                scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, -0.03, 0)), 0.3f, 24);
+        scene.idle(24);
+        scene.world().setBlock(turf, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), false);
+        scene.idle(52);
         scene.world().showSection(util.select().position(second), Direction.UP);
-        scene.idle(50);
+        scene.idle(22);
+
+        scene.caption(util.vector().centerOf(second));
+        scene.idle(14);
+        growCrystal(scene, second);
 
         scene.caption(util.vector().centerOf(deposit)).colored(PonderPalette.RED);
         scene.overlay().showOutline(PonderPalette.RED, "contact", util.select().fromTo(deposit, second), 66);

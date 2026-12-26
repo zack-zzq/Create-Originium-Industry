@@ -164,6 +164,13 @@ public class COIBlocks {
             .simpleItem()
             .register();
 
+    // Progression is driven by the same bounded server checks as other dust deposits.
+    public static final BlockEntry<Block> CONTAMINATED_GRASS = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_contaminated_grass_block", Block::new)
+            .properties(p -> p.mapColor(MapColor.GRASS).strength(0.6f).sound(SoundType.GRASS))
+            .simpleItem()
+            .register();
+
     /** Geode matrix is decorative. Only the unharvestable budding variety grows new crystals. */
     public static final BlockEntry<AmethystBlock> ORIGINIUM_MATRIX = CreateOriginiumIndustry.REGISTRATE
             .block("originium_matrix", AmethystBlock::new)

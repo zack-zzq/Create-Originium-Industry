@@ -41,6 +41,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
 | `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
 | `crystal.mjs` | Geode lining, amber budding fissures and four sizes of solid, tilted crystal spires |
+| `grass.mjs` | Biome-tinted turf, soil and branching mineral veins on contaminated grass |
 | `tools.mjs` | Standard and overdrive saw and drill heads |
 | `liquids.mjs` | Bucket markings and the seven fluid families |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |

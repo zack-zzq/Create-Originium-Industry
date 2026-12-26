@@ -356,9 +356,10 @@ def scenes():
         ((4, 1, 2), palette_entry("minecraft:andesite")),
         ((3, 1, 2), palette_entry("minecraft:stone")),
         ((3, 2, 2), coi("crystal_cluster", facing="up", waterlogged="false")),
-        ((2, 1, 2), palette_entry("minecraft:deepslate")),
-        ((2, 2, 2), coi("crystal_cluster", facing="up", waterlogged="false")),
-        ((1, 1, 2), palette_entry("minecraft:tuff")),
+        ((2, 1, 2), palette_entry("minecraft:grass_block", {"snowy": "false"})),
+        ((2, 2, 2), palette_entry("create_originium_industry:small_originium_bud",
+                                   {"facing": "up", "waterlogged": "false"})),
+        ((1, 1, 2), palette_entry("minecraft:grass_block", {"snowy": "false"})),
     ])
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),

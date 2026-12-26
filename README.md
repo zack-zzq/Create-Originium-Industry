@@ -200,6 +200,14 @@ The dust Java API is stable: `OriginiumDustManager`, `IOridustProducer` /
 caches live in `core.oridust.internal` and are not a compatibility contract.
 **Do not rename registry ids** — see [docs/REGISTRY.md](docs/REGISTRY.md).
 
+### Reading JEI pages
+
+Check the uses of a process sieve or cooling chamber for basin restrictions.
+When two pieces of equipment alternate in one slot, either one works.
+Check the uses of Originium Dust for emissions **before filtration**. Only
+actual products appear to the right of the arrow. A percentage marks a
+chance result. Hover over the heading to see the full id and notes.
+
 ## Roadmap
 
 | Phase | Name | Status |

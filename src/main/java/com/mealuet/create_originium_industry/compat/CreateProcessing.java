@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.compat;
 
 import com.simibubi.create.content.processing.recipe.HeatCondition;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +65,11 @@ public final class CreateProcessing {
     }
 
     // These result types are the same on both sides of the generic signature change.
+    @SuppressWarnings("unchecked")
+    public static List<ProcessingOutput> products(Recipe<?> recipe) {
+        return recipe instanceof ProcessingRecipe processing ? processing.getRollableResults() : List.of();
+    }
+
     @SuppressWarnings("unchecked")
     public static List<ItemStack> itemResults(Recipe<?> recipe) {
         return recipe instanceof ProcessingRecipe processing ? processing.getRollableResultsAsItemStacks() : List.of();

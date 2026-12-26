@@ -1,81 +1,63 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.Util;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
+import java.util.Locale;
 
-/**
- * Synthetic power-core pages: fuel, coolant conversion, and housing/chambers.
- * Reactor simulation is not a datapack recipe type.
- */
-public record ReactorInfoDisplay(
-        Kind kind,
-        int fuelTicks,
-        List<ItemStack> items,
-        List<FluidStack> fluids
-) {
-    public enum Kind {
-        FUEL,
-        COOLING,
-        STRUCTURE
-    }
+/** Equipment and fluids on the reactor pages are references for the operator. */
+public record ReactorInfoDisplay(Kind kind, int fuelTicks, List<Stack> inputs) implements ViewerPage {
+    public enum Kind { FUEL, COOLING, STRUCTURE }
 
     public static List<ReactorInfoDisplay> all(ViewerData data) {
         int tank = data.tankCapacity();
         Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
         Fluid hotWater = COIFluids.HOT_WATER.getSource();
         return List.of(
-                new ReactorInfoDisplay(
-                        Kind.FUEL,
-                        data.fuelTicks(),
-                        List.of(
-                                COIItems.PUREST_ORIGINIUM.asStack(),
-                                COIBlocks.POWER_CORE.asStack()
-                        ),
-                        List.of()
-                ),
-                new ReactorInfoDisplay(
-                        Kind.COOLING,
-                        data.fuelTicks(),
-                        List.of(),
-                        List.of(
-                                new FluidStack(coolant, tank),
-                                new FluidStack(Fluids.WATER, tank),
-                                new FluidStack(hotWater, tank)
-                        )
-                ),
-                new ReactorInfoDisplay(
-                        Kind.STRUCTURE,
-                        data.fuelTicks(),
-                        List.of(
-                                COIBlocks.POWER_CORE.asStack(),
-                                COIBlocks.CORE_HOUSING.asStack(),
-                                COIBlocks.ALLOY_CASING.asStack(),
-                                COIBlocks.COOLING_CHAMBER.asStack(),
-                                COIBlocks.SUPER_COOLING_CHAMBER.asStack(),
-                                new ItemStack(Items.BUCKET)
-                        ),
-                        List.of(new FluidStack(coolant, tank))
-                )
+                new ReactorInfoDisplay(Kind.FUEL, data.fuelTicks(), List.of(
+                        item(COIItems.PUREST_ORIGINIUM.get()), item(COIBlocks.POWER_CORE.get()))),
+                new ReactorInfoDisplay(Kind.COOLING, data.fuelTicks(), List.of(
+                        new FluidSlot(new FluidStack(coolant, tank)),
+                        new FluidSlot(new FluidStack(Fluids.WATER, tank)),
+                        new FluidSlot(new FluidStack(hotWater, tank)))),
+                new ReactorInfoDisplay(Kind.STRUCTURE, data.fuelTicks(), List.of(
+                        item(COIBlocks.POWER_CORE.get()), item(COIBlocks.CORE_HOUSING.get()),
+                        item(COIBlocks.ALLOY_CASING.get()), item(COIBlocks.COOLING_CHAMBER.get()),
+                        item(COIBlocks.SUPER_COOLING_CHAMBER.get()), item(Items.BUCKET),
+                        new FluidSlot(new FluidStack(coolant, tank))))
         );
     }
 
-    public String titleKey() {
-        return switch (kind) {
-            case FUEL -> "jei.create_originium_industry.reactor.fuel";
-            case COOLING -> "jei.create_originium_industry.reactor.cooling";
-            case STRUCTURE -> "jei.create_originium_industry.reactor.structure";
-        };
+    private static ItemInput item(ItemLike item) {
+        return new ItemInput(Ingredient.of(item));
     }
 
-    public String bodyKey() {
-        return titleKey() + ".body";
+    @Override
+    public ResourceLocation id() {
+        return ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID,
+                "reactor/" + kind.name().toLowerCase(Locale.ROOT));
+    }
+
+    @Override
+    public Component title() {
+        return Component.translatable(Util.makeDescriptionId("jei", id()));
+    }
+
+    @Override
+    public List<Component> notes() {
+        String key = Util.makeDescriptionId("jei", id()) + ".body";
+        return List.of(kind == Kind.FUEL ? Component.translatable(key, fuelTicks) : Component.translatable(key));
     }
 }

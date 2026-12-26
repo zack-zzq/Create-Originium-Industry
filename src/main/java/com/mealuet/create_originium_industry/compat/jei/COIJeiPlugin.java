@@ -6,10 +6,8 @@ import com.mealuet.create_originium_industry.compat.recipeviewer.ClientViewerDat
 import com.mealuet.create_originium_industry.compat.recipeviewer.DustEmissionDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ReactorInfoDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeViewerEntries;
-import com.mealuet.create_originium_industry.index.COIBlocks;
-import com.mealuet.create_originium_industry.index.COIFluids;
-import com.mealuet.create_originium_industry.index.COIItems;
-import com.simibubi.create.AllBlocks;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerCategory;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerInfo;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
@@ -20,9 +18,7 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 
 /**
@@ -53,9 +49,9 @@ public final class COIJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
-                new BasinProcessCategory(guiHelper),
-                new DustEmissionCategory(guiHelper),
-                new ReactorInfoCategory(guiHelper)
+                new ViewerRecipeCategory<>(guiHelper, BASIN_PROCESS, ViewerCategory.BASIN_PROCESS),
+                new ViewerRecipeCategory<>(guiHelper, DUST_EMISSION, ViewerCategory.DUST_EMISSION),
+                new ViewerRecipeCategory<>(guiHelper, REACTOR, ViewerCategory.REACTOR)
         );
     }
 
@@ -66,61 +62,19 @@ public final class COIJeiPlugin implements IModPlugin {
         registration.addRecipes(DUST_EMISSION, entries.dustEmissions());
         registration.addRecipes(REACTOR, entries.reactorInfo());
 
-        registration.addIngredientInfo(
-                COIBlocks.POWER_CORE.asStack(),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("jei.create_originium_industry.info.power_core")
-        );
-        registration.addIngredientInfo(
-                COIItems.PUREST_ORIGINIUM.asStack(),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("jei.create_originium_industry.info.purest_originium")
-        );
-        registration.addIngredientInfo(
-                new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("jei.create_originium_industry.info.originium_coolant")
-        );
-        registration.addIngredientInfo(
-                COIBlocks.DUST_SIEVE.asStack(),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("jei.create_originium_industry.info.dust_sieve")
-        );
-        registration.addIngredientInfo(
-                COIItems.ORIGINIUM_DUST.asStack(),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("jei.create_originium_industry.info.originium_dust")
-        );
-        registration.addIngredientInfo(
-                COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asStack(),
-                VanillaTypes.ITEM_STACK,
-                Component.translatable("jei.create_originium_industry.info.originium_crystal_cluster")
-        );
+        for (ViewerInfo info : ViewerInfo.all()) {
+            registration.addIngredientInfo(info.stack(), VanillaTypes.ITEM_STACK, info.text());
+        }
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(AllBlocks.BASIN.asStack(), BASIN_PROCESS);
-        registration.addRecipeCatalyst(AllBlocks.MECHANICAL_MIXER.asStack(), BASIN_PROCESS);
-        registration.addRecipeCatalyst(COIBlocks.DUST_SIEVE.asStack(), BASIN_PROCESS);
-        registration.addRecipeCatalyst(COIBlocks.ALLOY_SIEVE.asStack(), BASIN_PROCESS);
-        registration.addRecipeCatalyst(COIBlocks.COOLING_CHAMBER.asStack(), BASIN_PROCESS);
-
-        registration.addRecipeCatalyst(COIItems.ORIGINIUM_DUST.asStack(), DUST_EMISSION);
-        registration.addRecipeCatalyst(AllBlocks.MILLSTONE.asStack(), DUST_EMISSION);
-        registration.addRecipeCatalyst(AllBlocks.CRUSHING_WHEEL.asStack(), DUST_EMISSION);
-        registration.addRecipeCatalyst(AllBlocks.MECHANICAL_MIXER.asStack(), DUST_EMISSION);
-        registration.addRecipeCatalyst(COIBlocks.DUST_FILTER.asStack(), DUST_EMISSION);
-
-        registration.addRecipeCatalyst(COIBlocks.POWER_CORE.asStack(), REACTOR);
-        registration.addRecipeCatalyst(COIItems.PUREST_ORIGINIUM.asStack(), REACTOR);
-        registration.addRecipeCatalyst(COIBlocks.COOLING_CHAMBER.asStack(), REACTOR);
-        registration.addRecipeCatalyst(COIBlocks.SUPER_COOLING_CHAMBER.asStack(), REACTOR);
-        registration.addRecipeCatalyst(COIBlocks.CORE_HOUSING.asStack(), REACTOR);
-        registration.addRecipeCatalyst(new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()), REACTOR);
+        ViewerCategory.BASIN_PROCESS.workstations().forEach(s -> registration.addRecipeCatalyst(s, BASIN_PROCESS));
+        ViewerCategory.DUST_EMISSION.workstations().forEach(s -> registration.addRecipeCatalyst(s, DUST_EMISSION));
+        ViewerCategory.REACTOR.workstations().forEach(s -> registration.addRecipeCatalyst(s, REACTOR));
     }
 
-    static RecipeManager clientRecipes() {
+    private static RecipeManager clientRecipes() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
             return minecraft.level.getRecipeManager();

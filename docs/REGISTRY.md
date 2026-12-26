@@ -33,6 +33,8 @@ Minecraft 1.21.1 and Java 21 are required. The mod targets Create
 NeoForge minimum. The [build workflow](../.github/workflows/build.yml)
 runs GameTests with the same default compile settings on all three lanes.
 The two alternate lanes change the runtime without recompiling the mod.
+After the runtime test, the minimum lane also checks source compatibility
+with JEI 19.8.4.110, the first 1.21.1 API published on Maven.
 
 | Create | NeoForge | Ponder | Flywheel | Registrate | Viewer |
 |---|---|---|---|---|---|
@@ -604,6 +606,14 @@ channel have no custom mappings and use local reactor defaults. To keep login
 available, mappings are omitted with a server warning if a map exceeds 16,384
 entries, an id exceeds 32,767 characters, or the estimated payload exceeds 1 MiB.
 The gameplay rules still apply.
+
+The three categories share `ViewerPage` and `ViewerLayout`. Equipment alternatives
+cycle in one attachment slot, and each fluid input preserves its matching stacks
+and amounts. Only the actual processing products appear as outputs. A percentage
+marks a chance result. Hovering the heading reveals the source id and full notes.
+Oversized modpack recipes keep hidden ingredients searchable and display a count
+in the header. Rules without any available inputs or results stay in the
+server data but have no empty viewer page.
 
 JEI category and info keys (additive):
 

@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.compat.recipeviewer.DustEmissionDis
 import com.mealuet.create_originium_industry.compat.recipeviewer.ReactorInfoDisplay;
 import com.mealuet.create_originium_industry.compat.recipeviewer.RecipeViewerEntries;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerData;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerPage;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustEmissionIndex;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessSpec;
@@ -46,13 +47,13 @@ public final class ViewerSyncGameTests {
         var emissions = entries.dustEmissions();
         helper.assertValueEqual(emissions.size(), 4, "recipe, item and tag amounts");
         helper.assertTrue(emissions.stream().anyMatch(d -> d.id().equals(MILLING) && d.amount() == 917
-                && !d.itemInputs().isEmpty()), "server milling override with synced recipe inputs");
+                && !d.inputs().isEmpty()), "server milling override with synced recipe inputs");
         helper.assertTrue(emissions.stream().anyMatch(d -> d.kind() == DustEmissionDisplay.Kind.RECIPE
                 && d.amount() == 0), "explicit zero remains visible");
         helper.assertTrue(entries.reactorInfo().stream().anyMatch(d -> d.kind() == ReactorInfoDisplay.Kind.FUEL
                 && d.fuelTicks() == 1499), "server fuel time");
         helper.assertTrue(entries.reactorInfo().stream().anyMatch(d -> d.kind() == ReactorInfoDisplay.Kind.COOLING
-                && d.fluids().getFirst().getAmount() == 9000), "server tank capacity");
+                && d.inputs().getFirst() instanceof ViewerPage.FluidSlot fluid && fluid.choices().getFirst().getAmount() == 9000), "server tank capacity");
         helper.succeed();
     }
 

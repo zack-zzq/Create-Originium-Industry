@@ -2,59 +2,42 @@ package com.mealuet.create_originium_industry.compat.recipeviewer;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 
-/**
- * One {@code coi_dust_emission} mapping (recipe, item, or item tag).
- */
+/** Dust enters the environment. Only Create's real products are output slots. */
 public record DustEmissionDisplay(
-        Kind kind,
-        ResourceLocation id,
-        int amount,
-        List<Ingredient> itemInputs,
-        List<FluidStack> fluidInputs,
-        List<ItemStack> itemOutputs,
-        List<FluidStack> fluidOutputs
-) {
-    public enum Kind {
-        RECIPE,
-        ITEM,
-        ITEM_TAG
+        Kind kind, ResourceLocation id, int amount, Component title, List<Stack> inputs, List<Stack> outputs
+) implements ViewerPage {
+    public enum Kind { RECIPE, ITEM, ITEM_TAG }
+
+    public static DustEmissionDisplay recipe(ResourceLocation id, int amount, RecipeManager manager) {
+        RecipeInputs recipe = RecipeInputs.of(manager, id);
+        return new DustEmissionDisplay(Kind.RECIPE, id, amount, recipe.title(), recipe.inputs(), recipe.outputs());
     }
 
-    public static DustEmissionDisplay recipe(ResourceLocation recipeId, int amount, RecipeManager recipes) {
-        Recipe<?> recipe = RecipeInputs.find(recipes, recipeId);
-        return new DustEmissionDisplay(
-                Kind.RECIPE,
-                recipeId,
-                amount,
-                RecipeInputs.itemIngredients(recipe),
-                RecipeInputs.fluidIngredients(recipe),
-                RecipeInputs.itemResults(recipe),
-                RecipeInputs.fluidResults(recipe)
-        );
+    public static DustEmissionDisplay item(ResourceLocation id, int amount) {
+        var item = BuiltInRegistries.ITEM.get(id);
+        return new DustEmissionDisplay(Kind.ITEM, id, amount, RecipeInputs.label("item"),
+                item == Items.AIR ? List.of() : List.of(new ItemInput(Ingredient.of(item))), List.of());
     }
 
-    public static DustEmissionDisplay item(ResourceLocation itemId, int amount) {
-        Item item = BuiltInRegistries.ITEM.get(itemId);
-        List<Ingredient> inputs = item == Items.AIR
-                ? List.of()
-                : List.of(Ingredient.of(item));
-        return new DustEmissionDisplay(Kind.ITEM, itemId, amount, inputs, List.of(), List.of(), List.of());
+    public static DustEmissionDisplay itemTag(ResourceLocation id, int amount) {
+        Ingredient ingredient = Ingredient.of(TagKey.create(Registries.ITEM, id));
+        return new DustEmissionDisplay(Kind.ITEM_TAG, id, amount, RecipeInputs.label("item_tag"),
+                List.of(new ItemInput(ingredient)), List.of());
     }
 
-    public static DustEmissionDisplay itemTag(ResourceLocation tagId, int amount) {
-        Ingredient ingredient = Ingredient.of(TagKey.create(Registries.ITEM, tagId));
-        return new DustEmissionDisplay(Kind.ITEM_TAG, tagId, amount, List.of(ingredient), List.of(), List.of(), List.of());
+    @Override
+    public List<Component> notes() {
+        String key = "jei.create_originium_industry.dust_emission.";
+        return List.of(amount <= 0 ? Component.translatable(key + "none")
+                : Component.translatable(key + "amount", amount));
     }
 }

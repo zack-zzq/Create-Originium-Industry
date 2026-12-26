@@ -1,9 +1,12 @@
 package com.mealuet.create_originium_industry.compat.recipeviewer;
 
 import com.mealuet.create_originium_industry.compat.CreateProcessing;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerPage.FluidSlot;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerPage.ItemInput;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerPage.ItemOutput;
+import com.mealuet.create_originium_industry.compat.recipeviewer.ViewerPage.Stack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -12,45 +15,48 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Shared Create-recipe unpacking for JEI/EMI display records.
- * Lives outside {@code compat.jei} so GameTests can use it without JEI.
- */
-public final class RecipeInputs {
+/** Extract the visible inputs and actual products once per synced Create recipe. */
+record RecipeInputs(Component title, List<Stack> inputs, List<Stack> outputs) {
+    static RecipeInputs of(RecipeManager manager, ResourceLocation id) {
+        Recipe<?> recipe = manager == null ? null : manager.byKey(id).map(RecipeHolder::value).orElse(null);
+        if (recipe == null) return new RecipeInputs(label("processing"), List.of(), List.of());
 
-    private RecipeInputs() {}
-
-    static Recipe<?> find(RecipeManager recipes, ResourceLocation id) {
-        return recipes == null ? null : recipes.byKey(id).map(RecipeHolder::value).orElse(null);
-    }
-
-    public static List<Ingredient> itemIngredients(Recipe<?> recipe) {
-        if (recipe == null) {
-            return List.of();
+        List<Stack> inputs = new ArrayList<>();
+        for (var ingredient : recipe.getIngredients()) {
+            if (!ingredient.isEmpty()) inputs.add(new ItemInput(ingredient));
         }
-        return List.copyOf(recipe.getIngredients());
-    }
-
-    public static List<FluidStack> fluidIngredients(Recipe<?> recipe) {
-        List<FluidStack> fluids = new ArrayList<>();
-        for (Object input : CreateProcessing.fluidInputs(recipe)) {
-            List<FluidStack> matching = CreateProcessing.fluidChoices(input);
-            if (!matching.isEmpty()) fluids.add(matching.getFirst().copy());
+        for (var input : CreateProcessing.fluidInputs(recipe)) {
+            var choices = CreateProcessing.fluidChoices(input).stream()
+                    .filter(stack -> !stack.isEmpty()).map(FluidStack::copy).toList();
+            if (!choices.isEmpty()) inputs.add(new FluidSlot(choices));
         }
-        return List.copyOf(fluids);
-    }
 
-    public static List<ItemStack> itemResults(Recipe<?> recipe) {
-        return List.copyOf(CreateProcessing.itemResults(recipe));
-    }
-
-    public static List<FluidStack> fluidResults(Recipe<?> recipe) {
-        List<FluidStack> fluids = new ArrayList<>();
-        for (FluidStack stack : CreateProcessing.fluidResults(recipe)) {
-            if (stack != null && !stack.isEmpty()) {
-                fluids.add(stack.copy());
-            }
+        List<Stack> outputs = new ArrayList<>();
+        for (var output : CreateProcessing.products(recipe)) {
+            if (!output.getStack().isEmpty()) outputs.add(new ItemOutput(output.getStack().copy(), output.getChance()));
         }
-        return List.copyOf(fluids);
+        for (var fluid : CreateProcessing.fluidResults(recipe)) {
+            if (!fluid.isEmpty()) outputs.add(new FluidSlot(fluid.copy()));
+        }
+        return new RecipeInputs(processName(recipe), List.copyOf(inputs), List.copyOf(outputs));
+    }
+
+    private static Component processName(Recipe<?> recipe) {
+        ResourceLocation type = CreateProcessing.typeId(recipe);
+        if (type == null || !type.getNamespace().equals("create")) return label("processing");
+        return switch (type.getPath()) {
+            case "milling" -> label("milling");
+            case "crushing" -> label("crushing");
+            case "mixing" -> switch (CreateProcessing.heat(recipe)) {
+                case SUPERHEATED -> label("superheated");
+                case HEATED -> label("heated");
+                default -> label("mixing");
+            };
+            default -> label("processing");
+        };
+    }
+
+    static Component label(String key) {
+        return Component.translatable("jei.create_originium_industry.process." + key);
     }
 }

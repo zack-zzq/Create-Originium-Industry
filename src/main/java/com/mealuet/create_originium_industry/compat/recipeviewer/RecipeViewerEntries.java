@@ -23,7 +23,8 @@ public record RecipeViewerEntries(RecipeManager recipes, ViewerData data) {
             }
             displays.add(BasinProcessDisplay.of(entry.getKey(), entry.getValue(), recipes));
         }
-        displays.sort(Comparator.comparing(display -> display.recipeId().toString()));
+        displays.removeIf(ViewerPage::isEmpty);
+        displays.sort(Comparator.comparing(display -> display.id().toString()));
         return List.copyOf(displays);
     }
 
@@ -38,6 +39,7 @@ public record RecipeViewerEntries(RecipeManager recipes, ViewerData data) {
         for (Map.Entry<ResourceLocation, Integer> entry : data.tags().entrySet()) {
             displays.add(DustEmissionDisplay.itemTag(entry.getKey(), entry.getValue()));
         }
+        displays.removeIf(ViewerPage::isEmpty);
         displays.sort(Comparator
                 .comparing((DustEmissionDisplay display) -> display.kind().name())
                 .thenComparing(display -> display.id().toString()));

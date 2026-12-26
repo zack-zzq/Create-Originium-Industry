@@ -5,6 +5,7 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.config.UiDetailLevel;
 import com.mealuet.create_originium_industry.core.a11y.AccessibilityCues;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -38,10 +39,18 @@ record ReactorReadout(PowerCoreBlockEntity core, String status, int tankSize, in
         }
     }
 
-    void appendGoggles(List<Component> lines) {
+    void appendGoggles(List<Component> lines, boolean vessel) {
         boolean minimal = COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL;
         if (minimal && !AccessibilityCues.showMinimalCriticalCues()) return;
-        if (!minimal || core.shutdown()) line(lines, hint());
+        if (vessel && !minimal) {
+            var heading = core.isGenerating() ? Component.translatable(KEY + "goggle.vessel_rpm", (int) core.outputSpeed())
+                    : Component.translatable(KEY + "goggle.vessel");
+            line(lines, heading.withStyle(ChatFormatting.GOLD));
+            // Create already shows the actual fluid amount above this section.
+            if (core.shutdown() || !"running".equals(status)) line(lines, hint());
+        } else if (!minimal || core.shutdown()) {
+            line(lines, hint());
+        }
         if (core.shutdown()) return;
 
         // S describes the balance during a burn. It can be zero or even positive on a cold machine.
@@ -60,6 +69,8 @@ record ReactorReadout(PowerCoreBlockEntity core, String status, int tankSize, in
         var values = core.snapshot();
         if (!minimal) {
             line(lines, text("goggle.s", format(values.stability())));
+            int seconds = core.burnSeconds();
+            if (seconds > 0) line(lines, text("goggle.charge", seconds, Math.max(0, core.fuelCount() - 1)));
             if (COIClientOptions.verboseUi()) {
                 line(lines, text("goggle.hcm", format(values.heat()), format(values.capacity()), format(values.cooling())));
                 line(lines, text("goggle.fuel", core.fuelCount(), format(core.instability())));

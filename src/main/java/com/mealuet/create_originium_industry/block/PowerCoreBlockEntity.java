@@ -78,6 +78,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     private ReactorShell shell;
     private ReactorShell renderedShell;
     private float syncedRpm;
+    private int syncedBurnSeconds;
     private boolean simulating;
 
     public PowerCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -176,6 +177,13 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     public int fuelCount() {
         return fuelCount;
+    }
+
+    /** Round up so an active burn never reads as zero. Clients use the server's configured period. */
+    public int burnSeconds() {
+        if (!burning) return 0;
+        if (level != null && level.isClientSide) return syncedBurnSeconds;
+        return Math.ceilDiv(Math.max(1, COIConfig.reactorFuelTicksPerItem() - fuelTicks), 20);
     }
 
     public double instability() {
@@ -465,7 +473,13 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
     }
 
     public void appendOriginiumGoggleLines(List<Component> tooltip) {
-        readout().appendGoggles(tooltip);
+        readout().appendGoggles(tooltip, false);
+    }
+
+    boolean appendVesselGoggles(List<Component> tooltip) {
+        int before = tooltip.size();
+        readout().appendGoggles(tooltip, true);
+        return tooltip.size() > before;
     }
 
     @Override
@@ -477,6 +491,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (clientPacket) {
             tag.putBoolean("Driving", generating);
             tag.putFloat("OutputRpm", outputSpeed());
+            tag.putInt("BurnSeconds", burnSeconds());
             tag.putString("Assembly", status);
             tag.putInt("TankSize", tankSize);
             tag.putInt("TankAmount", tankAmount);
@@ -506,6 +521,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         burning = !shutdown && tag.getBoolean("Burning") && fuelCount > 0;
         generating = burning && clientPacket && tag.getBoolean("Driving");
         syncedRpm = clientPacket ? tag.getFloat("OutputRpm") : 0;
+        syncedBurnSeconds = clientPacket ? Math.max(0, tag.getInt("BurnSeconds")) : 0;
         if (clientPacket) {
             status = tag.getString("Assembly");
             tankSize = tag.getInt("TankSize");

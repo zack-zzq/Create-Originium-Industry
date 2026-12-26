@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
+import com.mealuet.create_originium_industry.block.ReactorMount;
 import com.mealuet.create_originium_industry.core.reactor.ReactorShell;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.simibubi.create.AllBlocks;
@@ -100,12 +101,16 @@ public final class ReactorShellGameTests {
         helper.setBlock(top, Blocks.AIR);
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(core.shell() == null, "single tank loses jacket");
+            helper.assertTrue(ReactorMount.attachedCore(helper.getBlockEntity(ReactorRig.TANK)) == null,
+                    "single tank loses the goggle readout");
             helper.assertFalse(core.getUpdateTag(world.registryAccess()).contains("VesselOrigin"), "stale shell cleared");
             helper.setBlock(top, AllBlocks.FLUID_TANK.getDefaultState());
             ReactorRig.form(helper, ReactorRig.TANK);
         });
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(core.shell() != null && core.shell().contains(helper.absolutePos(top)), "reformed");
+            helper.assertTrue(ReactorMount.attachedCore(helper.getBlockEntity(top)) == core,
+                    "replacement tank shows the active owner");
             helper.succeed();
         });
     }

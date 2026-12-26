@@ -117,6 +117,9 @@ public final class ReactorAutomationGameTests {
         core.tickReactor(world);
         helper.assertTrue(core.isGenerating(), "existing burn continues even after a save");
         helper.assertValueEqual(progress(core), period - 1, "penultimate tick");
+        helper.assertValueEqual(core.burnSeconds(), 1, "round the last partial second up");
+        helper.assertValueEqual(core.getUpdateTag(world.registryAccess()).getInt("BurnSeconds"), 1, "synced seconds");
+        helper.assertFalse(core.saveWithoutMetadata(world.registryAccess()).contains("BurnSeconds"), "derived field");
         core.tickReactor(world);
         helper.assertFalse(core.isRunning() || core.isGenerating(), "no extra tick at charge boundary");
         helper.assertValueEqual(core.fuelCount(), 2, "one complete burn");
@@ -124,6 +127,7 @@ public final class ReactorAutomationGameTests {
         helper.assertValueEqual(core.comparatorSignal(), 0, "no residual stability signal");
         core.tickReactor(world);
         helper.assertValueEqual(progress(core), 0, "no second ignition");
+        helper.assertValueEqual(core.burnSeconds(), 0, "no countdown while held");
         helper.assertTrue(core.snapshot().heat() == 0, "cold");
         helper.setBlock(CORE.south(), Blocks.AIR);
         core.tickReactor(world);

@@ -31,6 +31,12 @@ public class COIItems {
             CreateOriginiumIndustry.REGISTRATE.item("originium_sealed_canister",
                             OriginiumProtectionItem::sealedCanister)
                     .register();
+    public static final ItemEntry<FlywheelSawItem> FLYWHEEL_SAW = CreateOriginiumIndustry.REGISTRATE
+            .item("originium_flywheel_saw", FlywheelSawItem::new)
+            .register();
+    public static final ItemEntry<ImpactDrillItem> IMPACT_DRILL = CreateOriginiumIndustry.REGISTRATE
+            .item("originium_impact_drill", ImpactDrillItem::new)
+            .register();
 
     public static void register() {}
 }

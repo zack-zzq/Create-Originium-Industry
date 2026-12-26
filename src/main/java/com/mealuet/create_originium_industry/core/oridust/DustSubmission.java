@@ -27,7 +27,8 @@ public final class DustSubmission implements IOridustProducer {
         if (level == null || pos == null || expectedAmount <= 0) {
             return 0;
         }
-        if (reason == DustReason.MACHINE_PROCESSING && !COIConfig.ENABLE_DUST_PRODUCTION.get()) {
+        if ((reason == DustReason.MACHINE_PROCESSING || reason == DustReason.TOOL_USE)
+                && !COIConfig.ENABLE_DUST_PRODUCTION.get()) {
             return 0;
         }
 

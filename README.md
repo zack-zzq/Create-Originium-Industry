@@ -55,6 +55,8 @@ Two industrial routes:
 | `originium_respirator` | Originium Respirator | 源石防护面罩 (head slot) |
 | `originium_filter_canister` | Originium Filter Canister | 源石滤毒罐 (chest slot) |
 | `originium_sealed_canister` | Originium Sealed Canister | 源石密封滤毒罐 (alloy chest upgrade) |
+| `originium_flywheel_saw` | Originium Flywheel Saw | 源石飞轮锯 |
+| `originium_impact_drill` | Originium Impact Drill | 源石冲击钻 |
 | `originium_debug_wand` | Originium Debug Wand | 源石调试器 (creative / OP) |
 
 ### Blocks
@@ -123,6 +125,17 @@ water + 培养液 + packed ice → originium coolant
 When the dust meter reads **High Risk** or **Critical**, look for dark crystals with orange veins on exposed ground, including cave floors. They persist after the air clears. Standing in a cluster adds exposure, so wear protection and mine it with a pickaxe. Each cluster yields **one Originium Dust**. Silk Touch collects the intact cluster instead, and Fortune adds no extra dust.
 
 By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. A successful attempt removes 100 dust from the chunk. Tune `crystal_clusters` in the common config or set `enabled = false` to stop new growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
+
+### Handheld tools
+
+Fit a Create Mechanical Saw or Mechanical Drill to a drive made from **2 Originium Alloy Ingots, 1 Purest Originium, 1 Shaft and 1 Cogwheel**. Both tools have 900 durability and take alloy ingots for anvil repairs. **Sneak and use** to switch the tool in your hand. A click, a message and the tool's appearance confirm the gear.
+
+| Tool | Standard | Overdrive | Overdrive cost before enchantments |
+|---|---|---|---|
+| Flywheel Saw | 7 attack damage | 10 attack damage | 2 durability and 20 dust per melee hit |
+| Impact Drill | Diamond-tier pickaxe, speed 8 | Speed 16 on suitable blocks | 2 durability and 10 dust per drilled block |
+
+Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover overdrive exhaust at the operator's position. The drill mines one block at a time and keeps the usual Silk Touch and Fortune rules.
 
 ### Systems
 

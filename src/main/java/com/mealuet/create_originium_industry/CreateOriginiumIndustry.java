@@ -46,6 +46,7 @@ public class CreateOriginiumIndustry
         // --- Registrate & Deferred Registers ---
         REGISTRATE.registerEventListeners(modEventBus);
         COICreativeTabs.register(modEventBus);
+        COIDataComponents.register(modEventBus);
         COIItems.register();
         COIBlocks.register();
         COIBlockEntityTypes.register();

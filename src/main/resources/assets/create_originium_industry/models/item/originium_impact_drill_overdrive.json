@@ -1,0 +1,6 @@
+{
+  "parent": "create_originium_industry:item/powered_tool",
+  "textures": {
+    "layer0": "create_originium_industry:item/originium_impact_drill_overdrive"
+  }
+}

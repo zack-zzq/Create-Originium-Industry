@@ -31,28 +31,32 @@ and blockstates in the game resources. Copy just the changed files back, run
 
 | File | Artwork |
 |---|---|
-| `pixel.mjs` | Palette ramps, seeded noise and pixel drawing primitives |
+| `pixel.mjs` | Seeded noise and pixel drawing primitives |
+| `swatches.mjs` | The shared ore, metals, leather and glass palette and 16-pixel sprite grid |
 | `machines.mjs` | Casings, vents, five dial readings, three core states, sieves and cooling hardware |
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
 | `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
-| `crystal.mjs` | Cluster facets, prisms and stone base |
+| `crystal.mjs` | Cluster cutout and shared inventory sprite |
 | `tools.mjs` | Standard and overdrive saw and drill heads |
 | `liquids.mjs` | Bucket markings and the seven fluid families |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |
 
 ## Visual checks
 
-Light comes from the upper left. Keep the blue-black metal outline, copper
-connections and porcelain edge highlights distinct at inventory scale.
-An amber centre marks idle industrial machinery. A cyan centre shows stable
-generation. Warning stripes and an exclamation mark remain visible without
-colour or particles.
+Draw at one texel per Minecraft pixel. Compare new materials at inventory scale
+with common items such as raw iron, gunpowder, an ingot and a bucket. Use
+broad light and shadow planes, a few highlights and an outline in the darkest
+local colour. Ore pockets follow the stone, with a dark upper lip and a light
+lower edge. Save copper for pipework and brass for straps and moving parts.
+
+Still fluids are 16 pixels wide. Each flowing frame repeats the same 16-pixel
+period in both directions to cover a 32-pixel square. Check for seams between
+flowing and still faces in a channel.
 
 For moving materials, check the loop boundary and both flow directions.
 The purest crystal sheet has 20 frames. Each liquid has 16 still frames and
 16 flowing frames. Verify the result in `./gradlew runClient` after a resource
 reload with F3 + T. The [workshop](../../docs/images/workshop.png),
 [material chart](../../docs/images/materials.png) and
-[attachments](../../docs/images/machines.png) show the original lighting
-and viewing scale of this set.
+[attachments](../../docs/images/machines.png) give examples at in-game scale.

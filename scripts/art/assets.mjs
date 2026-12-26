@@ -35,11 +35,11 @@ function chunk(name, data) {
   return Buffer.concat([u32(data.length), b, u32(crc32(b))])
 }
 
-// Every scanline starts with a zero filter byte. The cluster atlas is RGB, the other sprites RGBA.
-export function savePng(name, width, height, pixels, channels = 4) {
-  if (pixels.length !== height * (1 + width * channels) || ![3, 4].includes(channels))
+// Every RGBA scanline starts with a zero filter byte.
+export function savePng(name, width, height, pixels) {
+  if (pixels.length !== height * (1 + width * 4))
     throw new Error('Unexpected pixel layout for ' + name)
-  const header = Buffer.concat([u32(width), u32(height), Buffer.of(8, channels === 3 ? 2 : 6, 0, 0, 0)])
+  const header = Buffer.concat([u32(width), u32(height), Buffer.of(8, 6, 0, 0, 0)])
   add(
     'textures/' + name + '.png',
     Buffer.concat([

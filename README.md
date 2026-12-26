@@ -207,6 +207,8 @@ caches live in `core.oridust.internal` and are not a compatibility contract.
 | Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |
 | Dust Filter, sieve or Dust Nozzle | Insert a sieve into the powered filter, attach one to a machine, or move dust downwind with a fan. |
 | [Purest Originium](docs/images/ponder-purest.png) | Remove the burner before cooling. Put packed ice in the Basin for cultured fluid, or blue ice to recover molten fuel. |
+| Crystal Cluster, protective gear or Originium Dust | Pickaxe drops, Silk Touch and heated recycling of four dust into one shard. |
+| Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Power Core](docs/images/ponder-reactor.png) | Attach a housing and prepare cooling before adding fuel. With default settings, one regular chamber and three buckets of coolant give a positive margin. Sneak and right-click empty-handed to take fuel out one piece at a time. |
 
 ### Reading JEI and EMI pages
@@ -234,7 +236,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped (power core + chambers + `S`; meltdown = dust + purest molten leak, not explosion) |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
-The reactor depends on the dust APIs and the purest fuel chain. Ponder scenes cover dust, filters, supercooling, and the power core.
+The reactor depends on the dust APIs and the purest fuel chain. The six Ponder lessons cover dust, filters, supercooling, the power core, crystal clusters and powered tools.
 
 ## Documentation for contributors
 

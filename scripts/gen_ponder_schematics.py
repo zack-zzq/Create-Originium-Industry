@@ -275,6 +275,18 @@ def create(block: str, **properties: str) -> dict:
     return palette_entry("create:" + block, properties)
 
 
+def mixing_station():
+    return [
+        ((3, 1, 3), create("blaze_burner", blaze="kindled")),
+        ((3, 2, 3), create("basin")),
+        ((3, 4, 3), create("mechanical_mixer")),
+        ((4, 4, 3), create("cogwheel", axis="y")),
+        ((4, 3, 3), create("shaft", axis="y")),
+        ((4, 2, 3), create("shaft", axis="y")),
+        ((4, 1, 3), create("shaft", axis="y")),
+    ]
+
+
 def scenes():
     # The camera sees the north and west faces. Leave both the dials and the shafts visible.
     yield stage("dust_generation", [
@@ -295,13 +307,7 @@ def scenes():
         ((4, 1, 5), create("shaft", axis="z")),
     ])
     yield stage("purest_supercooling", [
-        ((3, 1, 3), create("blaze_burner", blaze="kindled")),
-        ((3, 2, 3), create("basin")),
-        ((3, 4, 3), create("mechanical_mixer")),
-        ((4, 4, 3), create("cogwheel", axis="y")),
-        ((4, 3, 3), create("shaft", axis="y")),
-        ((4, 2, 3), create("shaft", axis="y")),
-        ((4, 1, 3), create("shaft", axis="y")),
+        *mixing_station(),
         ((3, 2, 2), coi("dust_sieve", facing="north")),
     ])
     yield stage("power_core", [
@@ -313,6 +319,26 @@ def scenes():
         ((3, 1, 3), create("shaft", axis="z")),
         ((3, 1, 4), create("shaft", axis="z")),
         ((3, 1, 5), create("cogwheel", axis="z")),
+    ])
+
+    # Natural rock in front of the station. The mixer is revealed after harvesting.
+    yield stage("crystal_clusters", [
+        *mixing_station(),
+        ((4, 1, 1), coi("dust_meter", facing="north", risk="high")),
+        ((4, 1, 2), palette_entry("minecraft:andesite")),
+        ((3, 1, 2), palette_entry("minecraft:stone")),
+        ((3, 2, 2), coi("crystal_cluster", facing="up", waterlogged="false")),
+        ((2, 1, 2), palette_entry("minecraft:deepslate")),
+        ((2, 2, 2), coi("crystal_cluster", facing="up", waterlogged="false")),
+        ((1, 1, 2), palette_entry("minecraft:tuff")),
+    ])
+    yield stage("powered_tools", [
+        ((4, 1, 2), create("depot")),
+        ((2, 1, 2), create("depot")),
+        ((4, 1, 4), palette_entry("create_originium_industry:deepslate_raw_originium_ore")),
+        ((3, 1, 4), palette_entry("minecraft:deepslate")),
+        ((2, 1, 4), palette_entry("minecraft:deepslate")),
+        ((3, 1, 2), palette_entry("minecraft:anvil", {"facing": "north"})),
     ])
 
 

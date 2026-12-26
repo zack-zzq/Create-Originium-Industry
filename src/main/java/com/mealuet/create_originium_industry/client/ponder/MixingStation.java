@@ -1,0 +1,59 @@
+package com.mealuet.create_originium_industry.client.ponder;
+
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import net.createmod.catnip.math.Pointing;
+import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+
+/** Matches mixing_station() in the schematic generator. Only the basin's contents change between batches. */
+record MixingStation(IndustryScene scene, BlockPos basin) {
+    static final int MIX_TICKS = 54;
+
+    void show(SceneBuildingUtil util) {
+        var mixer = basin.above(2);
+        var drive = util.select().fromTo(mixer.east(), basin.below().east());
+        scene.world().showSection(util.select().fromTo(basin.below(), basin), Direction.DOWN);
+        scene.idle(8);
+        scene.world().showSection(drive, Direction.DOWN);
+        scene.world().showSection(util.select().position(mixer), Direction.DOWN);
+        scene.world().setKineticSpeed(drive, -64);
+        scene.world().setKineticSpeed(util.select().position(mixer), 64);
+        scene.idle(8);
+    }
+
+    void mix(ItemStack solid, Fluid... fluids) {
+        contents(solid, fluids);
+        scene.world().modifyBlockEntity(basin.above(2), MechanicalMixerBlockEntity.class, motor -> {
+            motor.startProcessingBasin();
+            motor.processingTicks = 12;
+        });
+        scene.idle(MIX_TICKS);
+    }
+
+    void contents(ItemStack solid, Fluid... fluids) {
+        scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, be -> {
+            var tank = be.inputTank.getCapability();
+            for (int i = 0; i < tank.getTanks(); i++) tank.drain(1000, FluidAction.EXECUTE);
+            for (Fluid fluid : fluids) tank.fill(new FluidStack(fluid, 100), FluidAction.EXECUTE);
+            be.inputInventory.setStackInSlot(0, solid.copy());
+        });
+    }
+
+    void showItem(ItemStack stack) {
+        Vec3 side = Vec3.atCenterOf(basin).add(-0.5, 0.5, 0.3);
+        scene.overlay().showControls(side, Pointing.LEFT, 42).withItem(stack);
+    }
+
+    void product(ItemStack stack) {
+        contents(stack);
+        scene.effects().indicateSuccess(basin);
+        showItem(stack);
+    }
+}

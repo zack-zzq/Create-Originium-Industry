@@ -43,6 +43,11 @@ public record WeaponGrip(Vector3f center, Quaternionf attitude, Vector3f leading
      */
     public static WeaponGrip thirdPerson(Vector3f shoulder, Vector3f preferred, Quaternionf attitude) {
         Vector3f offset = attitude.transform(new Vector3f(SPACING * .5f, 0, 0));
+        return coupled(shoulder, preferred, attitude, offset);
+    }
+
+    /** The wrists can also contact two different parts of an assembly during a reload. */
+    static WeaponGrip coupled(Vector3f shoulder, Vector3f preferred, Quaternionf attitude, Vector3f offset) {
         Vector3f axis = new Vector3f(shoulder).sub(offset);
         float radius = Mth.sqrt(Math.max(0, REACH * REACH - axis.lengthSquared()));
         axis.normalize();

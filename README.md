@@ -410,7 +410,7 @@ Hold the greatsword in your main hand to grip it with both hands. The supporting
 
 [Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
 
-**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. The yoke swings out, spent cases fall away and fresh rounds slide home. Let go before the latch closes to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
+**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. Your free hand works the extractor, lifts a speedloader to the cylinder and pushes the yoke closed. Let go before the latch closes to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
 
 With a round seated, hold use for 0.6 seconds and release at the chime. A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
 

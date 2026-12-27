@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.item.animation;
 import com.mealuet.create_originium_industry.item.WatchlightCylinder;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
 import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import static com.mealuet.create_originium_industry.item.animation.WeaponGrip.ease;
@@ -44,7 +45,7 @@ public record WatchlightStroke(float draw, float focus, float load, float latch,
     }
 
     public float insert() {
-        return ease((load - 17) / 7);
+        return ease((load - 19.5f) / 4.5f);
     }
 
     public float extractor() {
@@ -61,15 +62,15 @@ public record WatchlightStroke(float draw, float focus, float load, float latch,
         float lower = 1 - draw;
         float aim = lift();
         float kick = recoil() * (reduced ? .46f : 1);
-        float x = 6.2f - 2.9f * aim - 1.75f * tip() + 2 * lower - .9f * bash;
-        float y = -5.85f + 1.65f * aim + .47f * kick + 1.38f * tip() - 8 * lower + .75f * bash
+        float x = 6.2f - 2.9f * aim - 1.54f * tip() + 2 * lower - .9f * bash;
+        float y = -5.85f + 1.65f * aim + .47f * kick + 1.13f * tip() - 8 * lower + .75f * bash
                 + (.11f * breath + .19f * step) * (1 - aim);
-        float z = -12.7f - 2 * aim + 1.65f * kick + 1.3f * tip() - 2.8f * bash;
+        float z = -12.7f - 2 * aim + 1.65f * kick - .8f * tip() - 2.8f * bash;
         var hand = new Vector3f(side * x, y, z);
-        var rotation = WeaponGrip.along(side, -23 + 12 * aim + 16 * tip() + 32 * lower - 18 * bash,
-                6 - 3 * aim + 19 * kick + 19 * tip() - 26 * insert() * tip() - 47 * lower - 23 * bash,
-                -7 + 9 * aim + 38 * tip() + 4 * kick - 34 * bash);
-        return WeaponGrip.single(hand, rotation);
+        var rotation = WeaponGrip.along(side, -23 + 12 * aim + (37 + 35 * ease((load - 12) / 7)) * tip() + 32 * lower - 18 * bash,
+                6 - 3 * aim + 19 * kick + 20 * tip() - 17 * ease((load - 12) / 7) * tip() - 47 * lower - 23 * bash,
+                -7 + 9 * aim + 22 * tip() + 4 * kick - 34 * bash);
+        return new WatchlightReload(this, side).camera(WeaponGrip.single(hand, rotation));
     }
 
     public WeaponGrip body(int side, Vector3f shoulder, float yaw, float pitch) {
@@ -80,9 +81,12 @@ public record WatchlightStroke(float draw, float focus, float load, float latch,
         var direction = gaze.transform(new Vector3f(side * (.12f - .49f * up + .14f * tip() - .34f * bash),
                 -.53f + .68f * up + .28f * kick + .62f * tip() - 1.64f * lower + .22f * bash
                         + (.018f * breath + .065f * step) * (1 - up), -1));
-        var rotation = gaze.mul(WeaponGrip.along(side, -6 + 6 * up + 27 * tip() - 29 * bash,
-                -17 + 17 * up + 22 * kick + 47 * tip() - 55 * insert() * tip() - 49 * lower - 6 * bash,
-                4 - 4 * up + 28 * tip() + 7 * kick - 29 * bash));
-        return WeaponGrip.single(direction.normalize(WeaponGrip.REACH).add(shoulder), rotation);
+        float swingOut = -8 + 58 * ease((load - 12) / 7) - 55 * ease((load - 26) / 5);
+        var controlled = gaze.slerp(new Quaternionf(), tip());
+        var rotation = controlled.mul(WeaponGrip.along(side, -6 + 6 * up + swingOut * tip() - 29 * bash,
+                -17 + 17 * up + 22 * kick + 61 * tip() - 55 * ease((load - 12) / 7) * tip() - 49 * lower - 6 * bash,
+                4 - 4 * up - 9 * tip() + 7 * kick - 29 * bash));
+        var grip = WeaponGrip.single(direction.normalize(WeaponGrip.REACH).add(shoulder), rotation);
+        return new WatchlightReload(this, side).body(grip, shoulder);
     }
 }

@@ -175,6 +175,7 @@ keep their existing block entity data. Each active link reads a single integer e
 |---|---|---|
 | `reactor_rpm` | Power Core | Signed output RPM, 0 when stopped |
 | `reactor_fuel` | Power Core | Total charges, including the current one |
+| `reactor_reserve` | Power Core | Unused charges, excluding a selected or partly spent one even if the shaft is removed |
 | `reactor_burn_seconds` | Power Core | Seconds left on this charge, rounded up even if the shaft stops |
 | `reactor_alarm` | Power Core | 1 for an alarm indicator or shutdown, 0 otherwise |
 | `cooling_seconds` | Both cooler ids | Remaining seconds on the active tier, rounded up |

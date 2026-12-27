@@ -130,6 +130,12 @@ Right-click a sign, a row of Nixie Tubes or a powered Display Board with a Displ
 
 This panel uses three links and three rows of four Nixie Tubes. The labels are **RPM**, **BURN** and **ALARM**. A stopped shaft can still have a hot charge. Check the remaining burn time before disconnecting the coolers. Readings refresh every 20 game ticks while both ends are loaded and the link is unpowered. A disconnected display can retain the last value.
 
+### Keeping a fuel reserve (1.1 development builds)
+
+Mount a **Threshold Switch** on a free face of the Power Core. It counts spare Purest Originium. A Display Link set to **Fuel in reserve** shows the same count. With 17 fuel inside and one burning, the switch reads 16. Losing the shaft or cooling does not turn a partly burned item back into spare fuel.
+
+Set the switch to turn on at **24** and off at **16**. Its signal can open an export route for newly refined fuel. Between those levels, it keeps its previous state. Keep the cooling switch in place and give returning fuel a separate path to the core. The core's feed port only accepts fuel.
+
 ### Self-powered Originium factory
 
 [![The reactor shaft powers the harvesters, refinery and recovery mixers](docs/images/factory.png)](docs/FACTORY.zh-CN.md)
@@ -405,6 +411,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
+| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Monitor spare fuel with a Threshold Switch or Display Link |
 
 The reactor depends on the dust APIs and the purest fuel chain. The twelve Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools, the three stages of the fuel line and reactor-powered ice production.
 

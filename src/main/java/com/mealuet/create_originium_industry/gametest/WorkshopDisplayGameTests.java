@@ -40,7 +40,8 @@ public final class WorkshopDisplayGameTests {
     public static void displayMenuHasBothTranslations(GameTestHelper helper) {
         var en = TestResources.readJson("/assets/create_originium_industry/lang/en_us.json");
         var zh = TestResources.readJson("/assets/create_originium_industry/lang/zh_cn.json");
-        for (var entry : List.of(COIDisplaySources.SPEED, COIDisplaySources.FUEL, COIDisplaySources.BURN,
+        for (var entry : List.of(COIDisplaySources.SPEED, COIDisplaySources.FUEL, COIDisplaySources.RESERVE,
+                COIDisplaySources.BURN,
                 COIDisplaySources.ALARM, COIDisplaySources.COOLING, COIDisplaySources.DUST, COIDisplaySources.SIEVE)) {
             var name = entry.get().getName().getContents();
             helper.assertTrue(name instanceof TranslatableContents, "localized source name");
@@ -56,10 +57,12 @@ public final class WorkshopDisplayGameTests {
         var core = ReactorRig.place(helper, true);
         ReactorRig.charge(core, 3, 4000);
         var link = connect(helper, ReactorRig.CORE);
+        expect(helper, link, COIDisplaySources.RESERVE.get(), "3");
         core.tickReactor(world);
         expect(helper, link, COIDisplaySources.SPEED.get(), "32");
         expect(helper, link, COIDisplaySources.BURN.get(), "60");
         expect(helper, link, COIDisplaySources.FUEL.get(), "3");
+        expect(helper, link, COIDisplaySources.RESERVE.get(), "2");
         expect(helper, link, COIDisplaySources.ALARM.get(), "0");
         core.reverse();
         expect(helper, link, COIDisplaySources.SPEED.get(), "-32");
@@ -68,7 +71,9 @@ public final class WorkshopDisplayGameTests {
         expect(helper, link, COIDisplaySources.SPEED.get(), "0");
         expect(helper, link, COIDisplaySources.BURN.get(), "60");
         expect(helper, link, COIDisplaySources.ALARM.get(), "1");
+        expect(helper, link, COIDisplaySources.RESERVE.get(), "2");
         core.triggerMeltdown(world);
+        expect(helper, link, COIDisplaySources.RESERVE.get(), "0");
         expect(helper, link, COIDisplaySources.BURN.get(), "0");
         expect(helper, link, COIDisplaySources.FUEL.get(), "0");
         expect(helper, link, COIDisplaySources.ALARM.get(), "1");

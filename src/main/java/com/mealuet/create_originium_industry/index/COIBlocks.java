@@ -162,6 +162,7 @@ public class COIBlocks {
             .transform(DisplaySource.displaySource(COIDisplaySources.FUEL))
             .transform(DisplaySource.displaySource(COIDisplaySources.BURN))
             .transform(DisplaySource.displaySource(COIDisplaySources.ALARM))
+            .transform(DisplaySource.displaySource(COIDisplaySources.RESERVE))
             .simpleItem()
             .register();
 

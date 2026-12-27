@@ -10,6 +10,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -57,10 +58,11 @@ public final class TidesplitterItem extends SwordItem {
         if (forward.lengthSqr() < .01) forward = Vec3.directionFromRotation(0, player.getYRot());
         var side = new Vec3(-forward.z, 0, forward.x);
         var contact = centre.subtract(forward.scale(victim.getBbWidth() * .55));
+        double slope = player.getMainArm() == HumanoidArm.RIGHT ? .89 : -.89;
         // The front of the wake curls back at either end of the cut.
         for (int i = -5; i <= 5; ++i) {
             double x = i / 5.0;
-            var at = contact.add(side.scale(x)).add(0, .34 * x, 0).subtract(forward.scale(x * x * .4));
+            var at = contact.add(side.scale(x)).add(0, slope * x, 0).subtract(forward.scale(x * x * .4));
             level.sendParticles(FOAM, at.x, at.y, at.z, 1, .035, .04, .035, 0);
         }
         level.sendParticles(ParticleTypes.SPLASH, contact.x, contact.y, contact.z, finisher ? 15 : 7,

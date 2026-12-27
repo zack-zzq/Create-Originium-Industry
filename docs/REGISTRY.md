@@ -487,10 +487,18 @@ JSON files live at `data/<namespace>/coi_dust_emission/*.json`:
 
 Machines submit through `IOridustProducer` (`DustSubmission`). Devices that
 reduce emission or absorb chunk dust implement `IDustPurifier` (the kinetic
-filter and the Basin/process sieve). A spinning filter with a sieve, or a
-placed `originium_dust_sieve` on the emit block / a neighbouring face / a
-Basin beside a mixer, captures a configured fraction and converts it to
-`originium_dust` (remainder stays in `ByproductBuffer`).
+filter and the Basin/process sieve). A spinning filter with a sieve or a
+placed sieve captures a configured fraction and converts it to `originium_dust`
+(remainder stays in `ByproductBuffer`). The search covers the emission block,
+its neighbours, the faces of adjacent Basins and the Basin two blocks below
+a mixer or press. A sieve must face away from its supporting Basin to unlock
+filtration there. A second Basin cannot use the back of that sieve.
+
+Aim a Deployer at the sieve position, two blocks from the sieve and three
+from the Basin. A hopper can supply either grade. Stick to one grade per
+Deployer so it waits while that block is present. Installing a sieve tells the
+Basin to check waiting recipes. The final recipe check still runs before
+consumption, including when a sieve disappears during a mix.
 
 The filter's item handler accepts one usable sieve from any side when empty.
 Its comparator reads the fraction of uses left, rounded up to 1–15, or 0 if empty.

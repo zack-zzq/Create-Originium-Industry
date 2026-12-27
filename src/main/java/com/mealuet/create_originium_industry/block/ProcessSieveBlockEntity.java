@@ -52,6 +52,11 @@ public class ProcessSieveBlockEntity extends SmartBlockEntity implements IDustPu
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
+    public boolean mountedOn(BlockPos support) {
+        var facing = getBlockState().getValue(ProcessSieveBlock.FACING);
+        return worldPosition.relative(facing.getOpposite()).equals(support);
+    }
+
     @Override
     public boolean isPurifierActive() {
         return durability > 0;

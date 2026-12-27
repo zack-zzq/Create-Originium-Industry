@@ -435,7 +435,7 @@
   "jei.create_originium_industry.info.power_core": "在相连的储罐上装一个核心，手持转轴右键核心，留一格给连杆。注入冷却液并给罐底冷却室投喂。可用漏斗补充至纯源石。输入红石信号会暂停下次点火，当前燃料仍需冷却。熔毁后手动装料复位。",
   "jei.create_originium_industry.info.purest_originium": "用滤网过滤熔融源石，再加入培养液加热搅拌。把工作盆下的燃烧室换成雪傀儡冷却室，投喂蓝冰并搅拌，得到至纯源石。",
   "jei.create_originium_industry.info.originium_coolant": "将水和培养液倒入工作盆。给下方冷却室喂雪球或冰，搅拌制成冷却液。",
-  "jei.create_originium_industry.info.dust_sieve": "在工作盆侧面安装滤网，过滤熔融源石。在滤网下放木桶可收集源石尘。把用过的滤网移到滤网机里，剩余耐久不变。",
+  "jei.create_originium_industry.info.dust_sieve": "在工作盆侧面安装滤网，下方放木桶收尘。机械手朝向工作盆，离盆三格，瞄准滤网所在的方块。用漏斗给机械手供应同种备用滤网。旧网破损时加工暂停，补网后自动继续。移到滤网机时保留剩余耐久。",
   "jei.create_originium_industry.info.dust_filter": "用转轴带动滤网机。通过漏斗补充滤网，在下方放置容器收集源石尘。装入全新滤网时比较器信号为 15，空槽时为 0。",
   "jei.create_originium_industry.info.originium_dust": "研磨、粉碎或搅拌源石会排放粉尘。用滤网机或加工滤网回收粉尘，也可开采源石结晶簇。在工作盆中加热搅拌 4 份源石尘，可回收 1 枚源石碎片。",
   "jei.create_originium_industry.info.originium_contaminated_grass_block": "粉尘浓度持续偏高时，附近裸露的草方块会逐渐受到污染。小型晶芽向上生长，经过中型、大型两个阶段后成熟。净化空气能暂停生长。用铲挖除污染层可获得泥土，精准采集可回收干净的草方块。",

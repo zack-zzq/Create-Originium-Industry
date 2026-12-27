@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * Runtime gates for the purest line: basin sieve, active cooler below,
@@ -60,9 +59,10 @@ public final class BasinProcessRequirements {
     }
 
     public static ProcessSieveBlockEntity findActiveSieve(Level level, BlockPos basinPos) {
-        for (BlockPos pos : aroundBasin(basinPos)) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof ProcessSieveBlockEntity sieve && sieve.isPurifierActive()) {
+        for (Direction face : Direction.values()) {
+            BlockPos pos = basinPos.relative(face);
+            if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof ProcessSieveBlockEntity sieve
+                    && sieve.mountedOn(basinPos) && sieve.isPurifierActive()) {
                 return sieve;
             }
         }
@@ -72,17 +72,5 @@ public final class BasinProcessRequirements {
     public static CoolingChamberBlockEntity findActiveChamber(Level level, BlockPos basinPos) {
         return level.getBlockEntity(basinPos.below()) instanceof CoolingChamberBlockEntity chamber
                 && chamber.isChamberActive() ? chamber : null;
-    }
-
-    private static BlockPos[] aroundBasin(BlockPos basinPos) {
-        return new BlockPos[] {
-                basinPos,
-                basinPos.relative(Direction.NORTH),
-                basinPos.relative(Direction.SOUTH),
-                basinPos.relative(Direction.WEST),
-                basinPos.relative(Direction.EAST),
-                basinPos.relative(Direction.UP),
-                basinPos.relative(Direction.DOWN)
-        };
     }
 }

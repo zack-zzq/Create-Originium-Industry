@@ -8,8 +8,6 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.simibubi.create.content.contraptions.chassis.LinearChassisBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
-import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -76,9 +74,7 @@ public final class RotaryFarmGameTests {
                 Fluid catalyst = COIFluids.ORIGINIUM_CATALYST.getSource();
                 tank.getTankInventory().fill(new FluidStack(catalyst, 400), IFluidHandler.FluidAction.EXECUTE);
             }
-            helper.setBlock(bearing.below(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(FACING, Direction.UP));
-            CreativeMotorBlockEntity drive = helper.getBlockEntity(bearing.below());
-            drive.getBehaviour(ScrollValueBehaviour.TYPE).setValue(rpm);
+            MachineDrive.power(helper, bearing.below(), Direction.UP, rpm);
         });
         helper.runAfterDelay(120, () -> {
             MechanicalBearingBlockEntity rotor = helper.getBlockEntity(bearing);

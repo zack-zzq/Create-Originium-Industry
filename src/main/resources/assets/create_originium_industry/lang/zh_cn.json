@@ -191,7 +191,7 @@
   "commands.coi.blueprint.plan.station": "分厂供能站",
   "commands.coi.blueprint.plan.station.help": "收到一枚燃料就能开机。\n先给水槽对角放两格水源，加入\n3 桶源石冷却液，在火把下的漏斗\n放 1 块蓝冰。向上方漏斗送燃料。",
   "commands.coi.blueprint.plan.twin": "双厂联供",
-  "commands.coi.blueprint.plan.twin.help": "一次打印双厂、皮带和辊压机。\n两边各放 2 格水源，加入 3 桶\n源石冷却液，备 1 块蓝冰。\n只给主厂投 16 枚至纯源石，\n等皮带送出第一枚余料。",
+  "commands.coi.blueprint.plan.twin.help": "一次打印双厂、皮带和动力冲压机。\n两边各放 2 格水源，加入 3 桶\n源石冷却液，备 1 块蓝冰。\n只给主厂投 16 枚至纯源石，\n等皮带送出第一枚余料。",
   "commands.coi.blueprint.saved": "已保存蓝图 %s。在蓝图桌放入空白蓝图，再选择此文件。",
   "commands.coi.blueprint.existing": "蓝图 %s 已就绪。请在蓝图桌选择此文件。",
   "commands.coi.blueprint.failed": "无法保存蓝图。请检查游戏目录下的 schematics 文件夹。",

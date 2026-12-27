@@ -425,7 +425,7 @@ After firing, wait 0.7 seconds before starting the next shot. Each shot in survi
 
 **Ember of Homecoming** reveals infected monsters and monsters with crystals growing on their skin. Carry the lantern in either hand. Every two seconds it outlines these targets within ten blocks, even through walls. The effect lingers for up to three seconds after a pulse. Monsters with no infection stay hidden.
 
-Carry the light opposite the rapier to see your next target and strike for the full 7 damage. With the hand cannon, the gun rests above the lamp arm. The bail slips over your wrist to free your hand during a reload. A two-handed greatsword stows the lantern.
+Carry the light opposite the rapier to see your next target and strike for the full 7 damage. The lantern stays on its own side with any one-handed weapon, even while aiming or firing. During a hand cannon reload the bail slips over your wrist to free that hand. The lamp returns to your palm when the cylinder locks. A two-handed greatsword stows the lantern.
 
 [Assemble the lantern in a 3 × 4 array of Create Mechanical Crafters](docs/images/lantern.png). Hang a core of Purest Originium and a Sea Lantern below a Chain. Fit Iron Sheets around the core and Pink Stained Glass around the light. Finish the base with an Originium Alloy Ingot.
 

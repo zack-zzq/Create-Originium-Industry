@@ -18,25 +18,24 @@ public record LanternStroke(float draw, float step, float breath, float lift, fl
         return new LanternStroke(draw, step, breath, raise, roll, reduced ? 0 : Mth.sin(age * .27f));
     }
 
-    public WeaponGrip camera(int side, float cross) {
+    public WeaponGrip camera(int side) {
         float lower = 1 - draw;
-        float x = Mth.lerp(cross, 12.15f, -8.4f) + 3.25f * lower;
-        float y = -.73f - .8f * cross + .09f * breath + .21f * step + .95f * lift - 10 * lower;
-        float z = -16.65f - 1.45f * cross - 1.15f * lift;
+        float x = 12.15f + 3.25f * lower;
+        float y = -.73f + .09f * breath + .21f * step + .95f * lift - 10 * lower;
+        float z = -16.65f - 1.15f * lift;
         var wrist = new Vector3f(side * x, y, z);
-        var rotation = new Quaternionf().rotationY(side * (.27f - .61f * cross)).rotateX(.22f);
+        var rotation = new Quaternionf().rotationY(side * .27f).rotateX(.22f);
         // Grip the outer end of the bail so the lamp hangs clear of the forearm.
         var bail = new Vector3f(wrist).add(-side * 1.98f, .33f, 0);
         return new WeaponGrip(bail, rotation, wrist, null);
     }
 
-    public WeaponGrip body(int side, Vector3f shoulder, float yaw, float pitch, float cross) {
+    public WeaponGrip body(int side, Vector3f shoulder, float yaw, float pitch) {
         var gaze = WeaponGrip.look(.29f * yaw, .17f * pitch);
         var reach = gaze.transform(new Vector3f(.17f * side, -.82f + .04f * breath + .09f * step + .35f * lift, -1));
-        reach.lerp(new Vector3f(-1.15f * side, -.88f + .04f * step, -1), cross);
         reach.y -= 2.1f * (1 - draw);
         var wrist = reach.normalize(WeaponGrip.REACH).add(shoulder);
-        var rotation = new Quaternionf().rotationY(side * (.35f - .71f * cross)).rotateX(.15f);
+        var rotation = new Quaternionf().rotationY(side * .35f).rotateX(.15f);
         return WeaponGrip.single(wrist, rotation);
     }
 

@@ -5,7 +5,6 @@ import com.mealuet.create_originium_industry.core.oridust.SieveKind;
 import com.mealuet.create_originium_industry.index.COIBlockEntityTypes;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -14,7 +13,6 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -29,7 +27,7 @@ import java.util.List;
  * A Create kinetic machine that absorbs originium dust from the chunk
  * when powered by rotation and loaded with an originium_dust_sieve.
  * <p>
- * Right-click with sieve to insert; right-click empty-hand to view status.
+ * Insert a sieve by hand and sneak with an empty hand to retrieve it.
  */
 public class DustFilterBlock extends HorizontalShaftBlock implements IBE<DustFilterBlockEntity> {
 
@@ -86,55 +84,27 @@ public class DustFilterBlock extends HorizontalShaftBlock implements IBE<DustFil
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
                                                BlockPos pos, Player player, InteractionHand hand,
                                                BlockHitResult hitResult) {
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof DustFilterBlockEntity filter)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-        // Insert sieve (iron or alloy upgrade)
-        if (SieveKind.isSieveItem(stack)) {
-            if (filter.tryInsertSieve(stack, false)) {
-                if (!player.isCreative()) stack.shrink(1);
-                if (player instanceof ServerPlayer sp) {
-                    sp.sendSystemMessage(Component.translatable(
-                            "block.create_originium_industry.originium_dust_filter.sieve_inserted"));
-                }
-                return ItemInteractionResult.SUCCESS;
-            } else {
-                if (filter.hasSieve() && player instanceof ServerPlayer sp) {
-                    sp.sendSystemMessage(Component.translatable(
-                            "block.create_originium_industry.originium_dust_filter.already_has_sieve"));
-                }
-                return ItemInteractionResult.CONSUME;
-            }
+        if (!player.mayBuild() || !SieveKind.isSieveItem(stack)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(pos) instanceof DustFilterBlockEntity filter)
+                || !filter.tryInsertSieve(stack, false)) return ItemInteractionResult.FAIL;
+        stack.consume(1, player);
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof DustFilterBlockEntity filter)) return InteractionResult.PASS;
-
-        if (player instanceof ServerPlayer sp) {
-            if (player.isShiftKeyDown() && filter.hasSieve()) {
-                // Shift+right-click: eject sieve
-                ItemStack sieve = filter.removeSieve();
-                if (!sp.addItem(sieve)) {
-                    sp.drop(sieve, false);
-                }
-                sp.sendSystemMessage(Component.translatable(
-                        "block.create_originium_industry.originium_dust_filter.sieve_removed"));
-            } else {
-                // Right-click: show status
-                filter.sendStatusMessage(sp);
-            }
+        if (!player.getMainHandItem().isEmpty() || !player.isShiftKeyDown() || !player.mayBuild()
+                || !(level.getBlockEntity(pos) instanceof DustFilterBlockEntity filter) || !filter.hasSieve()) {
+            return InteractionResult.PASS;
         }
-
-        return InteractionResult.SUCCESS;
+        if (player instanceof ServerPlayer serverPlayer) {
+            ItemStack sieve = filter.removeSieve();
+            if (!serverPlayer.addItem(sieve)) serverPlayer.drop(sieve, false);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

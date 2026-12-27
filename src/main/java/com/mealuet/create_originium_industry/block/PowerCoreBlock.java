@@ -180,9 +180,8 @@ public class PowerCoreBlock extends Block implements IBE<PowerCoreBlockEntity>, 
                 if (player.isFakePlayer()) {
                     if (!core.feedAutomatically(stack, false)) return ItemInteractionResult.FAIL;
                     stack.shrink(1);
-                } else if (core.insertFuel(stack, player.getAbilities().instabuild)
-                        && player instanceof ServerPlayer sp) {
-                    core.sendStatusMessage(sp);
+                } else if (!core.insertFuel(stack, player.getAbilities().instabuild)) {
+                    return ItemInteractionResult.FAIL;
                 }
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -197,24 +196,16 @@ public class PowerCoreBlock extends Block implements IBE<PowerCoreBlockEntity>, 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
-        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+        if (!player.getMainHandItem().isEmpty() || !player.isShiftKeyDown() || !player.mayBuild()) {
+            return InteractionResult.PASS;
         }
-        withBlockEntityDo(level, pos, be -> {
-            if (player instanceof ServerPlayer serverPlayer) {
-                if (player.isShiftKeyDown() && player.mayBuild()) {
-                    ItemStack fuel = be.extractFuel();
-                    if (!fuel.isEmpty()) {
-                        if (!serverPlayer.addItem(fuel)) {
-                            serverPlayer.drop(fuel, false);
-                        }
-                    }
-                }
-                be.sendStatusMessage(serverPlayer);
-            }
-        });
-        return InteractionResult.SUCCESS;
+        if (player instanceof ServerPlayer serverPlayer) {
+            withBlockEntityDo(level, pos, core -> {
+                ItemStack fuel = core.extractFuel();
+                if (!fuel.isEmpty() && !serverPlayer.addItem(fuel)) serverPlayer.drop(fuel, false);
+            });
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     /** The placement preview and the actual placement use the same axis and clearance rules. */

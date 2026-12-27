@@ -18,7 +18,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -103,19 +102,6 @@ public class ProcessSieveBlockEntity extends SmartBlockEntity implements IDustPu
     public void activatePurifierForGameTest() {
         this.durability = sieveKind().durability();
         setChanged();
-    }
-
-    public void sendStatusMessage(ServerPlayer player) {
-        int max = sieveKind().durability();
-        int percent = max > 0 ? (durability * 100 / max) : 0;
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_dust_sieve.status",
-                durability, max, percent
-        ));
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_dust_sieve.capture",
-                String.format("%.0f", emissionCaptureFactor() * 100)
-        ));
     }
 
     @Override

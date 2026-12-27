@@ -14,7 +14,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -105,20 +104,6 @@ public class DustNozzleBlockEntity extends SmartBlockEntity implements IHaveGogg
         hasFlow = true;
         notifyUpdate();
         return lastMoved;
-    }
-
-    public void sendStatusMessage(ServerPlayer player) {
-        if (!hasAirflow()) {
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_nozzle.no_airflow"));
-            return;
-        }
-        Direction flow = currentFlow();
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_dust_nozzle.status",
-                flow != null ? flow.getSerializedName() : "?",
-                lastMoved
-        ));
     }
 
     @Override

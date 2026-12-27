@@ -495,6 +495,11 @@ goggles, debug overlay, and debug tooltips read `VisibleDust` so two
 clients looking at the same chunk agree after a short delay. Exposure and
 infection sync only to the local player.
 
+Instruments leave normal empty-hand clicks free. The core and filter accept
+sneak-clicks to remove fuel and sieves. Look at a tank-fed bed to inspect its
+tank through Create's `IProxyHoveringInformation`. The condenser, cooler, nozzle,
+sieves, filter, reactor and meter contribute to the same goggle overlay.
+
 The respirator registers a wearing predicate with Create's `GogglesItem`. The helmet
 slot takes priority over an active Curios `head` slot. Holding a spare mask, wearing
 two or filling a cosmetic slot does not add protection. Only the working mask
@@ -575,7 +580,7 @@ bounds. It never claims a tank or loads an adjacent chunk. The core includes
 time up using its configured period. The value is zero when cold and is never
 written to the save. The reserve excludes the burning item.
 
-The `Assembly` client field distinguishes a missing cooler (`install_cooler`) from a cooler with empty timers (`cooler`). `ReactorReadout` uses the same messages for empty-hand inspection and Engineer's Goggles. The sign of S describes a burn only. A cold core can have positive capacity or zero balance with no heat. A burning core with `Driving` false still shows the thermal state and explicitly warns about stopped output. A shutdown shows the recovery instruction once.
+The `Assembly` client field distinguishes a missing cooler (`install_cooler`) from a cooler with empty timers (`cooler`). `ReactorReadout` serves the core and the shared tank wall through Create's goggle overlay. The sign of S describes a burn only. A cold core can have positive capacity or zero balance with no heat. A burning core with `Driving` false still shows the thermal state and explicitly warns about stopped output. A shutdown shows the recovery instruction once.
 
 The Create controller stores the working fluid. The core exposes its three product buffers for extraction and routes bucket and pipe input to the tank. A converted product stays in a separate buffer until the supply changes fluid type. Conversion pauses when there is no room. Dropped cores preserve these buffers in `minecraft:block_entity_data`. They never copy the controller inventory. Version 1 internal fluids remain available through the buffers.
 
@@ -624,7 +629,7 @@ the mixer ingredients. Optional recipe-viewer sync version 2 sends a single byte
 #### Condensate recovery
 
 Fit an Originium Condenser directly on any top tank of a mounted reactor.
-Pump from above. Empty-hand use reads the shared 2,400 mB header. While
+Pump from above. Goggles show the shared 2,400 mB header. While
 driving with cooling, a supplied vessel and S ≥ 0, the core earns 24 batches
 of 100 mB per charge. At the default 1,200 ticks that is one batch every 50
 stable ticks. The header is separate from coolant and survives a normal

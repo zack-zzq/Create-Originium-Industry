@@ -8,10 +8,8 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,16 +45,6 @@ public class CoolingChamberBlock extends Block implements IBE<CoolingChamberBloc
         if (cooler == null || !cooler.feed(stack, level.isClientSide)) return ItemInteractionResult.FAIL;
         if (!level.isClientSide) stack.consume(1, player);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                                Player player, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer serverPlayer) {
-            withBlockEntityDo(level, pos, be -> be.sendStatusMessage(serverPlayer));
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

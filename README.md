@@ -111,7 +111,7 @@ Right-click for the exact reading. Comparators still use the measured amount.
 
 | Front panel | What to check |
 |---|---|
-| Amber bar | Idle or near equilibrium. Check fuel, tanks and any stored instability with an empty hand. |
+| Amber bar | Idle or near equilibrium. Check fuel, tanks and stored instability through Engineer's Goggles. |
 | Cyan crystal with a bright centre | Generating with positive stability. Keep the cooler fed and the tanks supplied. |
 | Red exclamation mark | Unstable burn, high instability during a burn, or shutdown. Check coolant and cooling before refuelling. |
 
@@ -261,7 +261,7 @@ Use `/coi blueprint reactor` to export the standalone reactor, or open the [reac
 2. Attach one Originium Power Core to an exposed tank face. Right-click the core with a Shaft. The crank reaches two blocks out, across one block of air. An existing plain shaft works if it runs perpendicular to the rod.
 3. Feed the cooler and fill the group with three buckets of Originium Coolant. Use the tanks or a bucket or pipe on the core. Water and hot water also work, with less heat capacity per bucket.
 4. Right-click the core with Purest Originium. At the default settings this example drives the shaft at **32 RPM**. Connect machinery to either end of the shaft. Right-click the core with a Wrench to reverse it.
-5. Check assembly and stability with an empty hand or Engineer's Goggles. Sneak and right-click empty-handed to take out unused fuel one at a time. The last click quenches the burning charge.
+5. Check assembly and stability with Engineer's Goggles or an Originium Respirator. Sneak and right-click empty-handed to take out unused fuel one at a time. The last click quenches the burning charge.
 
 The core fits the entire tank group with a copper-banded iron casing before you add fuel or a shaft. Each clear wall has a stability gauge. A pipe or another fitting takes priority over the dial. Removing the core restores the original tank windows and leaves the stored fluid in place.
 
@@ -345,7 +345,7 @@ By default, the server checks loaded chunks in a 3×3 area around Overworld play
 
 1. Bring ordinary **Originium Matrix** home from a geode. Apply one to an **Originium Alloy Casing** by hand or with a Deployer. The result is a movable **Originium Crystal Bed**.
 2. Lay beds on top of a Create **Fluid Tank** and pump in **Originium Catalyst**. A shared tank feeds every bed on its roof. By default a supplied bed grows one stage every 10 seconds, spending 25 mB only when a cluster matures. A dry bed can still draw from a dusty chunk. Keep the space above each bed dry and clear.
-3. Right-click a bed with an empty hand to check its supply. A comparator reads **0 → 3 → 7 → 11 → 15**. A **Mechanical Harvester** at bud height leaves immature buds in place and takes one Originium Dust from each ripe cluster.
+3. Look at a tank-fed bed through Engineer's Goggles to check its supply. A comparator reads **0 → 3 → 7 → 11 → 15**. A **Mechanical Harvester** at bud height leaves immature buds in place and takes one Originium Dust from each ripe cluster.
 4. Use a gantry for rows or a Mechanical Bearing for a circular sweep. Put outward-facing blades on both sides of the rotating arm, attach a barrel and dock a pair of Portable Storage Interfaces to unload. Pipe the dust into a heated Basin. Four dust make one shard.
 
 With Create's default collection settings a full carriage leaves ripe clusters on beds for the next pass. Bare harvesters still drop items. The harvester can also collect Raw Originium on any face of Budding Originium. Crystals placed for decoration on ordinary building blocks stay put.
@@ -372,7 +372,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - Kinetic dust filter implements shared `IDustPurifier` (chunk absorb, nearby emission capture, `originium_dust` byproduct with remainder buffer — no dup/void). Accepts the iron sieve or the alloy sieve upgrade.
 - Basin / process sieve (`originium_dust_sieve`) attaches to a Basin, mill, mixer, or crushing controller and captures process emission as byproduct (no GUI, no RPM). Alloy sieve is the same attachment with higher capture/durability.
 - Encased Fan nozzle (`originium_dust_nozzle`) redirects chunk dust downwind without voiding it
-- Dust meter (`originium_dust_meter`) shows chunk concentration, risk tier, and a protection hint (goggles / right-click / comparator)
+- Dust meter (`originium_dust_meter`) shows local risk on its dial. Engineer's Goggles show the concentration, risk and protection. A comparator reads the concentration.
 - A Snow Golem Cooler supplies the block directly above it. Feed snowballs, ice or packed ice for cooling and blue ice for supercooling.
 - The [Originium Reactor](#originium-reactor) uses a Create tank group, a fed cooler, a mounted core and a cross-shaft. Stability follows `S = C × M − H`. At `S >= 0` fluids convert toward coolant. Below zero the reactor warms the fluids and leaks dust. Meltdown shuts it down, releases dust and molten fuel and converts the coolant to hot water without an explosion. Default stress capacity is 256 SU per RPM.
 - Originium alloy casing / core housing placed beside a processing machine cut process emission (10% / 20% per face, cap 50%) before filters run. Both retain the `reactor_housing` tag for data packs.
@@ -407,14 +407,14 @@ Exposure, infection and meltdown have their own milestones. You can unlock all p
 
 Hover over an item in your inventory. Hold **Shift** for its role in the
 production line, including the seven filled buckets. On the Power Core or
-Dust Filter, hold **Ctrl** to see the controls for loading, checking status
+Dust Filter, hold **Ctrl** to see the controls for loading, reading gauges
 and removing fuel or a sieve. These hints work with Create alone.
 
-Compare the [supercooled, cooled, idle and empty cages](docs/images/coolers.png) from left to right. Wear Engineer's Goggles or an Originium Respirator to read the tier and remaining time on a cooler. Right-click it with an empty hand to check the reserve.
+Compare the [supercooled, cooled, idle and empty cages](docs/images/coolers.png) from left to right. Wear Engineer's Goggles or an Originium Respirator to read the tier and remaining time on a cooler. Sneak while looking to check any queued cooling.
 
 | Hold W over | What to look for |
 |---|---|
-| Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Right-click the meter with an empty hand to read the local risk. |
+| Raw Originium or a Dust Meter | The mill produces shards and releases airborne dust. Look at the meter through the respirator to read the local risk. |
 | Dust Filter, sieve or Dust Nozzle | Feed sieves with a hopper, collect dust in a barrel, check wear, or move dust downwind with a fan. |
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |

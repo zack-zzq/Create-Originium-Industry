@@ -26,7 +26,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -533,10 +532,6 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     private ReactorReadout readout() {
         return new ReactorReadout(this, status, tankSize, tankAmount);
-    }
-
-    public void sendStatusMessage(ServerPlayer player) {
-        readout().sendTo(player);
     }
 
     @Override

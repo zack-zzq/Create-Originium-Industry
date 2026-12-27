@@ -46,7 +46,8 @@ public final class DustScenes {
         scene.world().showSection(util.select().position(meter), Direction.DOWN);
         scene.idle(12);
         scene.caption(util.vector().blockSurface(meter, Direction.NORTH));
-        scene.overlay().showControls(util.vector().topOf(meter), Pointing.DOWN, 48).rightClick();
+        scene.overlay().showControls(util.vector().topOf(meter), Pointing.DOWN, 48)
+                .withItem(COIItems.ORIGINIUM_RESPIRATOR.asStack());
         for (var band : new DustLevel[]{DustLevel.LOW, DustLevel.MEDIUM, DustLevel.HIGH}) {
             scene.world().modifyBlock(meter, state -> state.setValue(DustMeterBlock.RISK, band), false);
             scene.idle(32);

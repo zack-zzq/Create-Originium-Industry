@@ -7,12 +7,11 @@ import com.mealuet.create_originium_industry.core.a11y.AccessibilityCues;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Locale;
 
-/** Same assembly hint and heat state for manual inspection and Engineer's Goggles. */
+/** Shared goggle readout for the power core and its tank walls. */
 record ReactorReadout(PowerCoreBlockEntity core, String status, int tankSize, int tankAmount) {
     private static final String KEY = "block.create_originium_industry.originium_power_core.";
 
@@ -23,20 +22,6 @@ record ReactorReadout(PowerCoreBlockEntity core, String status, int tankSize, in
             return text("assembly.loaded", core.fuelCount());
         }
         return text("assembly." + status, tankSize, tankAmount, (int) core.outputSpeed());
-    }
-
-    void sendTo(ServerPlayer player) {
-        player.sendSystemMessage(hint());
-        if (core.isRunning()) {
-            if (!core.isGenerating()) player.sendSystemMessage(text("residual"));
-            var values = core.snapshot();
-            player.sendSystemMessage(text("status", format(values.stability()), format(values.heat()),
-                    format(values.capacity()), format(values.cooling())));
-            player.sendSystemMessage(text("status.detail", core.fuelCount(), format(core.instability()),
-                    Component.translatable(signKey(values))));
-        } else if (!core.shutdown()) {
-            player.sendSystemMessage(text("status.idle", core.fuelCount(), format(core.instability())));
-        }
     }
 
     void appendGoggles(List<Component> lines, boolean vessel) {

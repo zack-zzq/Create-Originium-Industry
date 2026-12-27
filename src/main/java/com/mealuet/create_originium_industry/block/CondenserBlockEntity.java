@@ -1,7 +1,9 @@
 package com.mealuet.create_originium_industry.block;
 
 import com.mealuet.create_originium_industry.index.COIFluids;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -11,9 +13,10 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /** Create pipes discover a block entity. The outlet itself never ticks or owns any fluid. */
-public final class CondenserBlockEntity extends BlockEntity implements IFluidHandler {
+public final class CondenserBlockEntity extends BlockEntity implements IFluidHandler, IHaveGoggleInformation {
     public CondenserBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -26,6 +29,17 @@ public final class CondenserBlockEntity extends BlockEntity implements IFluidHan
         var tank = TankGroup.controllerAt(level, worldPosition.below());
         if (tank == null || tank.getBlockPos().getY() + tank.getHeight() != worldPosition.getY()) return null;
         return ReactorMount.attachedCore(tank);
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+        var core = core();
+        Component amount = core == null
+                ? Component.translatable("message.create_originium_industry.condenser.mount")
+                : Component.translatable("message.create_originium_industry.condenser.amount",
+                        core.condensate(), getTankCapacity(0));
+        tooltip.add(Component.literal("    ").append(amount));
+        return true;
     }
 
     @Override

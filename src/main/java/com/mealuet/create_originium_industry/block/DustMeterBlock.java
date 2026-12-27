@@ -7,11 +7,8 @@ import com.mojang.serialization.MapCodec;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -20,7 +17,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Originium dust meter. Comparator uses the server BE snapshot; goggles
@@ -58,20 +54,6 @@ public class DustMeterBlock extends HorizontalDirectionalBlock implements IBE<Du
         if (AccessibilityCues.isHighDust(state.getValue(RISK))) {
             WorkshopIndicator.ALARM.emit(level, pos, state.getValue(FACING), random);
         }
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        withBlockEntityDo(level, pos, be -> {
-            if (player instanceof ServerPlayer serverPlayer) {
-                be.sendStatusMessage(serverPlayer);
-            }
-        });
-        return InteractionResult.SUCCESS;
     }
 
     @Override

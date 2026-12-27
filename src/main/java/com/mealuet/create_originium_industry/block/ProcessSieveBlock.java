@@ -23,7 +23,7 @@ import java.util.List;
 public class ProcessSieveBlock extends ProcessAttachmentBlock<ProcessSieveBlockEntity> {
 
     public ProcessSieveBlock(Properties properties) {
-        super(properties, ProcessAttachments::isSupport, ProcessSieveBlockEntity::sendStatusMessage);
+        super(properties, ProcessAttachments::isSupport);
     }
 
     // A Deployer can replace the mesh without changing any of the waiting ingredients.

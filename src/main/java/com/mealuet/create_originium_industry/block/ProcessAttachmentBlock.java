@@ -4,9 +4,6 @@ import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.WrenchableDirectionalBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -14,11 +11,9 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 
 /** Shared 14 × 14 × 2 mounting plate. FACING always points away from its support. */
@@ -32,13 +27,10 @@ abstract class ProcessAttachmentBlock<T extends BlockEntity> extends WrenchableD
     private static final VoxelShape EAST = Block.box(0, 1, 1, 2, 15, 15);
 
     private final BiPredicate<LevelReader, BlockPos> accepts;
-    private final BiConsumer<T, ServerPlayer> showStatus;
 
-    protected ProcessAttachmentBlock(Properties properties, BiPredicate<LevelReader, BlockPos> accepts,
-                                     BiConsumer<T, ServerPlayer> showStatus) {
+    protected ProcessAttachmentBlock(Properties properties, BiPredicate<LevelReader, BlockPos> accepts) {
         super(properties);
         this.accepts = accepts;
-        this.showStatus = showStatus;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -83,14 +75,5 @@ abstract class ProcessAttachmentBlock<T extends BlockEntity> extends WrenchableD
             case WEST -> WEST;
             case EAST -> EAST;
         };
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hitResult) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            withBlockEntityDo(level, pos, be -> showStatus.accept(be, serverPlayer));
-        }
-        return InteractionResult.SUCCESS;
     }
 }

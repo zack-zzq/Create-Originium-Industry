@@ -6,12 +6,14 @@ import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +28,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import java.util.List;
 
 /** Supercooling pauses the normal charge. No free cold on placement or from legacy durability. */
-public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ThresholdSwitchObservable {
     private static final String KEY = "block.create_originium_industry.originium_cooling_chamber.";
     private final IItemHandler feeder = new MachineInput(
             stack -> CoolingKind.charge(stack).kind() != CoolingKind.IDLE, this::feed);
@@ -123,9 +125,20 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
         return (ticks + 19) / 20;
     }
 
+    // Like the ICE readout, a Threshold Switch measures only the active tier.
+    // Queued normal cooling cannot keep a supercooled Basin running.
+    @Override public int getMinValue() { return 0; }
+    @Override public int getMaxValue() { return seconds(limit()); }
+    @Override public int getCurrentValue() { return seconds(remainingTicks()); }
+
+    @Override
+    public MutableComponent format(int value) {
+        return Component.translatable(KEY + "seconds", value);
+    }
+
     public void sendStatusMessage(ServerPlayer player) {
         player.sendSystemMessage(Component.translatable(KEY + "status",
-                stage(), seconds(remainingTicks()), seconds(limit())));
+                stage(), getCurrentValue(), getMaxValue()));
         if (superTicks > 0 && coolingTicks > 0)
             player.sendSystemMessage(Component.translatable(KEY + "queued", seconds(coolingTicks)));
     }
@@ -134,7 +147,7 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         if (COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL) return true;
         tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.durability",
-                stage(), seconds(remainingTicks()))));
+                stage(), getCurrentValue())));
         if (COIClientOptions.verboseUi()) {
             tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.detail",
                     seconds(coolingTicks), seconds(superTicks))));

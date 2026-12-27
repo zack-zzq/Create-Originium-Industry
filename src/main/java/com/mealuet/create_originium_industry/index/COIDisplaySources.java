@@ -33,7 +33,7 @@ public final class COIDisplaySources {
                     || core.getBlockState().getValue(PowerCoreBlock.INDICATOR) == WorkshopIndicator.ALARM ? 1 : 0);
     public static final RegistryEntry<DisplaySource, Reading> COOLING =
             register("cooling_seconds", be -> be instanceof CoolingChamberBlockEntity cooler
-                    ? Math.ceilDiv(cooler.remainingTicks(), 20) : null);
+                    ? cooler.getCurrentValue() : null);
     public static final RegistryEntry<DisplaySource, Reading> DUST =
             register("chunk_dust", be -> be instanceof DustMeterBlockEntity meter ? meter.syncedDust() : null);
     public static final RegistryEntry<DisplaySource, Reading> SIEVE =

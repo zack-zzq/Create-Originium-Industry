@@ -44,8 +44,8 @@ public final class FuelLineGameTests {
 
     private FuelLineGameTests() {}
 
-    @GameTest(template = "test_geode", batch = "fuel_line", timeoutTicks = 5400)
-    public static void templateRunsAcrossTwoBurns(GameTestHelper helper) {
+    @GameTest(template = "test_geode", batch = "fuel_line", timeoutTicks = 7200)
+    public static void continuousSupplyPausesAndRestartsWithIce(GameTestHelper helper) {
         // Loading as the GameTest fixture itself would clear the beds' scheduled ticks.
         var level = helper.getLevel();
         var id = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "example/" + EXAMPLE);
@@ -64,6 +64,20 @@ public final class FuelLineGameTests {
             helper.assertTrue(line.core().fuelCount() >= 2, "new charge burning with another already in reserve");
             ProcessSieveBlockEntity mesh = helper.getBlockEntity(line.at(9, 7, 1));
             helper.assertTrue(mesh.durability() <= SieveKind.STANDARD.durability() - 3, "three filtered batches");
+        }).thenExecute(() -> {
+            helper.assertFalse(line.held(), "sufficient ice allows the next charge");
+        }).thenExecuteAfter(550, () -> {
+            helper.assertTrue(line.held(), "64 seconds left: inhibit new charges");
+            helper.assertValueEqual(line.core().instability(), 0.0, "cold remains for the current charge");
+        }).thenExecuteAfter(1350, () -> {
+            var core = line.core();
+            helper.assertTrue(line.held() && !core.isRunning() && !core.shutdown(), "safe idle without ice");
+            helper.assertTrue(core.fuelCount() > 0 && core.instability() == 0, "save charges without overheating");
+            helper.assertValueEqual(line.row(3), "ICE 0", "timer reached zero");
+            line.supply(line.at(14, 1, -2), Items.BLUE_ICE.getDefaultInstance());
+        }).thenExecuteAfter(200, () -> {
+            helper.assertFalse(line.held(), "restocking the cooler releases the interlock");
+            line.assertRunning();
         }).thenSucceed();
     }
 
@@ -104,6 +118,7 @@ public final class FuelLineGameTests {
             helper.assertTrue(line.row(3).matches("ICE [1-9][0-9]*"), "cold timer updates while held");
             helper.assertTrue(line.row(2).matches("FUEL [2-9]"), "fuel in stock");
             helper.assertValueEqual(line.row(1), "ALARM 0", "no trip");
+            helper.assertTrue(line.held(), "the lever holds even with plenty of ice");
             line.toggleHold();
         });
         helper.runAfterDelay(9000, () -> {
@@ -124,9 +139,10 @@ public final class FuelLineGameTests {
                 AllBlocks.DEPLOYER.asStack(6), COIBlocks.COOLING_CHAMBER.asStack(2), AllBlocks.CHUTE.asStack(),
                 COIBlocks.POWER_CORE.asStack(), AllBlocks.MECHANICAL_ARM.asStack(), AllBlocks.MECHANICAL_PUMP.asStack(2),
                 AllBlocks.FLUID_PIPE.asStack(35), AllBlocks.BRASS_FUNNEL.asStack(11), AllBlocks.BRASS_CASING.asStack(5),
-                AllBlocks.ANDESITE_CASING.asStack(34), AllBlocks.ORANGE_NIXIE_TUBE.asStack(12),
+                AllBlocks.ANDESITE_CASING.asStack(32), AllBlocks.ORANGE_NIXIE_TUBE.asStack(12),
                 AllBlocks.DISPLAY_LINK.asStack(3), AllBlocks.METAL_GIRDER.asStack(52), new ItemStack(Items.BARREL, 13),
-                new ItemStack(Items.HOPPER, 13), Items.LEVER.getDefaultInstance()
+                new ItemStack(Items.HOPPER, 13), AllBlocks.THRESHOLD_SWITCH.asStack(),
+                Items.REDSTONE_TORCH.getDefaultInstance(), Items.LEVER.getDefaultInstance()
         };
         int slots = parts.getContainerSize();
         for (int i = 0; i < stacks.length; i++) {
@@ -143,6 +159,10 @@ public final class FuelLineGameTests {
 
         PowerCoreBlockEntity core() {
             return helper.getBlockEntity(at(12, 2, 0));
+        }
+
+        boolean held() {
+            return helper.getLevel().hasNeighborSignal(helper.absolutePos(at(12, 2, 0)));
         }
 
         void toggleHold() {
@@ -166,7 +186,7 @@ public final class FuelLineGameTests {
             for (int i : new int[]{0, 1, 4}) supply(at(6 + i, 10 - i, 4), Items.COAL_BLOCK.getDefaultInstance());
             supply(at(8, 8, 4), AllItems.BLAZE_CAKE.asStack(2));
             supply(at(11, 5, 2), Items.BLUE_ICE.getDefaultInstance());
-            supply(at(11, 1, -2), Items.BLUE_ICE.getDefaultInstance());
+            supply(at(14, 1, -2), Items.BLUE_ICE.getDefaultInstance());
             if (stocked) loadMesh();
             MachineDrive.power(helper, at(3, 2, 5), rotation.rotate(Direction.NORTH), 32);
         }

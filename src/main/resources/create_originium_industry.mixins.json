@@ -9,7 +9,8 @@
     "BasinOperatingBlockEntityMixin",
     "CrushingWheelControllerBlockEntityMixin",
     "HarvesterMovementBehaviourMixin",
-    "SchematicPrinterMixin"
+    "SchematicPrinterMixin",
+    "ThresholdSwitchBlockEntityMixin"
   ],
   "client": [
     "FluidTankGogglesMixin"

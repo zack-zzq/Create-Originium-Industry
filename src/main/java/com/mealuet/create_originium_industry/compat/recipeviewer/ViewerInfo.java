@@ -18,6 +18,7 @@ public record ViewerInfo(ItemStack stack, String key) {
     public static List<ViewerInfo> all() {
         return List.of(
                 new ViewerInfo(AllBlocks.DISPLAY_LINK.asStack(), "display_link"),
+                new ViewerInfo(AllBlocks.THRESHOLD_SWITCH.asStack(), "cooling_switch"),
                 new ViewerInfo(COIBlocks.POWER_CORE.asStack(), "power_core"),
                 new ViewerInfo(COIItems.PUREST_ORIGINIUM.asStack(), "purest_originium"),
                 new ViewerInfo(new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()), "originium_coolant"),

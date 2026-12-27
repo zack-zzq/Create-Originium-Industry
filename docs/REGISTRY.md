@@ -682,6 +682,12 @@ rotated with a real Schematicannon. Both use a single external drive and
 supply the eleven filtered intakes, water and coolant. They verify repeated
 fuel delivery, delayed sieve insertion, the redstone hold and the output shaft.
 
+The cooler implements Create’s `ThresholdSwitchObservable`. The reading is
+seconds left in the active tier, rounded up like the Display Link. The switch
+ignores the ice input slot for its UI. Comparators still read the tier. The
+fuel line uses the stock 128 and 64 second thresholds. A wall torch under the
+core inverts this signal, so the next ignition stays locked when ice runs low.
+
 ### Alloy housing
 
 `originium_alloy_ingot` crafts into factory parts, not a dead-end ingot:

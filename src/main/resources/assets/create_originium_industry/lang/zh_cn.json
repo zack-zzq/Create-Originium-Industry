@@ -206,6 +206,7 @@
   "block.create_originium_industry.originium_dust_sieve.goggle.detail": "滤网剩余: %s / %s",
   "block.create_originium_industry.originium_dust_sieve.goggle.capture": "排放捕获: %s%%",
 
+  "block.create_originium_industry.originium_cooling_chamber.seconds": "%s 秒",
   "block.create_originium_industry.originium_cooling_chamber.status": "%s · 当前档剩余 %s 秒，最多 %s 秒",
   "block.create_originium_industry.originium_cooling_chamber.goggle.durability": "%s · 剩余 %s 秒",
   "block.create_originium_industry.originium_cooling_chamber.goggle.detail": "冷却 %s 秒 · 超级冷却 %s 秒",
@@ -432,6 +433,7 @@
   "jei.create_originium_industry.reactor.structure": "组装储罐与连杆",
   "jei.create_originium_industry.reactor.structure.body": "至少两罐。罐底供冷，侧面装核心。右键核心安装横轴，中间留空一格。",
   "jei.create_originium_industry.info.display_link": "先右击显示目标，再把链接器装到设备上。核心可显示转速、燃料总数、本枚剩余秒数或报警值（1 表示报警）。冷却室显示当前档剩余秒数，源石尘计显示区块粉尘，滤网机和工作盆滤网显示剩余耐久。",
+  "jei.create_originium_industry.info.cooling_switch": "把存量转信器贴在雪傀儡冷却室上，读取当前档剩余秒数。用红石火把反转信号后接到核心。默认在 64 秒时暂停下次点火，补到 128 秒才恢复。",
   "jei.create_originium_industry.info.power_core": "在相连的储罐上装一个核心，手持转轴右键核心，留一格给连杆。注入冷却液并给罐底冷却室投喂。可用漏斗补充至纯源石。输入红石信号会暂停下次点火，当前燃料仍需冷却。熔毁后手动装料复位。",
   "jei.create_originium_industry.info.purest_originium": "用滤网过滤熔融源石，再加入培养液加热搅拌。把工作盆下的燃烧室换成雪傀儡冷却室，投喂蓝冰并搅拌，得到至纯源石。",
   "jei.create_originium_industry.info.originium_coolant": "将水和培养液倒入工作盆。给下方冷却室喂雪球或冰，搅拌制成冷却液。",

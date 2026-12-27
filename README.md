@@ -144,6 +144,8 @@ Use a Schematic Table and a blank schematic. The **21 × 14 × 16** build takes 
 
 A Mechanical Arm batches the catalyst ingredients. One pump sends catalyst to both tank roofs and the culture Basin. Two rows of blades harvest ripe clusters into a moving barrel. The dock unloads into six descending Basins for shards, Originium, melting, filtration, culture and supercooling. A Chute and hopper stock the core. The lever holds the **next** ignition. Keep the current burn cooled.
 
+A Threshold Switch reads the active cooling tier in seconds. A redstone torch under the core prevents another ignition at 64 seconds. Restocking to 128 seconds releases the hold if the lever is off. If you change the burn period, leave several seconds above a full burn at the lower threshold.
+
 ### Automated dust recovery
 
 [![Dust meter, hopper-fed filter, barrel, comparator and lamp](docs/images/filter-line.png)](docs/images/filter-line.png)

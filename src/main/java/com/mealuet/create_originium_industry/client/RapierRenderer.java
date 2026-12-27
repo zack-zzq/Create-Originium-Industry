@@ -17,7 +17,9 @@ final class RapierRenderer {
         parts.draw(model.getPart("gem"), parts.lit(Math.round(6 + 9 * action.recovery())));
         for (int sign = -1; sign <= 1; sign += 2) {
             pose.pushPose();
-            pose.rotateAround(Axis.ZP.rotationDegrees(-sign * action.spread()),
+            // The longer bow needs less angular travel to clear the knuckles.
+            float sweep = action.spread() * (sign > 0 ? -.74f : 1.12f);
+            pose.rotateAround(Axis.ZP.rotationDegrees(sweep),
                     (3.5f - CENTER) / 16, sign * .875f / 16, 0);
             parts.draw(model.getPart(sign > 0 ? "upper" : "lower"), parts.light());
             pose.popPose();

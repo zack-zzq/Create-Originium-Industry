@@ -13,21 +13,39 @@ import java.util.Arrays;
 
 /** Only the bundled example files can be exported. Never use a server's data pack as a local file source. */
 public enum WorkshopBlueprint {
-    FACTORY("factory"),
-    DISPATCH("dispatch"),
-    STATION("station"),
-    TWIN("twin"),
-    FUEL_LINE("fuel_line"),
-    REACTOR("reactor");
+    REACTOR("reactor", "10 × 4 × 3", 55, 1),
+    FUEL_LINE("fuel_line", "21 × 14 × 16", 399, 1),
+    FACTORY("factory", "22 × 14 × 18", 608, 2),
+    DISPATCH("dispatch", "22 × 14 × 18", 615, 2),
+    STATION("station", "7 × 6 × 7", 63, 1),
+    TWIN("twin", "33 × 14 × 18", 689, 2);
 
     private final String command;
+    private final String size;
+    private final int parts;
+    private final int gunpowder;
 
-    WorkshopBlueprint(String command) {
+    WorkshopBlueprint(String command, String size, int parts, int gunpowder) {
         this.command = command;
+        this.size = size;
+        this.parts = parts;
+        this.gunpowder = gunpowder;
     }
 
     public String command() {
         return command;
+    }
+
+    public String size() {
+        return size;
+    }
+
+    public int parts() {
+        return parts;
+    }
+
+    public int gunpowder() {
+        return gunpowder;
     }
 
     public String id() {

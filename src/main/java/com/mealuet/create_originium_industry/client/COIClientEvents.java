@@ -16,6 +16,7 @@ import com.mealuet.create_originium_industry.index.COIEffects;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
+import com.simibubi.create.AllBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,7 +24,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +51,10 @@ public final class COIClientEvents {
 
     @SubscribeEvent
     public static void onClientCommands(RegisterClientCommandsEvent event) {
-        var blueprint = Commands.literal("blueprint");
+        var blueprint = Commands.literal("blueprint").executes(context -> {
+            context.getSource().sendSuccess(COIClientEvents::blueprintMenu, false);
+            return 1;
+        });
         for (var plan : WorkshopBlueprint.values()) {
             blueprint.then(Commands.literal(plan.command()).executes(context -> {
                 try {
@@ -65,6 +71,29 @@ public final class COIClientEvents {
             }));
         }
         event.getDispatcher().register(Commands.literal("coi").then(blueprint));
+    }
+
+    private static Component blueprintMenu() {
+        var menu = Component.empty().append(Component.translatable("commands.coi.blueprint.menu")
+                .withStyle(ChatFormatting.GOLD));
+        for (var plan : WorkshopBlueprint.values()) {
+            var key = "commands.coi.blueprint.plan." + plan.command();
+            var command = "/coi blueprint " + plan.command();
+            var hover = Component.empty()
+                    .append(Component.translatable(key + ".help"))
+                    .append("\n\n")
+                    .append(Component.translatable("commands.coi.blueprint.cost", plan.parts(), plan.gunpowder())
+                            .withStyle(ChatFormatting.GOLD))
+                    .append("\n").append(Component.literal(command).withStyle(ChatFormatting.AQUA));
+            var entry = Component.empty()
+                    .append(Component.translatable(key).withStyle(ChatFormatting.AQUA))
+                    .append(Component.literal("  " + plan.size()).withStyle(ChatFormatting.GRAY))
+                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)));
+            menu.append("\n").append(entry);
+        }
+        return menu.append("\n").append(Component.translatable("commands.coi.blueprint.choose")
+                .withStyle(ChatFormatting.YELLOW));
     }
 
     @SubscribeEvent
@@ -142,6 +171,9 @@ public final class COIClientEvents {
     }
 
     private static void addBlueprintHints(ItemTooltipEvent event, ItemStack stack) {
+        if (AllBlocks.SCHEMATIC_TABLE.isIn(stack) || AllBlocks.SCHEMATICANNON.isIn(stack))
+            event.getToolTip().add(Component.translatable("commands.coi.blueprint.catalog", "/coi blueprint")
+                    .withStyle(ChatFormatting.GOLD));
         boolean core = stack.is(COIBlocks.POWER_CORE.asItem());
         boolean bed = stack.is(COIBlocks.CRYSTAL_BED.asItem());
         boolean fuel = stack.is(COIItems.PUREST_ORIGINIUM.get());

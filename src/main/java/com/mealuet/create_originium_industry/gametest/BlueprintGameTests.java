@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -22,6 +23,10 @@ public final class BlueprintGameTests {
         var directory = Files.createTempDirectory("coi-blueprints-");
         try {
             for (var plan : WorkshopBlueprint.values()) {
+                var id = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "example/" + plan.id());
+                var size = helper.getLevel().getStructureManager().get(id).orElseThrow().getSize();
+                helper.assertValueEqual(plan.size(), size.getX() + " × " + size.getY() + " × " + size.getZ(),
+                        "guide dimensions for " + plan.command());
                 var first = plan.install(directory);
                 helper.assertTrue(first.created() && Files.size(first.file()) > 0, "first export");
                 var again = plan.install(directory);

@@ -18,6 +18,7 @@ import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 final class ExamplePrinter {
@@ -26,6 +27,9 @@ final class ExamplePrinter {
     static void print(WorkshopLine line, WorkshopBlueprint plan, ItemStack[] bill,
                       int gunpowder, int deadline) throws IOException {
         var helper = line.helper();
+        helper.assertValueEqual(plan.parts(), Arrays.stream(bill).mapToInt(ItemStack::getCount).sum(),
+                "guide parts for " + plan.command());
+        helper.assertValueEqual(plan.gunpowder(), gunpowder, "guide gunpowder for " + plan.command());
         BlockPos gun = new BlockPos(2, 2, 3);
         helper.setBlock(gun, AllBlocks.SCHEMATICANNON.getDefaultState());
         SchematicannonBlockEntity cannon = helper.getBlockEntity(gun);

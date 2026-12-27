@@ -161,7 +161,6 @@ public class COIConfig {
     public static final ModConfigSpec.IntValue REACTOR_GENERATED_RPM;
     public static final ModConfigSpec.DoubleValue REACTOR_STRESS_CAPACITY;
     public static final ModConfigSpec.IntValue REACTOR_UNSTABLE_DUST;
-    public static final ModConfigSpec.IntValue SUPER_COOLING_CHAMBER_DURABILITY;
 
     // --- Multiplayer pollution ---
     public static final ModConfigSpec.EnumValue<PollutionSpreadStrategy> POLLUTION_SPREAD_STRATEGY;
@@ -590,9 +589,6 @@ public class COIConfig {
         REACTOR_UNSTABLE_DUST = builder
                 .comment("Chunk dust leaked per second while S < 0 (risk byproduct into the dust loop)")
                 .defineInRange("unstableDustPerSecond", 10, 0, 10000);
-        SUPER_COOLING_CHAMBER_DURABILITY = builder
-                .comment("Legacy setting kept for existing packs. Reinforced coolers now store timed charges.")
-                .defineInRange("superCoolingChamberDurability", 800, 1, 10000);
 
         builder.pop();
 
@@ -793,10 +789,6 @@ public class COIConfig {
 
     public static int coolingChamberDurability() {
         return COMMON_SPEC.isLoaded() ? COOLING_CHAMBER_DURABILITY.get() : 250;
-    }
-
-    public static int superCoolingChamberDurability() {
-        return COMMON_SPEC.isLoaded() ? SUPER_COOLING_CHAMBER_DURABILITY.get() : 800;
     }
 
     public static double reactorCoreHeat() {

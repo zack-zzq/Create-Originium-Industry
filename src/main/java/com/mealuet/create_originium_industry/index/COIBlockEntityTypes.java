@@ -42,7 +42,7 @@ public class COIBlockEntityTypes {
 
     public static final BlockEntityEntry<CoolingChamberBlockEntity> COOLING_CHAMBER = CreateOriginiumIndustry.REGISTRATE
             .blockEntity("originium_cooling_chamber", CoolingChamberBlockEntity::new)
-            .validBlocks(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)
+            .validBlocks(COIBlocks.COOLING_CHAMBER)
             .renderer(() -> CoolingChamberRenderer::new)
             .register();
 

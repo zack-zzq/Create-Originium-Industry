@@ -1,3 +1,6 @@
 {
-  "parent": "create_originium_industry:block/empty_snow_golem_cage"
+  "parent": "create_originium_industry:block/empty_snow_golem_cage",
+  "display": {
+    "gui": { "rotation": [ 30, 225, 0 ], "scale": [ 0.7, 0.7, 0.7 ] }
+  }
 }

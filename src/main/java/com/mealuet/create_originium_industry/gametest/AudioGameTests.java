@@ -38,7 +38,9 @@ public final class AudioGameTests {
             "filter_work",
             "high_dust",
             "reactor_steady",
-            "reactor_alarm"
+            "reactor_alarm",
+            "cooler_snow",
+            "cooler_frost"
     );
 
     private AudioGameTests() {}
@@ -64,7 +66,7 @@ public final class AudioGameTests {
     }
 
     @GameTest(template = "empty", batch = "audio")
-    public static void soundsJsonAndOggPlaceholdersLoad(GameTestHelper helper) {
+    public static void soundsJsonAndOggFilesLoad(GameTestHelper helper) {
         JsonObject root = TestResources.readJson("/assets/create_originium_industry/sounds.json");
         helper.assertValueEqual(root.size(), EVENTS.size(), "sounds.json event count");
         for (String path : EVENTS) {
@@ -84,7 +86,8 @@ public final class AudioGameTests {
             helper.assertValueEqual(name, CreateOriginiumIndustry.MODID + ":" + path, path + " ogg name");
             String ogg = "/assets/create_originium_industry/sounds/" + path + ".ogg";
             try (InputStream in = CreateOriginiumIndustry.class.getResourceAsStream(ogg)) {
-                helper.assertTrue(in != null, "missing " + ogg);
+                helper.assertTrue(in != null && new String(in.readNBytes(4), java.nio.charset.StandardCharsets.US_ASCII)
+                        .equals("OggS"), "missing or invalid " + ogg);
             } catch (IOException e) {
                 throw new IllegalStateException(ogg, e);
             }
@@ -107,7 +110,9 @@ public final class AudioGameTests {
                 "subtitles.create_originium_industry.filter_work",
                 "subtitles.create_originium_industry.high_dust",
                 "subtitles.create_originium_industry.reactor_steady",
-                "subtitles.create_originium_industry.reactor_alarm"
+                "subtitles.create_originium_industry.reactor_alarm",
+                "subtitles.create_originium_industry.cooler_snow",
+                "subtitles.create_originium_industry.cooler_frost"
         );
         for (String key : required) {
             helper.assertTrue(en.has(key) && zh.has(key), key);

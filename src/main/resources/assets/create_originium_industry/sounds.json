@@ -34,5 +34,25 @@
         "volume": 0.85
       }
     ]
+  },
+  "cooler_snow": {
+    "subtitle": "subtitles.create_originium_industry.cooler_snow",
+    "sounds": [
+      {
+        "name": "create_originium_industry:cooler_snow",
+        "volume": 0.78,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "cooler_frost": {
+    "subtitle": "subtitles.create_originium_industry.cooler_frost",
+    "sounds": [
+      {
+        "name": "create_originium_industry:cooler_frost",
+        "volume": 0.78,
+        "attenuation_distance": 12
+      }
+    ]
   }
 }

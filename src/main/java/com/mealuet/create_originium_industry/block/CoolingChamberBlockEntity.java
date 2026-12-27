@@ -3,7 +3,6 @@ package com.mealuet.create_originium_industry.block;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.config.UiDetailLevel;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
-import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
@@ -34,6 +33,7 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
             stack -> CoolingKind.charge(stack).kind() != CoolingKind.IDLE, this::feed);
     private int coolingTicks;
     private int superTicks;
+    private long nextFeedSound;
 
     public CoolingChamberBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -43,7 +43,7 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
 
     public int limit() {
-        return getBlockState().is(COIBlocks.SUPER_COOLING_CHAMBER.get()) ? 24_000 : 12_000;
+        return 12_000;
     }
 
     public CoolingKind coolingKind() {
@@ -75,12 +75,19 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
         if (current + charge.ticks() > limit()) return false;
         if (simulate) return true;
         if (level != null && level.isClientSide) return false;
+        CoolingKind previous = coolingKind();
         if (blue) superTicks += charge.ticks();
         else coolingTicks += charge.ticks();
         syncStage();
-        if (level instanceof ServerLevel world) {
+        if (level instanceof ServerLevel world && (previous != coolingKind() || world.getGameTime() >= nextFeedSound)) {
+            // A belt or hopper may top up several times per second.
+            nextFeedSound = world.getGameTime() + 12;
             world.playSound(null, worldPosition, blue ? SoundEvents.GLASS_PLACE : SoundEvents.POWDER_SNOW_PLACE,
-                    SoundSource.BLOCKS, .65f, blue ? 1.45f : 1.15f);
+                    SoundSource.BLOCKS, .7f, (blue ? 1.28f : .95f) + world.random.nextFloat() * .15f);
+            if (previous != coolingKind()) {
+                world.playSound(null, worldPosition, SoundEvents.SNOW_GOLEM_AMBIENT, SoundSource.BLOCKS,
+                        .65f, blue ? 1.26f : 1.05f);
+            }
         }
         return true;
     }
@@ -100,8 +107,11 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
         // Client prediction is limited to the goggles countdown. Only the server changes the block.
         int left = superTicks > 0 ? --superTicks : --coolingTicks;
         if (!(level instanceof ServerLevel world)) return;
-        if (left == 0) syncStage();
-        else {
+        if (left == 0) {
+            syncStage();
+            world.playSound(null, worldPosition, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS,
+                    .42f, isChamberActive() ? 1.1f : .76f);
+        } else {
             // Plain dirty marking avoids comparator updates or packets every tick.
             world.blockEntityChanged(worldPosition);
             if (left % 200 == 0) sendData();

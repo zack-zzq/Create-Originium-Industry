@@ -287,9 +287,9 @@ public final class ReactorGameTests {
     }
 
     @GameTest(template = "test_workshop", batch = "reactor")
-    public static void housingAndRecipesAndSuperChamber(GameTestHelper helper) {
+    public static void housingAndRecipesUseOneCooler(GameTestHelper helper) {
         helper.assertTrue(recipePresent(helper, "crafting/originium_power_core"), "power core craft");
-        helper.assertTrue(recipePresent(helper, "crafting/originium_super_cooling_chamber"), "super chamber craft");
+        helper.assertFalse(recipePresent(helper, "crafting/originium_super_cooling_chamber"), "retired cooler");
         helper.assertTrue(recipePresent(helper, "mixing/originium_coolant"), "coolant mix");
 
         var coreRecipe = recipe(helper, "crafting/originium_power_core");
@@ -302,11 +302,6 @@ public final class ReactorGameTests {
                 "core consumes housing"
         );
         helper.assertTrue(recipePresent(helper, "crafting/empty_snow_golem_cage"), "empty cage craft");
-        var superRecipe = recipe(helper, "crafting/originium_super_cooling_chamber");
-        helper.assertTrue(
-                superRecipe.getIngredients().stream().anyMatch(ing -> ing.test(COIBlocks.COOLING_CHAMBER.asStack())),
-                "super upgrades the basin chamber"
-        );
         helper.assertTrue(
                 recipe(helper, "crafting/originium_cooling_chamber").getIngredients().stream()
                         .anyMatch(ing -> ing.test(Items.CARVED_PUMPKIN.getDefaultInstance())),
@@ -318,10 +313,6 @@ public final class ReactorGameTests {
         helper.assertTrue(
                 COIBlocks.COOLING_CHAMBER.getDefaultState().is(COITags.Blocks.REACTOR_COOLING),
                 "normal chamber tagged reactor_cooling"
-        );
-        helper.assertTrue(
-                COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState().is(COITags.Blocks.REACTOR_COOLING),
-                "super chamber tagged reactor_cooling"
         );
         helper.assertTrue(
                 COIBlocks.CORE_HOUSING.getDefaultState().is(COITags.Blocks.REACTOR_HOUSING),

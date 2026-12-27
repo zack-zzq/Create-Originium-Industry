@@ -7,7 +7,7 @@
     "snow": "create_originium_industry:block/cooler/snow"
   },
   "display": {
-    "gui": { "rotation": [ 10, 200, 0 ], "translation": [ 0, 0, 0 ], "scale": [ 0.75, 0.75, 0.75 ] }
+    "gui": { "rotation": [ 30, 225, 0 ], "scale": [ 0.7, 0.7, 0.7 ] }
   },
   "elements": [
     {

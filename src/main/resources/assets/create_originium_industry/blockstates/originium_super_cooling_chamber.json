@@ -1,7 +1,0 @@
-{
-  "variants": {
-    "cooling=idle": { "model": "create_originium_industry:block/originium_super_cooling_chamber" },
-    "cooling=cooling": { "model": "create_originium_industry:block/originium_super_cooling_chamber_cooling" },
-    "cooling=supercooling": { "model": "create_originium_industry:block/originium_super_cooling_chamber_supercooling" }
-  }
-}

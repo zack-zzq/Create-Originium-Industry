@@ -46,7 +46,7 @@ Run `/coi blueprint` and reopen chat. Hover over a [plan in the list](docs/image
 
 For a first build, try the [single reactor](#originium-reactor). If you already have a factory, the [workshop station](docs/STATION.zh-CN.md) accepts individual fuel deliveries. Choose [linked workshops](docs/TWIN.zh-CN.md) to print both plants and their connecting belt together.
 
-## What's in version 1.0.1
+## Contents of the 1.1 development build
 
 ### Items
 
@@ -64,9 +64,8 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `purest_originium` | Purest Originium | 至纯源石 |
 | `originium_dust_sieve` | Originium Dust Sieve | 源石尘滤网 (Basin/process attachment; also kinetic-filter insert) |
 | `originium_dust_nozzle` | Originium Dust Nozzle | 源石尘分散滤网 (Encased Fan attachment) |
-| `empty_snow_golem_cage` | Empty Snow Golem Cage | 空雪傀儡笼 |
+| `empty_snow_golem_cage` | Empty Snow Golem Cage | 空的雪傀儡冷却室 |
 | `originium_cooling_chamber` | Snow Golem Cooler | 雪傀儡冷却室 |
-| `originium_super_cooling_chamber` | Reinforced Snow Golem Cooler | 加强型雪傀儡冷却室 |
 | `originium_respirator` | Originium Respirator | 源石防护面罩 (head slot) |
 | `originium_filter_canister` | Originium Filter Canister | 源石滤毒罐 (chest slot) |
 | `originium_sealed_canister` | Originium Sealed Canister | 源石密封滤毒罐 (alloy chest upgrade) |
@@ -82,9 +81,8 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 | `originium_dust_sieve` | Originium Dust Sieve | 源石尘滤网 |
 | `originium_dust_nozzle` | Originium Dust Nozzle | 源石尘分散滤网 |
 | `originium_dust_meter` | Originium Dust Meter | 源石尘计 |
-| `empty_snow_golem_cage` | Empty Snow Golem Cage | 空雪傀儡笼 |
+| `empty_snow_golem_cage` | Empty Snow Golem Cage | 空的雪傀儡冷却室 |
 | `originium_cooling_chamber` | Snow Golem Cooler | 雪傀儡冷却室 |
-| `originium_super_cooling_chamber` | Reinforced Snow Golem Cooler | 加强型雪傀儡冷却室 |
 | `originium_power_core` | Originium Power Core | 源石动力核心 |
 | `originium_alloy_casing` | Originium Alloy Casing | 源石合金壳体 |
 | `originium_alloy_sieve` | Originium Alloy Sieve | 源石合金滤网 |
@@ -237,8 +235,6 @@ A sieve on the side of a Basin can feed a barrel directly below it. Excess dust 
 
 ### Snow Golem Cooler
 
-![Empty cage, idle cooler, cooling, supercooling and reinforced cooler](docs/images/coolers.png)
-
 Right-click a snow golem with an empty cage, or craft a cooler with the cage, two snow blocks and a carved pumpkin. Place the cooler directly below a Basin or Fluid Tank. Feed it by hand or through a hopper. Aim the ice at the cage. Ice in the Basin will occupy an ingredient slot.
 
 | Feed | Effect | Time per item | Comparator |
@@ -248,7 +244,7 @@ Right-click a snow golem with an empty cage, or craft a cooler with the cage, tw
 | Packed ice | Cooling | 4 minutes | 7 |
 | Blue ice | Supercooling | 5 minutes | 15 |
 
-Cold runs down even when the Basin is idle. Blue ice takes priority and pauses the normal timer. Each timer stores up to 10 minutes, or 20 with the reinforced cage. An item that would overfill its timer stays in your hand or hopper. The ice melts away when the charge runs out and the comparator returns to zero. Existing coolers start empty after upgrading from the durability system.
+Cold runs down even when the Basin is idle. Blue ice takes priority and pauses the normal timer. Each timer stores up to 10 minutes. An item that would overfill its timer stays in your hand or hopper. The ice melts away when the charge runs out and the comparator returns to zero. The golem responds when the active tier changes. Listen for snow puffs during cooling and a sharp ice crackle during supercooling. Older reinforced coolers and items convert to the standard cooler with up to 10 minutes in each timer.
 
 Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Supercooling also crystallizes cultured or purest molten originium. If the supply stops during mixing, the ingredients stay in the Basin.
 
@@ -327,7 +323,6 @@ originium dust sieve + originium alloy → originium alloy sieve
 filter canister + alloy casing + alloy ingot → originium sealed canister
 4 alloy casings + empty cage → originium core housing
 3 core housing + purest originium + shaft → originium power core
-snow golem cooler + 2 alloy ingots + 2 brass sheets → reinforced snow golem cooler
 water + 培养液 (mix over a fed cooler) → originium coolant
 ```
 
@@ -403,7 +398,7 @@ Open **Advancements** (default **L**) and select the [Originium Industry tab](do
 - Collect an intact crystal cluster with Silk Touch. Leave budding rock in place for a second harvest.
 - After mining ore, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.
 - Make alloy and pick up a powered drill or saw.
-- Obtain either snow golem cooler, crystallize Purest Originium and start a tank reactor. The start milestone fires once the core supplies the external shaft.
+- Obtain a snow golem cooler, crystallize Purest Originium and start a tank reactor. The start milestone fires once the core supplies the external shaft.
 
 Exposure, infection and meltdown have their own milestones. You can unlock all production goals while staying safe. Existing worlds keep completed advancements.
 

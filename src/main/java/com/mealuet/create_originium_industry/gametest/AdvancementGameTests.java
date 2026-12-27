@@ -118,7 +118,7 @@ public final class AdvancementGameTests {
                         COIItems.ORIGINIUM_SEALED_CANISTER.get()),
                 "obtain_alloy", List.of(COIItems.ORIGINIUM_ALLOY_INGOT.get()),
                 "obtain_power_tool", List.of(COIItems.IMPACT_DRILL.get(), COIItems.FLYWHEEL_SAW.get()),
-                "obtain_cooling_chamber", List.of(COIBlocks.COOLING_CHAMBER.asItem(), COIBlocks.SUPER_COOLING_CHAMBER.asItem()),
+                "obtain_cooling_chamber", List.of(COIBlocks.COOLING_CHAMBER.asItem()),
                 "obtain_purest_originium", List.of(COIItems.PUREST_ORIGINIUM.get()));
         var inventory = helper.makeMockPlayer(GameType.SURVIVAL).getInventory();
         var samples = new ArrayList<Item>(List.of(Items.AMETHYST_CLUSTER, COIBlocks.ORIGINIUM_MATRIX.asItem(),

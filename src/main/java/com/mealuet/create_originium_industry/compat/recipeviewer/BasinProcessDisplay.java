@@ -28,7 +28,7 @@ public record BasinProcessDisplay(
             notes.add(Component.translatable(KEY + "require_sieve"));
         }
         if (spec.requireCoolingChamber()) {
-            attachments.add(new ItemInput(Ingredient.of(COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get())));
+            attachments.add(new ItemInput(Ingredient.of(COIBlocks.COOLING_CHAMBER.get())));
             boolean supercooled = spec.cooling() == CoolingKind.SUPER;
             attachments.add(new ItemInput(supercooled ? Ingredient.of(Items.BLUE_ICE)
                     : Ingredient.of(Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE)));

@@ -36,7 +36,7 @@ public record ReactorInfoDisplay(Kind kind, int fuelTicks, List<Stack> inputs) i
                 new ReactorInfoDisplay(Kind.STRUCTURE, data.fuelTicks(), List.of(
                         item(AllBlocks.FLUID_TANK.get()), item(COIBlocks.POWER_CORE.get()),
                         item(AllBlocks.SHAFT.get()),
-                        item(COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get()),
+                        item(COIBlocks.COOLING_CHAMBER.get()),
                         item(Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE),
                         new FluidSlot(new FluidStack(coolant, tank))))
         );

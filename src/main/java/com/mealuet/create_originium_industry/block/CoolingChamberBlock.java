@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.block;
 
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import com.mealuet.create_originium_industry.index.COIBlockEntityTypes;
+import com.mealuet.create_originium_industry.index.COISounds;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
@@ -78,6 +79,7 @@ public class CoolingChamberBlock extends Block implements IBE<CoolingChamberBloc
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         CoolingKind tier = state.getValue(COOLING);
+        COISounds.coolerBreath(level, pos, tier, random);
         if (tier == CoolingKind.IDLE || (tier == CoolingKind.NORMAL && random.nextBoolean())) return;
         double a = random.nextDouble() * 2 * Math.PI;
         double x = Math.cos(a);

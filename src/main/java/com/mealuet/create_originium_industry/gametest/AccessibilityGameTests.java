@@ -21,7 +21,6 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -412,17 +411,15 @@ public final class AccessibilityGameTests {
     @GameTest(template = "empty", batch = "a11y")
     public static void chamberHintsFollowTheMachineAbove(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 1);
-        for (var chamber : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
-            String key = chamber.get().getDescriptionId() + ".goggle.";
-            helper.setBlock(pos, chamber.getDefaultState());
-            for (boolean tank : List.of(false, true)) {
-                helper.setBlock(pos.above(), tank ? AllBlocks.FLUID_TANK.getDefaultState() : AllBlocks.BASIN.getDefaultState());
-                CoolingChamberBlockEntity be = helper.getBlockEntity(pos);
-                List<Component> lines = new ArrayList<>();
-                be.addToGoggleTooltip(lines, false);
-                helper.assertTrue(containsKey(lines, key + "core") == tank, key + "tank");
-                helper.assertTrue(containsKey(lines, key + "hint") != tank, key + "basin");
-            }
+        String key = COIBlocks.COOLING_CHAMBER.get().getDescriptionId() + ".goggle.";
+        helper.setBlock(pos, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        for (boolean tank : List.of(false, true)) {
+            helper.setBlock(pos.above(), tank ? AllBlocks.FLUID_TANK.getDefaultState() : AllBlocks.BASIN.getDefaultState());
+            CoolingChamberBlockEntity be = helper.getBlockEntity(pos);
+            List<Component> lines = new ArrayList<>();
+            be.addToGoggleTooltip(lines, false);
+            helper.assertTrue(containsKey(lines, key + "core") == tank, key + "tank");
+            helper.assertTrue(containsKey(lines, key + "hint") != tank, key + "basin");
         }
         helper.succeed();
     }

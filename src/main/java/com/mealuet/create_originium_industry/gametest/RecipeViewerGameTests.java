@@ -80,7 +80,7 @@ public final class RecipeViewerGameTests {
         helper.assertTrue(supercool.spec().requireCoolingChamber(), "supercool chamber");
         helper.assertTrue(supercool.attachments().getFirst() instanceof ViewerPage.ItemInput chamber
                 && chamber.ingredient().test(COIBlocks.COOLING_CHAMBER.asStack())
-                && chamber.ingredient().test(COIBlocks.SUPER_COOLING_CHAMBER.asStack()), "either chamber works");
+                && chamber.ingredient().getItems().length == 1, "one cooler for both tiers");
         var fuel = (ViewerPage.ItemInput) supercool.attachments().get(1);
         helper.assertTrue(fuel.ingredient().test(net.minecraft.world.item.Items.BLUE_ICE.getDefaultInstance())
                 && fuel.ingredient().getItems().length == 1, "supercooling requires feeding blue ice");
@@ -184,7 +184,7 @@ public final class RecipeViewerGameTests {
                     assertLayout(helper, layout);
                 });
         helper.assertTrue(ViewerCategory.BASIN_PROCESS.workstations().stream()
-                .anyMatch(stack -> stack.is(COIBlocks.SUPER_COOLING_CHAMBER.get().asItem())), "super chamber shortcut");
+                .anyMatch(stack -> stack.is(COIBlocks.COOLING_CHAMBER.asItem())), "cooler shortcut");
         helper.assertValueEqual(ViewerInfo.all().size(), 14, "ingredient descriptions");
         helper.succeed();
     }

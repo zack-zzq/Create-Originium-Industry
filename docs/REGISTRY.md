@@ -109,6 +109,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `aegir_tidesplitter` | 涌潮悲歌 | Tide’s Lament | Alloy greatsword with three charge marks |
 | `iberian_watchlight` | 破寂钟声 | The First Toll | Six-shot hand cannon |
 | `inquisition_rapier` | 黄金遗律 | Law of the Golden Age | Single-target thrust, +2 against glowing enemies |
+| `inquisition_lantern` | 归航余火 | Ember of Homecoming | Reveals infected and crystallizing monsters |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -401,6 +402,8 @@ The `watchlight_bolt` projectile expires after 60 ticks. It skips its owner and 
 
 `inquisition_rapier` belongs to `#minecraft:swords`. It has 900 durability, 5 total attack damage and 2 attacks per second. It accepts alloy repairs and disables both the sweep ability and Sweeping Edge. At full attack strength a direct thrust deals +2 damage before critical hits to an enemy with the Glowing effect. Team outlines alone give no bonus. A hit leaves the effect duration intact.
 
+`inquisition_lantern` checks a 10-block sphere every 40 ticks when held by a living non-spectator. Monsters in `#create_originium_industry:originium_infected` and hosts with active crystal growth gain 60 ticks of Glowing. Allies are excluded. Carrying two lights gives a single pulse. A two-handed sword stows an offhand lantern.
+
 ## Frozen recipe ids
 
 Datapack path is the recipe id (`create_originium_industry:<path>`).
@@ -433,6 +436,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `mechanical_crafting/aegir_tidesplitter` | `create:mechanical_crafting` | 3 alloy, prismarine crystals, diamond sword, 2 brass, purest originium, leather |
 | `mechanical_crafting/iberian_watchlight` | `create:mechanical_crafting` | sea lantern, precision mechanism, purest originium, 2 alloy, 2 brass, dark oak planks |
 | `mechanical_crafting/inquisition_rapier` | `create:mechanical_crafting` | purest originium, 2 alloy, 2 iron sheets, precision mechanism, leather |
+| `mechanical_crafting/inquisition_lantern` | `create:mechanical_crafting` | chain, 2 iron sheets, purest originium, 2 pink stained glass, sea lantern, alloy |
 | `crafting/empty_snow_golem_cage` | `minecraft:crafting_shaped` | 4 iron bars + copper casing + 2 alloy ingots |
 | `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | empty cage + 2 snow blocks + carved pumpkin |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |

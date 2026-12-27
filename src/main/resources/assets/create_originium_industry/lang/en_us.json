@@ -516,5 +516,7 @@
   "death.attack.create_originium_industry.watchlight.item": "%1$s was struck by %2$s using %3$s",
   "death.attack.create_originium_industry.watchlight.player": "%1$s was struck by a Watchlight bolt while fighting %2$s",
   "item.create_originium_industry.inquisition_rapier": "Law of the Golden Age",
-  "item.create_originium_industry.inquisition_rapier.tooltip.summary": "An Iberian _rapier_. Let the lens brighten, then thrust at a _glowing enemy_ for extra damage."
+  "item.create_originium_industry.inquisition_rapier.tooltip.summary": "An Iberian _rapier_. Let the lens brighten, then thrust at a _glowing enemy_ for extra damage.",
+  "item.create_originium_industry.inquisition_lantern": "Ember of Homecoming",
+  "item.create_originium_industry.inquisition_lantern.tooltip.summary": "Carry the _lantern_ in either hand to reveal _infected_ and _crystallizing_ monsters within _10 blocks_."
 }

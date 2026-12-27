@@ -516,5 +516,7 @@
   "death.attack.create_originium_industry.watchlight.item": "%1$s 被 %2$s 用 %3$s 发射的术弹击中",
   "death.attack.create_originium_industry.watchlight.player": "%1$s 在与 %2$s 战斗时被审判术弹击中",
   "item.create_originium_industry.inquisition_rapier": "黄金遗律",
-  "item.create_originium_industry.inquisition_rapier.tooltip.summary": "伊比利亚审判庭的_刺剑_。护手亮起时，直刺_发光的敌对生物_可造成额外伤害。"
+  "item.create_originium_industry.inquisition_rapier.tooltip.summary": "伊比利亚审判庭的_刺剑_。护手亮起时，直刺_发光的敌对生物_可造成额外伤害。",
+  "item.create_originium_industry.inquisition_lantern": "归航余火",
+  "item.create_originium_industry.inquisition_lantern.tooltip.summary": "单手提起_审判庭提灯_，照出周围 _10 格_内的_感染生物_和_正在结晶的敌怪_。"
 }

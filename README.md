@@ -75,6 +75,7 @@ Look for a copper body and steel bands on the standard canister. The sealed upgr
 | `aegir_tidesplitter` | Tide’s Lament | 涌潮悲歌 |
 | `iberian_watchlight` | The First Toll | 破寂钟声 |
 | `inquisition_rapier` | Law of the Golden Age | 黄金遗律 |
+| `inquisition_lantern` | Ember of Homecoming | 归航余火 |
 | `originium_debug_wand` | Originium Debug Wand | 源石调试棒 (creative / OP) |
 
 ### Blocks
@@ -422,6 +423,12 @@ After firing, wait 0.7 seconds before starting the next shot. Each shot in survi
 
 [Assemble the rapier in a 3 × 5 array of Create Mechanical Crafters](docs/images/rapier.png). Put Purest Originium above two alloy ingots. Flank a Precision Mechanism with Iron Sheets and fit Leather below it.
 
+**Ember of Homecoming** reveals infected monsters and monsters with crystals growing on their skin. Carry the lantern in either hand. Every two seconds it outlines these targets within ten blocks, even through walls. The effect lingers for up to three seconds after a pulse. Monsters with no infection stay hidden.
+
+Carry the light opposite the rapier to see your next target and strike for the full 7 damage. With the hand cannon, the gun rests above the lamp arm. The bail slips over your wrist to free your hand during a reload. A two-handed greatsword stows the lantern.
+
+[Assemble the lantern in a 3 × 4 array of Create Mechanical Crafters](docs/images/lantern.png). Hang a core of Purest Originium and a Sea Lantern below a Chain. Fit Iron Sheets around the core and Pink Stained Glass around the light. Finish the base with an Originium Alloy Ingot.
+
 ### Systems
 
 - Per-chunk originium dust, diffusion, and decay (overworld)
@@ -516,7 +523,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
 | **1.1 (in development)** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
-| **1.1 (in development)** | [Field weapons](#field-weapons) | Forge an Aegir greatsword or load shards into a six-shot Iberian hand cannon. |
+| **1.1 (in development)** | [Field weapons](#field-weapons) | Forge an Aegir greatsword or pair an Iberian lantern with a rapier or six-shot hand cannon. |
 | **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
 
 The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds two lessons, one on sharing surplus fuel and one on restarting a workshop between deliveries.

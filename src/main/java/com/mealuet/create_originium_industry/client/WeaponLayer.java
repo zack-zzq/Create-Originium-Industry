@@ -1,9 +1,13 @@
 package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.config.COIClientOptions;
+import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
+import com.mealuet.create_originium_industry.item.animation.LanternStroke;
 import com.mealuet.create_originium_industry.item.animation.RapierStroke;
 import com.mealuet.create_originium_industry.item.animation.TideStroke;
+import com.mealuet.create_originium_industry.item.animation.WatchlightReload;
+import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -61,7 +65,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
     }
 
-    private record Frame(int owner, Held main, Held off) {
+    private record Frame(int owner, Held main, Held off, float cross) {
         Held weapon(HumanoidArm arm) {
             if (main != null && main.arm == arm) return main;
             if (off != null && off.arm == arm) return off;
@@ -83,29 +87,79 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static Frame frame(AbstractClientPlayer player, PlayerModel<?> model, float t) {
         var actor = WeaponActor.of(player);
         if (actor == null || player.isSpectator() || player.isSleeping()) return null;
-        var main = held(player, actor.motion(player, InteractionHand.MAIN_HAND, t), model, t, true);
+        var primary = actor.motion(player, InteractionHand.MAIN_HAND, t);
+        var secondary = actor.motion(player, InteractionHand.OFF_HAND, t);
+        if (primary != null && secondary != null) {
+            Frame pair = null;
+            if (primary.gun() != null && secondary.stack().getItem() instanceof InquisitionLanternItem)
+                pair = crossed(player, model, t, primary, secondary, true);
+            if (secondary.gun() != null && primary.stack().getItem() instanceof InquisitionLanternItem)
+                pair = crossed(player, model, t, secondary, primary, false);
+            if (pair != null) return pair;
+        }
+        var main = held(player, primary, model, t, player.getMainArm());
         var off = main != null && main.grip.trailing() != null ? null
-                : held(player, actor.motion(player, InteractionHand.OFF_HAND, t), model, t, false);
+                : held(player, secondary, model, t, player.getMainArm().getOpposite());
         if (off != null && off.grip.trailing() != null) main = null;
         if (main == null && off == null) return null;
-        return new Frame(player.getId(), main, off);
+        return new Frame(player.getId(), main, off, 0);
+    }
+
+    private static CompositeModel.Baked mesh(AbstractClientPlayer player, ItemStack stack) {
+        var baked = Minecraft.getInstance().getItemRenderer().getModel(stack, player.level(), player, player.getId());
+        return baked instanceof CompositeModel.Baked mesh && mesh.getPart("steel") != null ? mesh : null;
+    }
+
+    /** The gun passes over the lantern arm. When reloading, one wrist carries both bail and loader. */
+    private static Frame crossed(AbstractClientPlayer player, PlayerModel<?> model, float t,
+                                 WeaponActor.Motion firearm, WeaponActor.Motion light, boolean primaryGun) {
+        var gunMesh = mesh(player, firearm.stack());
+        var lampMesh = mesh(player, light.stack());
+        if (gunMesh == null || lampMesh == null) return null;
+        var arm = primaryGun ? player.getMainArm() : player.getMainArm().getOpposite();
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        float cross = Math.min(firearm.draw(), light.draw());
+        var lamp = lantern(player, model, t, light, lampMesh, arm.getOpposite(), cross);
+        var action = firearm.gun().sample(player, firearm, t);
+        var gun = gun(model, firearm.stack(), gunMesh, arm, action, cross, lamp.grip.leading());
+        float assist = new WatchlightReload(action, side).assist();
+        if (gun.grip.trailing() != null) {
+            var grip = LanternStroke.onWrist(-side, lamp.grip, gun.grip.trailing(), assist);
+            lamp = new Held(lamp.arm, lamp.stack, lamp.mesh, grip, lamp.animation);
+        }
+        return new Frame(player.getId(), primaryGun ? gun : lamp, primaryGun ? lamp : gun, cross * (1 - assist));
+    }
+
+    private static Held gun(PlayerModel<?> model, ItemStack stack, CompositeModel.Baked mesh, HumanoidArm arm,
+                            WatchlightStroke action, float cross, Vector3f support) {
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        var grip = model == null ? action.camera(side, cross, support)
+                : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, cross, support);
+        return new Held(arm, stack, mesh, grip, (parts, baked) -> WatchlightRenderer.draw(parts, baked, action, side));
+    }
+
+    private static Held lantern(AbstractClientPlayer player, PlayerModel<?> model, float t, WeaponActor.Motion motion,
+                                CompositeModel.Baked mesh, HumanoidArm arm, float cross) {
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        var action = LanternStroke.at(player.tickCount + t, player.walkAnimation.position(t), player.walkAnimation.speed(t),
+                motion.draw(), motion.swing(), COIClientOptions.reduceFlicker());
+        var grip = model == null ? action.camera(side, cross)
+                : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, cross);
+        boolean camera = model == null;
+        return new Held(arm, motion.stack(), mesh, grip,
+                (parts, lamp) -> LanternRenderer.draw(parts, lamp, action, camera));
     }
 
     private static Held held(AbstractClientPlayer player, WeaponActor.Motion motion, PlayerModel<?> model,
-                             float t, boolean main) {
+                             float t, HumanoidArm arm) {
         if (motion == null) return null;
-        var mc = Minecraft.getInstance();
-        var baked = mc.getItemRenderer().getModel(motion.stack(), player.level(), player, player.getId());
-        if (!(baked instanceof CompositeModel.Baked mesh) || mesh.getPart("steel") == null) return null;
-        var arm = main ? player.getMainArm() : player.getMainArm().getOpposite();
+        var mesh = mesh(player, motion.stack());
+        if (mesh == null) return null;
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        if (motion.gun() != null) {
-            var action = motion.gun().sample(player, motion, t);
-            var grip = model == null ? action.camera(side)
-                    : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot);
-            return new Held(arm, motion.stack(), mesh, grip,
-                    (parts, bakedGun) -> WatchlightRenderer.draw(parts, bakedGun, action, side));
-        }
+        if (motion.gun() != null)
+            return gun(model, motion.stack(), mesh, arm, motion.gun().sample(player, motion, t), 0, null);
+        if (motion.stack().getItem() instanceof InquisitionLanternItem)
+            return lantern(player, model, t, motion, mesh, arm, 0);
         if (motion.stack().getItem() instanceof RapierItem) {
             var action = RapierStroke.at(player.tickCount + t, player.walkAnimation.position(t), player.walkAnimation.speed(t),
                     motion.draw(), motion.recovery(), motion.swing(), COIClientOptions.reduceFlicker());
@@ -114,7 +168,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             return new Held(arm, motion.stack(), mesh, grip, (parts, foil) -> RapierRenderer.draw(parts, foil, action));
         }
         // Two hands at rest. A shield or food temporarily borrows the supporting arm.
-        boolean both = main ? !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.OFF_HAND
+        boolean both = arm == player.getMainArm() ? !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.OFF_HAND
                 : player.getMainHandItem().isEmpty();
         var stroke = TideStroke.at(player.tickCount + t, player.walkAnimation.position(t), player.walkAnimation.speed(t),
                 motion.draw(), motion.recovery(), motion.swing(), COIClientOptions.reduceFlicker());
@@ -177,24 +231,36 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         if (wrist == null) return;
         event.setCanceled(true);
         if (!player.isInvisible() && mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)
-            drawHand(event, renderer, player, arm, wrist);
+            drawHand(event, renderer, player, arm, wrist, frame);
         var weapon = frame.weapon(arm);
         if (weapon != null) weapon.draw(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
     }
 
     private static void drawHand(RenderHandEvent event, PlayerRenderer renderer, AbstractClientPlayer player,
-                                 HumanoidArm arm, Vector3f wrist) {
+                                 HumanoidArm arm, Vector3f wrist, Frame frame) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         var pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(wrist.x / 16, wrist.y / 16, wrist.z / 16);
-        var direction = new Vector3f(wrist).sub(side * 10.5f, -11.25f, .1f);
+        var elbow = new Vector3f(side * 10.5f, -11.25f, .1f);
+        if (frame.cross > 0) {
+            boolean lamp = frame.weapon(arm).stack.getItem() instanceof InquisitionLanternItem;
+            elbow.lerp(lamp ? new Vector3f(side * 6.25f, -13.1f, -12.25f)
+                    : new Vector3f(side * 6, -9.25f, -6.8f), frame.cross);
+        }
+        var direction = new Vector3f(wrist).sub(elbow).normalize();
         pose.mulPose(new Quaternionf().rotationTo(0, -1, 0, direction.x, direction.y, direction.z));
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         // Undo the neutral shoulder pivot and vanilla arm bob. Rendering through
         // PlayerRenderer keeps actual sleeves, skin width and RenderArmEvent layers.
         float inset = player.getSkin().model() == PlayerSkin.Model.SLIM ? .5f : 1;
-        pose.translate(side * inset / 16, -8.72f / 16, 0);
+        // In the close camera the two arms cross at different depths. Extend
+        // the cuff past the lower frustum without moving the hand on the grip.
+        float back = Math.max(8.72f, (wrist.y - .7f * wrist.z + 2.6f)
+                / Math.max(.6f, direction.y - .7f * direction.z));
+        float length = Math.min(1.85f, (back + 3.28f) / 12);
+        pose.scale(1, length, 1);
+        pose.translate(side * inset / 16, -(12 - 3.28f / length) / 16, 0);
         pose.mulPose(Axis.ZP.rotation(-side * .1f));
         pose.translate(side * 5f / 16, -2f / 16, 0);
         if (arm == HumanoidArm.RIGHT)

@@ -49,15 +49,16 @@ public record WatchlightReload(WatchlightStroke stroke, int side) {
         return mount().add(spindle).add(press.lerp(seat, carry));
     }
 
-    public WeaponGrip camera(WeaponGrip grip) {
+    public WeaponGrip camera(WeaponGrip grip, Vector3f home) {
         float a = assist();
         if (a == 0) return grip;
         var target = grip.attitude().transform(palm()).add(grip.center());
-        var wrist = new Vector3f(-9 * side, -14, -9).lerp(target, a);
+        var rest = home == null ? new Vector3f(-9 * side, -14, -9) : new Vector3f(home);
+        var wrist = rest.lerp(target, a);
         return new WeaponGrip(grip.center(), grip.attitude(), grip.leading(), wrist);
     }
 
-    public WeaponGrip body(WeaponGrip grip, Vector3f shoulder) {
+    public WeaponGrip body(WeaponGrip grip, Vector3f shoulder, Vector3f home) {
         float a = assist();
         if (a == 0) return grip;
         var offset = grip.attitude().transform(palm()).mul(-.5f);
@@ -68,7 +69,8 @@ public record WatchlightReload(WatchlightStroke stroke, int side) {
         // wrists meet their exact contacts, with the whole weapon pivoting between them.
         var main = new Vector3f(grip.center()).lerp(pair.leading(), a)
                 .sub(shoulder).normalize(REACH).add(shoulder);
-        var other = new Vector3f(-side, -8.35f, -.45f).lerp(new Vector3f(pair.trailing()).add(shoulder), a)
+        var rest = home == null ? new Vector3f(-side, -8.35f, -.45f) : new Vector3f(home).add(shoulder);
+        var other = rest.lerp(new Vector3f(pair.trailing()).add(shoulder), a)
                 .normalize(REACH).sub(shoulder);
         return new WeaponGrip(main, grip.attitude(), main, other);
     }

@@ -72,6 +72,7 @@ Look for a copper body and steel bands on the standard canister. The sealed upgr
 | `originium_sealed_canister` | Originium Sealed Canister | 源石密封滤毒罐 (alloy chest upgrade) |
 | `originium_flywheel_saw` | Originium Flywheel Saw | 源石飞轮锯 |
 | `originium_impact_drill` | Originium Impact Drill | 源石冲击钻 |
+| `aegir_tidesplitter` | Aegir Tidesplitter | 阿戈尔断潮大剑 |
 | `originium_debug_wand` | Originium Debug Wand | 源石调试棒 (creative / OP) |
 
 ### Blocks
@@ -399,6 +400,12 @@ Watch the moving head to see when a tool is working. The drill bit turns and str
 
 Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover overdrive exhaust at the operator's position. The drill mines one block at a time and keeps the usual Silk Touch and Fortune rules.
 
+### Field weapons
+
+**Aegir Tidesplitter** rewards a patient opening. Watch three turquoise marks fill along the spine as the sword recovers. Swing with all three lit to deal 13 damage to an unwounded hostile mob, before armor or critical hits. A full swing normally deals 9. Finish a hostile mob with a fully recovered blow to gain Resistance I for three seconds. The bonus requires a hostile target. The sword takes one second to recover at base attack speed and lasts 900 uses. Repair it with Originium Alloy Ingots.
+
+[Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
+
 ### Systems
 
 - Per-chunk originium dust, diffusion, and decay (overworld)
@@ -493,6 +500,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
 | **1.1 (in development)** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
+| **1.1 (in development)** | [Field weapons](#field-weapons) | Forge an Aegir greatsword and time your opening strike with the tide marks. |
 | **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
 
 The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds two lessons, one on sharing surplus fuel and one on restarting a workshop between deliveries.

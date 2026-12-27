@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -80,7 +79,7 @@ final class ToolRenderer extends HeldItemExtension {
         if (motion.drive() != Drive.PROBE) {
             parts.draw(motion.drive() == Drive.DRILL ? DRILL : SAW);
             int light = (int) (7 + 4 * motion.load(t) + motion.heat(t) * (2 + 2 * pulse));
-            parts.draw(hot ? HOT : VENTS, lit(parts.light(), light));
+            parts.draw(hot ? HOT : VENTS, parts.lit(light));
         }
         pose.pushPose();
         switch (motion.drive()) {
@@ -99,13 +98,9 @@ final class ToolRenderer extends HeldItemExtension {
             case PROBE -> {
                 parts.draw(WAND);
                 pose.translate(0, (.12f * Mth.sin(time) + .95f * motion.load(t)) / 16, 0);
-                parts.draw(PROBE, lit(parts.light(), (int) (9 + 6 * motion.load(t))));
+                parts.draw(PROBE, parts.lit((int) (9 + 6 * motion.load(t))));
             }
         }
         pose.popPose();
-    }
-
-    private static int lit(int light, int minimum) {
-        return LightTexture.pack(Math.max(minimum, LightTexture.block(light)), LightTexture.sky(light));
     }
 }

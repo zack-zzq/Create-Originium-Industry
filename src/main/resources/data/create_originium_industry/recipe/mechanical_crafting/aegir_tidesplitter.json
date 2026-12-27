@@ -1,0 +1,36 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    " A ",
+    "ANA",
+    " S ",
+    "GPG",
+    " L "
+  ],
+  "key": {
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "N": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "S": {
+      "item": "minecraft:diamond_sword"
+    },
+    "G": {
+      "item": "create:brass_ingot"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_tidesplitter",
+    "count": 1
+  }
+}

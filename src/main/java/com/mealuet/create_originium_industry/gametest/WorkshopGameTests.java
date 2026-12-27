@@ -185,6 +185,39 @@ public final class WorkshopGameTests {
     }
 
     @GameTest(template = "empty", batch = "workshop")
+    public static void fieldWeaponsAssembleTheirInventorySilhouettes(GameTestHelper helper) {
+        checkWeapon(helper, "aegir_tidesplitter", List.of("tide_body", "tide_guard",
+                "tide_channel_0", "tide_channel_1", "tide_channel_2"));
+        helper.succeed();
+    }
+
+    private static void checkWeapon(GameTestHelper helper, String name, List<String> parts) {
+        var model = readJson(ASSETS + "models/item/" + name + ".json");
+        var base = model.getAsJsonObject("base");
+        var hands = model.getAsJsonObject("perspectives");
+        helper.assertValueEqual(model.get("loader").getAsString(), "neoforge:separate_transforms", name);
+        for (String view : List.of("firstperson_righthand", "firstperson_lefthand",
+                "thirdperson_righthand", "thirdperson_lefthand")) {
+            var hand = hands.getAsJsonObject(view);
+            helper.assertValueEqual(hand.get("parent").getAsString(), "minecraft:builtin/entity", view);
+            helper.assertValueEqual(hand.getAsJsonObject("display").get(view),
+                    base.getAsJsonObject("display").get(view), "matching grips");
+        }
+        var assembled = new com.google.gson.JsonArray();
+        for (String part : parts) {
+            var partial = readJson(ASSETS + "models/item/motion/" + part + ".json");
+            helper.assertValueEqual(partial.getAsJsonObject("textures").get("skin"),
+                    base.getAsJsonObject("textures").get("skin"), "matching palette");
+            var elements = partial.getAsJsonArray("elements");
+            helper.assertTrue(!elements.isEmpty(), "animated " + part);
+            assembled.addAll(elements);
+        }
+        helper.assertValueEqual(assembled, base.getAsJsonArray("elements"), "complete " + name);
+        helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + name + ".png"),
+                new TestResources.PngSize(16, 16), name);
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
     public static void protectionGearHasWornAndInventoryModels(GameTestHelper helper) {
         var item = readJson(ASSETS + "models/item/originium_respirator.json");
         helper.assertValueEqual(item.getAsJsonObject("base").getAsJsonObject("textures").get("layer0").getAsString(),

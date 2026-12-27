@@ -506,5 +506,7 @@
   "item.create_originium_industry.originium_infected_spider_spawn_egg.tooltip.summary": "Climbs walls and spreads _dust_ on death.",
   "entity.create_originium_industry.originium_infected_stray": "Originium-Infected Stray",
   "item.create_originium_industry.originium_infected_stray_spawn_egg": "Originium-Infected Stray Spawn Egg",
-  "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "Its slowness arrows also increase _exposure_."
+  "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "Its slowness arrows also increase _exposure_.",
+  "item.create_originium_industry.aegir_tidesplitter": "Aegir Tidesplitter",
+  "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "When all _three tide marks_ glow, deal _4 extra damage_ to a hostile mob at full health. A fully charged killing blow against a hostile mob grants _Resistance I_ for 3 seconds."
 }

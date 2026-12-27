@@ -48,6 +48,8 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `bed.mjs` | Vented crystal bed, brass clamps and inlaid matrix |
 | `grass.mjs` | Biome-tinted turf, soil and branching mineral veins on contaminated grass |
 | `tools.mjs` | 3D survey wand, stepped percussion bit and toothed flywheel, shared hand poses and overdrive variants |
+| `held.mjs` | Complete inventory models and animated parts with matching first and third person grips |
+| `tidesplitter.mjs` | Ivory edge, swept guard, dark keel and three rising tide marks |
 | `liquids.mjs` | Seven 32-texel liquid overlays on the vanilla bucket, seven world fluids and pipe-only reactor condensate |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |
 

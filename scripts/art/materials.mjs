@@ -133,29 +133,6 @@ sprite([
   '................',
 ], crystal).save('item/originium_alloy_ingot')
 
-sprite([
-  '...........aaa..',
-  '..........afgfa.',
-  '.........ae23ea.',
-  '........ae464a..',
-  '.......ae454a...',
-  '......afd33a....',
-  '......ageba.....',
-  '.....hkaaa......',
-  '....hkjh........',
-  '...hkjh.........',
-  '..hljh..........',
-  '.hljh...........',
-  'aecj............',
-  'afda............',
-  '.aa.............',
-  '................',
-]).save('item/originium_debug_wand')
-saveJSON('models/item/originium_debug_wand', {
-  parent: 'minecraft:item/handheld',
-  textures: { layer0: 'create_originium_industry:item/originium_debug_wand' },
-})
-
 function ore(deep) {
   const p = deep
     ? pal('262628 333338 414143 4d4d50 5b5b5e 676769 747477')

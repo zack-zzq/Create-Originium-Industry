@@ -20,7 +20,6 @@ public final class COIItems {
 
     public static final ItemEntry<OriginiumDebugWandItem> ORIGINIUM_DEBUG_WAND = REGISTRATE
             .item("originium_debug_wand", OriginiumDebugWandItem::new)
-            .model((ctx, prov) -> prov.handheld(ctx))
             .register();
 
     public static final ItemEntry<OriginiumProtectionItem> ORIGINIUM_RESPIRATOR = REGISTRATE

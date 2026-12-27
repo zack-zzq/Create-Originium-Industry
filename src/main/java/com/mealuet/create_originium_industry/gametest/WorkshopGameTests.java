@@ -116,7 +116,6 @@ public final class WorkshopGameTests {
             helper.assertValueEqual(entry.asStack().getMaxStackSize(), 64, name + " stack limit");
             checkItem(helper, name, entry == COIItems.PUREST_ORIGINIUM ? 20 : 1);
         }
-        checkItem(helper, COIItems.ORIGINIUM_DEBUG_WAND.getId().getPath(), 1);
         helper.succeed();
     }
 
@@ -137,10 +136,32 @@ public final class WorkshopGameTests {
     }
 
     @GameTest(template = "empty", batch = "workshop")
-    public static void handheldToolsKeepBothStatesOnTheItemGrid(GameTestHelper helper) {
-        for (String name : List.of("originium_flywheel_saw", "originium_impact_drill")) {
-            checkItem(helper, name, 1);
-            checkItem(helper, name + "_overdrive", 1);
+    public static void handheldToolsHaveDepthAndShareTheirWorkingPoses(GameTestHelper helper) {
+        var display = readJson(ASSETS + "models/item/powered_tool.json").getAsJsonObject("display");
+        for (String context : List.of("gui", "ground", "fixed", "firstperson_righthand",
+                "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand")) {
+            helper.assertTrue(display.has(context), "pose " + context);
+        }
+        String ns = CreateOriginiumIndustry.MODID + ":item/";
+        for (String name : List.of("originium_debug_wand", "originium_flywheel_saw", "originium_impact_drill")) {
+            var model = readJson(ASSETS + "models/item/" + name + ".json");
+            var parts = model.getAsJsonArray("elements");
+            helper.assertTrue(parts.size() >= 12, name + " grip, housing and head");
+            helper.assertValueEqual(model.get("parent").getAsString(), ns + "powered_tool", "pose parent");
+            helper.assertValueEqual(model.getAsJsonObject("textures").get("skin").getAsString(), ns + name, name);
+            helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + name + ".png"),
+                    new TestResources.PngSize(16, 16), name);
+            if ("originium_debug_wand".equals(name)) continue;
+            var override = model.getAsJsonArray("overrides").get(0).getAsJsonObject();
+            helper.assertValueEqual(override.getAsJsonObject("predicate")
+                    .get(CreateOriginiumIndustry.MODID + ":overdrive").getAsInt(), 1, "overdrive");
+            helper.assertValueEqual(override.get("model").getAsString(), ns + name + "_overdrive", "active model");
+            var active = readJson(ASSETS + "models/item/" + name + "_overdrive.json");
+            helper.assertValueEqual(active.getAsJsonArray("elements"), parts, "no model shift on activation");
+            helper.assertValueEqual(active.getAsJsonObject("textures").get("skin").getAsString(),
+                    ns + name + "_overdrive", "active skin");
+            helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + name + "_overdrive.png"),
+                    new TestResources.PngSize(16, 16), "active");
         }
         helper.succeed();
     }

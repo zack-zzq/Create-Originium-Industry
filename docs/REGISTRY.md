@@ -661,6 +661,9 @@ exhaust. Extra fittings only add connections to the same header.
 Basin recipe filter at both selection and completion. The filter is a ghost
 item. The fluids are actual inputs. The seven built-in recipes each make
 one item and use Create's standard processing time, which scales with RPM.
+On older Create versions that cap mixing at 512 ticks, the mod removes that
+cap only for its own recovery recipes. This keeps the near outlets from
+draining the shared supply before it reaches the catalyst line.
 
 | Product | Condensate (mB) | Water (mB) | `processing_time` |
 |---|---:|---:|---:|

@@ -441,7 +441,7 @@ public final class PonderGameTests {
 
     private static CompoundTag schematic(COIPonderKeys scene) throws IOException {
         String path = TestResources.ASSETS + "ponder/" + scene.id() + ".nbt";
-        try (var in = PonderGameTests.class.getResourceAsStream(path)) {
+        try (var in = CreateOriginiumIndustry.class.getResourceAsStream(path)) {
             if (in == null) throw new IOException("Missing " + path);
             return NbtIo.readCompressed(in, NbtAccounter.create(2 * 1024 * 1024));
         }

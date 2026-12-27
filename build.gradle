@@ -260,6 +260,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar').configure {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from 'LICENSE'
     // GameTests stay on the main compile classpath for runGameTestServer, but
     // are not shipped in the published artifact.
     exclude 'com/mealuet/create_originium_industry/gametest/**'

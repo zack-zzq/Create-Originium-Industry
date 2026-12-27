@@ -7,6 +7,8 @@ on:
 
 jobs:
   release:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -27,51 +29,28 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
-      - name: Get commit history since last tag
-        id: commit_history
-        run: |
-          LAST_TAG=$(git describe --tags --abbrev=0 ${GITHUB_REF#refs/tags/}^ 2>/dev/null || echo "")
-          if [ -z "$LAST_TAG" ]; then
-            COMMITS=$(git log --pretty=format:"* %s (%h)" --no-merges)
-          else
-            COMMITS=$(git log $LAST_TAG..HEAD --pretty=format:"* %s (%h)" --no-merges)
-          fi
-          echo "commits<<EOF" >> $GITHUB_OUTPUT
-          echo "$COMMITS" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+      - name: Check the tag and packaged mod, then select the release notes
+        id: package
+        run: python3 scripts/prepare_release.py
 
-      - name: Create Pre-release
+      - name: Publish the verified JAR and checksum on GitHub
         uses: softprops/action-gh-release@v2
         with:
-          prerelease: true
-          files: build/libs/*.jar
-          body: |
-            ## Changes in this release:
-            ${{ steps.commit_history.outputs.commits }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Prepare Filename for Release
-        id: prepare_filename
-        run: |
-          TAG_NAME=${{ github.ref_name }}
-          VERSION=${TAG_NAME#v}
-          BASE_NAME="create_originium_industry"
-          FILE_NAME="${BASE_NAME}-${VERSION}.jar"
-          FILE_PATH="build/libs/${FILE_NAME}"
-          echo "filepath=${FILE_PATH}" >> $GITHUB_OUTPUT
-          echo "Using file path: ${FILE_PATH}"
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            ${{ steps.package.outputs.filepath }}
+            ${{ steps.package.outputs.filepath }}.sha256
+          body: ${{ steps.package.outputs.notes }}
 
       - name: Publish to Modrinth
         uses: cloudnode-pro/modrinth-publish@v2
         with:
           token: ${{ secrets.MODRINTH_TOKEN }}
           project: NUmfxgJQ
-          version: ${{ github.ref_name }}
-          channel: ${{ contains(github.ref_name, '-dev') && 'alpha' || 'release' }}
-          changelog: |
-            ## Changes in this release:
-            ${{ steps.commit_history.outputs.commits }}
+          version: ${{ steps.package.outputs.version }}
+          channel: ${{ contains(github.ref_name, '-') && 'alpha' || 'release' }}
+          changelog: ${{ steps.package.outputs.notes }}
           loaders: |-
             neoforge
           game-versions: |-
@@ -81,7 +60,7 @@ jobs:
               "project_id": "LNytGWDc",
               "dependency_type": "required"
             }]
-          files: ${{ steps.prepare_filename.outputs.filepath }}
+          files: ${{ steps.package.outputs.filepath }}
 
       - name: Publish to Curseforge
         uses: itsmeow/curseforge-upload@v3
@@ -91,9 +70,7 @@ jobs:
           game_endpoint: minecraft
           relations: "create:requiredDependency"
           game_versions: "Minecraft 1.21:1.21.1,Java 21,NeoForge,Client,Server"
-          release_type: ${{ contains(github.ref_name, '-dev') && 'alpha' || 'release' }}
+          release_type: ${{ contains(github.ref_name, '-') && 'alpha' || 'release' }}
           changelog_type: markdown
-          changelog: |
-            ## Changes in this release:
-            ${{ steps.commit_history.outputs.commits }}
-          file_path: ${{ steps.prepare_filename.outputs.filepath }}
+          changelog: ${{ steps.package.outputs.notes }}
+          file_path: ${{ steps.package.outputs.filepath }}

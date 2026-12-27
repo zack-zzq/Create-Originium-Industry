@@ -43,7 +43,11 @@ public final class WeaponGripGameTests {
                         var paired = camera ? pose.camera(side, lamp.leading())
                                 : pose.body(side, shoulder, 0, 0, lamp.leading());
                         helper.assertTrue(single.equals(paired), "same aim with and without a lantern");
-                        helper.assertTrue(paired.leading().x * side > 0 && paired.trailing() == null, "free lamp arm");
+                        // In first person the bore reaches the optical axis, never the lamp side.
+                        float lateral = paired.leading().x * side;
+                        if (camera && pose.focus() == 1) helper.assertTrue(lateral == 0, "iron sights centered");
+                        else helper.assertTrue(lateral > 0, "firearm stays on its own side");
+                        helper.assertTrue(paired.trailing() == null && lamp.leading().x * side < 0, "free lamp arm");
                     }
                 }
                 for (int i = 0; i <= 144; ++i) {

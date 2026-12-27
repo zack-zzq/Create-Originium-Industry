@@ -1,4 +1,5 @@
 {
+  "key.create_originium_industry.reload": "破寂钟声换弹",
   "itemGroup.create_originium_industry.main": "机械动力：源石工业",
 
   "item.create_originium_industry.originium_dust": "源石尘",
@@ -510,7 +511,7 @@
   "item.create_originium_industry.aegir_tidesplitter": "涌潮悲歌",
   "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "剑脊的_三道潮纹_全亮时，对满血敌怪额外造成 _4 点伤害_。蓄满后击杀敌怪可获得 _3 秒抗性提升 I_。",
   "item.create_originium_industry.iberian_watchlight": "破寂钟声",
-  "item.create_originium_industry.iberian_watchlight.tooltip.summary": "空膛时按住_使用键_，最多装入_六枚源石碎片_。再次按住，听到鸣响后松开发射。术弹使敌怪短暂_漂浮并发光_，每发排出 _12 点粉尘_。",
+  "item.create_originium_industry.iberian_watchlight.tooltip.summary": "按住_使用键_瞄准，点按_攻击键_击发。空膛自动装入最多_六枚源石碎片_。按_换弹键_补弹。术弹让敌怪短暂_漂浮并发光_，每发排出 _12 点粉尘_。",
   "entity.create_originium_industry.watchlight_bolt": "审判术弹",
   "death.attack.create_originium_industry.watchlight": "%1$s 被 %2$s 的审判术弹击中",
   "death.attack.create_originium_industry.watchlight.item": "%1$s 被 %2$s 用 %3$s 发射的术弹击中",

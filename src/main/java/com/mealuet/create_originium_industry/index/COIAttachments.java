@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.core.oridust.CrystalCoverage;
 import com.mealuet.create_originium_industry.core.oridust.OriDustData;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposureData;
 import com.mealuet.create_originium_industry.core.oridust.internal.MobCrystallization;
+import com.mealuet.create_originium_industry.item.WatchlightLoading;
 import com.mojang.serialization.Codec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -50,6 +51,11 @@ public class COIAttachments {
     public static final Supplier<AttachmentType<Integer>> CRYSTAL_GROWTH = ATTACHMENT_TYPES.register(
             "crystal_growth", () -> AttachmentType.builder(() -> 0).serialize(
                     Codec.intRange(-MobCrystallization.DURATION, MobCrystallization.DURATION), value -> value != 0).build()
+    );
+
+    /** Server-only recovery and reload. Never serialize a reference to the player's current gun. */
+    public static final Supplier<AttachmentType<WatchlightLoading>> WATCHLIGHT_LOADING = ATTACHMENT_TYPES.register(
+            "watchlight_loading", () -> AttachmentType.builder(WatchlightLoading::new).build()
     );
 
     /** Runtime ownership only. Never serialize a reference from a Create tank to a core. */

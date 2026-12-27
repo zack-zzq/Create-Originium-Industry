@@ -8,7 +8,9 @@ import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.WatchlightCylinder;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
+import com.mealuet.create_originium_industry.item.WatchlightLoading;
 import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
+import com.mealuet.create_originium_industry.network.WatchlightInputPayload;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingInput;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
@@ -130,49 +132,65 @@ public final class FieldWeaponGameTests {
         helper.succeed();
     }
 
-    private static void load(GameTestHelper helper, Player player, InteractionHand hand, int rounds) {
-        var gun = player.getItemInHand(hand);
-        helper.assertTrue(gun.use(player.level(), player, hand).getResult().consumesAction(), "open cylinder");
-        for (int i = 0; i < WatchlightItem.RELOAD_TICKS; ++i) player.tick();
-        helper.assertFalse(player.isUsingItem(), "close cylinder");
-        helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(rounds, 0), "rounds loaded");
-        for (int i = 0; i < 3; ++i) player.tick();
+    private static void ticks(Player player, int count) {
+        for (int i = 0; i < count; ++i) player.tick();
+    }
+
+    private static void trigger(Player player) {
+        new WatchlightInputPayload(player.getInventory().selected, false, false).apply(player);
+    }
+
+    private static void reload(Player player) {
+        new WatchlightInputPayload(player.getInventory().selected, false, true).apply(player);
+    }
+
+    private static void aim(GameTestHelper helper, Player player) {
+        var result = player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.getResult().consumesAction(), "raise sights");
+        ticks(player, WatchlightItem.FOCUS_TICKS);
+        helper.assertTrue(player.isUsingItem(), "still aiming");
     }
 
     @GameTest(template = "empty", batch = "field_weapons")
-    public static void fullChargeCommitsOneRoundAndOneCooldown(GameTestHelper helper) {
+    public static void automaticLoadingAndTriggerCommitOnce(GameTestHelper helper) {
         var gun = COIItems.WATCHLIGHT.asStack();
         var player = wielder(helper, gun);
         var spare = COIItems.ORIGINIUM_SHARD.asStack(7);
         player.setItemInHand(InteractionHand.OFF_HAND, COIItems.ORIGINIUM_SHARD.asStack());
         player.getInventory().setItem(5, spare);
         try (var air = new TestAir(helper.getLevel(), player.blockPosition())) {
-            load(helper, player, InteractionHand.MAIN_HAND, 6);
+            ticks(player, WatchlightItem.RELOAD_TICKS);
+            helper.assertFalse(player.isUsingItem(), "no button needed");
+            helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(6, 0), "automatic first load");
             helper.assertTrue(player.getOffhandItem().isEmpty(), "offhand first");
             helper.assertValueEqual(spare.getCount(), 2, "reserve kept in the inventory");
             helper.assertValueEqual(air.dust(), 0, "no exhaust while loading");
+            reload(player);
+            helper.assertFalse(WatchlightLoading.active(player), "full cylinder stays shut");
+            aim(helper, player);
             for (int shot = 1; shot <= 6; ++shot) {
-                charge(helper, player, shot == 1 ? 24 : 12);
-                player.releaseUsingItem();
-                player.releaseUsingItem();
+                trigger(player);
+                trigger(player);
+                helper.assertTrue(player.isUsingItem(), "keep aiming between presses");
                 helper.assertValueEqual(gun.getDamageValue(), shot, "one point of wear");
                 helper.assertValueEqual(air.dust(), 12 * shot, "one exhaust pulse");
                 helper.assertValueEqual(clearBolts(player), 1, "one bolt");
                 helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(6, shot), "next chamber");
-                var registry = helper.getLevel().registryAccess();
-                var copy = ItemStack.parseOptional(registry, (CompoundTag) gun.save(registry));
-                helper.assertValueEqual(WatchlightCylinder.of(copy), WatchlightCylinder.of(gun), "save both rounds and cases");
-                for (int i = 0; i < WatchlightItem.RECOVERY_TICKS - 1; ++i) player.tick();
-                helper.assertFalse(gun.use(player.level(), player, InteractionHand.MAIN_HAND)
-                        .getResult().consumesAction(), "still cooling");
+                var copy = ItemStack.parseOptional(helper.getLevel().registryAccess(),
+                        (CompoundTag) gun.save(helper.getLevel().registryAccess()));
+                helper.assertValueEqual(WatchlightCylinder.of(copy), WatchlightCylinder.of(gun), "save rounds and cases");
+                ticks(player, WatchlightItem.RECOVERY_TICKS - 1);
+                trigger(player);
+                helper.assertValueEqual(clearBolts(player), 0, "still cooling");
                 player.tick();
             }
-            helper.assertValueEqual(spare.getCount(), 2, "no double billing for loaded rounds");
-            gun.setDamageValue(gun.getMaxDamage() - 1);
-            load(helper, player, InteractionHand.MAIN_HAND, 1);
-            helper.assertValueEqual(spare.getCount(), 1, "room for the last shot only");
-            charge(helper, player, 12);
+            helper.assertValueEqual(spare.getCount(), 2, "no double billing");
+            helper.assertTrue(WatchlightLoading.active(player), "automatic reload after the last shot");
             player.releaseUsingItem();
+            gun.setDamageValue(gun.getMaxDamage() - 1);
+            ticks(player, WatchlightItem.RELOAD_TICKS);
+            helper.assertValueEqual(spare.getCount(), 1, "room for the last shot only");
+            trigger(player);
             helper.assertTrue(gun.isEmpty(), "last use breaks the gun");
             helper.assertValueEqual(clearBolts(player), 1, "last bolt");
             helper.assertValueEqual(air.dust(), 84, "last exhaust pulse");
@@ -186,48 +204,105 @@ public final class FieldWeaponGameTests {
         var player = wielder(helper, gun);
         var reserve = COIItems.ORIGINIUM_SHARD.asStack(2);
         player.getInventory().setItem(5, reserve);
-        charge(helper, player, WatchlightItem.RELOAD_TICKS - 1);
-        player.releaseUsingItem();
+        ticks(player, WatchlightItem.RELOAD_TICKS - 1);
+        trigger(player);
         helper.assertValueEqual(reserve.getCount(), 2, "nothing reserved before the latch");
-        helper.assertValueEqual(WatchlightCylinder.of(gun), WatchlightCylinder.EMPTY, "release cancels");
-        charge(helper, player, 18);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
         player.tick();
-        helper.assertFalse(player.isUsingItem(), "switch cancels");
+        helper.assertFalse(WatchlightLoading.active(player), "switch cancels");
         helper.assertValueEqual(reserve.getCount(), 2, "no spend on switch");
         player.setItemInHand(InteractionHand.MAIN_HAND, gun);
-        charge(helper, player, 9);
+        ticks(player, 9);
         var other = COIItems.WATCHLIGHT.asStack();
         new WatchlightCylinder(2, 0).store(other);
         player.setItemInHand(InteractionHand.MAIN_HAND, other);
         player.tick();
-        helper.assertFalse(player.isUsingItem(), "another gun cannot inherit the shorter reload timer");
+        helper.assertFalse(WatchlightLoading.active(player), "another gun cannot inherit a reload");
         helper.assertValueEqual(WatchlightCylinder.of(other).remaining(), 2, "no accidental discharge");
         player.setItemInHand(InteractionHand.MAIN_HAND, gun);
-        charge(helper, player, WatchlightItem.RELOAD_TICKS - 1);
+        ticks(player, WatchlightItem.RELOAD_TICKS - 1);
         player.getInventory().setItem(5, ItemStack.EMPTY);
         player.tick();
         helper.assertValueEqual(WatchlightCylinder.of(gun), WatchlightCylinder.EMPTY, "nothing conjured");
         player.getInventory().setItem(5, reserve);
-        load(helper, player, InteractionHand.MAIN_HAND, 2);
+        ticks(player, WatchlightItem.RELOAD_TICKS);
         helper.assertTrue(reserve.isEmpty(), "partial cylinder");
+        helper.assertValueEqual(WatchlightCylinder.of(gun).remaining(), 2, "use what is available");
         helper.assertValueEqual(clearBolts(player), 0, "no accidental shot while loading");
         helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "field_weapons")
-    public static void incompleteDryAndVetoedShotsAreFree(GameTestHelper helper) {
+    public static void manualTopUpKeepsLiveRoundsAndWaitsForRecoil(GameTestHelper helper) {
         var gun = COIItems.WATCHLIGHT.asStack();
         var player = wielder(helper, gun);
-        var round = COIItems.ORIGINIUM_SHARD.asStack();
+        new WatchlightCylinder(5, 1).store(gun);
+        var spare = COIItems.ORIGINIUM_SHARD.asStack(4);
+        player.getInventory().setItem(4, spare);
+        ticks(player, WatchlightItem.RELOAD_TICKS);
+        helper.assertFalse(WatchlightLoading.active(player), "partial cylinder waits for R");
         try (var air = new TestAir(helper.getLevel(), player.blockPosition())) {
-            helper.assertFalse(gun.use(player.level(), player, InteractionHand.MAIN_HAND)
-                    .getResult().consumesAction(), "no ammunition");
-            player.getInventory().setItem(2, round);
-            load(helper, player, InteractionHand.MAIN_HAND, 1);
-            charge(helper, player, 11);
+            trigger(player);
+            helper.assertValueEqual(clearBolts(player), 1, "hip fire needs no use ticks");
+            reload(player);
+            ticks(player, WatchlightItem.RECOVERY_TICKS + 15);
+            reload(player);
+            trigger(player);
+            helper.assertValueEqual(clearBolts(player), 0, "no fire through an open cylinder");
+            helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(5, 2), "three live rounds stay");
+            helper.assertValueEqual(spare.getCount(), 4, "no early debit");
+            ticks(player, WatchlightItem.RELOAD_TICKS - 16);
+            helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(6, 0), "fill the three vacancies");
+            helper.assertValueEqual(spare.getCount(), 1, "a second R cannot double bill or restart");
+            helper.assertValueEqual(air.dust(), 12, "no exhaust on reload");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void cancelingTopUpDoesNotLoseTheLiveRounds(GameTestHelper helper) {
+        var player = wielder(helper, COIItems.WATCHLIGHT.asStack());
+        var gun = player.getMainHandItem();
+        var old = new WatchlightCylinder(6, 4);
+        old.store(gun);
+        var spare = COIItems.ORIGINIUM_SHARD.asStack(3);
+        player.getInventory().setItem(5, spare);
+        aim(helper, player);
+        reload(player);
+        ticks(player, 19);
+        player.releaseUsingItem();
+        helper.assertTrue(WatchlightLoading.active(player), "lowering the sights is independent");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.tick();
+        helper.assertValueEqual(WatchlightCylinder.of(gun), old, "switch cancels without discarding any rounds");
+        helper.assertValueEqual(spare.getCount(), 3, "nothing paid before latch");
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        reload(player);
+        ticks(player, 24);
+        spare.shrink(2);
+        ticks(player, 12);
+        helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(3, 0), "only one round left to add");
+        helper.assertTrue(spare.isEmpty(), "recount at commit");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void dryStaleAndVetoedShotsAreFree(GameTestHelper helper) {
+        var gun = COIItems.WATCHLIGHT.asStack();
+        var player = wielder(helper, gun);
+        try (var air = new TestAir(helper.getLevel(), player.blockPosition())) {
+            trigger(player);
+            reload(player);
+            ticks(player, 4);
+            helper.assertFalse(WatchlightLoading.active(player), "dry with no reserve");
+            player.getInventory().setItem(2, COIItems.ORIGINIUM_SHARD.asStack());
+            ticks(player, WatchlightItem.RELOAD_TICKS);
+            aim(helper, player);
             player.releaseUsingItem();
-            charge(helper, player, 12);
+            new WatchlightInputPayload(player.getInventory().selected + 1, false, false).apply(player);
+            new WatchlightInputPayload(player.getInventory().selected, true, false).apply(player);
+            helper.assertValueEqual(clearBolts(player), 0, "releasing use, stale slots and wrong hands never fire");
+            aim(helper, player);
             int[] attempts = {0};
             Consumer<EntityJoinLevelEvent> veto = event -> {
                 if (event.getEntity() instanceof WatchlightBolt bolt && bolt.getOwner() == player) {
@@ -237,7 +312,7 @@ public final class FieldWeaponGameTests {
             };
             NeoForge.EVENT_BUS.addListener(veto);
             try {
-                player.releaseUsingItem();
+                trigger(player);
             } finally {
                 NeoForge.EVENT_BUS.unregister(veto);
             }
@@ -259,14 +334,51 @@ public final class FieldWeaponGameTests {
         player.setNoGravity(true);
         player.setItemInHand(InteractionHand.OFF_HAND, gun);
         try (var air = new TestAir(helper.getLevel(), player.blockPosition())) {
-            load(helper, player, InteractionHand.OFF_HAND, 6);
-            gun.use(player.level(), player, InteractionHand.OFF_HAND);
-            for (int i = 0; i < 12; ++i) player.tick();
-            player.releaseUsingItem();
+            ticks(player, WatchlightItem.RELOAD_TICKS);
+            helper.assertValueEqual(WatchlightCylinder.of(gun).remaining(), 6, "creative automatic loading");
+            var press = new WatchlightInputPayload(player.getInventory().selected, true, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            press.apply(player);
+            helper.assertValueEqual(clearBolts(player), 0, "main weapon retains controls");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            press.apply(player);
             helper.assertValueEqual(clearBolts(player), 1, "offhand launch");
             helper.assertValueEqual(gun.getDamageValue(), 0, "no wear");
-            helper.assertTrue(player.getCooldowns().isOnCooldown(gun.getItem()), "reload");
+            var raised = gun.use(player.level(), player, InteractionHand.OFF_HAND);
+            helper.assertTrue(raised.getResult().consumesAction(), "can raise sights during recoil");
+            ticks(player, WatchlightItem.FOCUS_TICKS);
+            press.apply(player);
+            helper.assertValueEqual(clearBolts(player), 0, "cannot shoot again during recoil");
+            player.releaseUsingItem();
+            helper.assertValueEqual(clearBolts(player), 0, "release never fires");
             helper.assertValueEqual(air.dust(), 0, "no exhaust");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void lanternInMainHandLeavesOffhandTriggerAndTopUpAvailable(GameTestHelper helper) {
+        var player = wielder(helper, COIItems.LANTERN.asStack());
+        var gun = COIItems.WATCHLIGHT.asStack();
+        player.setItemInHand(InteractionHand.OFF_HAND, gun);
+        var reserve = COIItems.ORIGINIUM_SHARD.asStack(3);
+        player.getInventory().setItem(5, reserve);
+        new WatchlightCylinder(6, 1).store(gun);
+        int slot = player.getInventory().selected;
+        try (var air = new TestAir(helper.getLevel(), player.blockPosition())) {
+            var result = gun.use(player.level(), player, InteractionHand.OFF_HAND);
+            helper.assertTrue(result.getResult().consumesAction(), "aim over the other wrist");
+            ticks(player, WatchlightItem.FOCUS_TICKS);
+            new WatchlightInputPayload(slot, true, false).apply(player);
+            helper.assertValueEqual(clearBolts(player), 1, "one offhand shot");
+            new WatchlightInputPayload(slot, true, true).apply(player);
+            ticks(player, WatchlightItem.RECOVERY_TICKS + WatchlightItem.RELOAD_TICKS);
+            helper.assertTrue(player.isUsingItem(), "resume sights without a new press");
+            helper.assertValueEqual(WatchlightCylinder.of(gun), new WatchlightCylinder(6, 0), "remains topped up");
+            helper.assertValueEqual(reserve.getCount(), 1, "two cases replaced");
+            helper.assertValueEqual(air.dust(), 12, "exhaust emitted only once");
+            player.releaseUsingItem();
+            helper.assertValueEqual(clearBolts(player), 0, "no release shot");
         }
         helper.succeed();
     }
@@ -276,14 +388,6 @@ public final class FieldWeaponGameTests {
                 player.getBoundingBox().inflate(1), b -> b.getOwner() == player);
         bolts.forEach(WatchlightBolt::discard);
         return bolts.size();
-    }
-
-    private static void charge(GameTestHelper helper, Player player, int ticks) {
-        var gun = player.getMainHandItem();
-        var action = gun.use(player.level(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(action.getResult().consumesAction(), "start charging");
-        for (int i = 0; i < ticks; ++i) player.tick();
-        helper.assertValueEqual(player.getTicksUsingItem(), ticks, "elapsed");
     }
 
     @GameTest(template = "empty", batch = "field_weapons")
@@ -367,6 +471,20 @@ public final class FieldWeaponGameTests {
             helper.assertValueEqual(middle.degrees(), ready.degrees() + 30f, "half step");
             helper.assertTrue(middle.recoil() > 0 && middle.cock() == 0, "hammer falls before recoil ends");
             helper.assertTrue(ready.recoil() == 0 && ready.lift() == 0 && ready.open() == 0, "settled");
+        }
+        var aimed = WatchlightStroke.at(4, 7, .5f, 1, WatchlightItem.FOCUS_TICKS, 0, 0,
+                30, 30, new WatchlightCylinder(6, 0), 0, false);
+        for (int side : new int[] { -1, 1 }) {
+            var grip = aimed.camera(side);
+            var bead = grip.attitude().transform(new org.joml.Vector3f(12.25f, 5.125f, 0)).add(grip.center());
+            helper.assertTrue(Math.abs(bead.x) < .001f && bead.y < 0 && bead.y > -.75f, "front sight just below reticle");
+        }
+        var partial = new WatchlightCylinder(5, 2);
+        var removing = motion(partial, 12, 100);
+        var seating = motion(partial, 21, 100);
+        for (int slot = 0; slot < 6; slot++) {
+            helper.assertTrue(removing.ejecting(slot) == (slot < 2), "only spent brass ejects");
+            helper.assertTrue(seating.inLoader(slot) == (slot >= 3), "three live rounds stay behind");
         }
         var spent = new WatchlightCylinder(2, 2);
         var open = motion(spent, 11, 100);

@@ -21,8 +21,7 @@ public final class WatchlightRenderer {
 
     public static void signal(Player player, WatchlightCyclePayload packet) {
         if (!(player instanceof AbstractClientPlayer client)) return;
-        var actor = WeaponActor.of(client);
-        if (actor != null) actor.signal(client, packet);
+        WeaponActor.signal(client, packet);
     }
 
     static void draw(HandParts parts, CompositeModel.Baked model, WatchlightStroke action, int side) {
@@ -45,7 +44,7 @@ public final class WatchlightRenderer {
         parts.draw(model.getPart("hammer"), parts.light());
         pose.popPose();
         pose.pushPose();
-        pose.rotateAround(Axis.ZP.rotationDegrees(-24 * action.lift()), (2 - X) / 16, (.875f - Y) / 16, 0);
+        pose.rotateAround(Axis.ZP.rotationDegrees(-24 * (1 - ease((action.shot() - 1) / 3))), (2 - X) / 16, (.875f - Y) / 16, 0);
         parts.draw(model.getPart("trigger"), parts.light());
         pose.popPose();
 
@@ -62,14 +61,14 @@ public final class WatchlightRenderer {
         pose.popPose();
 
         // The collar can withdraw while the rounds stay in their chambers.
-        pose.pushPose();
-        if (action.load() >= 16) translate(pose, reload.feed());
-        hinge(pose, reload);
-        spin(pose, action.degrees());
         for (int slot = 0; slot < WatchlightCylinder.CAPACITY; ++slot) {
+            pose.pushPose();
+            if (action.inLoader(slot)) translate(pose, reload.feed());
+            hinge(pose, reload);
+            spin(pose, action.degrees());
             cartridge(parts, model, action, slot);
+            pose.popPose();
         }
-        pose.popPose();
         pose.popPose();
     }
 
@@ -112,14 +111,14 @@ public final class WatchlightRenderer {
         boolean inserting = action.load() >= 16;
         var cylinder = action.cylinder();
         if (inserting && slot >= action.incoming() || !inserting && slot >= cylinder.loaded()) return;
-        if (!inserting && action.eject() >= 1) return;
+        if (action.ejecting(slot) && action.eject() >= 1) return;
         pose.pushPose();
         spin(pose, 60 * slot);
         float scale = 1;
         float travel = 0;
-        if (inserting) {
+        if (action.inLoader(slot)) {
             scale = visible(action);
-        } else if (action.eject() > 0) {
+        } else if (action.ejecting(slot) && action.eject() > 0) {
             float out = action.eject();
             travel = out * (3.75f + .33f * slot);
             scale = 1 - ease((out - .6f) / .4f);

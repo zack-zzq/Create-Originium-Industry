@@ -5,7 +5,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Play-to-client payloads for nearby dust, exposure and recipe viewer metadata.
+ * World state, weapon controls and optional recipe viewer metadata.
  */
 public final class COINetwork {
 
@@ -17,7 +17,9 @@ public final class COINetwork {
         registrar.playToClient(CrystalCoveragePayload.TYPE, CrystalCoveragePayload.STREAM_CODEC, CrystalCoveragePayload::handle);
         registrar.playToClient(CrystalGrowthPayload.TYPE, CrystalGrowthPayload.STREAM_CODEC, CrystalGrowthPayload::handle);
         registrar.playToClient(ExposureSyncPayload.TYPE, ExposureSyncPayload.STREAM_CODEC, ExposureSyncPayload::handle);
-        registrar.playToClient(WatchlightCyclePayload.TYPE, WatchlightCyclePayload.STREAM_CODEC,
+        registrar.versioned("2").playToServer(WatchlightInputPayload.TYPE, WatchlightInputPayload.STREAM_CODEC,
+                WatchlightInputPayload::handle);
+        registrar.versioned("2").playToClient(WatchlightCyclePayload.TYPE, WatchlightCyclePayload.STREAM_CODEC,
                 WatchlightCyclePayload::handle);
         registrar.optional().versioned("2").playToClient(ViewerSyncPayload.TYPE, ViewerSyncPayload.STREAM_CODEC,
                 (payload, context) -> ClientViewerData.replace(payload.data()));

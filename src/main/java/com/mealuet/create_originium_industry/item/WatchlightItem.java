@@ -7,7 +7,6 @@ import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -21,14 +20,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-/** An empty cylinder reloads on hold. A loaded one fires on a fully focused release. */
+/** Use raises the sights. Only an explicit trigger press can fire the selected gun. */
 public final class WatchlightItem extends Item {
-    public static final int FOCUS_TICKS = 12;
+    public static final int FOCUS_TICKS = 6;
     public static final int RELOAD_TICKS = 36;
     public static final int RECOVERY_TICKS = 14;
     private static final DustParticleOptions FLASH = new DustParticleOptions(new Vector3f(1, .81f, .35f), .51f);
+    private static final DustParticleOptions SPARK = new DustParticleOptions(new Vector3f(1, .45f, .10f), .32f);
 
     public WatchlightItem(Properties properties) {
         super(properties.durability(480));
@@ -49,119 +50,69 @@ public final class WatchlightItem extends Item {
         return changedSlot || !ItemStack.isSameItem(previous, next);
     }
 
-    @Override
-    public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
-        // A second gun of the same item type can have a different cylinder and use duration.
-        return oldStack == newStack;
+    /** Let the main hand keep its normal controls if it is holding a different tool or weapon. */
+    public static @Nullable InteractionHand activeHand(Player player) {
+        var main = player.getMainHandItem();
+        if (main.getItem() instanceof WatchlightItem) return InteractionHand.MAIN_HAND;
+        if (player.getOffhandItem().getItem() instanceof WatchlightItem
+                && (main.isEmpty() || main.getItem() instanceof InquisitionLanternItem
+                || main.is(COIItems.ORIGINIUM_SHARD.get()))) return InteractionHand.OFF_HAND;
+        return null;
+    }
+
+    static boolean ready(Player player, InteractionHand hand) {
+        return player.isAlive() && !player.isSpectator() && !player.isSleeping()
+                && activeHand(player) == hand && (!player.isUsingItem()
+                || player.getUsedItemHand() == hand && player.getUseItem() == player.getItemInHand(hand));
     }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        return WatchlightCylinder.of(stack).empty() ? RELOAD_TICKS : 72000;
-    }
-
-    /** The off hand feeds the breech first. Never load more than the remaining durability. */
-    private static int load(Player player, ItemStack gun, boolean consume) {
-        if (player.isCreative()) return WatchlightCylinder.CAPACITY;
-        int limit = Math.min(WatchlightCylinder.CAPACITY, gun.getMaxDamage() - gun.getDamageValue());
-        var slots = player.getInventory().items;
-        int count = 0;
-        for (int i = -1; i < slots.size() && count < limit; i++) {
-            var stack = i == -1 ? player.getOffhandItem() : slots.get(i);
-            if (!stack.is(COIItems.ORIGINIUM_SHARD.get())) continue;
-            int take = Math.min(stack.getCount(), limit - count);
-            if (consume) stack.shrink(take);
-            count += take;
-        }
-        return count;
-    }
-
-    public static int available(Player player, ItemStack gun) {
-        return load(player, gun, false);
+        return 72000;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.isSpectator() || player.getCooldowns().isOnCooldown(this) || player.isUsingItem())
-            return InteractionResultHolder.fail(stack);
-        boolean reload = WatchlightCylinder.of(stack).empty();
-        int rounds = reload ? available(player, stack) : 0;
-        if (reload && rounds == 0) return InteractionResultHolder.fail(stack);
+        var stack = player.getItemInHand(hand);
+        if (!ready(player, hand) || player.isUsingItem()) return InteractionResultHolder.fail(stack);
         player.startUsingItem(hand);
-        if (player.getUseItem() != stack) return InteractionResultHolder.fail(stack);
-        if (reload && !level.isClientSide) {
-            WatchlightCyclePayload.send(player, false, new WatchlightCylinder(rounds, 0));
-        }
-        return InteractionResultHolder.consume(stack);
+        return player.getUseItem() == stack ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
     }
 
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
-        if (level.isClientSide) return;
-        int tick = getUseDuration(stack, user) - remaining + 1;
-        var cylinder = WatchlightCylinder.of(stack);
-        if (cylinder.empty()) {
-            switch (tick) {
-                case 5 -> click(user, COISounds.WATCHLIGHT_OPEN.get(), .45f);
-                case 12 -> {
-                    if (cylinder.spent() > 0) click(user, COISounds.WATCHLIGHT_EJECT.get(), .5f);
-                }
-                case 23 -> click(user, COISounds.WATCHLIGHT_SEAT.get(), .52f);
-                case 31 -> click(user, COISounds.WATCHLIGHT_CLOSE.get(), .53f);
-            }
-        } else if (tick == FOCUS_TICKS) {
-            click(user, COISounds.WATCHLIGHT_FOCUS.get(), .36f);
+        if (!level.isClientSide && user instanceof Player player && !WatchlightLoading.active(player)
+                && getUseDuration(stack, user) - remaining + 1 == FOCUS_TICKS && !WatchlightCylinder.of(stack).empty()) {
+            level.playSound(null, user.blockPosition(), COISounds.WATCHLIGHT_FOCUS.get(), SoundSource.PLAYERS, .36f, 1);
         }
     }
 
-    private static void click(LivingEntity user, SoundEvent sound, float volume) {
-        user.level().playSound(null, user.blockPosition(), sound, SoundSource.PLAYERS, volume, 1);
-    }
-
-    @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
-        // Recheck the actual pockets only at the latch. Switching hands, dropping the
-        // ammunition or releasing early cannot spend or conjure a shard.
-        if (level instanceof ServerLevel && user instanceof Player player && player.isAlive() && !player.isSpectator()
-                && player.getUseItem() == stack && player.getUseItemRemainingTicks() <= 0
-                && player.getItemInHand(player.getUsedItemHand()) == stack && WatchlightCylinder.of(stack).empty()) {
-            int rounds = load(player, stack, true);
-            if (rounds > 0) {
-                new WatchlightCylinder(rounds, 0).store(stack);
-                player.getCooldowns().addCooldown(this, 3);
-            }
-        }
-        return stack;
-    }
-
-    @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
-        if (!(level instanceof ServerLevel world) || !(user instanceof Player player) || !player.isAlive()
-                || player.isSpectator() || player.getCooldowns().isOnCooldown(this)
-                || player.getUseItem() != stack || getUseDuration(stack, user) - remaining < FOCUS_TICKS
-                || player.getItemInHand(player.getUsedItemHand()) != stack) return;
+    public static void fire(Player player, InteractionHand hand) {
+        if (!(player.level() instanceof ServerLevel world) || !ready(player, hand) || WatchlightLoading.active(player)) return;
+        var stack = player.getItemInHand(hand);
         var cylinder = WatchlightCylinder.of(stack);
-        if (cylinder.empty()) return;
+        if (cylinder.empty() || WatchlightLoading.recovering(player) || player.getCooldowns().isOnCooldown(stack.getItem())) return;
 
+        // A quick trigger press is always legal. Taking aim progressively narrows the cone.
+        float aim = player.isUsingItem() ? Math.min(1, player.getTicksUsingItem() / (float) FOCUS_TICKS) : 0;
         var bolt = new WatchlightBolt(world, player);
-        bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2.35f, .45f);
+        bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2.35f, 3.25f - 2.8f * aim);
         if (!world.addFreshEntity(bolt)) return;
 
         var next = cylinder.fire();
         next.store(stack);
-        WatchlightCyclePayload.send(player, true, next);
+        WatchlightCyclePayload.shot(player, hand, next);
         if (!player.isCreative()) {
-            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             DustSubmission.submit(world, player.blockPosition(), 12, DustReason.TOOL_USE);
         }
-        player.getCooldowns().addCooldown(this, RECOVERY_TICKS);
-        player.awardStat(Stats.ITEM_USED.get(this));
-        var arm = player.getUsedItemHand() == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        WatchlightLoading.fired(player);
+        player.awardStat(Stats.ITEM_USED.get(COIItems.WATCHLIGHT.get()));
+        var arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
         var side = Vec3.directionFromRotation(0, player.getYRot() + (arm == HumanoidArm.RIGHT ? 90 : -90));
-        var muzzle = bolt.position().add(player.getLookAngle().scale(1.32)).add(side.scale(.18));
+        var muzzle = bolt.position().add(player.getLookAngle().scale(1.32)).add(side.scale(.18 * (1 - aim)));
         world.sendParticles(FLASH, muzzle.x, muzzle.y, muzzle.z, 4, .055, .055, .05, 0);
-        world.sendParticles(ParticleTypes.WAX_ON, muzzle.x, muzzle.y, muzzle.z, 3, .055, .06, .05, .04);
+        world.sendParticles(SPARK, muzzle.x, muzzle.y, muzzle.z, 3, .072, .055, .07, .023);
         world.playSound(null, player.blockPosition(), COISounds.WATCHLIGHT_FIRE.get(), SoundSource.PLAYERS, .96f, 1);
     }
 }

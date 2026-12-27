@@ -21,7 +21,8 @@ public record WatchlightStroke(float draw, float focus, float load, float latch,
     }
 
     public float lift() {
-        return Math.max(focus, 1 - ease((shot - 3) / 8));
+        // Hip fire kicks from the current stance without snapping into the sights.
+        return focus;
     }
 
     public float recoil() {
@@ -54,8 +55,20 @@ public record WatchlightStroke(float draw, float focus, float load, float latch,
 
     /** Present the next chamber after ignition. Rewind the empty spindle before loading. */
     public float degrees() {
+        if (load > 0 && !cylinder.empty()) {
+            // The live rounds stay in their bores. Renumber the sixfold-symmetric spindle after ejection.
+            return load < 16 ? -60 * cylinder.spent() : 0;
+        }
         float index = cylinder.spent() - (1 - ease((shot - .5f) / 4.5f));
         return -60 * index * (1 - ease(latch) * ease((load - 12) / 6));
+    }
+
+    public boolean inLoader(int slot) {
+        return load >= 16 && slot >= cylinder.remaining() && slot < incoming;
+    }
+
+    public boolean ejecting(int slot) {
+        return load < 16 && slot < cylinder.spent();
     }
 
     public WeaponGrip camera(int side) {
@@ -66,15 +79,16 @@ public record WatchlightStroke(float draw, float focus, float load, float latch,
         float lower = 1 - draw;
         float aim = lift();
         float kick = recoil() * (reduced ? .46f : 1);
-        float x = 6.2f - 2.9f * aim - 1.54f * tip() + 2 * lower - .9f * bash;
-        float y = -5.85f + 1.65f * aim + .47f * kick + 1.13f * tip() - 8 * lower + .75f * bash
+        // Sight line along -Z. Leave a sliver of daylight between the bead and the crosshair.
+        float x = 6.2f * (1 - aim) - 1.54f * tip() + 2 * lower - .9f * bash;
+        float y = -5.85f + .25f * aim + .47f * kick + 1.13f * tip() - 8 * lower + .75f * bash
                 + (.11f * breath + .19f * step) * (1 - aim);
-        float z = -12.7f - 2 * aim + 1.65f * kick - .8f * tip() - 2.8f * bash;
+        float z = -12.7f - .75f * aim + 1.65f * kick - .8f * tip() - 2.8f * bash;
         var hand = new Vector3f(side * x, y, z);
-        var rotation = WeaponGrip.along(side, -23 + 12 * aim
+        var rotation = WeaponGrip.along(side, -23 * (1 - aim)
                 + (37 + 35 * ease((load - 12) / 7)) * tip() + 32 * lower - 18 * bash,
-                6 - 3 * aim + 19 * kick + 20 * tip() - 17 * ease((load - 12) / 7) * tip() - 47 * lower - 23 * bash,
-                -7 + 9 * aim + 22 * tip() + 4 * kick - 34 * bash);
+                6 * (1 - aim) + 19 * kick + 20 * tip() - 17 * ease((load - 12) / 7) * tip() - 47 * lower - 23 * bash,
+                -7 * (1 - aim) + 22 * tip() + 4 * kick - 34 * bash);
         return new WatchlightReload(this, side).camera(WeaponGrip.single(hand, rotation), support);
     }
 

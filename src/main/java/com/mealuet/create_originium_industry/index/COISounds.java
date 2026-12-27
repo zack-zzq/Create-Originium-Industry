@@ -57,6 +57,7 @@ public final class COISounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_DRAW = register("watchlight_draw");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_OPEN = register("watchlight_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_EJECT = register("watchlight_eject");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_EJECT_ONE = register("watchlight_eject_one");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_SEAT = register("watchlight_seat");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_CLOSE = register("watchlight_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_FOCUS = register("watchlight_focus");

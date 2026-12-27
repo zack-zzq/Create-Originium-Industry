@@ -113,6 +113,7 @@ public class COIConfig {
     public static final ModConfigSpec.IntValue CLUSTER_MIN_DUST;
     public static final ModConfigSpec.IntValue CLUSTER_GROWTH_INTERVAL;
     public static final ModConfigSpec.DoubleValue CLUSTER_GROWTH_CHANCE;
+    public static final ModConfigSpec.IntValue CRYSTAL_BED_CATALYST_MB;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CLUSTER_DIMENSIONS;
     public static final ModConfigSpec.IntValue CLUSTER_CONTACT_EXPOSURE;
 
@@ -467,7 +468,7 @@ public class COIConfig {
         ).push("crystal_clusters");
 
         ENABLE_CRYSTAL_CLUSTERS = builder
-                .comment("Allow dust-driven growth. Geodes grow independently. Existing clusters remain mineable.")
+                .comment("Allow dust-driven growth and placed crystal beds. Geodes grow independently. Existing clusters remain mineable.")
                 .define("enabled", true);
         CLUSTER_MIN_DUST = builder
                 .comment("Minimum chunk dust for growth, inclusive. 0 follows dust_diffusion.dustLevelHigh.")
@@ -476,8 +477,12 @@ public class COIConfig {
                 .comment("Ticks between growth checks (200 = 10 seconds). Independent of diffusion.")
                 .defineInRange("growthIntervalTicks", 200, 20, 72000);
         CLUSTER_GROWTH_CHANCE = builder
-                .comment("Chance per interval for each eligible natural chunk and each placed crystal bed.")
+                .comment("Chance per interval for natural sites and dry beds. 0 disables all bed growth.")
                 .defineInRange("growthChance", 0.2, 0.0, 1.0);
+        CRYSTAL_BED_CATALYST_MB = builder
+                .comment("mB of Originium Catalyst per cluster from a Fluid Tank directly below a bed.",
+                        "One full dose enables one stage per interval. Only maturity spends it. 0 disables tank feeding.")
+                .defineInRange("bedCatalystMb", 25, 0, 8000);
         CLUSTER_DIMENSIONS = builder
                 .comment("Dimension IDs allowed to grow clusters. Empty disables growth. All share the Overworld dust store.")
                 .defineListAllowEmpty("allowedDimensions", List.of("minecraft:overworld"), () -> "minecraft:overworld",

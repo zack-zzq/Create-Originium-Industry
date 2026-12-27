@@ -170,6 +170,29 @@ public final class CrystalFarmGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "crystal_clusters")
+    public static void fullCarriageLeavesRipeCropUntilItCanUnload(GameTestHelper helper) {
+        try (var plot = new CrystalPlot(helper)) {
+            var cutter = new HarvesterMovementBehaviour();
+            var actor = harvester(plot, true);
+            var storage = actor.contraption.getStorage().getAllItems();
+            for (int i = 0; i < storage.getSlots(); i++)
+                storage.insertItem(i, new ItemStack(Items.STONE, 64), false);
+            plot.level.setBlockAndUpdate(plot.site.below(), COIBlocks.CRYSTAL_BED.getDefaultState());
+            plot.level.setBlockAndUpdate(plot.site, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState());
+            cutter.visitNewPosition(actor, plot.site);
+            helper.assertTrue(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(plot.state()), "leave mature crop");
+            helper.assertTrue(plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(plot.site)).isEmpty(),
+                    "no overflow on the ground");
+            storage.extractItem(0, 64, false);
+            cutter.visitNewPosition(actor, plot.site);
+            helper.assertTrue(plot.state().isAir(), "harvest after unloading");
+            var result = storage.getStackInSlot(0);
+            helper.assertTrue(result.is(COIItems.ORIGINIUM_DUST.get()) && result.getCount() == 1, "one dust");
+        }
+        helper.succeed();
+    }
+
     private static MovementContext harvester(CrystalPlot plot, boolean storage) {
         var rig = new BearingContraption(false, Direction.UP);
         if (storage) {

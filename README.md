@@ -255,11 +255,11 @@ By default, the server checks the 3×3 area of loaded chunks around Overworld pl
 ### Crystal farming
 
 1. Bring ordinary **Originium Matrix** home from a geode. Apply one to an **Originium Alloy Casing** by hand or with a Deployer. The result is a movable **Originium Crystal Bed**.
-2. Line up beds in a dusty chunk and keep the block above each bed dry and clear. Right-click with an empty hand to check the dust requirement. A comparator reads **0 → 3 → 7 → 11 → 15** as the crystal grows. Only the final step spends dust.
-3. Mount a **Mechanical Harvester** on the front of a barrel on a gantry. Run the blade across the row at bud height. It leaves immature buds in place. A full cluster gives one Originium Dust. Return the carriage and let the beds grow another crop.
-4. Mix four dust in a heated Basin for a shard. Wear protection when tending the farm. Clean air pauses every bed.
+2. Lay beds on top of a Create **Fluid Tank** and pump in **Originium Catalyst**. A shared tank feeds every bed on its roof. By default a supplied bed grows one stage every 10 seconds, spending 25 mB only when a cluster matures. A dry bed can still draw from a dusty chunk. Keep the space above each bed dry and clear.
+3. Right-click a bed with an empty hand to check its supply. A comparator reads **0 → 3 → 7 → 11 → 15**. A **Mechanical Harvester** at bud height leaves immature buds in place and takes one Originium Dust from each ripe cluster.
+4. Use a gantry for rows or a Mechanical Bearing for a circular sweep. Put outward-facing blades on both sides of the rotating arm, attach a barrel and dock a pair of Portable Storage Interfaces to unload. Pipe the dust into a heated Basin. Four dust make one shard.
 
-The harvester can also tend contaminated grass and the faces of Budding Originium. Crystals placed for decoration on ordinary building blocks stay put. Create handles storage and drops excess dust when storage is full.
+With Create's default collection settings a full carriage leaves ripe clusters on beds for the next pass. Bare harvesters still drop items. The harvester can also tend contaminated grass and the faces of Budding Originium. Crystals placed for decoration on ordinary building blocks stay put.
 
 ### Handheld tools
 

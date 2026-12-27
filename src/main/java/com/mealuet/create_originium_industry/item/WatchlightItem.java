@@ -4,12 +4,12 @@ import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.DustSubmission;
 import com.mealuet.create_originium_industry.entity.WatchlightBolt;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -103,20 +103,20 @@ public final class WatchlightItem extends Item {
         var cylinder = WatchlightCylinder.of(stack);
         if (cylinder.empty()) {
             switch (tick) {
-                case 5 -> click(user, SoundEvents.IRON_TRAPDOOR_OPEN, .34f, 1.54f);
+                case 5 -> click(user, COISounds.WATCHLIGHT_OPEN.get(), .45f);
                 case 12 -> {
-                    if (cylinder.spent() > 0) click(user, SoundEvents.CHAIN_BREAK, .4f, 1.89f);
+                    if (cylinder.spent() > 0) click(user, COISounds.WATCHLIGHT_EJECT.get(), .5f);
                 }
-                case 23 -> click(user, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), .55f, 1.38f);
-                case 31 -> click(user, SoundEvents.IRON_TRAPDOOR_CLOSE, .4f, 1.61f);
+                case 23 -> click(user, COISounds.WATCHLIGHT_SEAT.get(), .52f);
+                case 31 -> click(user, COISounds.WATCHLIGHT_CLOSE.get(), .53f);
             }
         } else if (tick == FOCUS_TICKS) {
-            click(user, SoundEvents.AMETHYST_BLOCK_CHIME, .41f, 1.65f);
+            click(user, COISounds.WATCHLIGHT_FOCUS.get(), .36f);
         }
     }
 
-    private static void click(LivingEntity user, SoundEvent sound, float volume, float pitch) {
-        user.level().playSound(null, user.blockPosition(), sound, SoundSource.PLAYERS, volume, pitch);
+    private static void click(LivingEntity user, SoundEvent sound, float volume) {
+        user.level().playSound(null, user.blockPosition(), sound, SoundSource.PLAYERS, volume, 1);
     }
 
     @Override
@@ -162,7 +162,6 @@ public final class WatchlightItem extends Item {
         var muzzle = bolt.position().add(player.getLookAngle().scale(1.32)).add(side.scale(.18));
         world.sendParticles(FLASH, muzzle.x, muzzle.y, muzzle.z, 4, .055, .055, .05, 0);
         world.sendParticles(ParticleTypes.WAX_ON, muzzle.x, muzzle.y, muzzle.z, 3, .055, .06, .05, .04);
-        world.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, .8f, .86f);
-        world.playSound(null, player.blockPosition(), SoundEvents.COPPER_DOOR_CLOSE, SoundSource.PLAYERS, .48f, 1.6f);
+        world.playSound(null, player.blockPosition(), COISounds.WATCHLIGHT_FIRE.get(), SoundSource.PLAYERS, .96f, 1);
     }
 }

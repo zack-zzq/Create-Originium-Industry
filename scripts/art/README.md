@@ -77,3 +77,30 @@ The purest crystal sheet has 20 frames. Each liquid has 16 still frames and
 reload with F3 + T. The [coolers](../../docs/images/coolers.png), [workshop](../../docs/images/workshop.png),
 [reactor](../../docs/images/reactor.png), [material chart](../../docs/images/materials.png) and
 [attachments](../../docs/images/machines.png) give examples at in-game scale.
+
+## Weapon and tool acceptance checks
+
+Make the model, animation, particles and sound together. Each new weapon or
+tool needs an audible action that belongs to its moving parts. Keep a resting
+item quiet. Listen for the first short tap, sustained work and deceleration.
+If it can overload, make the clutch and the change in cadence audible.
+
+1. Check the inventory silhouette and the grip in first and third person,
+   with both handedness settings and both skin widths. Pair each one-handed
+   weapon with the lantern. Keep the hands apart during idle, aim and attack.
+   Verify any second-hand contact during a reload and the return to the grip.
+2. Play the action at normal speed, then inspect contact frames. Test a miss,
+   a hit, a canceled use and a tool or weapon swap. Check particles and
+   moving parts against the actual game event. Replacing a stack to sync
+   durability must preserve the animation and sound clocks.
+3. Check first use, rapid repeats, reduced effects, mute, and an observer in
+   multiplayer. One client should hear one copy of each event. Check English
+   and Chinese subtitles and make sure a canceled action stays canceled.
+4. Include a short in-game recording with sound when changing the timing.
+
+The [equipment sound generator](../equipment_sounds.py) uses Python 3,
+NumPy, SciPy and FFmpeg with libvorbis. It needs no recordings. Run
+`python3 scripts/equipment_sounds.py` to regenerate the mono Ogg files or
+`python3 scripts/equipment_sounds.py --check` to decode the checked-in files
+and verify the level, duration and waveform of each event. Building the mod
+uses the checked-in assets directly.

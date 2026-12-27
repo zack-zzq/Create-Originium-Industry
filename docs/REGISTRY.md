@@ -1093,6 +1093,29 @@ High-dust volume follows `simplifyParticles` / `particleDensity`. `reduceFlicker
 
 `nonColorAlerts` (default false) prefixes ASCII icons on meter goggles, reactor goggles, and the small HUD cues, and uses `high_dust` as a quiet exposure fallback so high dust / exposure / reactor-unstable stay readable without color. Subtitle keys stay the existing `sounds.json` entries. `highContrastIndicators` also restyles those goggle / HUD lines (brighter formatting, opaque plates). Options off keep the original color-coded tags.
 
+### Field equipment sounds
+
+These 24 positional, mono Vorbis events use the Players sound category and
+the subtitle key `subtitles.create_originium_industry.<event>`. An observer
+plays draw and swing cues from the hand animation. The server sends the
+impact, overdrive switch, reload, focus, shot and reveal cues.
+
+| Equipment | Sound events |
+|---|---|
+| Impact drill | `drill_work`, `drill_overdrive` |
+| Flywheel saw | `saw_work`, `saw_overdrive` |
+| Probe and overdrive switch | `probe_tick`, `clutch_in`, `clutch_out` |
+| Tide’s Lament | `tide_draw`, `tide_swing`, `tide_impact` |
+| Law of the Golden Age | `rapier_draw`, `rapier_thrust`, `rapier_strike`, `rapier_mark` |
+| Ember of Homecoming | `lantern_chain`, `lantern_reveal` |
+| The First Toll | `watchlight_draw`, `watchlight_open`, `watchlight_eject`, `watchlight_seat`, `watchlight_close`, `watchlight_focus`, `watchlight_fire`, `watchlight_impact` |
+
+Work cues start on contact, then follow the spindle. Industrial sound settings
+control these repeated cues and `reduceFlicker` doubles their interval. The
+lantern signals newly revealed targets once per pulse. Reload sounds fall on
+ticks 5, 12, 23 and 31. An empty cylinder without spent cases skips ejection.
+A shot includes a catch as the next chamber comes into position.
+
 ## Debug surface
 
 - Command: `/coi_debug` (OP 2, gated by `debug.enableDebugCommands`)

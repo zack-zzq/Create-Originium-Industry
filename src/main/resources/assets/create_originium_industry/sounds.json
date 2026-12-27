@@ -54,5 +54,149 @@
         "attenuation_distance": 12
       }
     ]
+  },
+  "drill_work": {
+    "subtitle": "subtitles.create_originium_industry.drill_work",
+    "sounds": [
+      "create_originium_industry:drill_work"
+    ]
+  },
+  "drill_overdrive": {
+    "subtitle": "subtitles.create_originium_industry.drill_overdrive",
+    "sounds": [
+      "create_originium_industry:drill_overdrive"
+    ]
+  },
+  "saw_work": {
+    "subtitle": "subtitles.create_originium_industry.saw_work",
+    "sounds": [
+      "create_originium_industry:saw_work"
+    ]
+  },
+  "saw_overdrive": {
+    "subtitle": "subtitles.create_originium_industry.saw_overdrive",
+    "sounds": [
+      "create_originium_industry:saw_overdrive"
+    ]
+  },
+  "probe_tick": {
+    "subtitle": "subtitles.create_originium_industry.probe_tick",
+    "sounds": [
+      "create_originium_industry:probe_tick"
+    ]
+  },
+  "clutch_in": {
+    "subtitle": "subtitles.create_originium_industry.clutch_in",
+    "sounds": [
+      "create_originium_industry:clutch_in"
+    ]
+  },
+  "clutch_out": {
+    "subtitle": "subtitles.create_originium_industry.clutch_out",
+    "sounds": [
+      "create_originium_industry:clutch_out"
+    ]
+  },
+  "tide_draw": {
+    "subtitle": "subtitles.create_originium_industry.tide_draw",
+    "sounds": [
+      "create_originium_industry:tide_draw"
+    ]
+  },
+  "tide_swing": {
+    "subtitle": "subtitles.create_originium_industry.tide_swing",
+    "sounds": [
+      "create_originium_industry:tide_swing"
+    ]
+  },
+  "tide_impact": {
+    "subtitle": "subtitles.create_originium_industry.tide_impact",
+    "sounds": [
+      "create_originium_industry:tide_impact"
+    ]
+  },
+  "rapier_draw": {
+    "subtitle": "subtitles.create_originium_industry.rapier_draw",
+    "sounds": [
+      "create_originium_industry:rapier_draw"
+    ]
+  },
+  "rapier_thrust": {
+    "subtitle": "subtitles.create_originium_industry.rapier_thrust",
+    "sounds": [
+      "create_originium_industry:rapier_thrust"
+    ]
+  },
+  "rapier_strike": {
+    "subtitle": "subtitles.create_originium_industry.rapier_strike",
+    "sounds": [
+      "create_originium_industry:rapier_strike"
+    ]
+  },
+  "rapier_mark": {
+    "subtitle": "subtitles.create_originium_industry.rapier_mark",
+    "sounds": [
+      "create_originium_industry:rapier_mark"
+    ]
+  },
+  "lantern_chain": {
+    "subtitle": "subtitles.create_originium_industry.lantern_chain",
+    "sounds": [
+      "create_originium_industry:lantern_chain"
+    ]
+  },
+  "lantern_reveal": {
+    "subtitle": "subtitles.create_originium_industry.lantern_reveal",
+    "sounds": [
+      "create_originium_industry:lantern_reveal"
+    ]
+  },
+  "watchlight_draw": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_draw",
+    "sounds": [
+      "create_originium_industry:watchlight_draw"
+    ]
+  },
+  "watchlight_open": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_open",
+    "sounds": [
+      "create_originium_industry:watchlight_open"
+    ]
+  },
+  "watchlight_eject": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_eject",
+    "sounds": [
+      "create_originium_industry:watchlight_eject"
+    ]
+  },
+  "watchlight_seat": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_seat",
+    "sounds": [
+      "create_originium_industry:watchlight_seat"
+    ]
+  },
+  "watchlight_close": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_close",
+    "sounds": [
+      "create_originium_industry:watchlight_close"
+    ]
+  },
+  "watchlight_focus": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_focus",
+    "sounds": [
+      "create_originium_industry:watchlight_focus"
+    ]
+  },
+  "watchlight_fire": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_fire",
+    "sounds": [
+      "create_originium_industry:watchlight_fire"
+    ]
+  },
+  "watchlight_impact": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_impact",
+    "sounds": [
+      "create_originium_industry:watchlight_impact"
+    ]
   }
 }

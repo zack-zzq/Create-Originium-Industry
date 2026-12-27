@@ -4,10 +4,10 @@ import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.DustSubmission;
 import com.mealuet.create_originium_industry.index.COIDataComponents;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.index.COISounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Unit;
@@ -44,8 +44,8 @@ public final class ToolDrive {
             }
             player.getCooldowns().addCooldown(stack.getItem(), 10);
             level.playSound(null, player.blockPosition(),
-                    on ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF,
-                    SoundSource.PLAYERS, 0.55f, on ? 1.2f : 0.85f);
+                    on ? COISounds.CLUTCH_IN.get() : COISounds.CLUTCH_OUT.get(),
+                    SoundSource.PLAYERS, .44f, 1);
             player.displayClientMessage(status(stack), true);
         }
         return InteractionResultHolder.sidedSuccess(stack, player.level().isClientSide);

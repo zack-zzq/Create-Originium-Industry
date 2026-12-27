@@ -945,6 +945,7 @@ Ponder scene ids (additive; do not rename once shipped):
 | `sieve_feeding` | `ponder/sieve_feeding.nbt` | either sieve, purest originium, deployer |
 | `fuel_supply` | `ponder/fuel_supply.nbt` | power core, snow golem cooler, purest originium, threshold switch |
 | `factory_recovery` | `ponder/factory_recovery.nbt` | condenser, power core, snow golem cooler, mechanical pump |
+| `surplus_fuel` | `ponder/surplus_fuel.nbt` | purest originium, power core, condenser, threshold switch, mechanical arm, andesite funnel |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 
 Tag id: `originium_industry`.

@@ -39,22 +39,7 @@ public final class FactoryScenes {
         var mix = new MixingStation(scene, basin);
         var ice = Items.BLUE_ICE.getDefaultInstance();
 
-        scene.world().showSection(util.select().position(cooler), Direction.DOWN);
-        scene.idle(8);
-        scene.world().showSection(util.select().fromTo(base, base.south().east()), Direction.DOWN);
-        scene.world().modifyBlockEntity(base, FluidTankBlockEntity.class, tank -> {
-            tank.setWidth(2);
-            tank.setHeight(1);
-            tank.applyFluidTankSize(4);
-            Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
-            tank.getTankInventory().fill(new FluidStack(coolant, 3000), FluidAction.EXECUTE);
-        });
-        for (BlockPos tank : BlockPos.betweenClosed(base, base.south().east())) {
-            if (!tank.equals(base)) scene.world().modifyBlockEntity(tank.immutable(),
-                    FluidTankBlockEntity.class, part -> part.setController(base));
-        }
-        scene.world().showSection(util.select().position(core), Direction.SOUTH);
-        ReactorScenes.showShell(scene, new ReactorShell(core, base, 2, 1));
+        showVessel(scene, util, base);
         scene.world().showSection(util.select().position(shaft), Direction.DOWN);
         scene.idle(15);
         scene.caption(util.vector().centerOf(cooler)).colored(PonderPalette.INPUT);
@@ -118,5 +103,26 @@ public final class FactoryScenes {
         scene.overlay().showOutline(PonderPalette.GREEN, "return", feed, 55);
         scene.effects().indicateSuccess(cooler);
         scene.finish();
+    }
+
+    static void showVessel(IndustryScene scene, SceneBuildingUtil util, BlockPos base) {
+        var cooler = base.below();
+        var core = base.north();
+        scene.world().showSection(util.select().position(cooler), Direction.DOWN);
+        scene.idle(8);
+        scene.world().showSection(util.select().fromTo(base, base.south().east()), Direction.DOWN);
+        scene.world().modifyBlockEntity(base, FluidTankBlockEntity.class, tank -> {
+            tank.setWidth(2);
+            tank.setHeight(1);
+            tank.applyFluidTankSize(4);
+            Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
+            tank.getTankInventory().fill(new FluidStack(coolant, 3000), FluidAction.EXECUTE);
+        });
+        for (BlockPos tank : BlockPos.betweenClosed(base, base.south().east())) {
+            if (!tank.equals(base)) scene.world().modifyBlockEntity(tank.immutable(),
+                    FluidTankBlockEntity.class, part -> part.setController(base));
+        }
+        scene.world().showSection(util.select().position(core), Direction.SOUTH);
+        ReactorScenes.showShell(scene, new ReactorShell(core, base, 2, 1));
     }
 }

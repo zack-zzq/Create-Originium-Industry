@@ -72,7 +72,7 @@ Look for a copper body and steel bands on the standard canister. The sealed upgr
 | `originium_sealed_canister` | Originium Sealed Canister | 源石密封滤毒罐 (alloy chest upgrade) |
 | `originium_flywheel_saw` | Originium Flywheel Saw | 源石飞轮锯 |
 | `originium_impact_drill` | Originium Impact Drill | 源石冲击钻 |
-| `originium_debug_wand` | Originium Debug Wand | 源石调试器 (creative / OP) |
+| `originium_debug_wand` | Originium Debug Wand | 源石调试棒 (creative / OP) |
 
 ### Blocks
 
@@ -394,6 +394,8 @@ Fit a Create Mechanical Saw or Mechanical Drill to a drive made from **2 Origini
 |---|---|---|---|
 | Flywheel Saw | 7 attack damage | 10 attack damage | 2 durability and 20 dust per melee hit |
 | Impact Drill | Diamond-tier pickaxe, speed 8 | Speed 16 on suitable blocks | 2 durability and 10 dust per drilled block |
+
+Watch the moving head to see when a tool is working. The drill bit turns and strikes twice per revolution. The saw blade spins between fixed guards and coasts after the cut. Overdrive keeps the head turning slowly at rest. Drilling scatters chips from the block and successful saw strikes throw sparks. The creative debug wand extends its probe during a scan.
 
 Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover overdrive exhaust at the operator's position. The drill mines one block at a time and keeps the usual Silk Touch and Fortune rules.
 

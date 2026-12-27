@@ -35,10 +35,12 @@ public class OriginiumDebugWandItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) {
+        if (level.isClientSide) return InteractionResultHolder.success(player.getItemInHand(hand));
+        if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResultHolder.pass(player.getItemInHand(hand));
         }
 
+        ToolImpacts.scan(serverPlayer.serverLevel(), player.getEyePosition().add(player.getLookAngle().scale(1.35)));
         // Right-click air: show player exposure info
         ChunkPos chunkPos = WorldSpace.toDustChunk(serverPlayer);
         int dust = OriginiumDustManager.getDust(serverPlayer.serverLevel(), chunkPos);
@@ -64,11 +66,13 @@ public class OriginiumDebugWandItem extends Item {
         Level level = context.getLevel();
         Player player = context.getPlayer();
 
-        if (level.isClientSide || player == null || !(player instanceof ServerPlayer serverPlayer)) {
+        if (level.isClientSide && player != null && player.isShiftKeyDown()) return InteractionResult.SUCCESS;
+        if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
 
         if (player.isShiftKeyDown()) {
+            ToolImpacts.scan(serverPlayer.serverLevel(), context.getClickLocation());
             // Shift + Right-click block: show block's chunk dust info
             ChunkPos chunkPos = WorldSpace.toDustChunk(level, context.getClickedPos());
             int dust = OriginiumDustManager.getDust(serverPlayer.serverLevel(), chunkPos);

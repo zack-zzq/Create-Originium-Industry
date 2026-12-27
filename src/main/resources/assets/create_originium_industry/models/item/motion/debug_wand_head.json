@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "create_originium_industry:item/originium_debug_wand",
+    "particle": "#skin"
+  },
+  "elements": [
+    {
+      "from": [ 7, 12.5, 7 ],
+      "to": [ 9, 16.875, 9 ],
+      "faces": {
+        "north": { "texture": "#skin", "uv": [ 0, 12, 4, 16 ] },
+        "south": { "texture": "#skin", "uv": [ 0, 12, 4, 16 ] },
+        "east": { "texture": "#skin", "uv": [ 0, 12, 4, 16 ] },
+        "west": { "texture": "#skin", "uv": [ 0, 12, 4, 16 ] },
+        "up": { "texture": "#skin", "uv": [ 4, 12, 12, 16 ] },
+        "down": { "texture": "#skin", "uv": [ 4, 12, 12, 16 ] }
+      }
+    },
+    {
+      "from": [ 7.4375, 16.875, 7.4375 ],
+      "to": [ 8.5625, 17.75, 8.5625 ],
+      "faces": {
+        "north": { "texture": "#skin", "uv": [ 4, 0, 8, 8 ] },
+        "south": { "texture": "#skin", "uv": [ 4, 0, 8, 8 ] },
+        "east": { "texture": "#skin", "uv": [ 4, 0, 8, 8 ] },
+        "west": { "texture": "#skin", "uv": [ 4, 0, 8, 8 ] },
+        "up": { "texture": "#skin", "uv": [ 12, 8, 16, 12 ] },
+        "down": { "texture": "#skin", "uv": [ 12, 8, 16, 12 ] }
+      }
+    }
+  ]
+}

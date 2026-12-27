@@ -23,6 +23,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -40,6 +41,8 @@ public class CreateOriginiumIndustryClient {
                         COIBlocks.CONTAMINATED_GRASS.get()));
         modEventBus.addListener(RegisterColorHandlersEvent.Item.class, event ->
                 event.register((stack, index) -> GrassColor.getDefaultColor(), COIBlocks.CONTAMINATED_GRASS.asItem()));
+        modEventBus.addListener(RegisterClientExtensionsEvent.class, ToolRenderer::register);
+        modEventBus.addListener(ModelEvent.RegisterAdditional.class, ToolRenderer::models);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, DustMeterRenderer::registerModels);
@@ -52,6 +55,7 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, PlayerCrystalLayer::register);
         NeoForge.EVENT_BUS.addListener(PlayerCrystalLayer::arm);
+        NeoForge.EVENT_BUS.addListener(ToolAnimations::tick);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
     }

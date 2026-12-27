@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,6 +20,11 @@ import java.util.List;
 public final class ImpactDrillItem extends PickaxeItem {
     public ImpactDrillItem(Properties properties) {
         super(ToolDrive.ALLOY, properties.attributes(createAttributes(ToolDrive.ALLOY, 1, -2.8f)));
+    }
+
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack previous, ItemStack next, boolean changedSlot) {
+        return changedSlot || !ItemStack.isSameItem(previous, next);
     }
 
     @Override
@@ -39,7 +45,12 @@ public final class ImpactDrillItem extends PickaxeItem {
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
-        if (drills(stack, state) && state.getDestroySpeed(level, pos) > 0) {
+        boolean breakable = state.getDestroySpeed(level, pos) > 0;
+        if (level instanceof ServerLevel server && breakable && state.is(BlockTags.MINEABLE_WITH_PICKAXE)
+                && stack.isCorrectToolForDrops(state)) {
+            ToolImpacts.drill(server, state, pos, stack);
+        }
+        if (drills(stack, state) && breakable) {
             ToolDrive.run(stack, miner, 10);
             return true;
         }

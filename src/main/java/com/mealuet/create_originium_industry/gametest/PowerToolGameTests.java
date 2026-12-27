@@ -7,8 +7,10 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.Oridust;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.mealuet.create_originium_industry.index.COIDataComponents;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.ToolDrive;
+import com.mealuet.create_originium_industry.item.ToolMotion;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +19,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -195,6 +199,51 @@ public final class PowerToolGameTests {
         Player player = helper.makeMockPlayer(type);
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(WORK)));
         return player;
+    }
+
+    @GameTest(template = "empty", batch = "power_tools")
+    public static void spindleStartsCoastsAndMaintainsPhaseBetweenFrames(GameTestHelper helper) {
+        for (var kind : ToolMotion.Drive.values()) {
+            var motion = new ToolMotion(kind);
+            float peak = 0;
+            float angle = 0;
+            for (int tick = 0; tick < 200; ++tick) {
+                motion.tick(tick < 80, tick >= 40 && tick < 90);
+                helper.assertTrue(Math.abs(Mth.wrapDegrees(motion.angle(0) - angle)) < .0001,
+                        "angle at tick boundary");
+                float speed = motion.angle(1) - motion.angle(0);
+                for (int i = 1; i <= 10; i++) {
+                    float t = i / 10f;
+                    helper.assertTrue(motion.angle(t) >= motion.angle((i - 1) / 10f) - .0001, "no reverse");
+                    helper.assertTrue(motion.load(t) >= 0 && motion.load(t) <= 1, "load");
+                    helper.assertTrue(motion.stroke(t) >= 0 && motion.stroke(t) <= 1.201f, "inside chuck");
+                    peak = Math.max(peak, motion.stroke(t));
+                }
+                if (kind != ToolMotion.Drive.PROBE) {
+                    if (tick == 36) helper.assertTrue(speed > 16 && speed < 40, "normal");
+                    if (tick == 76) helper.assertTrue(speed > 30, "overdrive");
+                    if (tick == 86) helper.assertTrue(speed > 3 && speed < 39, "coasting");
+                }
+                angle = motion.angle(1);
+            }
+            helper.assertValueEqual(motion.load(1), 0f, "stopped");
+            helper.assertValueEqual(motion.angle(1), motion.angle(0), "stationary");
+            if (kind == ToolMotion.Drive.DRILL) helper.assertTrue(peak > 1.15f, "full percussion travel");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "power_tools")
+    public static void changingWearOrPowerDoesNotDropTheHeldTool(GameTestHelper helper) {
+        for (var tool : List.of(COIItems.IMPACT_DRILL.asStack(), COIItems.FLYWHEEL_SAW.asStack())) {
+            var next = tool.copy();
+            next.setDamageValue(5);
+            helper.assertFalse(tool.getItem().shouldCauseReequipAnimation(tool, next, false), "wear");
+            next.set(COIDataComponents.OVERDRIVE.get(), Unit.INSTANCE);
+            helper.assertFalse(tool.getItem().shouldCauseReequipAnimation(tool, next, false), "toggle");
+            helper.assertTrue(tool.getItem().shouldCauseReequipAnimation(tool, next, true), "real slot change");
+        }
+        helper.succeed();
     }
 
     private static void shift(Player player) {

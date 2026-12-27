@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "I": {
+      "item": "minecraft:packed_ice"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_casing"
+    }
+  },
+  "pattern": [
+    "CPC",
+    "PIP",
+    "CAC"
+  ],
+  "result": {
+    "id": "create_originium_industry:originium_condenser",
+    "count": 1
+  }
+}

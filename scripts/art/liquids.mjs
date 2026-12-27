@@ -54,6 +54,7 @@ const fluids = [
     '...bccdddcdcb...',
     '....a.....b.....',
   ]],
+  ['reactor_condensate', '74411e 995722 b37933 dca34b f2ce7b ffe6a9', null],
 ]
 
 function bucket(name, surface, colours) {
@@ -116,7 +117,7 @@ function frame(family, f, flow, shades) {
 
 for (const [family, [name, hex, surface]] of fluids.entries()) {
   const colours = ramp('abcdef', hex)
-  bucket(name, surface, colours)
+  if (surface) bucket(name, surface, colours)
   for (const flow of [true, false]) {
     const size = flow ? 32 : 16
     const sheet = new Tile(size, size * 16)

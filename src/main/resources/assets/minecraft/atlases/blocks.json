@@ -55,6 +55,14 @@
     {
       "type": "single",
       "resource": "create_originium_industry:fluid/hot_water_still"
+    },
+    {
+      "type": "single",
+      "resource": "create_originium_industry:fluid/reactor_condensate_flow"
+    },
+    {
+      "type": "single",
+      "resource": "create_originium_industry:fluid/reactor_condensate_still"
     }
   ]
 }

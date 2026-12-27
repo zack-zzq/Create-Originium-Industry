@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
+import com.mealuet.create_originium_industry.block.CondenserBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
 import com.mealuet.create_originium_industry.block.CrystalBedBlock;
 import com.mealuet.create_originium_industry.block.DustFilterBlock;
@@ -28,6 +29,13 @@ import net.neoforged.fml.event.config.ModConfigEvent;
  * Block registrations for Create: Originium Industry.
  */
 public class COIBlocks {
+
+    public static final BlockEntry<CondenserBlock> CONDENSER = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_condenser", CondenserBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f)
+                    .sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops())
+            .simpleItem()
+            .register();
 
     public static final BlockEntry<DustFilterBlock> DUST_FILTER = CreateOriginiumIndustry.REGISTRATE
             .block("originium_dust_filter", DustFilterBlock::new)

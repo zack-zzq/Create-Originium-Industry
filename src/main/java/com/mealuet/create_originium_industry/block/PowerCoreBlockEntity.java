@@ -41,6 +41,8 @@ import java.util.Objects;
 /** Simulation lives on the mounted core. Only the separate cross-shaft emits rotation. */
 public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
     private static final int FUEL_LIMIT = 64;
+    static final int CONDENSATE_CAPACITY = 2400;
+    private static final int CONDENSATE_BATCH = 100;
     private static final String NBT_VERSION = "version";
     private static final String NBT_FUEL = "FuelCount";
     private static final String NBT_FUEL_TICKS = "FuelTicks";
@@ -61,6 +63,8 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     private final IItemHandler feeder = new MachineInput(PowerCoreBlockEntity::isFuel, this::feedAutomatically);
 
+    private int condensate;
+    private int condensationProgress;
     private int fuelCount;
     private int fuelTicks;
     private double instability;
@@ -175,6 +179,28 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         return hotWater;
     }
 
+    public int condensate() {
+        return condensate;
+    }
+
+    int drawCondensate(int request, boolean simulate) {
+        int amount = Math.min(Math.max(0, request), condensate);
+        if (amount > 0 && !simulate && level instanceof ServerLevel) {
+            condensate -= amount;
+            setChanged();
+        }
+        return amount;
+    }
+
+    /** Meter only stable ticks. A full header vents new exhaust without stalling the engine. */
+    private void condense() {
+        int period = COIConfig.reactorFuelTicksPerItem();
+        condensationProgress += CONDENSATE_CAPACITY / CONDENSATE_BATCH;
+        int batches = condensationProgress / period;
+        condensationProgress %= period;
+        condensate = Math.min(CONDENSATE_CAPACITY, condensate + batches * CONDENSATE_BATCH);
+    }
+
     public int fuelCount() {
         return fuelCount;
     }
@@ -271,6 +297,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
      * GameTest helper: load fuel, fluids, and optional pre-set instability.
      */
     public void configureForGameTest(int fuel, int coolantMb, int waterMb, int hotMb, double startingInstability) {
+        condensate = condensationProgress = 0;
         this.fuelCount = Math.max(0, fuel);
         this.fuelTicks = 0;
         this.shutdown = false;
@@ -351,6 +378,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         boolean wasGenerating = generating;
         if (active) {
             loop.convert(current, stability);
+            if (ready && stability >= 0) condense();
             consumeFuelTick();
             instability = StabilityMath.nextInstability(instability, stability);
             if (COIConfig.reactorMeltdownEnabled()
@@ -438,6 +466,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         MeltdownPolicy.leakMolten(world, worldPosition, fuelCount);
         fuelCount = 0;
         fuelTicks = 0;
+        condensate = condensationProgress = 0;
         shutdown = true;
         generating = burning = false;
         instability = 0.0;
@@ -497,6 +526,8 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
             tag.putInt("TankAmount", tankAmount);
             if (shell != null) shell.write(tag);
         }
+        tag.putInt("Condensate", condensate);
+        tag.putInt("CondensationProgress", condensationProgress);
         tag.putInt(NBT_FUEL, fuelCount);
         tag.putInt(NBT_FUEL_TICKS, fuelTicks);
         tag.putDouble(NBT_INSTABILITY, instability);
@@ -517,6 +548,9 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         fuelTicks = Mth.clamp(tag.getInt(NBT_FUEL_TICKS), 0, COIConfig.reactorFuelTicksPerItem() - 1);
         reversed = tag.getBoolean("Reversed");
         shutdown = tag.getBoolean(NBT_SHUTDOWN);
+        condensate = shutdown ? 0 : Mth.clamp(tag.getInt("Condensate"), 0, CONDENSATE_CAPACITY);
+        condensationProgress = shutdown ? 0 : Mth.clamp(tag.getInt("CondensationProgress"), 0,
+                COIConfig.reactorFuelTicksPerItem() - 1);
         if (fuelCount == 0) fuelTicks = 0;
         burning = !shutdown && tag.getBoolean("Burning") && fuelCount > 0;
         generating = burning && clientPacket && tag.getBoolean("Driving");

@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.item.WatchlightCylinder;
+import com.mealuet.create_originium_industry.item.animation.WatchlightReload;
 import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
 import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -8,6 +9,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.model.CompositeModel;
+import org.joml.Vector3f;
 
 import static com.mealuet.create_originium_industry.item.animation.WeaponGrip.ease;
 
@@ -26,7 +28,8 @@ public final class WatchlightRenderer {
     static void draw(HandParts parts, CompositeModel.Baked model, WatchlightStroke action, int side) {
         var pose = parts.pose();
         pose.pushPose();
-        pose.translate(X / 16, Y / 16, 0);
+        var reload = new WatchlightReload(action, side);
+        translate(pose, reload.mount().add(X, Y, 0));
         parts.draw(model.getPart("steel"), parts.light());
 
         pose.pushPose();
@@ -46,7 +49,9 @@ public final class WatchlightRenderer {
         parts.draw(model.getPart("trigger"), parts.light());
         pose.popPose();
 
-        pose.rotateAround(Axis.XP.rotationDegrees(-side * 66 * action.open()), 0, (.125f - Y) / 16, 0);
+        loader(parts, model, reload);
+        pose.pushPose();
+        hinge(pose, reload);
         parts.draw(model.getPart("crane"), parts.light());
         spin(pose, action.degrees());
         parts.draw(model.getPart("cylinder"), parts.light());
@@ -54,29 +59,49 @@ public final class WatchlightRenderer {
         pose.translate(-action.extractor() / 16, 0, 0);
         parts.draw(model.getPart("extractor"), parts.light());
         pose.popPose();
-        loader(parts, model, action);
+        pose.popPose();
+
+        // The collar can withdraw while the rounds stay in their chambers.
+        pose.pushPose();
+        if (action.load() >= 16) translate(pose, reload.feed());
+        hinge(pose, reload);
+        spin(pose, action.degrees());
         for (int slot = 0; slot < WatchlightCylinder.CAPACITY; ++slot) {
             cartridge(parts, model, action, slot);
         }
         pose.popPose();
+        pose.popPose();
+    }
+
+    private static void translate(PoseStack pose, Vector3f v) {
+        pose.translate(v.x / 16, v.y / 16, v.z / 16);
+    }
+
+    private static void hinge(PoseStack pose, WatchlightReload reload) {
+        pose.rotateAround(Axis.XP.rotationDegrees(reload.hinge()), 0, (.125f - Y) / 16, 0);
     }
 
     private static void spin(PoseStack pose, float degrees) {
         pose.rotateAround(Axis.XP.rotationDegrees(degrees), 0, (2.5f - Y) / 16, 0);
     }
 
-    /** A spring clip lets the player charge the cylinder even with the lantern in the other hand. */
-    private static void loader(HandParts parts, CompositeModel.Baked model, WatchlightStroke action) {
-        if (action.incoming() == 0 || action.load() <= 17 || action.load() >= 28) return;
-        float away = ease((action.load() - 24) / 4);
-        float scale = ease(action.insert() * 4) * (1 - away) * ease(action.latch());
+    private static float visible(WatchlightStroke action) {
+        return ease((action.load() - 16) / 1.5f) * ease(action.latch());
+    }
+
+    private static void loader(HandParts parts, CompositeModel.Baked model, WatchlightReload reload) {
+        var action = reload.stroke();
+        if (action.incoming() == 0 || action.load() <= 16 || action.load() >= 27) return;
+        float scale = visible(action) * (1 - ease((action.load() - 25.5f) / 1.5f));
         if (scale < .001f) return;
         var pose = parts.pose();
         pose.pushPose();
-        float travel = 5 * (1 - action.insert()) + away * 3;
-        pose.translate((1 - X - travel) / 16, (2.5f - Y - away * 2) / 16, 0);
+        translate(pose, reload.loader());
+        hinge(pose, reload);
+        spin(pose, action.degrees());
+        pose.translate((1 - X) / 16, (2.5f - Y) / 16, 0);
         pose.scale(scale, scale, scale);
-        pose.mulPose(Axis.ZP.rotationDegrees(away * 51));
+        pose.mulPose(Axis.ZP.rotationDegrees(reload.withdraw() * 42));
         pose.translate((X - 1) / 16, (Y - 2.5f) / 16, 0);
         parts.draw(model.getPart("loader"), parts.light());
         pose.popPose();
@@ -87,15 +112,13 @@ public final class WatchlightRenderer {
         boolean inserting = action.load() >= 16;
         var cylinder = action.cylinder();
         if (inserting && slot >= action.incoming() || !inserting && slot >= cylinder.loaded()) return;
-        if (inserting && action.insert() <= 0 || !inserting && action.eject() >= 1) return;
+        if (!inserting && action.eject() >= 1) return;
         pose.pushPose();
         spin(pose, 60 * slot);
         float scale = 1;
         float travel = 0;
         if (inserting) {
-            float in = action.insert();
-            scale = ease(in * 4) * ease(action.latch());
-            travel = (1 - in) * 5;
+            scale = visible(action);
         } else if (action.eject() > 0) {
             float out = action.eject();
             travel = out * (3.75f + .33f * slot);

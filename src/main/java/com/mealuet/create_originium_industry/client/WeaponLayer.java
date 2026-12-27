@@ -86,6 +86,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         var main = held(player, actor.motion(player, InteractionHand.MAIN_HAND, t), model, t, true);
         var off = main != null && main.grip.trailing() != null ? null
                 : held(player, actor.motion(player, InteractionHand.OFF_HAND, t), model, t, false);
+        if (off != null && off.grip.trailing() != null) main = null;
         if (main == null && off == null) return null;
         return new Frame(player.getId(), main, off);
     }

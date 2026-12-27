@@ -6,6 +6,7 @@ import argparse
 import gzip
 from pathlib import Path
 
+from factory import factory
 from fuel_line import fuel_line
 from structure_nbt import DisplayLink, Pos, coi, create, encode_structure, palette_entry
 
@@ -228,6 +229,7 @@ def main() -> None:
     outputs = [(ROOT / f"{name}.nbt", raw) for name, raw in scenes()]
     outputs.append((REACTOR, reactor_example()))
     outputs.append((REACTOR.with_name("originium_fuel_line.nbt"), fuel_line()))
+    outputs.append((REACTOR.with_name("originium_factory.nbt"), factory()))
     expected = set()
     for path, raw in outputs:
         if path in expected:

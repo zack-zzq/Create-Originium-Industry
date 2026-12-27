@@ -1,6 +1,6 @@
 {
   "type": "create:mixing",
-  "processing_time": 7000,
+  "processing_time": 5800,
   "ingredients": [
     {
       "type": "fluid_stack",

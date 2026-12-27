@@ -233,6 +233,7 @@ class RecipeFilter(NamedTuple):
 class ArmRoute(NamedTuple):
     pickups: tuple[Pos, ...]
     basin: Pos
+    pickup_type: str = "basin"
 
     def write(self, w: NbtWriter, pos: Pos) -> None:
         w.compound_start("nbt")
@@ -240,7 +241,7 @@ class ArmRoute(NamedTuple):
         w.list_start("InteractionPoints", TAG_COMPOUND, len(self.pickups) + 1)
         for target in (*self.pickups, self.basin):
             feeding = target == self.basin
-            w.string_named("Type", "create:basin")
+            w.string_named("Type", "create:basin" if feeding else "create:" + self.pickup_type)
             w.string_named("Mode", "DEPOSIT" if feeding else "TAKE")
             w.offset("Pos", target, pos)
             w.end()
@@ -268,7 +269,10 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
         elif isinstance(data, ArmRoute):
             points = (*data.pickups, data.basin)
             valid = (block == "create:mechanical_arm" and len(set(points)) == len(points)
-                     and all(p in blocks and palette[blocks[p]]["Name"] == "create:basin" for p in points))
+                     and data.pickup_type in {"basin", "depot"}
+                     and data.basin in blocks and palette[blocks[data.basin]]["Name"] == "create:basin"
+                     and all(p in blocks and palette[blocks[p]]["Name"] == "create:" + data.pickup_type
+                             for p in data.pickups))
         else:
             valid = (block, data.machine) in {("create:basin", "basin"), ("create:brass_funnel", "funnel")}
         if not valid:

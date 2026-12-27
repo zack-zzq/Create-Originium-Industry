@@ -179,7 +179,8 @@
   "commands.coi.blueprint.saved": "Saved %s. Insert a blank schematic into a Schematic Table and select this file.",
   "commands.coi.blueprint.existing": "%s is ready to select at a Schematic Table.",
   "commands.coi.blueprint.failed": "Could not save the blueprint. Check the schematics folder in your game directory.",
-  "commands.coi.blueprint.hint": "Factory schematic  %s",
+  "commands.coi.blueprint.hint": "Fuel line schematic  %s",
+  "commands.coi.blueprint.factory": "Self-powered factory  %s",
 
   "item.create_originium_industry.originium_debug_wand.tooltip": "§7Right-click air§r - View player exposure info",
   "item.create_originium_industry.originium_debug_wand.tooltip2": "§7Shift+Right-click block§r - View chunk dust info",

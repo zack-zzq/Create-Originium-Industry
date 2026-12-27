@@ -94,6 +94,10 @@ public final class ReactorExampleGameTests {
         parts.setItem(6, AllBlocks.LARGE_COGWHEEL.asStack());
         parts.setItem(7, COIBlocks.POWER_CORE.asStack());
         parts.setItem(8, COIBlocks.COOLING_CHAMBER.asStack(4));
+        int total = 0;
+        for (int i = 0; i < parts.getContainerSize(); i++) total += parts.getItem(i).getCount();
+        helper.assertValueEqual(WorkshopBlueprint.REACTOR.parts(), total, "guide reactor parts");
+        helper.assertValueEqual(WorkshopBlueprint.REACTOR.gunpowder(), 1, "guide reactor gunpowder");
         cannon.inventory.setStackInSlot(4, Items.GUNPOWDER.getDefaultInstance());
         ExamplePrinter.load(helper, cannon, anchor, WorkshopBlueprint.REACTOR, Rotation.CLOCKWISE_90);
         cannon.state = SchematicannonBlockEntity.State.RUNNING;

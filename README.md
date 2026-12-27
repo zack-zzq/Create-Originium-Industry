@@ -40,6 +40,12 @@ Two industrial routes:
 1. **Alloy route** — molten originium + iron → originium alloy ingot (safer structural material).
 2. **Purest route** — filter molten originium in a Basin with a sieve, then mix in Originium Catalyst (培养液) over heat. Replace the burner with a Snow Golem Cooler and feed it blue ice. Mix 100 mB of Cultured Originium into one Purest Originium. Superheating the culture produces Purest Molten Originium, which the same cooler can recover.
 
+### Choosing a schematic in the 1.1 development build
+
+Run `/coi blueprint` and reopen chat. Hover over a [plan in the list](docs/images/blueprints.png) to check the space, materials, gunpowder and startup supplies. Click a row to fill in the command, then press **Enter** to save that one schematic. At a Schematic Table, choose the filename shown in chat.
+
+For a first build, try the [single reactor](#originium-reactor). If you already have a factory, the [workshop station](docs/STATION.zh-CN.md) accepts individual fuel deliveries. Choose [linked workshops](docs/TWIN.zh-CN.md) to print both plants and their connecting belt together.
+
 ## What's in version 1.0.1
 
 ### Items

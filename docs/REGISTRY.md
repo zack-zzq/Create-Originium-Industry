@@ -708,6 +708,12 @@ blueprint 90 degrees and checks all three labelled rows after construction.
 keeps its name, and the export uses the next numbered name. No server permissions,
 downloads or automatic placement are involved. The cannon tests print all six exports.
 
+In 1.1, running `/coi blueprint` without a name lists the entries with their size,
+startup notes and default cannon costs. Hovering reads translated text. Clicking
+suggests the existing command in chat. Only submitting the command exports a file.
+Shift over a Schematic Table or Schematicannon for the shortcut. Tests compare
+menu dimensions with the structures and material counts with the cannon bills.
+
 #### Self-powered factory
 
 `create_originium_industry:example/originium_factory` is the [608-part survival

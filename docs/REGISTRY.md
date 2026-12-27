@@ -322,7 +322,8 @@ load. It runs independently of dust diffusion.
 | `enabled` | `true` | Controls new growth. Existing deposits stay in the world. |
 | `minDust` | `0` | Follow `dust_diffusion.dustLevelHigh` (4,000 by default). A positive value sets an independent inclusive threshold. |
 | `growthIntervalTicks` | `200` | Ticks between checks, from 20 to 72,000. |
-| `growthChance` | `0.2` | Probability of an attempt per eligible natural chunk and per placed bed, from 0 to 1. |
+| `growthChance` | `0.2` | Probability of an attempt per eligible natural chunk and per dry bed. Zero also disables supplied beds. |
+| `bedCatalystMb` | `25` | mB of Originium Catalyst per ripe cluster on a supplied bed. Set to 0 to disable tank feeding. |
 | `allowedDimensions` | `["minecraft:overworld"]` | Dimension IDs where growth is allowed. An empty list disables growth. All dimensions use the same Overworld dust store. |
 | `contactExposure` | `4` | Extra exposure when the player's feet occupy a cluster at the usual exposure check. Set to 0 to disable contact exposure. |
 
@@ -357,8 +358,8 @@ wear check.
 
 ### Placed crystal beds
 
-A placed `originium_crystal_bed` participates in the same dimension, dust,
-chance and yield rules. Each bed schedules one local check per interval in
+A placed `originium_crystal_bed` respects the same growth switch and dimension
+list. Each bed schedules one local check per interval in
 ticking chunks. The first check occurs between one and two intervals after
 placement to stagger large rows. The bed does not require one of the four
 natural sites or a nearby player. It has no block entity or progress NBT.
@@ -367,11 +368,21 @@ The exposed block above it follows the same four stages as contaminated turf.
 A comparator reads 0 for empty, 3 for small, 7 for medium, 11 for large
 and 15 for mature. Only upward-facing Originium crystals give a signal.
 
+A bed directly on a Create Fluid Tank checks the whole group's inventory.
+With at least one dose of Originium Catalyst it advances one stage each
+interval, even in clean air. Only a successful final stage consumes a dose.
+It costs no airborne dust. Boilers and reactor tanks cannot supply beds.
+Without a full dose the original dust threshold, chance and cost apply.
+A bearing with a Mechanical Harvester can sweep over a growing bed. Players,
+dropped items and obstructions still block growth.
+
 Create's Mechanical Harvester accepts mature clusters on beds, contaminated
-grass or any face of Budding Originium. The hook only extends the cuttable
-block predicate. Create checks `#create:non_harvestable`, applies the loot
-table, restores source water and routes drops through its normal contraption
-inventory. Other substrates leave decorative clusters safe from the blades.
+grass or any face of Budding Originium. Create checks `#create:non_harvestable`,
+applies the loot table, restores source water and routes drops through its
+normal contraption inventory. If collection is enabled and the attached storage
+has no room for one dust, the blade leaves the ripe bed for a later pass.
+Bare blades and wild crystals keep normal drop handling. Other substrates
+leave decorative clusters safe from the blades.
 
 ### Tool drive
 

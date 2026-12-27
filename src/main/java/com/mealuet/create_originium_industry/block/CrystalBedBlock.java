@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.oridust.internal.CrystalClusterGrowth;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,9 @@ import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+
+import javax.annotation.Nullable;
 
 /** The crystal above the bed is the entire growth state. Moving the bed carries no progress. */
 public final class CrystalBedBlock extends Block {
@@ -44,6 +48,16 @@ public final class CrystalBedBlock extends Block {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         level.scheduleTick(pos, this, COIConfig.CLUSTER_GROWTH_INTERVAL.get());
         CrystalClusterGrowth.growOnBed(level, pos, random);
+    }
+
+    /** Beds share the tank's existing inventory. Pipes and other attachments are never tapped. */
+    @Nullable
+    public static FluidTank catalystTank(ServerLevel world, BlockPos pos) {
+        if (COIConfig.CRYSTAL_BED_CATALYST_MB.get() == 0) return null;
+        var group = TankGroup.controllerAt(world, pos.below());
+        if (group == null || group.boiler.isActive() || ReactorMount.attachedCore(group) != null) return null;
+        FluidTank tank = group.getTankInventory();
+        return tank.getFluid().getFluid() == COIFluids.ORIGINIUM_CATALYST.getSource() ? tank : null;
     }
 
     @Override
@@ -79,9 +93,15 @@ public final class CrystalBedBlock extends Block {
             else if ((!top.isAir() && signal == 0) || !top.getFluidState().isEmpty()
                     || world.isOutsideBuildHeight(pos.above())) status = Component.translatable(key + "blocked");
             else {
+                var tank = catalystTank(world, pos);
+                int cost = COIConfig.CRYSTAL_BED_CATALYST_MB.get();
                 int dust = OriginiumDustManager.getDustAt(world, pos);
                 int min = CrystalClusterGrowth.minimumDust();
-                status = Component.translatable(key + (dust < min ? "paused" : "growing"), dust, min);
+                if (tank != null && tank.getFluidAmount() >= cost)
+                    status = Component.translatable(key + "irrigated", tank.getFluidAmount(), cost);
+                else if (tank != null && dust < min)
+                    status = Component.translatable(key + "refill", tank.getFluidAmount(), cost);
+                else status = Component.translatable(key + (dust < min ? "paused" : "growing"), dust, min);
             }
             player.displayClientMessage(status, true);
         }

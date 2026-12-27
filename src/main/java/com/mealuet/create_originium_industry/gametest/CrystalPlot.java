@@ -4,6 +4,8 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.Oridust;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.oridust.internal.CrystalClusterGrowth;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +29,7 @@ final class CrystalPlot implements AutoCloseable {
     final ChunkPos chunk;
     final BlockPos[] sites = new BlockPos[4];
     final BlockPos site;
+    private BlockPos supply;
     private final Map<ChunkPos, Integer> original = new HashMap<>();
 
     CrystalPlot(GameTestHelper helper) {
@@ -47,6 +51,12 @@ final class CrystalPlot implements AutoCloseable {
         for (BlockPos pos : sites) {
             level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
         }
+    }
+
+    FluidTank addTank() {
+        supply = site.below(2);
+        level.setBlockAndUpdate(supply, AllBlocks.FLUID_TANK.getDefaultState());
+        return ((FluidTankBlockEntity) level.getBlockEntity(supply)).getTankInventory();
     }
 
     void dust(int value) {
@@ -72,6 +82,7 @@ final class CrystalPlot implements AutoCloseable {
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(pos.below(), Blocks.AIR.defaultBlockState());
         }
+        if (supply != null) level.setBlockAndUpdate(supply, Blocks.AIR.defaultBlockState());
         original.forEach((pos, dust) -> OriginiumDustManager.applySimulated(level, pos, dust));
         Oridust.unmarkWritten(chunk);
     }

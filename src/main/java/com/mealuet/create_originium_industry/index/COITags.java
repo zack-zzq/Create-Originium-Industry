@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +36,11 @@ public class COITags {
             return TagKey.create(Registries.ITEM,
                     ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, name));
         }
+    }
+
+    public static class DamageTypes {
+        public static final TagKey<DamageType> ARTS = TagKey.create(Registries.DAMAGE_TYPE,
+                ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "originium_arts"));
     }
 
     public static class EntityTypes {

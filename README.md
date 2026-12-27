@@ -354,6 +354,23 @@ At **high risk** (4,000 dust by default), each ordinary member of these five spe
 
 A damaging bite, strike, arrow or blast adds **40 exposure**. A respirator with a sealed canister lowers this to **18**. Killing an infected mob adds **80 airborne dust** at the site and drops **one Originium Shard and one Originium Dust** alongside its usual loot. A creeper that finishes its fuse spreads dust and leaves no loot. Keep a filter handy near a farm.
 
+### Living with Oripathy
+
+![Stage four crystallization on a player's shoulder, temple, limbs and torso](docs/images/oripathy.png)
+
+A short trip through dust raises exposure. Staying above **500 exposure** starts lasting infection. With default settings, standing unprotected in 8,000 dust for **3 minutes 12 seconds** brings a healthy player to the first visible stage. Filters and protective gear buy time. Clean air drains exposure. Infection remains after the dust clears.
+
+Open wounds in high or critical dust add exposure. Once infection has started, a damaging hit can also advance it in clean air. Shields and absorption hearts help. Only lost health counts.
+
+| Infection | Visible changes | Magic damage | Ongoing stage effects |
+|---:|---|---:|---|
+| 200 | Wrist and hand | +10% | Weakness I |
+| 800 | Forearm and shin | +20% | Weakness I, Mining Fatigue I |
+| 2,500 | Shoulder and ribs | +30% | Mining Fatigue II, Slowness I, Hunger I |
+| 6,000 | Temple, flank and hip | +40% | Hunger II, Haste I, Strength I |
+
+This bonus applies to magic attributed to the player, including splash potions of Harming. Melee hits, ordinary arrows and self-damage receive no magic bonus. Exposure sickness can add further slowness and weakness. By default, death clears exposure and keeps a quarter of the infection. The crystals shrink as stages recede.
+
 ### Crystal clusters
 
 Dark seams and amber cracks on exposed **Grass Blocks** mark areas of sustained pollution. Cracks persist after the air clears. Dig for dirt or use Silk Touch to recover ordinary grass. Grass, stone and cave floors no longer grow wild crystals. Existing buds and clusters stay where they are.

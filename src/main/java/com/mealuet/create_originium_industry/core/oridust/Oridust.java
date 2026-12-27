@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.core.oridust.internal.DustSyncTrack
 import com.mealuet.create_originium_industry.core.oridust.internal.InfectedMobs;
 import com.mealuet.create_originium_industry.core.oridust.internal.MobCrystallization;
 import com.mealuet.create_originium_industry.core.oridust.internal.PlayerDeathDustHandler;
+import com.mealuet.create_originium_industry.core.oridust.internal.PlayerCrystallization;
 import com.mealuet.create_originium_industry.core.oridust.internal.PlayerExposureHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -35,6 +36,7 @@ public final class Oridust {
         gameBus.register(DustSyncTracker.class);
         gameBus.register(DustEmissionIndex.class);
         gameBus.register(PlayerExposureHandler.class);
+        gameBus.register(PlayerCrystallization.class);
         gameBus.register(PlayerDeathDustHandler.class);
         gameBus.register(InfectedMobs.class);
         gameBus.register(MobCrystallization.class);

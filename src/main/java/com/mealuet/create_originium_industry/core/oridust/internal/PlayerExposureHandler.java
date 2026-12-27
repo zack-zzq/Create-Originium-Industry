@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.advancement.COIAdvancements;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
+import com.mealuet.create_originium_industry.core.oridust.DustLevel;
 import com.mealuet.create_originium_industry.core.oridust.InfectionStage;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposureData;
@@ -44,7 +45,11 @@ public class PlayerExposureHandler {
         if (serverPlayer.level().isClientSide) return;
 
         int checkInterval = COIConfig.EFFECT_CHECK_INTERVAL.get();
-        if (serverPlayer.tickCount % checkInterval != 0) return;
+        if (serverPlayer.tickCount % checkInterval != 0 || !serverPlayer.isAlive()) return;
+        if (serverPlayer.isCreative() || serverPlayer.isSpectator()) {
+            PlayerCrystallization.refresh(serverPlayer);
+            return;
+        }
 
         PlayerExposureData data = COIAttachments.getPlayerExposure(serverPlayer);
         int beforeExposure = data.getExposure();
@@ -75,13 +80,20 @@ public class PlayerExposureHandler {
         if (data.getExposure() > infectionThreshold) {
             double infectionMultiplier = COIConfig.INFECTION_GAIN_MULTIPLIER.get()
                     * ProtectionHooks.incomingInfectionFactor(serverPlayer);
-            int infectionGain = positiveGain(infectionMultiplier);
+            int severity = switch (DustLevel.fromDust(dustLevel)) {
+                case CRITICAL -> 3;
+                case HIGH -> 2;
+                default -> 1;
+            };
+            int infectionGain = positiveGain(severity * infectionMultiplier);
             if (infectionGain > 0) {
                 data.addInfection(infectionGain);
             }
         }
 
         COIAdvancements.maybeInfectionStage(serverPlayer, beforeInfection, data.getInfection());
+
+        PlayerCrystallization.refresh(serverPlayer);
 
         // --- Apply Effects ---
         int effectiveExposure = data.getExposure();

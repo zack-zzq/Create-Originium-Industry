@@ -111,15 +111,15 @@ enum InfectionModel {
         part(root, "right_front_leg", plate(-9, -1.5f, -1.5f, 4, 3, 3));
     }
 
-    private static PartDefinition part(PartDefinition root, String joint, CubeListBuilder cubes) {
+    static PartDefinition part(PartDefinition root, String joint, CubeListBuilder cubes) {
         return root.addOrReplaceChild(joint, cubes, PartPose.ZERO);
     }
 
-    private static CubeListBuilder plate(float x, float y, float z, int width, int height, int depth) {
+    static CubeListBuilder plate(float x, float y, float z, int width, int height, int depth) {
         return CubeListBuilder.create().texOffs(0, 0).addBox(x, y, z, width, height, depth);
     }
 
-    private static void spike(PartDefinition parent, String name, float x, float y, float z,
+    static void spike(PartDefinition parent, String name, float x, float y, float z,
                               float pitch, float roll, boolean tall) {
         var crystal = CubeListBuilder.create();
         if (tall) {

@@ -32,7 +32,7 @@ import java.util.List;
 
 /** Attach each crystal formation to an animated part of its host. */
 final class InfectionLayer<T extends Monster, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             CreateOriginiumIndustry.MODID, "textures/entity/originium_infection.png");
     private final List<Joint> joints = new ArrayList<>();
 

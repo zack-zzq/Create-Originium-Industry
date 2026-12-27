@@ -50,6 +50,8 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, InfectionLayer::register);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, InfectionLayer::hosts);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);
+        modEventBus.addListener(EntityRenderersEvent.AddLayers.class, PlayerCrystalLayer::register);
+        NeoForge.EVENT_BUS.addListener(PlayerCrystalLayer::arm);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
     }

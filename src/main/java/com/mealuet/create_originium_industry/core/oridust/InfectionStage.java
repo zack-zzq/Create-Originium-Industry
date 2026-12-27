@@ -39,6 +39,11 @@ public enum InfectionStage {
         return "infection_stage.create_originium_industry." + id;
     }
 
+    /** Outgoing, player-attributed Arts damage before mitigation. */
+    public int magicBonusPercent() {
+        return ordinal() * 10;
+    }
+
     public boolean hasSymptoms() {
         return this != NONE;
     }

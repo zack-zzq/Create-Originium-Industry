@@ -6,15 +6,15 @@
     <a href="https://github.com/zack-zzq/Create-Originium-Industry/actions/workflows/build.yml"><img src="https://github.com/zack-zzq/Create-Originium-Industry/actions/workflows/build.yml/badge.svg" alt="Build"></a>
     <a href="https://github.com/zack-zzq/Create-Originium-Industry/releases"><img src="https://img.shields.io/github/v/tag/zack-zzq/Create-Originium-Industry?sort=date&label=Version" alt="Version"></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/zack-zzq/Create-Originium-Industry" alt="License"></a>
-    <a href="https://www.curseforge.com/minecraft/mc-mods/create-originium-industry"><img src="http://cf.way2muchnoise.eu/1247319.svg" alt="Curseforge"></a>
+    <a href="https://www.curseforge.com/minecraft/mc-mods/create-originium-industry"><img src="https://cf.way2muchnoise.eu/1247319.svg" alt="Curseforge"></a>
     <a href="https://modrinth.com/mod/create-originium-industry"><img src="https://img.shields.io/modrinth/dt/create-originium-industry?logo=modrinth&label=&suffix=%20&style=flat&color=242629&labelColor=5ca424&logoColor=1c1c1c" alt="Modrinth"></a>
 </div>
 
-A [Create](https://github.com/Creators-of-Create/Create) addon about a new industrial ore — Originium. Gameplay is **inspired by** Arknights; assets, names, and systems in this repository are original.
+**[Version 1.0.0](docs/releases/1.0.0.md)** · [Modrinth](https://modrinth.com/mod/create-originium-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-originium-industry) · [中文建厂指南](docs/FACTORY.zh-CN.md)
 
-v1 is a closed loop, not a pile of extra materials: **dust pollution → purification → reactor**.
+Grow Originium crystals, harvest them with [Create](https://github.com/Creators-of-Create/Create) machines and power your workshop with a reactor cooled by snow golems. Collect dust before it spreads and pump the reactor's exhaust back into the factory to make fresh supplies.
 
-Pre-release **`0.0.11-dev`**. The loop is playable: Overworld ore, the dust factory, protection gear, the purest / alloy lines, and the power-core reactor (meltdown dumps dust and leaks `purest_molten_originium` — **no TNT / explosion**). The dust Java API (`OriginiumDustManager`, producer/purifier, `PlayerExposure`) is the stable surface; **registry ids stay frozen**.
+Start with an [externally driven fuel line](#automated-originium-fuel-line). Once you have 16 Purest Originium, build the [self-powered factory](#self-powered-originium-factory). In game, use `/coi blueprint factory` and hold **W** over an Originium Condenser to see how the ice returns to the reactor.
 
 ## Requirements
 
@@ -23,7 +23,7 @@ Pre-release **`0.0.11-dev`**. The loop is playable: Overworld ore, the dust fact
 - Create **6.0.4 or later in 6.0.x**
 
 For a new installation, use **Create 6.0.10 with NeoForge 21.1.219**.
-Create 6.0.10 and 6.0.11 require at least that NeoForge version.
+Install the mod on both the client and server. Create 6.0.10 and 6.0.11 require at least that NeoForge version.
 See the [tested combinations](docs/REGISTRY.md#create-compatibility) for older packs.
 
 Optional (the game loads without them):
@@ -31,7 +31,7 @@ Optional (the game loads without them):
 - **JEI** 19.8+ or **EMI** 1.1.13+ — extra pages for basin attachments, dust emission, and the power core
 - **Create: Aeronautics / Sable** — remaps originium dust to logical overworld chunks on moving ships; identity coordinates if absent
 
-## v1 pillar
+## Building an Originium workshop
 
 Players mine and process Originium with Create machines. Processing pollutes the surrounding chunks with originium dust. Dust spreads, makes players sick, and can become lasting infection. Filters, sieves, and protection gear make factories livable. A cleaner, more expensive **purest** line feeds a late-game **reactor** that is powerful and unstable.
 
@@ -40,7 +40,7 @@ Two industrial routes:
 1. **Alloy route** — molten originium + iron → originium alloy ingot (safer structural material).
 2. **Purest route** — filter molten originium in a Basin with a sieve, then mix in Originium Catalyst (培养液) over heat. Replace the burner with a Snow Golem Cooler and feed it blue ice. Mix 100 mB of Cultured Originium into one Purest Originium. Superheating the culture produces Purest Molten Originium, which the same cooler can recover.
 
-## What's in this version (`0.0.11-dev`)
+## What's in version 1.0.0
 
 ### Items
 
@@ -395,6 +395,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M2** | Purest / alloy: filter + 培养液 + supercooling, housing / sieve / sealed canister | Shipped |
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
+| **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 
 The reactor depends on the dust APIs and the purest fuel chain. The twelve Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools, the three stages of the fuel line and reactor-powered ice production.
 

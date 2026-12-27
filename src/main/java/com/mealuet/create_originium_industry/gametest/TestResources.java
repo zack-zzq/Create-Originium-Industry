@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -16,7 +17,7 @@ final class TestResources {
     private TestResources() {}
 
     private static InputStream open(String resource) {
-        InputStream in = TestResources.class.getResourceAsStream(resource);
+        InputStream in = CreateOriginiumIndustry.class.getResourceAsStream(resource);
         if (in == null) {
             throw new IllegalStateException("Missing " + resource);
         }

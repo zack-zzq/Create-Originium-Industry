@@ -297,7 +297,7 @@ public final class RecipeViewerGameTests {
     public static void optionalPluginsShipWithoutBeingLoadedByTheServer(GameTestHelper helper) {
         String root = "/com/mealuet/create_originium_industry/compat/";
         for (String plugin : List.of("jei/COIJeiPlugin", "emi/COIEmiPlugin")) {
-            helper.assertTrue(RecipeViewerGameTests.class.getResource(root + plugin + ".class") != null,
+            helper.assertTrue(CreateOriginiumIndustry.class.getResource(root + plugin + ".class") != null,
                     "missing optional plugin " + plugin);
         }
         helper.succeed();

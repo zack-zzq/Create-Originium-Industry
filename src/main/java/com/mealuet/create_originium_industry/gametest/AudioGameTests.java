@@ -83,7 +83,7 @@ public final class AudioGameTests {
                     : first.getAsString();
             helper.assertValueEqual(name, CreateOriginiumIndustry.MODID + ":" + path, path + " ogg name");
             String ogg = "/assets/create_originium_industry/sounds/" + path + ".ogg";
-            try (InputStream in = AudioGameTests.class.getResourceAsStream(ogg)) {
+            try (InputStream in = CreateOriginiumIndustry.class.getResourceAsStream(ogg)) {
                 helper.assertTrue(in != null, "missing " + ogg);
             } catch (IOException e) {
                 throw new IllegalStateException(ogg, e);

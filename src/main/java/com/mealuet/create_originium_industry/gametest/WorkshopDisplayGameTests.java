@@ -135,23 +135,21 @@ public final class WorkshopDisplayGameTests {
 
     @GameTest(template = "test_workshop", batch = "workshop_display")
     public static void coolerReportsOnlyTheActiveTier(GameTestHelper helper) {
-        for (var block : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
-            helper.setBlock(MACHINE, block.getDefaultState());
-            CoolingChamberBlockEntity cooler = helper.getBlockEntity(MACHINE);
-            var link = connect(helper, MACHINE);
-            expect(helper, link, COIDisplaySources.COOLING.get(), "0");
-            cooler.feed(Items.SNOWBALL.getDefaultInstance(), false);
-            expect(helper, link, COIDisplaySources.COOLING.get(), "10");
-            cooler.feed(Items.BLUE_ICE.getDefaultInstance(), false);
-            expect(helper, link, COIDisplaySources.COOLING.get(), "300");
-            var registry = helper.getLevel().registryAccess();
-            var state = cooler.saveWithoutMetadata(registry);
-            state.putInt("SuperTicks", 1);
-            cooler.loadWithComponents(state, registry);
-            expect(helper, link, COIDisplaySources.COOLING.get(), "1");
-            cooler.tick();
-            expect(helper, link, COIDisplaySources.COOLING.get(), "10");
-        }
+        helper.setBlock(MACHINE, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity cooler = helper.getBlockEntity(MACHINE);
+        var link = connect(helper, MACHINE);
+        expect(helper, link, COIDisplaySources.COOLING.get(), "0");
+        cooler.feed(Items.SNOWBALL.getDefaultInstance(), false);
+        expect(helper, link, COIDisplaySources.COOLING.get(), "10");
+        cooler.feed(Items.BLUE_ICE.getDefaultInstance(), false);
+        expect(helper, link, COIDisplaySources.COOLING.get(), "300");
+        var registry = helper.getLevel().registryAccess();
+        var state = cooler.saveWithoutMetadata(registry);
+        state.putInt("SuperTicks", 1);
+        cooler.loadWithComponents(state, registry);
+        expect(helper, link, COIDisplaySources.COOLING.get(), "1");
+        cooler.tick();
+        expect(helper, link, COIDisplaySources.COOLING.get(), "10");
         helper.succeed();
     }
 

@@ -7,7 +7,7 @@
     "snow": "create_originium_industry:block/cooler/snow"
   },
   "display": {
-    "gui": { "rotation": [ 10, 200, 0 ], "translation": [ 0, 0, 0 ], "scale": [ 0.75, 0.75, 0.75 ] }
+    "gui": { "rotation": [ 30, 225, 0 ], "scale": [ 0.625, 0.625, 0.625 ] }
   },
   "elements": [
     {
@@ -390,6 +390,11 @@
         "west": { "texture": "#snow", "uv": [ 8, 0, 16, 6 ] },
         "up": { "texture": "#snow", "uv": [ 8, 0, 16, 6 ] },
         "down": { "texture": "#snow", "uv": [ 8, 0, 16, 6 ] }
+      },
+      "rotation": {
+        "origin": [ 8, 11, 8 ],
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {
@@ -402,6 +407,11 @@
         "west": { "texture": "#snow", "uv": [ 9, 13, 12, 15 ] },
         "up": { "texture": "#snow", "uv": [ 9, 13, 12, 15 ] },
         "down": { "texture": "#snow", "uv": [ 9, 13, 12, 15 ] }
+      },
+      "rotation": {
+        "origin": [ 8, 11, 8 ],
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {
@@ -414,6 +424,11 @@
         "west": { "texture": "#snow", "uv": [ 12, 12, 16, 16 ] },
         "up": { "texture": "#snow", "uv": [ 12, 12, 16, 16 ] },
         "down": { "texture": "#snow", "uv": [ 12, 12, 16, 16 ] }
+      },
+      "rotation": {
+        "origin": [ 8, 11, 8 ],
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {
@@ -426,6 +441,11 @@
         "west": { "texture": "#snow", "uv": [ 12, 12, 16, 16 ] },
         "up": { "texture": "#snow", "uv": [ 12, 12, 16, 16 ] },
         "down": { "texture": "#snow", "uv": [ 12, 12, 16, 16 ] }
+      },
+      "rotation": {
+        "origin": [ 8, 11, 8 ],
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {
@@ -438,6 +458,11 @@
         "west": { "texture": "#snow", "uv": [ 10, 10, 13, 12 ] },
         "up": { "texture": "#snow", "uv": [ 10, 10, 13, 12 ] },
         "down": { "texture": "#snow", "uv": [ 10, 10, 13, 12 ] }
+      },
+      "rotation": {
+        "origin": [ 8, 11, 8 ],
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {
@@ -450,6 +475,11 @@
         "west": { "texture": "#snow", "uv": [ 9, 10, 12, 11 ] },
         "up": { "texture": "#snow", "uv": [ 9, 10, 12, 11 ] },
         "down": { "texture": "#snow", "uv": [ 9, 10, 12, 11 ] }
+      },
+      "rotation": {
+        "origin": [ 8, 11, 8 ],
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {

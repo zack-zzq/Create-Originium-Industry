@@ -96,9 +96,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `purest_originium` | 至纯源石 | Purest Originium | Survival: filter → 培养液 culture → supercool |
 | `originium_dust_sieve` | 源石尘滤网 | Originium Dust Sieve | Placeable Basin/process attachment; also inserted into the kinetic filter |
 | `originium_dust_nozzle` | 源石尘分散滤网 | Originium Dust Nozzle | Encased Fan attachment (block + BlockItem, same id) |
-| `empty_snow_golem_cage` | 空雪傀儡笼 | Empty Snow Golem Cage | Right-click a snow golem or craft with 2 snow blocks and 1 carved pumpkin |
+| `empty_snow_golem_cage` | 空的雪傀儡冷却室 | Empty Snow Golem Cage | Right-click a snow golem or craft with 2 snow blocks and 1 carved pumpkin |
 | `originium_cooling_chamber` | 雪傀儡冷却室 | Snow Golem Cooler | Feed under a Basin or Fluid Tank |
-| `originium_super_cooling_chamber` | 加强型雪傀儡冷却室 | Reinforced Snow Golem Cooler | Same stages, twice the storage |
 | `originium_condenser` | 源石冷凝器 | Originium Condenser | Roof outlet (BlockItem) |
 | `originium_power_core` | 源石动力核心 | Originium Power Core | M3 tank-mounted engine (BlockItem) |
 | `originium_debug_wand` | 源石调试器 | Originium Debug Wand | Debug-only; do not add survival recipes |
@@ -138,8 +137,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_dust_nozzle` | Encased Fan nozzle (block + BE share this path with the item). BE NBT: `LastMoved`, `HasFlow` |
 | `originium_dust_meter` | Dust gauge. BE NBT: `Dust`, `Risk`, `ProtectionPercent` (client packet snapshot; goggles prefer nearby `VisibleDust` cache) |
 | `empty_snow_golem_cage` | Placeable empty cage, no block entity |
-| `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. Legacy `ChamberDurability` supplies no charge. |
-| `originium_super_cooling_chamber` | Reinforced cooler with the same BE. Both blocks serialize the `cooling` property as `idle`, `cooling` or `supercooling`. |
+| `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. The `cooling` property is `idle`, `cooling` or `supercooling`. Legacy `ChamberDurability` supplies no charge. |
 | `originium_condenser` | Tank roof outlet. A non-ticking block entity exposes a drain-only top face and stores no fluid. |
 | `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. Optional `Condensate` (mB) and `CondensationProgress` (batch numerator) default to zero. The client receives `VesselOrigin`, `VesselWidth` and `TankSize` for the claimed tank only. The jacket and dials are transient. The tank retains its fluid, window settings and Create block ID. |
 | `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
@@ -400,7 +398,6 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_power_core` | `minecraft:crafting_shaped` | 3 core housing + purest originium + shaft |
 | `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
-| `crafting/originium_super_cooling_chamber` | `minecraft:crafting_shaped` | cooler + 2 brass sheets + 2 alloy ingots |
 | `crafting/empty_snow_golem_cage` | `minecraft:crafting_shaped` | 4 iron bars + copper casing + 2 alloy ingots |
 | `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | empty cage + 2 snow blocks + carved pumpkin |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |
@@ -598,7 +595,9 @@ Stability: **S = C × M − H**.
 Each charged cooler contributes the multiplier for its active tier. The normal timer
 stores 200 ticks per snowball, 1200 per ice or 4800 per packed ice. Blue ice adds
 6000 ticks of supercooling and pauses the normal timer. Each timer holds 12000
-ticks, or 24000 on a reinforced cooler. Idle, cooling and supercooling give
+ticks. NeoForge remaps old `originium_super_cooling_chamber` block and item IDs
+to the regular cooler. Each stored timer is clamped to this limit on load.
+Idle, cooling and supercooling give
 comparator outputs of 0, 7 and 15. Manual use or item automation inserts one
 whole charge if it fits. Breaking the cage resets its timers.
 
@@ -836,7 +835,7 @@ Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 | `block/dust_filters` | blocks that remove/modify dust | present (`originium_dust_filter`, `originium_dust_sieve`, `originium_alloy_sieve`, `originium_dust_nozzle`) |
 | `block/pollution_resistant` | adjacent housing that seals process emission | present (`originium_alloy_casing`, `originium_core_housing`) |
 | `block/reactor_housing` | Legacy casing group | present (same as pollution_resistant) |
-| `block/reactor_cooling` | Cooling chambers beneath the tanks | present (cooling chamber + super chamber) |
+| `block/reactor_cooling` | Cooling chambers beneath the tanks | present (Snow Golem Cooler) |
 | `block/raw_originium_ores` | stone + deepslate raw originium ore | present |
 | `fluid/originium_fluids` | all originium fluids | present (includes filtered + cultured + coolant; not hot water) |
 
@@ -951,8 +950,8 @@ Ponder scene ids (additive; do not rename once shipped):
 |---|---|---|
 | `dust_generation` | `ponder/dust_generation.nbt` | dust meter, raw originium, originium dust, millstone |
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
-| `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, either cooler, either sieve, purest originium |
-| `power_core` | `ponder/power_core.nbt` | power core, either cooler, core housing, Fluid Tank and Shaft |
+| `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, cooler, either sieve, purest originium |
+| `power_core` | `ponder/power_core.nbt` | power core, cooler, core housing, Fluid Tank and Shaft |
 | `originium_geode` | `ponder/originium_geode.nbt` | raw originium, matrix, budding originium, all three buds and the mature cluster |
 | `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal bed, contaminated grass, crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `crystal_farming` | `ponder/crystal_farming.nbt` | crystal bed, alloy casing, matrix, mechanical harvester |
@@ -1002,7 +1001,7 @@ block bounds expanded by 16 blocks on each axis in the same level.
 | `root` | `minecraft:tick` | Tab root |
 | `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
 | `obtain_crystal_cluster` | `minecraft:inventory_changed` | Intact mature cluster from either growth path |
-| `obtain_cooling_chamber` | `minecraft:inventory_changed` | Standard or reinforced snow golem cooler. Empty cages do not count. |
+| `obtain_cooling_chamber` | `minecraft:inventory_changed` | Snow Golem Cooler. Empty cages do not count. |
 | `obtain_purest_originium` | `minecraft:inventory_changed` | Solid Purest Originium |
 | `dust_exposure` | `create_originium_industry:dust_exposure` | First exposure gain from dust fog or crystal contact |
 | `dust_purified` | `create_originium_industry:dust_purified` | Nearby positive capture by a kinetic filter or sieve, including partial yields |
@@ -1017,10 +1016,12 @@ Criterion trigger ids (`dust_exposure`, `dust_purified`, `power_core_started`, `
 
 ### Sound events (additive)
 
-`sounds.json` keys match registry paths. Placeholder OGGs are industrial (low metal / steam / grit), not magic.
+`sounds.json` keys match registry paths. The two cooler events use mono, positional sounds with a shared interval for adjacent cages.
 
 | Sound id | Role | Subtitle key |
 |---|---|---|
+| `cooler_snow` | Puff of snow during cooling | `subtitles.create_originium_industry.cooler_snow` |
+| `cooler_frost` | Ice cracking during supercooling | `subtitles.create_originium_industry.cooler_frost` |
 | `filter_work` | Kinetic filter loop + process-sieve capture one-shot | `subtitles.create_originium_industry.filter_work` |
 | `high_dust` | Client ambience at HIGH / CRITICAL chunk dust | `subtitles.create_originium_industry.high_dust` |
 | `reactor_steady` | Power core burning fuel with S≥0 and instability below warning | `subtitles.create_originium_industry.reactor_steady` |

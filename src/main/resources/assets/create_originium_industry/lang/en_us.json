@@ -25,7 +25,6 @@
   "item.create_originium_industry.empty_snow_golem_cage.tooltip.summary": "Right-click a _Snow Golem_ to house it, or craft a _Snow Golem Cooler_ with two snow blocks and a carved pumpkin.",
   "item.create_originium_industry.originium_cooling_chamber.tooltip.summary": "Place under a Basin or Fluid Tank. Feed snowballs, ice or packed ice for _cooling_, or blue ice for _supercooling_. Hoppers work too.",
   "item.create_originium_industry.originium_cooling_chamber": "Snow Golem Cooler",
-  "item.create_originium_industry.originium_super_cooling_chamber": "Reinforced Snow Golem Cooler",
   "item.create_originium_industry.originium_power_core": "Originium Power Core",
   "item.create_originium_industry.originium_alloy_casing": "Originium Alloy Casing",
   "item.create_originium_industry.originium_alloy_sieve": "Originium Alloy Sieve",
@@ -42,7 +41,6 @@
   "item.create_originium_industry.originium_alloy_casing.tooltip.summary": "Craft a _Core Housing_ or place against a processing machine to reduce _dust emissions_.",
   "item.create_originium_industry.originium_alloy_sieve.tooltip.summary": "Fit to a _Basin_ or other processor, or insert into a _Dust Filter_. Lasts longer and traps more dust than a standard sieve.",
   "item.create_originium_industry.originium_core_housing.tooltip.summary": "Craft the _Power Core_ or fit against a processing machine to block more _dust_ than an Alloy Casing.",
-  "item.create_originium_industry.originium_super_cooling_chamber.tooltip.summary": "Stores twice as much cold per tier. Feed snowballs or ice for _cooling_, blue ice for _supercooling_. Normal cooling resumes afterwards.",
   "item.create_originium_industry.originium_power_core.tooltip.summary": "Mount on connected _Fluid Tanks_ to fit the casing and _stability gauges_. Place a _Snow Golem Cooler_ below. The piston drives a separate shaft.",
 
   "block.create_originium_industry.originium_condenser": "Originium Condenser",
@@ -63,7 +61,6 @@
   "block.create_originium_industry.originium_cooling_chamber.supercooling": "Supercooling",
   "block.create_originium_industry.originium_cooling_chamber.queued": "Normal cooling in reserve for %s s",
   "block.create_originium_industry.originium_cooling_chamber": "Snow Golem Cooler",
-  "block.create_originium_industry.originium_super_cooling_chamber": "Reinforced Snow Golem Cooler",
   "block.create_originium_industry.originium_power_core": "Originium Power Core",
   "block.create_originium_industry.originium_alloy_casing": "Originium Alloy Casing",
   "block.create_originium_industry.originium_alloy_sieve": "Originium Alloy Sieve",
@@ -92,7 +89,6 @@
   "block.create_originium_industry.originium_alloy_casing.tooltip.summary": "Craft a _Core Housing_ or place against a processing machine to reduce _dust emissions_.",
   "block.create_originium_industry.originium_alloy_sieve.tooltip.summary": "Fit to a _Basin_ or other processor, or insert into a _Dust Filter_. Lasts longer and traps more dust than a standard sieve.",
   "block.create_originium_industry.originium_core_housing.tooltip.summary": "Craft the _Power Core_ or fit against a processing machine to block more _dust_ than an Alloy Casing.",
-  "block.create_originium_industry.originium_super_cooling_chamber.tooltip.summary": "Stores twice as much cold per tier. Feed snowballs or ice for _cooling_, blue ice for _supercooling_. Normal cooling resumes afterwards.",
   "block.create_originium_industry.originium_power_core.tooltip.summary": "Mount on connected _Fluid Tanks_ to fit the casing and _stability gauges_. Place a _Snow Golem Cooler_ below. The piston drives a separate shaft.",
   "block.create_originium_industry.raw_originium_ore": "Raw Originium Ore",
   "block.create_originium_industry.deepslate_raw_originium_ore": "Deepslate Raw Originium Ore",
@@ -242,9 +238,7 @@
   "block.create_originium_industry.originium_cooling_chamber.goggle.durability": "%s · %s s left",
   "block.create_originium_industry.originium_cooling_chamber.goggle.detail": "Cooling %s s · Supercooling %s s",
   "block.create_originium_industry.originium_cooling_chamber.goggle.core": "Cooling the tank above",
-  "block.create_originium_industry.originium_super_cooling_chamber.goggle.core": "Cooling the tank above",
   "block.create_originium_industry.originium_cooling_chamber.goggle.hint": "Snow or ice to cool, blue ice to supercool",
-  "block.create_originium_industry.originium_super_cooling_chamber.goggle.hint": "Snow or ice to cool, blue ice to supercool",
 
   "block.create_originium_industry.originium_reactor_shaft": "Reactor Drive Shaft",
   "block.create_originium_industry.originium_power_core.tooltip.control4": "Use a Shaft",
@@ -521,5 +515,7 @@
   "jei.create_originium_industry.info.originium_contaminated_grass_block": "High dust can stain exposed grass. The cracks persist after cleanup. Dig for dirt or use Silk Touch to reclaim a Grass Block. Use a crystal bed to grow crystals at home.",
   "jei.create_originium_industry.info.budding_originium": "Find amber fissures in Overworld geodes beneath smooth basalt and calcite. Buds grow into air or source water on any face. Harvest mature clusters for Raw Originium. Leave the wall for regrowth.",
   "jei.create_originium_industry.info.originium_crystal_bed": "Apply Originium Matrix to an Originium Alloy Casing. Pump Originium Catalyst into a Fluid Tank under the bed. Each cluster costs 25 mB at maturity by default. Dry beds use high dust. A comparator reads 15 when a Mechanical Harvester can collect one dust.",
-  "jei.create_originium_industry.info.originium_crystal_cluster": "A mature cluster yields one Raw Originium on Budding Originium and one Originium Dust on a Crystal Bed. Use a pickaxe or a Mechanical Harvester. Silk Touch keeps the cluster intact. Contact increases exposure."
+  "jei.create_originium_industry.info.originium_crystal_cluster": "A mature cluster yields one Raw Originium on Budding Originium and one Originium Dust on a Crystal Bed. Use a pickaxe or a Mechanical Harvester. Silk Touch keeps the cluster intact. Contact increases exposure.",
+  "subtitles.create_originium_industry.cooler_snow": "Cooler puffs snow",
+  "subtitles.create_originium_industry.cooler_frost": "Cooler crackles with frost"
 }

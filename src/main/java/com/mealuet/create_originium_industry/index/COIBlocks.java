@@ -16,6 +16,8 @@ import com.mealuet.create_originium_industry.item.EmptyCoolingCageItem;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.AmethystBlock;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Block registrations for Create: Originium Industry.
@@ -130,21 +133,20 @@ public class COIBlocks {
             .item(EmptyCoolingCageItem::new).build()
             .register();
 
-    public static final BlockEntry<CoolingChamberBlock> COOLING_CHAMBER =
-            chamber("originium_cooling_chamber", 1.5f);
+    public static final BlockEntry<CoolingChamberBlock> COOLING_CHAMBER = CreateOriginiumIndustry.REGISTRATE
+            .block("originium_cooling_chamber", CoolingChamberBlock::new)
+            .properties(p -> p.strength(1.5f).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(state -> state.getValue(CoolingChamberBlock.COOLING).light))
+            .transform(DisplaySource.displaySource(COIDisplaySources.COOLING))
+            .simpleItem()
+            .register();
 
-    /** Original id retained for existing worlds. Reinforcement doubles storage, never the tier. */
-    public static final BlockEntry<CoolingChamberBlock> SUPER_COOLING_CHAMBER =
-            chamber("originium_super_cooling_chamber", 1.8f);
-
-    private static BlockEntry<CoolingChamberBlock> chamber(String id, float strength) {
-        return CreateOriginiumIndustry.REGISTRATE
-                .block(id, CoolingChamberBlock::new)
-                .properties(p -> p.strength(strength).sound(SoundType.COPPER).noOcclusion()
-                        .lightLevel(state -> state.getValue(CoolingChamberBlock.COOLING).light))
-                .transform(DisplaySource.displaySource(COIDisplaySources.COOLING))
-                .simpleItem()
-                .register();
+    /** Old block palettes and item stacks resolve to the one remaining cage. */
+    public static void registerCoolerAliases(RegisterEvent event) {
+        if (event.getRegistryKey().equals(Registries.BLOCK) || event.getRegistryKey().equals(Registries.ITEM)) {
+            var legacy = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "originium_super_cooling_chamber");
+            event.getRegistry().addAlias(legacy, COOLING_CHAMBER.getId());
+        }
     }
 
     /** Tank-mounted piston. Its separate cross-shaft is the only kinetic source. */

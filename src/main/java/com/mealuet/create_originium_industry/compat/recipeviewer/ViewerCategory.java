@@ -39,12 +39,12 @@ public enum ViewerCategory {
         return switch (this) {
             case BASIN_PROCESS -> List.of(AllBlocks.BASIN.asStack(), AllBlocks.MECHANICAL_MIXER.asStack(),
                     COIBlocks.DUST_SIEVE.asStack(), COIBlocks.ALLOY_SIEVE.asStack(),
-                    COIBlocks.COOLING_CHAMBER.asStack(), COIBlocks.SUPER_COOLING_CHAMBER.asStack());
+                    COIBlocks.COOLING_CHAMBER.asStack());
             case DUST_EMISSION -> List.of(COIItems.ORIGINIUM_DUST.asStack(), AllBlocks.MILLSTONE.asStack(),
                     AllBlocks.CRUSHING_WHEEL.asStack(), AllBlocks.MECHANICAL_MIXER.asStack(),
                     COIBlocks.DUST_FILTER.asStack());
             case REACTOR -> List.of(COIBlocks.POWER_CORE.asStack(), COIItems.PUREST_ORIGINIUM.asStack(),
-                    COIBlocks.COOLING_CHAMBER.asStack(), COIBlocks.SUPER_COOLING_CHAMBER.asStack(),
+                    COIBlocks.COOLING_CHAMBER.asStack(),
                     AllBlocks.FLUID_TANK.asStack(), AllBlocks.SHAFT.asStack(), new ItemStack(COIFluids.ORIGINIUM_COOLANT.get().getBucket()));
         };
     }

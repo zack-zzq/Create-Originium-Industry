@@ -26,10 +26,28 @@ public final class WorkshopGameTests {
     private WorkshopGameTests() {}
 
     @GameTest(template = "empty", batch = "workshop")
+    public static void snowGolemAndEmptyCageShareAnInventoryView(GameTestHelper helper) {
+        var empty = readJson(ASSETS + "models/item/empty_snow_golem_cage.json");
+        var filled = readJson(ASSETS + "models/item/originium_cooling_chamber.json");
+        var display = empty.getAsJsonObject("display");
+        helper.assertValueEqual(display, filled.getAsJsonObject("display"), "identical cage angle and scale");
+        var gui = display.getAsJsonObject("gui");
+        helper.assertValueEqual(gui.getAsJsonArray("rotation").get(0).getAsInt(), 30, "standard elevated view");
+        helper.assertValueEqual(gui.getAsJsonArray("rotation").get(1).getAsInt(), 225, "diagonal view");
+        var shell = readJson(ASSETS + "models/block/empty_snow_golem_cage.json").getAsJsonArray("elements");
+        var occupied = filled.getAsJsonArray("elements");
+        for (int i = 0; i < shell.size(); i++) {
+            helper.assertValueEqual(occupied.get(i), shell.get(i), "same cage in both states");
+        }
+        helper.assertTrue(occupied.size() > shell.size(), "visible snow golem");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
     public static void machinesHaveModelsForEveryState(GameTestHelper helper) {
         for (Block block : new Block[] {COIBlocks.DUST_FILTER.get(), COIBlocks.DUST_METER.get(),
                 COIBlocks.POWER_CORE.get(), COIBlocks.DUST_NOZZLE.get(), COIBlocks.DUST_SIEVE.get(),
-                COIBlocks.ALLOY_SIEVE.get(), COIBlocks.COOLING_CHAMBER.get(), COIBlocks.SUPER_COOLING_CHAMBER.get(),
+                COIBlocks.ALLOY_SIEVE.get(), COIBlocks.COOLING_CHAMBER.get(),
                 COIBlocks.EMPTY_COOLING_CAGE.get(), COIBlocks.CRYSTAL_BED.get(),
                 COIBlocks.CORE_HOUSING.get(), COIBlocks.ALLOY_CASING.get()}) {
             String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
@@ -184,11 +202,9 @@ public final class WorkshopGameTests {
                     checkHint(helper, lang, prefix + "action" + action);
                 }
             }
-            for (var chamber : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
-                String prefix = chamber.get().getDescriptionId() + ".goggle.";
-                checkHint(helper, lang, prefix + "core");
-                checkHint(helper, lang, prefix + "hint");
-            }
+            String prefix = COIBlocks.COOLING_CHAMBER.get().getDescriptionId() + ".goggle.";
+            checkHint(helper, lang, prefix + "core");
+            checkHint(helper, lang, prefix + "hint");
         }
         helper.succeed();
     }

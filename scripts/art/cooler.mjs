@@ -1,6 +1,6 @@
 import { pal, Tile } from './pixel.mjs'
 import { sprite, workshop, ramp } from './swatches.mjs'
-import { block, box, face, iron, copper, brass, alloy, frost, write, path, item } from './workshop.mjs'
+import { block, box, face, iron, copper, alloy, frost, write, path, item } from './workshop.mjs'
 import { saveModel } from './assets.mjs'
 
 // A snow mechanic with coal eyes, a carrot nose, a red scarf and goggles resting
@@ -124,42 +124,40 @@ for (const x of [2, 12]) for (const z of [2, 12]) {
   fins.push(box([x, 3.5, z], [x + 2, 10.5, z + 2], channel, { up: snowCap },
     { origin: [x + 1, 4, z + 1], axis: 'z', angle: x === 2 ? 22.5 : -22.5 }))
 }
-const plain = 'originium_cooling_chamber'
-const reinforced = 'originium_super_cooling_chamber'
-for (const name of [plain, reinforced]) {
-  const trim = name === plain ? copper : brass
-  const t = new Tile(16, 16, alloy[2])
-  for (const [x, shade] of [4, 2, 1].entries()) t.rect(x, 0, 1, 10, iron[shade])
-  t.rect(3, 0, 13, 1, iron[1]).rect(3, 1, 13, 1, trim[5]).rect(3, 2, 13, 1, trim[2])
-    .rect(3, 3, 13, 11, iron[2]).rect(4, 4, 2, 2, trim[3]).dot(4, 4, trim[6])
-    .rect(0, 14, 16, 1, iron[3]).rect(0, 15, 16, 1, iron[1])
-  for (const x of [1, 4, 11, 14]) t.dot(x, 14, iron[5])
-  t.rect(6, 14, 4, 2, trim[1]).rect(6, 14, 4, 1, trim[4])
-  if (name === reinforced) t.rect(0, 14, 16, 1, brass[4]).rect(4, 14, 8, 1, brass[6])
-  block(name, t)
-  const variants = {}
-  for (const [i, state] of states.entries()) {
-    const id = i ? name + '_' + state : name
-    const elements = [...shell, ...tray, ...(i ? rim : []), ...(i === 2 ? fins : [])]
-    const textures = { particle: '#cage', cage: path(name), cold: path('cooler/' + state) }
-    // Both housings use the same geometry, including the raised ice in supercooling.
-    write(id, name === plain
-      ? { parent: 'minecraft:block/block', textures, elements }
-      : { parent: path(id.replace(reinforced, plain)), textures: { cage: path(name) } })
-    variants['cooling=' + state] = { model: path(id) }
-    if (!i) item(name, {
-      textures: { ...textures, snow },
-      display: { gui: { rotation: [10, 200, 0], translation: [0, 0, 0], scale: [.75, .75, .75] } },
-      elements: [...elements, ...head, ...body],
-    })
-  }
-  saveModel('blockstates/' + name, { variants })
+// Both icons share the same silhouette. Turn the golem's head away from the front post.
+const display = { gui: { rotation: [30, 225, 0], scale: [.625, .625, .625] } }
+const portrait = head.map(part => ({
+  ...part, rotation: { origin: [8, 11, 8], axis: 'y', angle: -22.5 },
+}))
+const name = 'originium_cooling_chamber'
+const t = new Tile(16, 16, alloy[2])
+for (const [x, shade] of [4, 2, 1].entries()) t.rect(x, 0, 1, 10, iron[shade])
+t.rect(3, 0, 13, 1, iron[1]).rect(3, 1, 13, 1, copper[5]).rect(3, 2, 13, 1, copper[2])
+  .rect(3, 3, 13, 11, iron[2]).rect(4, 4, 2, 2, copper[3]).dot(4, 4, copper[6])
+  .rect(0, 14, 16, 1, iron[3]).rect(0, 15, 16, 1, iron[1])
+for (const x of [1, 4, 11, 14]) t.dot(x, 14, iron[5])
+t.rect(6, 14, 4, 2, copper[1]).rect(6, 14, 4, 1, copper[4])
+block(name, t)
+const variants = {}
+for (const [i, state] of states.entries()) {
+  const id = i ? name + '_' + state : name
+  const elements = [...shell, ...tray, ...(i ? rim : []), ...(i === 2 ? fins : [])]
+  const textures = { particle: '#cage', cage: path(name), cold: path('cooler/' + state) }
+  write(id, { parent: 'minecraft:block/block', textures, elements })
+  variants['cooling=' + state] = { model: path(id) }
+  if (!i) item(name, {
+    textures: { ...textures, snow },
+    display,
+    elements: [...elements, ...portrait, ...body],
+  })
 }
+saveModel('blockstates/' + name, { variants })
+
 const empty = 'empty_snow_golem_cage'
 write(empty, {
   parent: 'minecraft:block/block',
-  textures: { particle: '#cage', cage: path(plain) },
+  textures: { particle: '#cage', cage: path(name) },
   elements: shell,
 })
-item(empty)
+item(empty, { display })
 saveModel('blockstates/' + empty, { variants: { '': { model: path(empty) } } })

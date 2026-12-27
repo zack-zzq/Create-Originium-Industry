@@ -58,6 +58,7 @@ public class CreateOriginiumIndustry
 
         modEventBus.addListener(COICapabilities::register);
         modEventBus.addListener(COIBlocks::onModConfig);
+        modEventBus.addListener(COIBlocks::registerCoolerAliases);
 
         // --- Game Event Handlers ---
         Oridust.registerGameEvents(NeoForge.EVENT_BUS);

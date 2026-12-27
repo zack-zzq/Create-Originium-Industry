@@ -16,9 +16,11 @@ import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlock
 import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -116,27 +118,25 @@ public final class CoolingChamberGameTests {
     }
 
     @GameTest(template = "empty", batch = "snow_golem")
-    public static void reinforcementChangesStorageOnly(GameTestHelper helper) {
-        for (var block : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
-            helper.setBlock(POS, block.getDefaultState());
-            CoolingChamberBlockEntity chamber = helper.getBlockEntity(POS);
-            helper.assertValueEqual(chamber.limit(), block == COIBlocks.COOLING_CHAMBER ? 12000 : 24000, "storage");
-            helper.assertValueEqual(chamber.getMaxValue(), chamber.limit() / 20, "threshold range");
-            stage(helper, chamber, CoolingKind.IDLE, 0);
-            chamber.feed(Items.PACKED_ICE.getDefaultInstance(), false);
-            chamber.feed(Items.SNOWBALL.getDefaultInstance(), false);
-            stage(helper, chamber, CoolingKind.NORMAL, 7);
-            helper.assertValueEqual(chamber.remainingTicks(), 5000, "snow adds time");
-            chamber.feed(Items.BLUE_ICE.getDefaultInstance(), false);
-            stage(helper, chamber, CoolingKind.SUPER, 15);
-            var tag = chamber.saveWithoutMetadata(helper.getLevel().registryAccess());
-            helper.assertValueEqual(tag.getInt("CoolingTicks"), 5000, "paused normal charge");
-            tag.putInt("SuperTicks", 1);
-            chamber.loadWithComponents(tag, helper.getLevel().registryAccess());
-            chamber.tick();
-            stage(helper, chamber, CoolingKind.NORMAL, 7);
-            helper.assertValueEqual(chamber.remainingTicks(), 5000, "normal resumes without double consumption");
-        }
+    public static void blueIcePausesOrdinaryCooling(GameTestHelper helper) {
+        helper.setBlock(POS, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        CoolingChamberBlockEntity chamber = helper.getBlockEntity(POS);
+        helper.assertValueEqual(chamber.limit(), 12000, "storage");
+        helper.assertValueEqual(chamber.getMaxValue(), chamber.limit() / 20, "threshold range");
+        stage(helper, chamber, CoolingKind.IDLE, 0);
+        chamber.feed(Items.PACKED_ICE.getDefaultInstance(), false);
+        chamber.feed(Items.SNOWBALL.getDefaultInstance(), false);
+        stage(helper, chamber, CoolingKind.NORMAL, 7);
+        helper.assertValueEqual(chamber.remainingTicks(), 5000, "snow adds time");
+        chamber.feed(Items.BLUE_ICE.getDefaultInstance(), false);
+        stage(helper, chamber, CoolingKind.SUPER, 15);
+        var tag = chamber.saveWithoutMetadata(helper.getLevel().registryAccess());
+        helper.assertValueEqual(tag.getInt("CoolingTicks"), 5000, "paused normal charge");
+        tag.putInt("SuperTicks", 1);
+        chamber.loadWithComponents(tag, helper.getLevel().registryAccess());
+        chamber.tick();
+        stage(helper, chamber, CoolingKind.NORMAL, 7);
+        helper.assertValueEqual(chamber.remainingTicks(), 5000, "normal resumes without double consumption");
         helper.succeed();
     }
 
@@ -149,8 +149,29 @@ public final class CoolingChamberGameTests {
     }
 
     @GameTest(template = "empty", batch = "snow_golem")
+    public static void reinforcedSavesResolveToAnOrdinaryCooler(GameTestHelper helper) {
+        var legacy = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "originium_super_cooling_chamber");
+        helper.assertFalse(BuiltInRegistries.ITEM.keySet().contains(legacy), "no second item");
+        helper.assertFalse(BuiltInRegistries.BLOCK.keySet().contains(legacy), "no second block");
+        var old = new CompoundTag();
+        old.putString("Name", legacy.toString());
+        var properties = new CompoundTag();
+        properties.putString("cooling", "supercooling");
+        old.put("Properties", properties);
+        var block = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), old);
+        helper.assertTrue(COIBlocks.COOLING_CHAMBER.has(block), "save palette remaps");
+        helper.assertValueEqual(block.getValue(CoolingChamberBlock.COOLING), CoolingKind.SUPER, "preserve stage");
+        var stack = new CompoundTag();
+        stack.putString("id", legacy.toString());
+        stack.putInt("count", 3);
+        var parsed = ItemStack.parseOptional(helper.getLevel().registryAccess(), stack);
+        helper.assertTrue(COIBlocks.COOLING_CHAMBER.isIn(parsed) && parsed.getCount() == 3, "legacy stack preserved");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow_golem")
     public static void oldDurabilityNeverBecomesPermanentCooling(GameTestHelper helper) {
-        var state = COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState();
+        var state = COIBlocks.COOLING_CHAMBER.getDefaultState();
         var old = new CoolingChamberBlockEntity(COIBlockEntityTypes.COOLING_CHAMBER.get(), BlockPos.ZERO, state);
         CompoundTag tag = new CompoundTag();
         tag.putInt("version", 1);

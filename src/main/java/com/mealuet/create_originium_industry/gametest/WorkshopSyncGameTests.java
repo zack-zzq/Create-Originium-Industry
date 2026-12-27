@@ -67,7 +67,7 @@ public final class WorkshopSyncGameTests {
         helper.assertValueEqual(sieveCopy.durability(), 499, "sieve wear");
 
         var chamberType = COIBlockEntityTypes.COOLING_CHAMBER.get();
-        var chamberState = COIBlocks.SUPER_COOLING_CHAMBER.getDefaultState();
+        var chamberState = COIBlocks.COOLING_CHAMBER.getDefaultState();
         var chamberCopy = new CoolingChamberBlockEntity(chamberType, BlockPos.ZERO, chamberState);
         var chamber = new CoolingChamberBlockEntity(chamberType, BlockPos.ZERO, chamberState) {
             @Override public void sendData() {

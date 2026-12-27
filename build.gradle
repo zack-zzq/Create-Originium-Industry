@@ -62,6 +62,15 @@ repositories {
         }
         filter { includeGroup("dev.emi") }
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Curios"
+                url = "https://maven.theillusivec4.top/"
+            }
+        }
+        filter { includeGroup("top.theillusivec4.curios") }
+    }
     exclusiveContent { // Optional Sable Companion API (compileOnly — not required at runtime)
         forRepository {
             maven {
@@ -195,6 +204,12 @@ dependencies {
         }
     }
 
+    // Curios stays optional. One CI lane also exercises the real head slot.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    if (project.findProperty('enable_curios_local_runtime') == 'true') {
+        localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    }
+
     // Optional JEI. compileOnly API so the published jar does not require JEI;
     // localRuntime so runClient can open the viewer. Set
     // enable_jei_local_runtime=false to prove GameTest boots without JEI.
@@ -276,8 +291,8 @@ tasks.register('assertNoSableInJar') {
     doLast {
         def jarFile = tasks.named('jar').get().archiveFile.get().asFile
         def root = 'com/mealuet/create_originium_industry/'
-        def required = ['WorldSpace', 'SableWorldSpace', 'jei/COIJeiPlugin', 'emi/COIEmiPlugin']
-        def excluded = ['dev/ryanhcode/sable/', 'mezz/jei/', 'dev/emi/', root + 'gametest/']
+        def required = ['WorldSpace', 'SableWorldSpace', 'curios/RespiratorCurio', 'jei/COIJeiPlugin', 'emi/COIEmiPlugin']
+        def excluded = ['dev/ryanhcode/sable/', 'mezz/jei/', 'dev/emi/', 'top/theillusivec4/curios/', root + 'gametest/']
         new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
             def missing = required.findAll { zip.getEntry(root + 'compat/' + it + '.class') == null }
             if (missing) {
@@ -290,7 +305,7 @@ tasks.register('assertNoSableInJar') {
             if (leaked) {
                 throw new GradleException("Bundled dependencies or tests: ${leaked}")
             }
-            logger.lifecycle("Verified ${jarFile.name} contains WorldSpace, JEI and EMI bridges without dependencies or GameTests.")
+            logger.lifecycle("Verified ${jarFile.name} contains WorldSpace, Curios, JEI and EMI bridges without dependencies or GameTests.")
         }
     }
 }

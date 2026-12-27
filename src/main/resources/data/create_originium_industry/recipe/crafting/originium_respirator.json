@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
+    "G": {
+      "item": "create:goggles"
+    },
     "L": {
       "item": "minecraft:leather"
     },
@@ -13,7 +16,7 @@
     }
   },
   "pattern": [
-    "LLL",
+    "LGL",
     "ASA",
     " L "
   ],

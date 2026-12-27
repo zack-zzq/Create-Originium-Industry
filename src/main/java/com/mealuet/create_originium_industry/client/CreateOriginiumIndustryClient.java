@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
+import com.mealuet.create_originium_industry.compat.curios.RespiratorCurioRenderer;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.ToolDrive;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.GrassColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -49,6 +51,7 @@ public class CreateOriginiumIndustryClient {
     private void registerToolModels(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ReactorTankModel.register();
+            if (ModList.get().isLoaded("curios")) RespiratorCurioRenderer.register();
             ResourceLocation property = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "overdrive");
             for (Item tool : new Item[] {COIItems.FLYWHEEL_SAW.get(), COIItems.IMPACT_DRILL.get()}) {
                 ItemProperties.register(tool, property,

@@ -27,7 +27,7 @@ jobs:
               -Pponder_version=1.0.92+mc1.21.1 -Pflywheel_version=1.0.7
               -Penable_jei_local_runtime=false -Penable_emi_local_runtime=true
           - lane: jei-and-emi
-            options: -Penable_emi_local_runtime=true
+            options: -Penable_emi_local_runtime=true -Penable_curios_local_runtime=true
     name: ${{ matrix.lane }}
     steps:
       - name: Checkout repository

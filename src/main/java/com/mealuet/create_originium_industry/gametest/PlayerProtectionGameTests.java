@@ -9,6 +9,8 @@ import com.mealuet.create_originium_industry.core.oridust.ProtectionHooks;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -49,6 +52,75 @@ public final class PlayerProtectionGameTests {
         helper.assertTrue(recipePresent(helper, "crafting/originium_respirator"), "respirator recipe");
         helper.assertTrue(recipePresent(helper, "crafting/originium_filter_canister"), "canister recipe");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "player_protection")
+    public static void respiratorContainsAndBehavesLikeEngineersGoggles(GameTestHelper helper) {
+        var recipe = helper.getLevel().getRecipeManager().byKey(
+                ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "crafting/originium_respirator"))
+                .orElseThrow().value();
+        helper.assertValueEqual(recipe.getIngredients().stream().filter(i -> i.test(AllItems.GOGGLES.asStack())).count(),
+                1L, "one pair of working goggles");
+        helper.assertTrue(recipe.getIngredients().stream().anyMatch(i -> i.test(COIBlocks.DUST_SIEVE.asStack())),
+                "still needs filter media");
+        Player wearer = helper.makeMockPlayer(GameType.SURVIVAL);
+        wearer.setItemSlot(EquipmentSlot.MAINHAND, COIItems.ORIGINIUM_RESPIRATOR.asStack());
+        helper.assertFalse(GogglesItem.isWearingGoggles(wearer), "holding a mask grants no overlay");
+        helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 0, "no held-mask exploit");
+        wearer.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
+        helper.assertTrue(GogglesItem.isWearingGoggles(wearer), "Create goggles still work");
+        helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 0, "plain goggles are not a mask");
+        wearer.setItemSlot(EquipmentSlot.HEAD, COIItems.ORIGINIUM_RESPIRATOR.asStack());
+        helper.assertTrue(GogglesItem.isWearingGoggles(wearer), "Create overlay available");
+        helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 1, "only the worn mask counts");
+        ProtectionHooks.wearProtectionInDust(wearer);
+        helper.assertValueEqual(wearer.getMainHandItem().getDamageValue(), 0, "held spare kept intact");
+        helper.assertValueEqual(wearer.getItemBySlot(EquipmentSlot.HEAD).getDamageValue(),
+                COIConfig.PROTECTION_DURABILITY_LOSS.get(), "worn mask absorbs dust");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "player_protection")
+    public static void optionalHeadSlotWithAHelmet(GameTestHelper helper) {
+        Player wearer = helper.makeMockPlayer(GameType.SURVIVAL);
+        if (ModList.get().isLoaded("curios")) CurioChecks.test(helper, wearer);
+        else helper.assertFalse(ProtectionHooks.wearsRespirator(wearer), "no optional mod required");
+        helper.succeed();
+    }
+
+    private static final class CurioChecks {
+        static void test(GameTestHelper helper, Player wearer) {
+            var inventory = wearer.getCapability(top.theillusivec4.curios.api.CuriosCapability.INVENTORY);
+            helper.assertTrue(inventory != null, "real Curios inventory");
+            var head = inventory.getStacksHandler("head").orElseThrow();
+            var mask = COIItems.ORIGINIUM_RESPIRATOR.asStack();
+            helper.assertTrue(head.getStacks().isItemValid(0, mask), "Curios accepts a respirator in the head slot");
+            if (head.getCosmeticStacks().getSlots() > 0) {
+                head.getCosmeticStacks().setStackInSlot(0, mask.copy());
+                helper.assertFalse(GogglesItem.isWearingGoggles(wearer), "cosmetics grant no overlay");
+                helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 0, "cosmetics give no protection");
+            }
+            var helmet = new ItemStack(net.minecraft.world.item.Items.IRON_HELMET);
+            wearer.setItemSlot(EquipmentSlot.HEAD, helmet);
+            head.getStacks().setStackInSlot(0, mask);
+            helper.assertTrue(GogglesItem.isWearingGoggles(wearer), "accessory enables Create");
+            helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 1, "one active mask");
+            inventory.setSlotActive("head", 0, false);
+            helper.assertFalse(ProtectionHooks.wearsRespirator(wearer), "inactive slot");
+            inventory.setSlotActive("head", 0, true);
+            wearer.setItemSlot(EquipmentSlot.HEAD, mask.copy());
+            helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 1, "no double masks");
+            wearer.setItemSlot(EquipmentSlot.HEAD, helmet);
+            wearer.setItemSlot(EquipmentSlot.CHEST, COIItems.ORIGINIUM_FILTER_CANISTER.asStack());
+            helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 2, "canister completes the set");
+            ProtectionHooks.wearProtectionInDust(wearer);
+            helper.assertValueEqual(head.getStacks().getStackInSlot(0).getDamageValue(),
+                    COIConfig.PROTECTION_DURABILITY_LOSS.get(), "wear the curio");
+            helper.assertValueEqual(helmet.getDamageValue(), 0, "vanilla armour unaffected");
+            mask.setDamageValue(mask.getMaxDamage() - 1);
+            ProtectionHooks.wearProtectionInDust(wearer);
+            helper.assertFalse(GogglesItem.isWearingGoggles(wearer), "broken accessory grants no overlay");
+        }
     }
 
     @GameTest(template = "empty", batch = "player_protection")

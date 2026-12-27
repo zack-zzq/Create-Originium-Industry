@@ -55,6 +55,14 @@ issueTrackerURL="https://github.com/zack-zzq/Create-Originium-Industry/issues"
     ordering="NONE"
     side="BOTH"
 
+# Create grants the player head slot. Without Curios, use the helmet slot.
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="optional"
+    versionRange="[9.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Optional JEI recipe viewer. The game loads without it; @JeiPlugin is only
 # instantiated when JEI is installed.
 [[dependencies.${mod_id}]]

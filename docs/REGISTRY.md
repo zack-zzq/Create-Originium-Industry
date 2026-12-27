@@ -101,7 +101,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_condenser` | 源石冷凝器 | Originium Condenser | Roof outlet (BlockItem) |
 | `originium_power_core` | 源石动力核心 | Originium Power Core | M3 tank-mounted engine (BlockItem) |
 | `originium_debug_wand` | 源石调试器 | Originium Debug Wand | Debug-only; do not add survival recipes |
-| `originium_respirator` | 源石防护面罩 | Originium Respirator | Head-slot Equipable; tagged `originium_protection` |
+| `originium_respirator` | 源石防护面罩 | Originium Respirator | Head or Curios head slot, grants Create goggles. Tagged `originium_protection` |
 | `originium_filter_canister` | 源石滤毒罐 | Originium Filter Canister | Chest-slot Equipable; tagged `originium_protection` |
 | `originium_sealed_canister` | 源石密封滤毒罐 | Originium Sealed Canister | Alloy chest upgrade; also tagged `originium_reinforced_protection` |
 | `originium_flywheel_saw` | 源石飞轮锯 | Originium Flywheel Saw | Sword with switchable overdrive |
@@ -385,7 +385,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_dust_nozzle` | `minecraft:crafting_shaped` | Encased Fan nozzle |
 | `crafting/originium_dust_meter` | `minecraft:crafting_shaped` | dust meter |
 | `crafting/originium_dust_filter` | `minecraft:crafting_shaped` | kinetic filter |
-| `crafting/originium_respirator` | `minecraft:crafting_shaped` | head-slot dust mask |
+| `crafting/originium_respirator` | `minecraft:crafting_shaped` | Create Engineer's Goggles + 3 leather + 2 andesite alloy + dust sieve |
 | `crafting/originium_filter_canister` | `minecraft:crafting_shaped` | chest-slot filter tank |
 | `crafting/originium_alloy_casing` | `minecraft:crafting_shapeless` | andesite casing + alloy ingot |
 | `item_application/originium_crystal_bed` | `create:item_application` | 1 alloy casing + 1 matrix, by hand or Deployer |
@@ -494,6 +494,12 @@ window of chunk dust (`multiplayer.syncDustToClients`, default on). Meter
 goggles, debug overlay, and debug tooltips read `VisibleDust` so two
 clients looking at the same chunk agree after a short delay. Exposure and
 infection sync only to the local player.
+
+The respirator registers a wearing predicate with Create's `GogglesItem`. The helmet
+slot takes priority over an active Curios `head` slot. Holding a spare mask, wearing
+two or filling a cosmetic slot does not add protection. Only the working mask
+takes wear. Create provides the player slot and the mask joins `#curios:head`.
+Run `./gradlew runGameTestServer -Penable_curios_local_runtime=true` to include Curios.
 
 The respirator uses a head-specific item model. The client renders a shared harness and
 one of two tank models on players and armour stands. The slot, protection tags and durability

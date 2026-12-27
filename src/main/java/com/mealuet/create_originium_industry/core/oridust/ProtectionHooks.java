@@ -1,25 +1,45 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
+import com.mealuet.create_originium_industry.compat.curios.RespiratorCurio;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 
 /**
  * Protection-gear hooks for exposure and infection gain.
  * <p>
  * Reduction applies when the entity wears items tagged
  * {@code create_originium_industry:originium_protection}
- * (respirator on the head, filter canister on the chest, or tagged hands).
+ * (respirator in the helmet or Curios head slot, canister on the chest, or other tagged items).
  * Unprotected players always receive full gain.
  */
 public final class ProtectionHooks {
 
+    private static final boolean CURIOS = ModList.get().isLoaded("curios");
+
     private ProtectionHooks() {}
+
+    /** One filter at most, even with a second respirator in a head accessory slot. */
+    private static ItemStack respirator(LivingEntity entity) {
+        ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
+        if (COIItems.ORIGINIUM_RESPIRATOR.isIn(helmet)) return helmet;
+        return CURIOS ? RespiratorCurio.find(entity) : ItemStack.EMPTY;
+    }
+
+    public static boolean wearsRespirator(LivingEntity entity) {
+        return entity != null && !respirator(entity).isEmpty();
+    }
+
+    private static boolean otherProtection(ItemStack stack) {
+        return isProtectionItem(stack) && !COIItems.ORIGINIUM_RESPIRATOR.isIn(stack);
+    }
 
     public static double incomingExposureFactor(LivingEntity entity) {
         return applyReinforcedBonus(entity, incomingFactor(countProtectionPieces(entity), COIConfig.PROTECTION_EXPOSURE_REDUCTION.get()));
@@ -64,18 +84,9 @@ public final class ProtectionHooks {
         if (entity == null) {
             return 0;
         }
-        int count = 0;
-        for (ItemStack stack : entity.getArmorSlots()) {
-            if (isProtectionItem(stack)) {
-                count++;
-            }
-        }
-        // Hands count too so future masks/charms can tag without being armor.
-        if (isProtectionItem(entity.getMainHandItem())) {
-            count++;
-        }
-        if (isProtectionItem(entity.getOffhandItem())) {
-            count++;
+        int count = isProtectionItem(respirator(entity)) ? 1 : 0;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (otherProtection(entity.getItemBySlot(slot))) count++;
         }
         return count;
     }
@@ -121,16 +132,27 @@ public final class ProtectionHooks {
         if (loss <= 0) {
             return;
         }
+        if (!(entity.level() instanceof ServerLevel world)) return;
+        ItemStack mask = respirator(entity);
+        if (isProtectionItem(mask)) {
+            // A Curios break must not play the vanilla helmet break event for a different item.
+            boolean helmet = mask == entity.getItemBySlot(EquipmentSlot.HEAD);
+            mask.hurtAndBreak(loss, world, entity, item -> {
+                if (helmet) entity.onEquippedItemBroken(item, EquipmentSlot.HEAD);
+                returnDust(entity);
+            });
+        }
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = entity.getItemBySlot(slot);
-            if (!isProtectionItem(stack) || !stack.isDamageableItem()) {
-                continue;
-            }
-            boolean willBreak = stack.getDamageValue() + loss >= stack.getMaxDamage();
-            stack.hurtAndBreak(loss, entity, slot);
-            if (willBreak && entity instanceof Player player) {
-                player.spawnAtLocation(COIItems.ORIGINIUM_DUST.get());
-            }
+            if (!otherProtection(stack)) continue;
+            stack.hurtAndBreak(loss, world, entity, item -> {
+                entity.onEquippedItemBroken(item, slot);
+                returnDust(entity);
+            });
         }
+    }
+
+    private static void returnDust(LivingEntity entity) {
+        if (entity instanceof Player player) player.spawnAtLocation(COIItems.ORIGINIUM_DUST.get());
     }
 }

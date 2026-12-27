@@ -28,6 +28,7 @@ See the [tested combinations](docs/REGISTRY.md#create-compatibility) for older p
 
 Optional (the game loads without them):
 
+- **Curios** 9.x — wear the Originium Respirator in the head accessory slot alongside a helmet
 - **JEI** 19.8+ or **EMI** 1.1.13+ — extra pages for basin attachments, dust emission, and the power core
 - **Create: Aeronautics / Sable** — remaps originium dust to logical overworld chunks on moving ships; identity coordinates if absent
 
@@ -51,7 +52,7 @@ For a first build, try the [single reactor](#originium-reactor). If you already 
 ### Items
 
 See the [in-game material chart](docs/images/materials.png) for the materials, processing stages and protective gear.
-The [respirator and canisters](docs/images/protection.png) fit the head and chest slots respectively.
+Craft an **Originium Respirator** from Engineer's Goggles, three leather, two andesite alloy and an Originium Dust Sieve. It enables Create's instrument readouts. Wear it in the helmet slot or the [Curios head slot beside a helmet](docs/images/curios.png). Only one active mask counts, even with both slots filled. The [canisters](docs/images/protection.png) fit the chest slot.
 Look for a copper body and grille on the standard canister. The sealed upgrade has a dark alloy body, brass bands and an amber latch.
 
 | Id | English | 中文 |
@@ -396,7 +397,7 @@ caches live in `core.oridust.internal` and are not a compatibility contract.
 Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). Its 13 milestones show several routes through the mod. Work on them in any order.
 
 - Collect an intact crystal cluster with Silk Touch. Leave budding rock in place for a second harvest.
-- After mining ore, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.
+- After harvesting Raw Originium, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.
 - Make alloy and pick up a powered drill or saw.
 - Obtain a snow golem cooler, crystallize Purest Originium and start a tank reactor. The start milestone fires once the core supplies the external shaft.
 
@@ -409,7 +410,7 @@ production line, including the seven filled buckets. On the Power Core or
 Dust Filter, hold **Ctrl** to see the controls for loading, checking status
 and removing fuel or a sieve. These hints work with Create alone.
 
-Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-click it with an empty hand to check the reserve.
+Compare the [supercooled, cooled, idle and empty cages](docs/images/coolers.png) from left to right. Wear Engineer's Goggles or an Originium Respirator to read the tier and remaining time on a cooler. Right-click it with an empty hand to check the reserve.
 
 | Hold W over | What to look for |
 |---|---|

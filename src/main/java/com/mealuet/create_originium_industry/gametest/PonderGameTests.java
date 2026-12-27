@@ -12,6 +12,7 @@ import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
@@ -32,7 +33,9 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -100,6 +103,10 @@ public final class PonderGameTests {
                 COIItems.PUREST_ORIGINIUM.getId(), AllBlocks.THRESHOLD_SWITCH.getId(),
                 AllBlocks.MECHANICAL_ARM.getId(), AllBlocks.ANDESITE_FUNNEL.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("surplus_fuel"), "dispatch from " + item);
+        }
+        for (var item : Set.of(COIBlocks.POWER_CORE.getId(), COIBlocks.COOLING_CHAMBER.getId(),
+                COIBlocks.CONDENSER.getId(), AllBlocks.THRESHOLD_SWITCH.getId(), AllBlocks.MECHANICAL_PRESS.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("workshop_restart"), "station from " + item);
         }
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
@@ -420,6 +427,36 @@ public final class PonderGameTests {
             helper.assertTrue(core.isGenerating() && core.instability() == 0, "still generating");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "test_workshop", batch = "workshop_lesson", timeoutTicks = 15000)
+    public static void workshopLessonCanRestartFromItsOwnIce(GameTestHelper helper) throws IOException {
+        var template = new StructureTemplate();
+        template.load(BuiltInRegistries.BLOCK.asLookup(), schematic(COIPonderKeys.WORKSHOP_RESTART));
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(BlockPos.ZERO);
+        helper.assertTrue(template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.random, 2),
+                "place the workshop lesson");
+        var station = new StationGameTests.Station(new WorkshopLine(helper, new BlockPos(-1, 1, 0), Rotation.NONE));
+        helper.runAfterDelay(48, () -> {
+            station.fillCoolant();
+            station.addWater();
+            station.addIce();
+        });
+        for (int arrival : new int[]{150, 13150}) {
+            helper.runAfterDelay(arrival, () -> {
+                station.assertColdStart();
+                station.depot().setHeldItem(Items.COPPER_INGOT.getDefaultInstance());
+                station.deliver(1);
+            });
+            helper.runAfterDelay(arrival + 1160, () -> {
+                station.assertRunning();
+                helper.assertTrue(AllItems.COPPER_SHEET.isIn(station.depot().getHeldItem()), "copper sheet");
+                helper.assertTrue(station.ice().countItem(Items.BLUE_ICE) > 0, "replacement ice");
+                station.depot().setHeldItem(ItemStack.EMPTY);
+            });
+        }
+        helper.runAfterDelay(14600, helper::succeed);
     }
 
     @GameTest(template = "test_workshop", batch = "ponder", timeoutTicks = 1050)

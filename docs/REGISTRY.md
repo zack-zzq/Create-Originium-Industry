@@ -990,6 +990,7 @@ Ponder scene ids (additive; do not rename once shipped):
 | `fuel_supply` | `ponder/fuel_supply.nbt` | power core, snow golem cooler, purest originium, threshold switch |
 | `factory_recovery` | `ponder/factory_recovery.nbt` | condenser, power core, snow golem cooler, mechanical pump |
 | `surplus_fuel` | `ponder/surplus_fuel.nbt` | purest originium, power core, condenser, threshold switch, mechanical arm, andesite funnel |
+| `workshop_restart` | `ponder/workshop_restart.nbt` | power core, snow golem cooler, condenser, threshold switch, mechanical press |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 
 Tag id: `originium_industry`.
@@ -1000,6 +1001,11 @@ Schematics are gzip vanilla structure NBTs at
 uncompressed structures against the generator without modifying any files.
 All scenes use a 7 × 7 plate. Keep the indicator faces visible from the
 northwest and put each sieve and nozzle support opposite its facing. A cooler stands directly below the Basin.
+
+The workshop lesson uses the station layout at (x − 1, y + 1, z) with a press and
+a depot at the output. The camera turns to expose the ice hopper and the mixer.
+The station test primes that same stage once. Each of two single-charge deliveries
+13,000 ticks apart must make a sheet and leave replacement ice behind.
 
 Each call to `IndustryScene.caption` adds one keyframe. Keep the count in
 `COIPonderKeys` and both languages in sync. GameTests load each template,

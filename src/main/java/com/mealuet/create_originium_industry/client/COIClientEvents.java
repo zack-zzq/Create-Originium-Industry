@@ -141,24 +141,28 @@ public final class COIClientEvents {
         }
     }
 
+    private static void addBlueprintHints(ItemTooltipEvent event, ItemStack stack) {
+        boolean core = stack.is(COIBlocks.POWER_CORE.asItem());
+        boolean fuel = stack.is(COIItems.PUREST_ORIGINIUM.get());
+        boolean condenser = stack.is(COIBlocks.CONDENSER.asItem());
+        if (core || fuel || stack.is(COIBlocks.CRYSTAL_BED.asItem()))
+            hint(event, WorkshopBlueprint.FUEL_LINE, ChatFormatting.GOLD);
+        if (core || condenser || stack.is(COIBlocks.COOLING_CHAMBER.asItem()))
+            hint(event, WorkshopBlueprint.FACTORY, ChatFormatting.AQUA);
+        if (fuel || condenser) hint(event, WorkshopBlueprint.DISPATCH, ChatFormatting.GREEN);
+        if (core) hint(event, WorkshopBlueprint.STATION, ChatFormatting.GREEN);
+    }
+
+    private static void hint(ItemTooltipEvent event, WorkshopBlueprint plan, ChatFormatting color) {
+        String key = plan == WorkshopBlueprint.FUEL_LINE ? "hint" : plan.command();
+        event.getToolTip().add(Component.translatable("commands.coi.blueprint." + key,
+                "/coi blueprint " + plan.command()).withStyle(color));
+    }
+
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (Screen.hasShiftDown() && (stack.is(COIBlocks.CRYSTAL_BED.asItem())
-                || stack.is(COIItems.PUREST_ORIGINIUM.get()) || stack.is(COIBlocks.POWER_CORE.asItem()))) {
-            event.getToolTip().add(Component.translatable("commands.coi.blueprint.hint",
-                    "/coi blueprint " + WorkshopBlueprint.FUEL_LINE.command()).withStyle(ChatFormatting.GOLD));
-        }
-        if (Screen.hasShiftDown() && (stack.is(COIBlocks.CONDENSER.asItem())
-                || stack.is(COIBlocks.POWER_CORE.asItem()) || stack.is(COIBlocks.COOLING_CHAMBER.asItem()))) {
-            event.getToolTip().add(Component.translatable("commands.coi.blueprint.factory",
-                    "/coi blueprint " + WorkshopBlueprint.FACTORY.command()).withStyle(ChatFormatting.AQUA));
-        }
-        if (Screen.hasShiftDown() && (stack.is(COIItems.PUREST_ORIGINIUM.get())
-                || stack.is(COIBlocks.CONDENSER.asItem()))) {
-            event.getToolTip().add(Component.translatable("commands.coi.blueprint.dispatch",
-                    "/coi blueprint " + WorkshopBlueprint.DISPATCH.command()).withStyle(ChatFormatting.GREEN));
-        }
+        if (Screen.hasShiftDown()) addBlueprintHints(event, stack);
         var kind = SieveKind.fromStack(stack);
         if (kind != null) {
             int remaining = kind.remaining(stack);

@@ -10,7 +10,9 @@ import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.logistics.chute.SmartChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -94,6 +96,72 @@ public final class StationGameTests {
         helper.runAfterDelay(14000, () -> {
             helper.assertValueEqual(station.core().fuelCount(), 0, "all six charges ran after repair");
             helper.assertTrue(station.ice().countItem(Items.BLUE_ICE) > 0, "ice production recovered");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "test_geode", batch = "station", timeoutTicks = 15100)
+    public static void pressQueuesCopperAndReleasesOnlySheets(GameTestHelper helper) {
+        var station = new Station(WorkshopLine.place(helper, WorkshopBlueprint.STATION));
+        var depot = station.at(7, 0, 0);
+        helper.runAfterDelay(48, () -> {
+            station.prepare();
+            station.addWater();
+            station.addIce();
+            helper.setBlock(depot.below(2), Blocks.BARREL);
+            // Smart Chutes default to powered. Hand placement reads the actual redstone signal.
+            boolean locked = helper.getLevel().hasNeighborSignal(helper.absolutePos(depot.below()));
+            helper.setBlock(depot.below(), AllBlocks.SMART_CHUTE.getDefaultState()
+                    .setValue(BlockStateProperties.POWERED, locked));
+            SmartChuteBlockEntity chute = helper.getBlockEntity(depot.below());
+            chute.getBehaviour(FilteringBehaviour.TYPE).setFilter(AllItems.COPPER_SHEET.asStack());
+            helper.setBlock(depot.east(), Blocks.HOPPER.defaultBlockState()
+                    .setValue(BlockStateProperties.FACING_HOPPER, Direction.WEST));
+            Container feeder = (Container) helper.getBlockEntity(depot.east());
+            feeder.setItem(0, new ItemStack(Items.COPPER_INGOT, 8));
+            feeder.setChanged();
+        });
+        helper.runAfterDelay(180, () -> {
+            station.assertColdStart();
+            Container barrel = (Container) helper.getBlockEntity(depot.below(2));
+            helper.assertTrue(barrel.isEmpty(), "the chute leaves unpressed ingots in place");
+            helper.assertTrue(station.depot().getHeldItem().is(Items.COPPER_INGOT), "queued before delivery");
+            station.deliver(1);
+        });
+        helper.runAfterDelay(1500, () -> {
+            Container barrel = (Container) helper.getBlockEntity(depot.below(2));
+            helper.assertValueEqual(barrel.countItem(AllItems.COPPER_SHEET.get()), 8, "first shipment");
+            helper.assertValueEqual(barrel.countItem(Items.COPPER_INGOT), 0, "no ingot bypass");
+            // Collect the first order and leave no space for the second.
+            barrel.clearContent();
+            for (int slot = 0; slot < barrel.getContainerSize(); slot++) {
+                barrel.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            barrel.setChanged();
+            Container feeder = (Container) helper.getBlockEntity(depot.east());
+            feeder.setItem(0, new ItemStack(Items.COPPER_INGOT, 8));
+            feeder.setChanged();
+        });
+        helper.runAfterDelay(13200, () -> {
+            station.assertColdStart();
+            station.deliver(1);
+        });
+        helper.runAfterDelay(13500, () -> {
+            station.assertRunning();
+            Container barrel = (Container) helper.getBlockEntity(depot.below(2));
+            helper.assertValueEqual(barrel.countItem(AllItems.COPPER_SHEET.get()), 0, "storage full");
+            SmartChuteBlockEntity chute = helper.getBlockEntity(depot.below());
+            helper.assertTrue(AllItems.COPPER_SHEET.isIn(chute.getItem()), "finished sheet waits above the barrel");
+            barrel.removeItem(0, 64);
+            barrel.setChanged();
+        });
+        helper.runAfterDelay(14700, () -> {
+            Container barrel = (Container) helper.getBlockEntity(depot.below(2));
+            helper.assertValueEqual(barrel.countItem(AllItems.COPPER_SHEET.get()), 8, "all queued sheets recovered");
+            SmartChuteBlockEntity chute = helper.getBlockEntity(depot.below());
+            helper.assertTrue(chute.getItem().isEmpty(), "chute drained");
+            helper.assertTrue(station.depot().getHeldItem().isEmpty(), "depot drained");
+            helper.assertTrue(((Container) helper.getBlockEntity(depot.east())).isEmpty(), "feeder drained");
             helper.succeed();
         });
     }

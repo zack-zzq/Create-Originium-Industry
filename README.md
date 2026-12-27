@@ -177,6 +177,16 @@ Prime **each** plant with two water sources, three buckets of Originium Coolant 
 - **Watch the first delivery.** Allow about 50 minutes at 20 TPS for the main plant to reach 24 spares and send [fuel across the belt](docs/images/twin-belt.png). To try the workshop sooner, put one extra charge in the export barrel.
 - **Collect the [copper sheet](docs/images/twin-press.png).** The main shaft drives the belt even while the smaller shaft is idle. The workshop makes ice for later starts. With the press attached it has about 6,272 SU left at 32 RPM when running. Keep both sites within simulation distance.
 
+#### Queue copper between fuel deliveries
+
+The twin schematic provides the press and Depot. To run a batch unattended, press one sheet by hand for the filter, then add three parts.
+
+1. Place a [barrel two blocks below the Depot](docs/images/press-output.png) and a Smart Chute between them. Set its filter to Copper Sheet and use **Up to** so a single sheet can pass. Keep the chute clear of redstone power.
+2. Point a [vanilla hopper into the side of the Depot](docs/images/press-queue.png). Add copper ingots. The first waits on the Depot while the workshop is idle.
+3. Each delivery powers the press. If the barrel fills, clear a slot. Waiting sheets will drop into storage and subsequent ingots can be pressed when power returns.
+
+The workshop supplies power. Feed the metal from a separate source. [中文改造图和坐标](docs/TWIN.zh-CN.md#让铜锭排队铜板自动入库)
+
 ### Self-powered Originium factory
 
 [![The reactor shaft powers the harvesters, refinery and recovery mixers](docs/images/factory.png)](docs/FACTORY.zh-CN.md)

@@ -769,6 +769,8 @@ Three 2:1 speed increases give the mixer 256 RPM on the standard 32 RPM crank.
 three isolated deliveries. It checks for new ice before each charge runs out and waits 13,000 ticks between arrivals to outlast a fully charged cooler. A dry-spring test verifies that ignition stops while fuel
 remains, then restores water and ice and uses the remaining charges.
 
+The optional [press output](TWIN.zh-CN.md#让铜锭排队铜板自动入库) uses a horizontal vanilla hopper, a sheet-filtered Smart Chute and a barrel. The same test suite queues two orders of eight ingots. The first waits on an idle Depot. The second arrives after all cold expires and must drain into one free slot after the output backs up. The extra parts are outside the schematic.
+
 #### Linked workshops (1.1)
 
 `create_originium_industry:example/originium_twin` combines the [two plants](TWIN.zh-CN.md)

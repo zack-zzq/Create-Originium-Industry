@@ -1,7 +1,10 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.WatchlightCylinder;
+import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.mealuet.create_originium_industry.item.animation.TideStroke;
+import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,6 +18,27 @@ import org.joml.Vector3f;
 @PrefixGameTestTemplate(false)
 public final class WeaponGripGameTests {
     private WeaponGripGameTests() {}
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void focusedBarrelPointsWhereTheHeadLooks(GameTestHelper helper) {
+        var raised = WatchlightStroke.at(0, 0, 0, 1, WatchlightItem.FOCUS_TICKS, 0, 0,
+                100, 100, new WatchlightCylinder(6, 0), 0, false);
+        for (int side : new int[]{-1, 1}) {
+            for (float yaw : new float[]{-1.3f, -.25f, 0, .25f, 1.3f}) {
+                for (float pitch : new float[]{-1.55f, -.9f, 0, .9f, 1.55f}) {
+                    var shoulder = new Vector3f(5 * side, 0, 0);
+                    var grip = raised.body(side, shoulder, yaw, pitch);
+                    var bore = grip.attitude().transformPositiveX(new Vector3f());
+                    // ModelPart's head points down -Z. Convert to the grip basis after the rotation.
+                    var look = new Vector3f(0, 0, -1).rotateX(pitch).rotateY(yaw).mul(-1, -1, 1);
+                    helper.assertTrue(bore.distance(look) < .001, "muzzle follows yaw and pitch");
+                    helper.assertTrue(Math.abs(grip.leading().distance(shoulder) - WeaponGrip.REACH) < .001,
+                            "wrist stays on grip");
+                }
+            }
+        }
+        helper.succeed();
+    }
 
     @GameTest(template = "empty", batch = "workshop")
     public static void greatswordKeepsBothWristsOnTheHaft(GameTestHelper helper) {

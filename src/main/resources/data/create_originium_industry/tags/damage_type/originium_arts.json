@@ -3,6 +3,7 @@
   "values": [
     "minecraft:magic",
     "minecraft:indirect_magic",
+    "create_originium_industry:watchlight",
     {
       "id": "#neoforge:is_magic",
       "required": false

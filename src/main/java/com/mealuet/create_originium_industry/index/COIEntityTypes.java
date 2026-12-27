@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.entity.WatchlightBolt;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -39,6 +40,10 @@ public final class COIEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<Spider>> INFECTED_SPIDER =
             register("spider", EntityType.Builder.of(Spider::new, MobCategory.MONSTER)
                     .sized(1.4f, .9f).eyeHeight(.65f).passengerAttachments(.765f));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WatchlightBolt>> WATCHLIGHT_BOLT =
+            TYPES.register("watchlight_bolt", id -> EntityType.Builder.<WatchlightBolt>of(WatchlightBolt::new, MobCategory.MISC)
+                    .sized(.21f, .21f).clientTrackingRange(7).updateInterval(1).noSave().build(id.toString()));
 
     private COIEntityTypes() {}
 

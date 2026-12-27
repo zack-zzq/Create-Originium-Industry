@@ -5,6 +5,7 @@ import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.OriginiumDebugWandItem;
 import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
+import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -46,6 +47,10 @@ public final class COIItems {
 
     public static final ItemEntry<TidesplitterItem> TIDESPLITTER = REGISTRATE
             .item("aegir_tidesplitter", TidesplitterItem::new)
+            .register();
+
+    public static final ItemEntry<WatchlightItem> WATCHLIGHT = REGISTRATE
+            .item("iberian_watchlight", WatchlightItem::new)
             .register();
 
     private COIItems() {}

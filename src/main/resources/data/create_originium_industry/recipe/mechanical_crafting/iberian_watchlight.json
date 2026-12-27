@@ -1,0 +1,34 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    " L  B",
+    "MPAAB",
+    "W    "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:sea_lantern"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "W": {
+      "item": "minecraft:dark_oak_planks"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_watchlight",
+    "count": 1
+  }
+}

@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.WatchlightCylinder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,6 +18,10 @@ public final class COIDataComponents {
     /** Absent on newly crafted tools. The switch belongs to the stack, not the player. */
     public static final Supplier<DataComponentType<Unit>> OVERDRIVE = COMPONENTS.registerComponentType(
             "overdrive", builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+
+    public static final Supplier<DataComponentType<WatchlightCylinder>> WATCHLIGHT_CYLINDER =
+            COMPONENTS.registerComponentType("watchlight_cylinder", builder -> builder
+                    .persistent(WatchlightCylinder.CODEC).networkSynchronized(WatchlightCylinder.STREAM_CODEC));
 
     private COIDataComponents() {}
 

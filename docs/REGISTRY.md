@@ -107,6 +107,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_flywheel_saw` | 源石飞轮锯 | Originium Flywheel Saw | Sword with switchable overdrive |
 | `originium_impact_drill` | 源石冲击钻 | Originium Impact Drill | Single-block pickaxe with switchable overdrive |
 | `aegir_tidesplitter` | 阿戈尔断潮大剑 | Aegir Tidesplitter | Alloy greatsword with three charge marks |
+| `iberian_watchlight` | 伊比利亚铳 | Iberian Watchlight | Six-shot hand cannon |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -393,6 +394,10 @@ Machine casing reduction applies only to machine processing. Turning off
 
 `aegir_tidesplitter` is a `minecraft:swords` item with 900 durability, 9 total attack damage and 1 attack per second. Repair it with `originium_alloy_ingot`. Full attack strength gives +4 before crit against living, full-health `Enemy` targets. A fully recovered killing blow on an enemy grants Resistance I for 60 ticks regardless of the target's starting health. The brass gear, piston pair and three luminous tide marks track client-side attack recovery. A shared first- and third-person pose keeps both hands on the haft during a draw or swing. The support hand releases while using the offhand item. No charge is persisted on the stack.
 
+The `iberian_watchlight` item has 480 durability and accepts alloy ingots for repair. Holding use on an empty cylinder for 36 ticks chambers up to six `originium_shard` items from the offhand and inventory, limited by remaining durability. The `watchlight_cylinder` component saves the original load and spent count. Empty cases stay in their slots until reloading. A focused release after 12 ticks advances one chamber only after the projectile spawns. Successful shots incur 14 ticks of recovery. Survival shots use one durability and emit 12 `TOOL_USE` dust. Creative users still cycle the action with free rounds.
+
+The `watchlight_bolt` projectile expires after 60 ticks. It skips its owner and allies. The `watchlight` damage type belongs to `#minecraft:is_projectile`, `#neoforge:is_magic` and `#create_originium_industry:originium_arts`. A hit deals 8 damage before stage bonuses, armor and other mitigation. A surviving `Enemy` that takes the hit gets Levitation I for 10 ticks and Glowing for 60. Lighting, the rolling vanes, the barrel kick and the hammer are client visuals.
+
 ## Frozen recipe ids
 
 Datapack path is the recipe id (`create_originium_industry:<path>`).
@@ -423,6 +428,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
 | `mechanical_crafting/aegir_tidesplitter` | `create:mechanical_crafting` | 3 alloy, prismarine crystals, diamond sword, 2 brass, purest originium, leather |
+| `mechanical_crafting/iberian_watchlight` | `create:mechanical_crafting` | sea lantern, precision mechanism, purest originium, 2 alloy, 2 brass, dark oak planks |
 | `crafting/empty_snow_golem_cage` | `minecraft:crafting_shaped` | 4 iron bars + copper casing + 2 alloy ingots |
 | `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | empty cage + 2 snow blocks + carved pumpkin |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |
@@ -569,7 +575,7 @@ infection. `ori_dust_sickness` stays the exposure-layer effect.
 
 In Survival and Adventure, exposure above `infectionThreshold` (500) adds 1 infection per check, 2 in high risk or 3 in critical risk before the configured multiplier and protective equipment. The interval defaults to one second. Wounds add 5 exposure per lost HP in high or critical risk. Over threshold or already infected, wounds also add 2 infection per lost HP, including in clean air. These additions are capped at 10 lost HP per hit before multipliers and gear. Blocked and absorbed damage contribute nothing.
 
-Damage types in `#create_originium_industry:originium_arts` gain the stage bonus once before mitigation when the causing entity is a player and the victim is someone else. The tag includes `minecraft:magic`, `minecraft:indirect_magic` and `#neoforge:is_magic`. Turning off infection stages removes appearance, stage effects and the bonus.
+Damage types in `#create_originium_industry:originium_arts` gain the stage bonus once before mitigation when the causing entity is a player and the victim is someone else. The tag includes `minecraft:magic`, `minecraft:indirect_magic`, `create_originium_industry:watchlight` and `#neoforge:is_magic`. Turning off infection stages removes appearance, stage effects and the bonus.
 
 `create_originium_industry:example/datapack_only` is a shipped mapping (amount
 33) for GameTests / pack authors. It is **not** a real recipe.

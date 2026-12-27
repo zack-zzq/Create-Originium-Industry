@@ -17,6 +17,11 @@ public record WeaponGrip(Vector3f center, Quaternionf attitude, Vector3f leading
         return x * x * (3 - 2 * x);
     }
 
+    /** The vanilla head axes for both yaw and pitch flip in the hand layer's half-turn around Z. */
+    public static Quaternionf look(float yaw, float pitch) {
+        return new Quaternionf().rotationY(-yaw).rotateX(-pitch);
+    }
+
     public static Quaternionf along(float side, float yaw, float elevation, float bank) {
         return new Quaternionf().rotationY((90 - yaw * side) * Mth.DEG_TO_RAD)
                 .rotateZ(elevation * Mth.DEG_TO_RAD).rotateX(bank * side * Mth.DEG_TO_RAD);

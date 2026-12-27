@@ -17,6 +17,8 @@ public final class COINetwork {
         registrar.playToClient(CrystalCoveragePayload.TYPE, CrystalCoveragePayload.STREAM_CODEC, CrystalCoveragePayload::handle);
         registrar.playToClient(CrystalGrowthPayload.TYPE, CrystalGrowthPayload.STREAM_CODEC, CrystalGrowthPayload::handle);
         registrar.playToClient(ExposureSyncPayload.TYPE, ExposureSyncPayload.STREAM_CODEC, ExposureSyncPayload::handle);
+        registrar.playToClient(WatchlightCyclePayload.TYPE, WatchlightCyclePayload.STREAM_CODEC,
+                WatchlightCyclePayload::handle);
         registrar.optional().versioned("2").playToClient(ViewerSyncPayload.TYPE, ViewerSyncPayload.STREAM_CODEC,
                 (payload, context) -> ClientViewerData.replace(payload.data()));
     }

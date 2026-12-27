@@ -1,7 +1,9 @@
 package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
+import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
+import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
@@ -19,13 +21,14 @@ final class WeaponActor {
     private final Hand main = new Hand();
     private final Hand off = new Hand();
 
-    record Motion(ItemStack stack, float draw, float recovery, float swing) {}
+    record Motion(ItemStack stack, float draw, float recovery, float swing, WatchlightClock gun) {}
 
     private static final class Hand {
         ItemStack held = ItemStack.EMPTY;
         ItemStack stowing = ItemStack.EMPTY;
         int changed, deploy, swingStart = -100;
         float lastRecovery, recovery;
+        WatchlightClock gun, holster;
 
         void tick(AbstractClientPlayer player, InteractionHand hand) {
             int tick = player.tickCount;
@@ -33,13 +36,19 @@ final class WeaponActor {
             if (!weapon(next)) next = ItemStack.EMPTY;
             if (!ItemStack.isSameItem(next, held)) {
                 stowing = held;
+                holster = gun;
+                gun = next.getItem() instanceof WatchlightItem ? new WatchlightClock() : null;
                 changed = tick;
                 deploy = tick + (stowing.isEmpty() ? 0 : STOW_TICKS);
                 swingStart = tick - 100;
                 recovery = 0;
             }
             held = next;
-            if (tick - changed > STOW_TICKS) stowing = ItemStack.EMPTY;
+            if (tick - changed >= STOW_TICKS) {
+                stowing = ItemStack.EMPTY;
+                holster = null;
+            }
+            if (gun != null) gun.tick(player, hand, held);
             if (held.isEmpty()) return;
             // The observer gets the vanilla swing packet, but no local attack clock reset.
             if (player.swinging && hand == player.swingingArm && player.swingTime <= 1 && tick - swingStart > 7) {
@@ -55,10 +64,10 @@ final class WeaponActor {
         Motion sample(int tick, float t) {
             float elapsed = tick - changed + t;
             if (!stowing.isEmpty() && elapsed < STOW_TICKS) {
-                return new Motion(stowing, 1 - WeaponGrip.ease(elapsed / STOW_TICKS), lastRecovery, 100);
+                return new Motion(stowing, 1 - WeaponGrip.ease(elapsed / STOW_TICKS), lastRecovery, 100, holster);
             }
             if (held.isEmpty()) return null;
-            return new Motion(held, WeaponGrip.ease((tick - deploy + t) / 6), Mth.lerp(t, lastRecovery, recovery), tick - swingStart + t);
+            return new Motion(held, WeaponGrip.ease((tick - deploy + t) / 6), Mth.lerp(t, lastRecovery, recovery), tick - swingStart + t, gun);
         }
 
         boolean idle() {
@@ -67,7 +76,7 @@ final class WeaponActor {
     }
 
     static boolean weapon(ItemStack stack) {
-        return stack.getItem() instanceof TidesplitterItem;
+        return stack.getItem() instanceof TidesplitterItem || stack.getItem() instanceof WatchlightItem;
     }
 
     static void tick(PlayerTickEvent.Post event) {
@@ -85,6 +94,11 @@ final class WeaponActor {
 
     static WeaponActor of(AbstractClientPlayer player) {
         return PLAYERS.get(player);
+    }
+
+    void signal(AbstractClientPlayer player, WatchlightCyclePayload packet) {
+        var gun = (packet.offhand() ? off : main).gun;
+        if (gun != null) gun.signal(player.tickCount, packet);
     }
 
     Motion motion(AbstractClientPlayer player, InteractionHand hand, float t) {

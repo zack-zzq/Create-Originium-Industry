@@ -207,7 +207,7 @@ Run `/coi blueprint factory` in 1.0.1 or later. At a Schematic Table, select the
 2. Put **one blue ice** in the barrel beside the cooler under the tank. Once the ICE gauge lights up, leave the lever off and put **16 Purest Originium** into the hopper above the core.
 3. The shaft now powers the entire plant. The first return takes about 13 minutes at 20 TPS. Use the far right shaft to power other equipment. The factory uses about 4,032 of the available 8,192 SU at 32 RPM with default settings.
 
-[Two roof condensers](docs/images/factory-condenser.png) share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Water from the [three-block trough](docs/images/factory-water.png) feeds two [blue ice mixers](docs/images/factory-ice.png), one for each cooler. A second Mechanical Arm shares the first heated Basin between the harvest and sieve returns.
+[Two roof condensers](docs/images/factory-condenser.png) share a 2,400 mB header. Wear Engineer’s Goggles or an Originium Respirator and look at either condenser to [read the shared fluid level](docs/images/condenser-goggles.png). Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Water from the [three-block trough](docs/images/factory-water.png) feeds two [blue ice mixers](docs/images/factory-ice.png), one for each cooler. A second Mechanical Arm shares the first heated Basin between the harvest and sieve returns.
 
 #### Retrofit the original factory
 
@@ -484,7 +484,7 @@ production line, including the [seven filled buckets](docs/images/buckets.png). 
 Dust Filter, hold **Ctrl** to see the controls for loading, reading gauges
 and removing fuel or a sieve. These hints work with Create alone.
 
-Compare the [supercooled, cooled, idle and empty cages](docs/images/coolers.png) from left to right. Wear Engineer's Goggles or an Originium Respirator to read the tier and remaining time on a cooler. Sneak while looking to check any queued cooling.
+Compare the [supercooled, cooled, idle and empty cages](docs/images/coolers.png) from left to right. Wear Engineer's Goggles or an Originium Respirator to read the tier and remaining time on a cooler. Sneak while looking to [check both timers](docs/images/cooler-queued.png) when some ordinary cooling remains.
 
 | Hold W over | What to look for |
 |---|---|

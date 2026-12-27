@@ -1,15 +1,12 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "minecraft:block/block",
   "display": {
-    "firstperson_righthand": {
-      "rotation": [0, -87, 23],
-      "translation": [-2.5, 3.48, -0.46],
-      "scale": [0.51, 0.51, 0.51]
-    },
-    "firstperson_lefthand": {
-      "rotation": [0, 87, -23],
-      "translation": [-2.5, 3.48, -0.46],
-      "scale": [0.51, 0.51, 0.51]
-    }
+    "gui": { "rotation": [ 17, 199, 44 ], "translation": [ -0.4, -1.15, 0 ], "scale": [ 0.83, 0.83, 0.83 ] },
+    "ground": { "rotation": [ 0, 0, 0 ], "translation": [ 0, 2.75, 0 ], "scale": [ 0.4, 0.4, 0.4 ] },
+    "fixed": { "rotation": [ 0, 180, 0 ], "translation": [ 0, -1.5, 0 ], "scale": [ 0.78, 0.78, 0.78 ] },
+    "firstperson_righthand": { "rotation": [ -28, 155, -17 ], "translation": [ 0, 3.375, -1.625 ], "scale": [ 0.6, 0.6, 0.6 ] },
+    "firstperson_lefthand": { "rotation": [ -28, -25, 17 ], "translation": [ 0, 3.375, -1.625 ], "scale": [ 0.6, 0.6, 0.6 ] },
+    "thirdperson_righthand": { "rotation": [ 16, 180, 0 ], "translation": [ 0, 1.94, 1.125 ], "scale": [ 0.82, 0.82, 0.82 ] },
+    "thirdperson_lefthand": { "rotation": [ 16, 0, 0 ], "translation": [ 0, 1.94, 1.125 ], "scale": [ 0.82, 0.82, 0.82 ] }
   }
 }

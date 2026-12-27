@@ -40,13 +40,13 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `reactor.mjs` | Saddle, piston gland, crystal indicators, stability gauge, connecting rod and crank weights |
 | `vessel.mjs` | Side and cap texture sheets. Each 64×64 sheet contains sixteen 16×16 connected panels |
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
-| `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
+| `materials.mjs` | Two sets of ore veins, processed materials, respirator and sickness indicator |
 | `wear.mjs` | Worn respirator, shared fittings, 3D canisters and matching chest harnesses |
 | `crystal.mjs` | Geode lining, amber budding fissures and four sizes of solid, tilted crystal spires |
 | `condenser.mjs` | Copper cooling fins, glass inspection tubes and tank outlet |
 | `bed.mjs` | Vented crystal bed, brass clamps and inlaid matrix |
 | `grass.mjs` | Biome-tinted turf, soil and branching mineral veins on contaminated grass |
-| `tools.mjs` | Standard and overdrive saw and drill heads |
+| `tools.mjs` | 3D survey wand, stepped percussion bit and toothed flywheel, shared hand poses and overdrive variants |
 | `liquids.mjs` | Seven 32-texel liquid overlays on the vanilla bucket, seven world fluids and pipe-only reactor condensate |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |
 

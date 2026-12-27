@@ -353,7 +353,7 @@ With Create's default collection settings a full carriage leaves ripe clusters o
 
 ### Handheld tools
 
-Fit a Create Mechanical Saw or Mechanical Drill to a drive made from **2 Originium Alloy Ingots, 1 Purest Originium, 1 Shaft and 1 Cogwheel**. Both tools have 900 durability and take alloy ingots for anvil repairs. **Sneak and use** to switch the tool in your hand. A click, a message and the tool's appearance confirm the gear.
+Fit a Create Mechanical Saw or Mechanical Drill to a drive made from **2 Originium Alloy Ingots, 1 Purest Originium, 1 Shaft and 1 Cogwheel**. Both tools have 900 durability and take alloy ingots for anvil repairs. **Sneak and use** to switch the tool in your hand. The three motor vents switch from [teal in standard gear](docs/images/tools.png) to [amber in overdrive](docs/images/tools-overdrive.png).
 
 | Tool | Standard | Overdrive | Overdrive cost before enchantments |
 |---|---|---|---|

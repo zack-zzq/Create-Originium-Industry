@@ -49,6 +49,8 @@ For a first build, try the [single reactor](#originium-reactor). If you already 
 
 ## Contents of the 1.1 development build
 
+[中文野外指南 · 晶洞采集、防护、感染生物和武器用法](docs/FIELDWORK.zh-CN.md)
+
 ### Items
 
 See the [in-game material chart](docs/images/materials.png) for the materials, processing stages and protective gear.

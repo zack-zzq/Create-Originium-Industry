@@ -41,7 +41,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `vessel.mjs` | Side and cap texture sheets. Each 64×64 sheet contains sixteen 16×16 connected panels |
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, equipment icons, wand and sickness indicator |
-| `wear.mjs` | Worn respirator, canister harnesses and shared UV atlas |
+| `wear.mjs` | Worn respirator, shared fittings, 3D canisters and matching chest harnesses |
 | `crystal.mjs` | Geode lining, amber budding fissures and four sizes of solid, tilted crystal spires |
 | `condenser.mjs` | Copper cooling fins, glass inspection tubes and tank outlet |
 | `bed.mjs` | Vented crystal bed, brass clamps and inlaid matrix |

@@ -275,45 +275,6 @@ sprite([
   '................',
 ]).save('item/originium_respirator')
 
-// Both canisters expose their valve and back plate in three-quarter view.
-sprite([
-  '................',
-  '......aaaa......',
-  '.....aefdda.....',
-  '....AAabaA000...',
-  '...AEFFFFEA560..',
-  '..AEGFFEEDCA40..',
-  '..AfeddcbaaA30..',
-  '..ABBCBBAAA430..',
-  '..AD454530A420..',
-  '..AD434320A320..',
-  '..AEAAAAAAC20...',
-  '..Adeffedca20...',
-  '..ABCDDDDCA0....',
-  '...ABCCCBA......',
-  '....AAAAA.......',
-  '................',
-]).save('item/originium_filter_canister')
-
-sprite([
-  '................',
-  '......aaaa......',
-  '.....aefdda.....',
-  '....00aba0000...',
-  '...05665540560..',
-  '..067755433040..',
-  '..0feedcbaa030..',
-  '..0bcbbaaaa430..',
-  '..045aeec20320..',
-  '..034afca20320..',
-  '..0333aa22220...',
-  '..0feeddcba20...',
-  '..0abcddcba0....',
-  '...0123320......',
-  '....00000.......',
-  '................',
-]).save('item/originium_sealed_canister')
-
 // The status icon fits Minecraft's 18px effect slot.
 sprite([
   '..................',

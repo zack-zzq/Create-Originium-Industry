@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.PowerCoreBlock;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.block.WorkshopIndicator;
@@ -12,7 +13,10 @@ import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,7 +39,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -85,6 +91,10 @@ public final class PonderGameTests {
         helper.assertTrue(bindings.get(COIBlocks.DUST_SIEVE.getId()).contains("sieve_feeding"), "resupply the filter");
         helper.assertTrue(bindings.get(COIItems.PUREST_ORIGINIUM.getId()).containsAll(Set.of("sieve_feeding", "fuel_supply")),
                 "follow the fuel to the core");
+        for (var item : Set.of(COIBlocks.CONDENSER.getId(), COIBlocks.POWER_CORE.getId(),
+                COIBlocks.COOLING_CHAMBER.getId(), AllBlocks.MECHANICAL_PUMP.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("factory_recovery"), "recovery from " + item);
+        }
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
@@ -362,6 +372,47 @@ public final class PonderGameTests {
             PowerCoreBlockEntity core = helper.getBlockEntity(corePos);
             helper.assertTrue(core.isGenerating() && core.fuelCount() == 1 && core.instability() == 0,
                     "automated supply starts the illustrated circuit");
+        });
+    }
+
+    @GameTest(template = "test_workshop", batch = "ponder", timeoutTicks = 4700)
+    public static void recoveryLessonPowersItsMixerAndFeedsIceBack(GameTestHelper helper) throws IOException {
+        var template = new StructureTemplate();
+        template.load(BuiltInRegistries.BLOCK.asLookup(), schematic(COIPonderKeys.FACTORY_RECOVERY));
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(BlockPos.ZERO);
+        helper.assertTrue(template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.random, 2),
+                "place the recovery lesson");
+        var base = new BlockPos(3, 2, 4);
+        var mixer = base.west().above(3);
+        var pump = base.east().above(2);
+        helper.runAfterDelay(25, () -> {
+            FluidTankBlockEntity tank = helper.getBlockEntity(base);
+            helper.assertValueEqual(tank.getTotalTankSize(), 4, "assembled tank");
+            Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
+            tank.getTankInventory().setFluid(new FluidStack(coolant, 3000));
+            CoolingChamberBlockEntity cooler = helper.getBlockEntity(base.below());
+            helper.assertTrue(cooler.feed(Items.BLUE_ICE.getDefaultInstance(), false), "prime once");
+            PowerCoreBlockEntity core = helper.getBlockEntity(base.north());
+            for (int i = 0; i < 4; i++)
+                helper.assertTrue(core.insertFuel(COIItems.PUREST_ORIGINIUM.asStack(), false), "load the core");
+            BasinBlockEntity basin = helper.getBlockEntity(mixer.below(2));
+            basin.getFilter().setFilter(Items.BLUE_ICE.getDefaultInstance());
+            basin.inputTank.getCapability().fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
+        });
+        helper.runAfterDelay(600, () -> {
+            KineticBlockEntity extractor = helper.getBlockEntity(pump);
+            MechanicalMixerBlockEntity drive = helper.getBlockEntity(mixer);
+            helper.assertValueEqual(Math.abs(extractor.getSpeed()), 32f, "drive the pump");
+            helper.assertValueEqual(Math.abs(drive.getSpeed()), 32f, "drive the mixer");
+            helper.assertTrue(drive.processingTicks > 512, "long recovery recipe runs at its intended speed");
+        });
+        helper.runAfterDelay(4400, () -> {
+            CoolingChamberBlockEntity cooler = helper.getBlockEntity(base.below());
+            helper.assertTrue(cooler.remainingTicks() > 6000, "a new ice block reached the golem");
+            PowerCoreBlockEntity core = helper.getBlockEntity(base.north());
+            helper.assertTrue(core.isGenerating() && core.instability() == 0, "still generating");
+            helper.succeed();
         });
     }
 

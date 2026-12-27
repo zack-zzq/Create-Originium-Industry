@@ -1,11 +1,11 @@
 """A survival plant with an enclosed supply loop and one accessible shaft tap."""
 from __future__ import annotations
 
-from fuel_line import FuelLine, at
-from structure_nbt import ArmRoute, RecipeFilter, coi, create, encode_structure, palette_entry
+from fuel_line import BARREL, FuelLine, at
+from structure_nbt import ArmRoute, DisplayLink, RecipeFilter, StockThreshold, coi, create, encode_structure, palette_entry
 
 
-def factory() -> bytes:
+def factory(*, dispatch: bool = False) -> bytes:
     plant = Factory()
     plant.farm()
     plant.refinery()
@@ -20,7 +20,10 @@ def factory() -> bytes:
     plant.spring()
     plant.reclaim_dust()
     plant.frame()
-    return encode_structure("originium_factory", (22, 14, 18), list(plant.parts.items()), plant.settings)
+    if dispatch:
+        plant.dispatch()
+    name = "originium_dispatch" if dispatch else "originium_factory"
+    return encode_structure(name, (22, 14, 18), list(plant.parts.items()), plant.settings)
 
 
 class Factory(FuelLine):
@@ -163,4 +166,27 @@ class Factory(FuelLine):
         self.put(9, 5, 1, create("depot"))
         self.parts[at(8, 8, 2)] = create("cogwheel", axis="y")
         self.put(8, 8, 1, create("mechanical_arm", ceiling="false"))
-        self.settings[at(8, 8, 1)] = ArmRoute((at(9, 5, 1), at(5, 9, 0)), at(6, 10, 0), "depot")
+        self.settings[at(8, 8, 1)] = ArmRoute((at(9, 5, 1), at(5, 9, 0)), (at(6, 10, 0),), "depot")
+
+    def dispatch(self):
+        """The arm moves only finished fuel. Keep a permanent return to the original starter hopper."""
+        self.parts[at(11, 5, 0)] = create("basin", facing="down")
+        del self.parts[at(12, 4, 0)]
+        self.put(13, 3, 2, create("large_cogwheel", axis="y"))
+        self.gear(13, 4, 2)
+        self.put(12, 4, 2, create("mechanical_arm", ceiling="false"))
+        self.put(13, 3, 0, BARREL)
+        # The torch is printed first. A funnel placed over it might not get a neighbour update until
+        # the signal changes, so capture the same powered state as a cold build placed by hand.
+        for x, locked in ((12, "false"), (13, "true")):
+            self.put(x, 3, 1, create("andesite_funnel", facing="south", extracting="false", powered=locked))
+        self.settings[at(12, 4, 2)] = ArmRoute(
+            (at(11, 5, 0),), (at(12, 3, 1), at(13, 3, 1)), deposit_type="funnel")
+
+        # Move the fuel link to the condenser to make room for the switch on the core.
+        self.put(12, 4, -3, create("display_link", facing="north", powered="false"))
+        self.settings[at(12, 4, -3)] = DisplayLink("reactor_reserve", "SPARE", at(9, 2, 2))
+        self.parts[at(13, 2, 0)] = create("stockpile_switch", facing="west", target="wall", level="0")
+        self.settings[at(13, 2, 0)] = StockThreshold(16, 24)
+        # Use a torch so a fresh, unpowered switch locks export before the first ignition.
+        self.put(13, 2, 1, palette_entry("minecraft:redstone_wall_torch", {"facing": "south", "lit": "true"}))

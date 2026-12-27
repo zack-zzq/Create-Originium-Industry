@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustFilterBlockEntity;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
+import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
@@ -77,6 +78,31 @@ public final class WorkshopDisplayGameTests {
         expect(helper, link, COIDisplaySources.BURN.get(), "0");
         expect(helper, link, COIDisplaySources.FUEL.get(), "0");
         expect(helper, link, COIDisplaySources.ALARM.get(), "1");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "workshop_display")
+    public static void condenserReadsOnlyTheCurrentlyAttachedCore(GameTestHelper helper) {
+        var core = ReactorRig.place(helper, true);
+        var mount = core.getBlockState();
+        var roof = ReactorRig.TANK.above(2);
+        helper.setBlock(roof, COIBlocks.CONDENSER.getDefaultState());
+        var link = connect(helper, roof);
+        var source = COIDisplaySources.RESERVE.get();
+        ReactorRig.charge(core, 5, 4000);
+        core.tickReactor(helper.getLevel());
+        int before = core.condensate();
+        expect(helper, link, source, "4");
+        helper.assertValueEqual(core.condensate(), before, "read without draining the roof outlet");
+        helper.assertValueEqual(core.fuelCount(), 5, "read without extracting fuel");
+
+        helper.setBlock(ReactorRig.CORE, Blocks.AIR);
+        expect(helper, link, source, "");
+        helper.setBlock(ReactorRig.CORE, mount);
+        PowerCoreBlockEntity replacement = helper.getBlockEntity(ReactorRig.CORE);
+        ReactorRig.charge(replacement, 9, 4000);
+        replacement.tickReactor(helper.getLevel());
+        expect(helper, link, source, "8");
         helper.succeed();
     }
 

@@ -154,6 +154,11 @@ public final class COIClientEvents {
             event.getToolTip().add(Component.translatable("commands.coi.blueprint.factory",
                     "/coi blueprint " + WorkshopBlueprint.FACTORY.command()).withStyle(ChatFormatting.AQUA));
         }
+        if (Screen.hasShiftDown() && (stack.is(COIItems.PUREST_ORIGINIUM.get())
+                || stack.is(COIBlocks.CONDENSER.asItem()))) {
+            event.getToolTip().add(Component.translatable("commands.coi.blueprint.dispatch",
+                    "/coi blueprint " + WorkshopBlueprint.DISPATCH.command()).withStyle(ChatFormatting.GREEN));
+        }
         var kind = SieveKind.fromStack(stack);
         if (kind != null) {
             int remaining = kind.remaining(stack);

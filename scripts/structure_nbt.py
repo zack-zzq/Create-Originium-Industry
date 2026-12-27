@@ -230,26 +230,47 @@ class RecipeFilter(NamedTuple):
         w.end()
 
 
+class StockThreshold(NamedTuple):
+    low: int
+    high: int
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        w.compound_start("nbt")
+        w.string_named("id", "create:stockpile_switch")
+        w.int_named("OffBelowAmount", self.low)
+        w.int_named("OnAboveAmount", self.high)
+        w.end()
+
+
 class ArmRoute(NamedTuple):
     pickups: tuple[Pos, ...]
-    basin: Pos
+    deposits: tuple[Pos, ...]
     pickup_type: str = "basin"
+    deposit_type: str = "basin"
 
     def write(self, w: NbtWriter, pos: Pos) -> None:
         w.compound_start("nbt")
         w.string_named("id", "create:mechanical_arm")
-        w.list_start("InteractionPoints", TAG_COMPOUND, len(self.pickups) + 1)
-        for target in (*self.pickups, self.basin):
-            feeding = target == self.basin
-            w.string_named("Type", "create:basin" if feeding else "create:" + self.pickup_type)
-            w.string_named("Mode", "DEPOSIT" if feeding else "TAKE")
-            w.offset("Pos", target, pos)
-            w.end()
+        w.list_start("InteractionPoints", TAG_COMPOUND, len(self.pickups) + len(self.deposits))
+        for mode, kind, points in (("TAKE", self.pickup_type, self.pickups),
+                                   ("DEPOSIT", self.deposit_type, self.deposits)):
+            for target in points:
+                w.string_named("Type", "create:" + kind)
+                w.string_named("Mode", mode)
+                w.offset("Pos", target, pos)
+                w.end()
         w.end()
 
 
+def matches_deposit(state: dict, kind: str) -> bool:
+    if kind == "funnel":
+        return (state["Name"] in {"create:andesite_funnel", "create:brass_funnel"}
+                and state.get("Properties", {}).get("extracting") == "false")
+    return kind == "basin" and state["Name"] == "create:basin"
+
+
 def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
-                     settings: dict[Pos, DisplayLink | RecipeFilter | ArmRoute] | None = None) -> bytes:
+                     settings: dict[Pos, DisplayLink | RecipeFilter | ArmRoute | StockThreshold] | None = None) -> bytes:
     palette = []
     blocks = {}
     for pos, state in parts:
@@ -266,13 +287,15 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
         block = palette[blocks[pos]]["Name"]
         if isinstance(data, DisplayLink):
             valid = block == "create:display_link" and data.target in blocks
+        elif isinstance(data, StockThreshold):
+            valid = block == "create:stockpile_switch" and 0 <= data.low < data.high
         elif isinstance(data, ArmRoute):
-            points = (*data.pickups, data.basin)
-            valid = (block == "create:mechanical_arm" and len(set(points)) == len(points)
+            points = (*data.pickups, *data.deposits)
+            valid = (block == "create:mechanical_arm" and data.pickups and data.deposits
+                     and len(set(points)) == len(points) and all(p in blocks for p in points)
                      and data.pickup_type in {"basin", "depot"}
-                     and data.basin in blocks and palette[blocks[data.basin]]["Name"] == "create:basin"
-                     and all(p in blocks and palette[blocks[p]]["Name"] == "create:" + data.pickup_type
-                             for p in data.pickups))
+                     and all(palette[blocks[p]]["Name"] == "create:" + data.pickup_type for p in data.pickups)
+                     and all(matches_deposit(palette[blocks[p]], data.deposit_type) for p in data.deposits))
         else:
             valid = (block, data.machine) in {("create:basin", "basin"), ("create:brass_funnel", "funnel")}
         if not valid:

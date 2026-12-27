@@ -175,7 +175,7 @@ keep their existing block entity data. Each active link reads a single integer e
 |---|---|---|
 | `reactor_rpm` | Power Core | Signed output RPM, 0 when stopped |
 | `reactor_fuel` | Power Core | Total charges, including the current one |
-| `reactor_reserve` | Power Core | Unused charges, excluding a selected or partly spent one even if the shaft is removed |
+| `reactor_reserve` | Power Core or Originium Condenser on the same tank | Unused charges, excluding a selected or partly spent one even if the shaft is removed |
 | `reactor_burn_seconds` | Power Core | Seconds left on this charge, rounded up even if the shaft stops |
 | `reactor_alarm` | Power Core | 1 for an alarm indicator or shutdown, 0 otherwise |
 | `cooling_seconds` | Both cooler ids | Remaining seconds on the active tier, rounded up |
@@ -701,11 +701,11 @@ blueprint 90 degrees and checks all three labelled rows after construction.
 
 #### Exporting examples in game
 
-`/coi blueprint factory`, `/coi blueprint fuel_line` and `/coi blueprint reactor` are local client commands.
-`WorkshopBlueprint` reads three fixed mod resources and writes to the client's
+`/coi blueprint factory`, `/coi blueprint dispatch`, `/coi blueprint fuel_line` and
+`/coi blueprint reactor` are local client commands. `WorkshopBlueprint` reads four fixed mod resources and writes to the client's
 `schematics` folder only on request. A matching file is reused. An edited copy
 keeps its name, and the export uses the next numbered name. No server permissions,
-downloads or automatic placement are involved. The cannon tests print all three exports.
+downloads or automatic placement are involved. The cannon tests print all four exports.
 
 #### Self-powered factory
 
@@ -726,6 +726,27 @@ full stack and checks that both paths resume.
 `FactoryGameTests` rotates the export, prints it with a Schematicannon and
 checks the shaft, harvest rotor and press until after the entire starting charge
 would have expired. There is no external drive or subsequent restocking.
+
+#### Surplus fuel for a second reactor (1.1)
+
+`create_originium_industry:example/originium_dispatch` is the [615-part variant](DISPATCH.zh-CN.md).
+It reuses the 608-part design, including the ice interlock. A third Mechanical Arm takes
+finished Purest Originium from the last Basin. Its two deposit points are inward-facing
+Andesite Funnels, one on the original starter hopper and one on a new barrel. Normal
+round-robin skips locked or full destinations. The core's input remains insert-only.
+The extra arm draws 64 SU at 32 RPM.
+
+The core's Threshold Switch uses `OffBelowAmount=16` and `OnAboveAmount=24`.
+A wall torch inverts the signal. Since the cannon can print the torch before the
+funnel, the exported funnel block state starts powered. The middle row, `SPARE`,
+is driven by a Display Link on the north roof Condenser. Each read resolves the
+current tank controller and attached core. The link cannot drain condensate or
+retain a reference to a removed core.
+
+`DispatchGameTests` prints the rotated design and runs it under load for 80,000 ticks
+from the same starting supplies. A separate test checks both switching points,
+alternating deliveries and the full-barrel fallback. `WorkshopDisplayGameTests`
+checks the reserve reading across removal and replacement of the core.
 
 #### Automated fuel line
 

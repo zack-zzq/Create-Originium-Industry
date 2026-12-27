@@ -19,7 +19,7 @@ public final class CondenserBlockEntity extends BlockEntity implements IFluidHan
     }
 
     @Nullable
-    PowerCoreBlockEntity core() {
+    public PowerCoreBlockEntity core() {
         // Resolve for every operation, including requests through a cached pipe capability.
         if (isRemoved() || level == null || !level.hasChunkAt(worldPosition)
                 || level.getBlockEntity(worldPosition) != this) return null;

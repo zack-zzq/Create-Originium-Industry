@@ -34,6 +34,7 @@ public class COIBlocks {
             .block("originium_condenser", CondenserBlock::new)
             .properties(p -> p.mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f)
                     .sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops())
+            .transform(DisplaySource.displaySource(COIDisplaySources.RESERVE))
             .simpleItem()
             .register();
 

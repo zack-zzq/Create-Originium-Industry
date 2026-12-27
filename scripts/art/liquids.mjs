@@ -1,85 +1,35 @@
 import { Tile, TAU, mod, clamp, rng } from './pixel.mjs'
-import { ramp, sprite, workshop } from './swatches.mjs'
+import { saveModel } from './assets.mjs'
+import { ramp, workshop } from './swatches.mjs'
 
 // A six-colour ramp for each liquid, from the shadow under the rim to the reflection.
-// Distinguish similar melts by their spill patterns as well as hue.
+// Distinguish similar melts by their highlights as well as hue.
 const fluids = [
-  ['molten_originium', '4a261c 762e1f a03c20 c85322 e8833a ffb953', [
-    '....cddedc......',
-    '...cbdefedcbb...',
-    '...aaccdcbdda...',
-    '....abccba......',
-    '.....acb........',
-    '......b.........',
-  ]],
-  ['filtered_molten_originium', '813617 a84c19 d56b21 e88a27 feb53c ffd379', [
-    '....deffedc.....',
-    '...cdeedefeec...',
-    '...bbcddeeedd...',
-    '.......bcddba...',
-    '.........bcba...',
-    '.........ac.....',
-    '..........b.....',
-  ]],
-  ['purest_molten_originium', '99521f bf7224 df9428 f4b436 ffda58 fff2ae', [
-    '.....deffed.....',
-    '...ceffeffeed...',
-    '...bcccdddefe...',
-    '.....bc..bcd....',
-    '.....ab...b.....',
-  ]],
-  ['cultured_originium', '1f4a33 30643c 51864a 71a24f 99c568 c3df87', [
-    '.....deddec.....',
-    '...ceecffdedc...',
-    '...bbcdcdeccb...',
-    '....bcd.........',
-    '.....b..........',
-  ]],
-  ['originium_catalyst', '423362 5f4789 7860ab 9375c1 b391d7 eacaff', [
-    '.....ddddde.....',
-    '...cdefedfeed...',
-    '...bcccccdedb...',
-    '........bca.....',
-  ]],
-  ['originium_coolant', '0f4251 15667a 258998 3da8b4 6bc9d3 b6eced', [
-    '.....deeeed.....',
-    '...cdefeeddec...',
-    '...bccdeeedcb...',
-    '......adb.......',
-    '......bc........',
-  ]],
-  ['hot_water', '354f7e 4f76a3 6696bb 84b6d5 a9d4e7 ddf5fa', [
-    '.....deeded.....',
-    '...ceefedefec...',
-    '...bccdddcdcb...',
-    '....a.....b.....',
-  ]],
+  ['molten_originium', '4a261c 762e1f a03c20 c85322 e8833a ffb953', ['cbddcb', 'bcdccbdeda', 'acbdbccdca', 'abcbbc']],
+  ['filtered_molten_originium', '813617 a84c19 d56b21 e88a27 feb53c ffd379', ['bcdefc', 'ccdeeddded', 'bdddeeeddb', 'bcccdb']],
+  ['purest_molten_originium', '99521f bf7224 df9428 f4b436 ffda58 fff2ae', ['cdeedd', 'dfeedeeefd', 'cdeffeedec', 'bcdedc']],
+  ['cultured_originium', '1f4a33 30643c 51864a 71a24f 99c568 c3df87', ['bcddcb', 'cbefdddeec', 'bcddedefcb', 'accbdb']],
+  ['originium_catalyst', '423362 5f4789 7860ab 9375c1 b391d7 eacaff', ['cdeedc', 'dddfeeddcd', 'cdecddefdc', 'bccdcb']],
+  ['originium_coolant', '0f4251 15667a 258998 3da8b4 6bc9d3 b6eced', ['bcdddc', 'cdeefeddec', 'bccdcededb', 'acddcb']],
+  ['hot_water', '354f7e 4f76a3 6696bb 84b6d5 a9d4e7 ddf5fa', ['cdeeed', 'dddeffdeed', 'cdeefeedec', 'bcddcd']],
   ['reactor_condensate', '74411e 995722 b37933 dca34b f2ce7b ffe6a9', null],
 ]
 
-function bucket(name, surface, colours) {
-  const can = sprite([
-    '................',
-    '.....000000.....',
-    '...0066655400...',
-    '..064222222340..',
-    '..031111111120..',
-    '..012222233420..',
-    '..014445678730..',
-    '..014445678730..',
-    '..013445677630..',
-    '..012345677620..',
-    '...0134567650...',
-    '...0234556640...',
-    '...0223455530...',
-    '....02234320....',
-    '.....000000.....',
-    '................',
-  ]).sprite(0, 2, surface, colours)
-  if (name === 'hot_water') can.sprite(5, 0, ['.f..e', '..e.f', '.e...'], colours)
-  if (name === 'cultured_originium') can.sprite(4, 1, ['.c....e', '.d...cb'], colours)
-  if (name === 'molten_originium') can.dot(6, 3, workshop[1]).dot(10, 4, workshop[2])
-  can.save('item/' + name + '_bucket')
+// Minecraft supplies the ironwork in layer0. This overlay covers only
+// the opening in the 16 × 16 bucket. Keep the rolled rim and handle clear.
+function bucket(name, rows, colours) {
+  const id = name + '_bucket'
+  const liquid = new Tile(16)
+  for (const [y, row] of rows.entries()) {
+    const width = y === 0 || y === 3 ? 6 : 10
+    if (row.length !== width || /[^a-f]/.test(row)) throw new Error('Bad surface for ' + id)
+    liquid.sprite((16 - width) / 2, 2 + y, [row], colours)
+  }
+  liquid.save('item/' + id)
+  saveModel('models/item/' + id, {
+    parent: 'minecraft:item/generated',
+    textures: { layer0: 'minecraft:item/bucket', layer1: 'create_originium_industry:item/' + id },
+  })
 }
 
 // Tileable waves on the 16px grid. Minecraft samples only half the flowing texture

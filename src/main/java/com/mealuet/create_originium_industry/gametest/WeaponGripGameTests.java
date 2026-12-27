@@ -31,18 +31,30 @@ public final class WeaponGripGameTests {
             var other = new Vector3f(shoulder).negate();
             for (boolean camera : new boolean[]{true, false}) {
                 var blade = camera ? foil.camera(side) : foil.body(side, shoulder, 0, 0);
-                var free = camera ? light.camera(-side, 0) : light.body(-side, other, 0, 0, 0);
-                helper.assertTrue(blade.center().x * side > 0 && free.center().x * side < 0, "uncrossed thrust");
-                var lamp = camera ? light.camera(-side, 1) : light.body(-side, other, 0, 0, 1);
+                var lamp = camera ? light.camera(-side) : light.body(-side, other, 0, 0);
+                helper.assertTrue(blade.center().x * side > 0 && lamp.center().x * side < 0, "uncrossed thrust");
+                for (int i = 0; i <= 48; ++i) {
+                    var aiming = WatchlightStroke.at(0, 0, 0, 1, i / 4f, 0, 0, 100, 100,
+                            new WatchlightCylinder(6, 0), 0, false);
+                    var recoil = WatchlightStroke.at(0, 0, 0, 1, 0, 0, 0, i / 4f, 100,
+                            new WatchlightCylinder(6, 1), 0, false);
+                    for (var pose : new WatchlightStroke[]{aiming, recoil}) {
+                        var single = camera ? pose.camera(side) : pose.body(side, shoulder, 0, 0);
+                        var paired = camera ? pose.camera(side, lamp.leading())
+                                : pose.body(side, shoulder, 0, 0, lamp.leading());
+                        helper.assertTrue(single.equals(paired), "same aim with and without a lantern");
+                        helper.assertTrue(paired.leading().x * side > 0 && paired.trailing() == null, "free lamp arm");
+                    }
+                }
                 for (int i = 0; i <= 144; ++i) {
                     var action = WatchlightStroke.at(0, 0, 0, 1, 0, i / 4f, 1, 100, 100,
                             new WatchlightCylinder(6, 6), 6, false);
-                    var fire = camera ? action.camera(side, 1, lamp.leading())
-                            : action.body(side, shoulder, 0, 0, 1, lamp.leading());
+                    var fire = camera ? action.camera(side, lamp.leading())
+                            : action.body(side, shoulder, 0, 0, lamp.leading());
                     var link = new WatchlightReload(action, side);
                     var carry = LanternStroke.onWrist(-side, lamp, fire.trailing(), link.assist());
                     if (i == 0 || i == 144) {
-                        helper.assertTrue(fire.center().x * side < 0 && carry.center().x * side > 0, "crossed guard");
+                        helper.assertTrue(fire.center().x * side > 0 && carry.equals(lamp), "return to separate grips");
                         helper.assertTrue(carry.leading().distance(carry.center()) < 2.25f, "lamp in palm");
                     }
                     if (link.assist() == 1) {

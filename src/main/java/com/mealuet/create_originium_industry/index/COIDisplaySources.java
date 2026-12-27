@@ -26,6 +26,8 @@ public final class COIDisplaySources {
             core("reactor_rpm", core -> Math.round(core.outputSpeed()));
     public static final RegistryEntry<DisplaySource, Reading> FUEL =
             core("reactor_fuel", PowerCoreBlockEntity::fuelCount);
+    public static final RegistryEntry<DisplaySource, Reading> RESERVE =
+            core("reactor_reserve", PowerCoreBlockEntity::fuelReserve);
     public static final RegistryEntry<DisplaySource, Reading> BURN =
             core("reactor_burn_seconds", PowerCoreBlockEntity::burnSeconds);
     public static final RegistryEntry<DisplaySource, Reading> ALARM =

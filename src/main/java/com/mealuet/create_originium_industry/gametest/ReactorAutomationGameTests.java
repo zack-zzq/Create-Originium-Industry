@@ -8,6 +8,8 @@ import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.FunnelBlock;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlock;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -102,6 +104,79 @@ public final class ReactorAutomationGameTests {
     }
 
     @GameTest(template = "test_workshop", batch = "reactor_automation")
+    public static void reserveSignalUsesSpareChargesWithHysteresis(GameTestHelper helper) {
+        var world = helper.getLevel();
+        var core = place(helper, true);
+        charge(core, 24, 4000);
+        var side = CORE.south();
+        helper.setBlock(side, AllBlocks.THRESHOLD_SWITCH.getDefaultState()
+                .setValue(ThresholdSwitchBlock.FACING, Direction.NORTH));
+        ThresholdSwitchBlockEntity sensor = helper.getBlockEntity(side);
+        sensor.onWhenAbove = 24;
+        sensor.offWhenBelow = 16;
+        core.tickReactor(world);
+        sensor.updateCurrentLevel();
+        helper.assertValueEqual(sensor.getTypeOfCurrentTarget(), ThresholdSwitchBlockEntity.ThresholdType.CUSTOM,
+                "the switch measures neither the feed slot nor the fluid ports");
+        helper.assertValueEqual(sensor.getMinLevel(), 0, "empty");
+        helper.assertValueEqual(sensor.getMaxLevel(), 64, "one stack of fuel");
+        helper.assertTrue(sensor.format(24, true).equals(core.format(24)), "format as individual reserves");
+        helper.assertValueEqual(sensor.getStockLevel(), 23, "exclude the burning charge");
+        helper.assertFalse(sensor.getState(), "one short of unlocking");
+        helper.assertTrue(feeder(helper).insertItem(0, COIItems.PUREST_ORIGINIUM.asStack(), false).isEmpty(),
+                "the switch leaves the automation port intact");
+        helper.assertTrue(world.getCapability(Capabilities.FluidHandler.BLOCK, core.getBlockPos(), null)
+                == core.fluidHandler(), "the fluid port stays available");
+        helper.runAfterDelay(15, () -> {
+            helper.assertValueEqual(sensor.getStockLevel(), 24, "automatically sample new stock");
+            helper.assertTrue(sensor.isPowered(), "release surplus at high watermark");
+            helper.assertTrue(world.hasNeighborSignal(helper.absolutePos(side.above())), "power the output side");
+            helper.assertFalse(world.hasNeighborSignal(core.getBlockPos()), "do not inhibit the core under observation");
+            for (int i = 0; i < 7; i++) core.extractFuel();
+            sensor.updateCurrentLevel();
+            helper.assertTrue(sensor.getState() && sensor.getStockLevel() == 17, "stay open between thresholds");
+            core.extractFuel();
+        });
+        helper.runAfterDelay(30, () -> {
+            helper.assertValueEqual(sensor.getStockLevel(), 16, "new low reading");
+            helper.assertFalse(sensor.isPowered(), "close at low watermark");
+            helper.assertTrue(core.isGenerating(), "drive kept running");
+            helper.setBlock(CORE, AllBlocks.FLUID_TANK.getDefaultState());
+            sensor.updateCurrentLevel();
+            helper.assertValueEqual(sensor.getTypeOfCurrentTarget(), ThresholdSwitchBlockEntity.ThresholdType.FLUID,
+                    "normal fluid targets still read millibuckets");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "test_workshop", batch = "reactor_automation")
+    public static void reserveSurvivesRolloverDriveLossAndReload(GameTestHelper helper) {
+        var world = helper.getLevel();
+        var core = place(helper, true);
+        charge(core, 3, 4000);
+        helper.assertValueEqual(core.fuelReserve(), 3, "all charges are unused before ignition");
+        core.tickReactor(world);
+        var state = core.saveWithoutMetadata(world.registryAccess());
+        state.putInt("FuelTicks", COIConfig.reactorFuelTicksPerItem() - 1);
+        core.loadWithComponents(state, world.registryAccess());
+        core.tickReactor(world);
+        helper.assertValueEqual(progress(core), 0, "charge just rolled over");
+        helper.assertValueEqual(core.fuelReserve(), 1, "next burning charge is already committed");
+        core.tickReactor(world);
+        helper.setBlock(SHAFT, Blocks.AIR);
+        core.tickReactor(world);
+        helper.assertFalse(core.isRunning(), "drive detached");
+        helper.assertValueEqual(core.fuelReserve(), 1, "the partly used charge is still committed");
+        core.loadWithComponents(core.saveWithoutMetadata(world.registryAccess()), world.registryAccess());
+        helper.assertValueEqual(core.fuelReserve(), 1, "no phantom reserve after reload");
+        core.extractFuel();
+        helper.assertValueEqual(core.fuelReserve(), 0, "only the partly used charge remains");
+        helper.assertTrue(core.extractFuel().isEmpty(), "spent charge cannot be exported");
+        helper.assertValueEqual(core.fuelReserve(), 0, "empty");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "reactor_automation")
     public static void stopAtBoundaryAndResumeWithoutSkippingFuel(GameTestHelper helper) {
         var world = helper.getLevel();
         var core = place(helper, true);
@@ -123,6 +198,7 @@ public final class ReactorAutomationGameTests {
         core.tickReactor(world);
         helper.assertFalse(core.isRunning() || core.isGenerating(), "no extra tick at charge boundary");
         helper.assertValueEqual(core.fuelCount(), 2, "one complete burn");
+        helper.assertValueEqual(core.fuelReserve(), 2, "a held reactor has no next charge selected");
         helper.assertValueEqual(shaft(helper).getGeneratedSpeed(), 0f, "no phantom drive");
         helper.assertValueEqual(core.comparatorSignal(), 0, "no residual stability signal");
         core.tickReactor(world);
@@ -133,6 +209,7 @@ public final class ReactorAutomationGameTests {
         core.tickReactor(world);
         helper.assertTrue(core.isGenerating(), "next charge starts");
         helper.assertValueEqual(progress(core), 1, "new burn begins at one");
+        helper.assertValueEqual(core.fuelReserve(), 1, "restarting commits one charge");
         helper.succeed();
     }
 

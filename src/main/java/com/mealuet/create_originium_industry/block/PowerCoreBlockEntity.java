@@ -13,6 +13,7 @@ import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -39,7 +41,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Simulation lives on the mounted core. Only the separate cross-shaft emits rotation. */
-public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ThresholdSwitchObservable {
     private static final int FUEL_LIMIT = 64;
     static final int CONDENSATE_CAPACITY = 2400;
     private static final int CONDENSATE_BATCH = 100;
@@ -203,6 +205,20 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
     public int fuelCount() {
         return fuelCount;
+    }
+
+    /** Exclude the selected charge, even on rollover or when a partly spent charge loses its shaft. */
+    public int fuelReserve() {
+        return Math.max(0, fuelCount - (burning || fuelTicks > 0 ? 1 : 0));
+    }
+
+    @Override public int getMinValue() { return 0; }
+    @Override public int getMaxValue() { return FUEL_LIMIT; }
+    @Override public int getCurrentValue() { return fuelReserve(); }
+
+    @Override
+    public MutableComponent format(int value) {
+        return Component.translatable("block.create_originium_industry.originium_power_core.reserve", value);
     }
 
     /** Round up so an active burn never reads as zero. Clients use the server's configured period. */

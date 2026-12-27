@@ -70,7 +70,7 @@ record ReactorReadout(PowerCoreBlockEntity core, String status, int tankSize, in
         if (!minimal) {
             line(lines, text("goggle.s", format(values.stability())));
             int seconds = core.burnSeconds();
-            if (seconds > 0) line(lines, text("goggle.charge", seconds, Math.max(0, core.fuelCount() - 1)));
+            if (seconds > 0) line(lines, text("goggle.charge", seconds, core.fuelReserve()));
             if (COIClientOptions.verboseUi()) {
                 line(lines, text("goggle.hcm", format(values.heat()), format(values.capacity()), format(values.cooling())));
                 line(lines, text("goggle.fuel", core.fuelCount(), format(core.instability())));

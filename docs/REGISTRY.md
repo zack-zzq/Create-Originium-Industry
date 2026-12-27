@@ -99,6 +99,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `empty_snow_golem_cage` | 空雪傀儡笼 | Empty Snow Golem Cage | Right-click a snow golem or craft with 2 snow blocks and 1 carved pumpkin |
 | `originium_cooling_chamber` | 雪傀儡冷却室 | Snow Golem Cooler | Feed under a Basin or Fluid Tank |
 | `originium_super_cooling_chamber` | 加强型雪傀儡冷却室 | Reinforced Snow Golem Cooler | Same stages, twice the storage |
+| `originium_condenser` | 源石冷凝器 | Originium Condenser | Roof outlet (BlockItem) |
 | `originium_power_core` | 源石动力核心 | Originium Power Core | M3 tank-mounted engine (BlockItem) |
 | `originium_debug_wand` | 源石调试器 | Originium Debug Wand | Debug-only; do not add survival recipes |
 | `originium_respirator` | 源石防护面罩 | Originium Respirator | Head-slot Equipable; tagged `originium_protection` |
@@ -139,7 +140,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `empty_snow_golem_cage` | Placeable empty cage, no block entity |
 | `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. Legacy `ChamberDurability` supplies no charge. |
 | `originium_super_cooling_chamber` | Reinforced cooler with the same BE. Both blocks serialize the `cooling` property as `idle`, `cooling` or `supercooling`. |
-| `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. The client receives `VesselOrigin`, `VesselWidth` and `TankSize` for the claimed tank only. The jacket and dials are transient. The tank retains its fluid, window settings and Create block ID. |
+| `originium_condenser` | Tank roof outlet. A non-ticking block entity exposes a drain-only top face and stores no fluid. |
+| `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. Optional `Condensate` (mB) and `CondensationProgress` (batch numerator) default to zero. The client receives `VesselOrigin`, `VesselWidth` and `TankSize` for the claimed tank only. The jacket and dials are transient. The tank retains its fluid, window settings and Create block ID. |
 | `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
 | `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
 | `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
@@ -193,6 +195,7 @@ Create suspends periodic updates when the link is powered or either end is unloa
 | `originium_catalyst` | 培养液 | Originium Catalyst | **Never rename.** Display name is 培养液 |
 | `originium_coolant` | 源石冷却液 | Originium Coolant | Reactor heat-capacity fluid (C). Mix water and 培养液 over a cooler fed snowballs or ice |
 | `hot_water` | 热水 | Hot Water | Unstable conversion / meltdown heat dump. Not an originium fluid |
+| `reactor_condensate` | 反应炉冷凝液 | Reactor Condensate | Create virtual fluid. Only still and flowing sprites, no bucket or liquid block. |
 
 Each fluid in `COIFluids.ALL` uses the following client assets. Keep the full alpha byte in
 both tint paths. `NO_TINT` lets the sprites supply the colour in the world and in tanks.
@@ -422,6 +425,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `item_application/originium_alloy_sieve` | `create:item_application` | same sieve upgrade |
 | `crafting/originium_sealed_canister` | `minecraft:crafting_shaped` | filter canister + alloy casing + alloy ingot |
 | `crafting/originium_core_housing` | `minecraft:crafting_shaped` | 4 alloy casings + empty cage |
+| `crafting/originium_condenser` | `minecraft:crafting_shaped` | 4 copper sheets + 3 fluid pipes + packed ice + alloy casing |
 | `crafting/originium_power_core` | `minecraft:crafting_shaped` | 3 core housing + purest originium + shaft |
 | `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
@@ -640,6 +644,16 @@ blaze burner. Use `"cooling": "cooling"` for a recipe that accepts either
 active tier. Legacy `require_cooling_chamber: true` means the same. The mixer
 rechecks before consuming inputs. Ice is fuel for the cooler, separate from
 the mixer ingredients. Optional recipe-viewer sync version 2 sends a single byte for the tier (0, 1 or 2).
+
+#### Condensate recovery
+
+Fit an Originium Condenser directly on any top tank of a mounted reactor.
+Pump from above. Empty-hand use reads the shared 2,400 mB header. While
+driving with cooling, a supplied vessel and S ≥ 0, the core earns 24 batches
+of 100 mB per charge. At the default 1,200 ticks that is one batch every 50
+stable ticks. The header is separate from coolant and survives a normal
+stop. Excess vents when full. Mining the core or a meltdown loses this
+exhaust. Extra fittings only add connections to the same header.
 
 #### Reactor example
 

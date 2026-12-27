@@ -45,6 +45,11 @@
   "item.create_originium_industry.originium_super_cooling_chamber.tooltip.summary": "每档可储存双倍冷量。投喂雪球、冰或浮冰可_冷却_，蓝冰可_超级冷却_。用完蓝冰后继续消耗普通冷量。",
   "item.create_originium_industry.originium_power_core.tooltip.summary": "装在成组的_流体储罐_上，罐壁会换成带_稳定度表_的炉壳。用_雪傀儡冷却室_冷却罐底，让连杆带动外侧转轴。",
 
+  "block.create_originium_industry.originium_condenser": "源石冷凝器",
+  "fluid.create_originium_industry.reactor_condensate": "反应炉冷凝液",
+  "block.create_originium_industry.originium_condenser.tooltip.summary": "放在_反应炉罐顶_，从上方泵出_冷凝液_。稳定燃烧时，所有出口共享同一份余量。",
+  "message.create_originium_industry.condenser.mount": "请将冷凝器装在已连接源石动力核心的储罐顶部",
+  "message.create_originium_industry.condenser.amount": "反应炉冷凝液  %1$s / %2$s mB",
   "block.create_originium_industry.originium_dust_filter": "源石尘滤网机",
   "block.create_originium_industry.originium_dust_sieve": "源石尘滤网",
   "block.create_originium_industry.originium_dust_nozzle": "源石尘分散滤网",

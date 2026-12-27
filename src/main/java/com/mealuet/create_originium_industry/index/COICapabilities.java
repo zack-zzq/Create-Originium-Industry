@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.index;
 
+import net.minecraft.core.Direction;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -17,6 +18,8 @@ public final class COICapabilities {
                 (be, side) -> be.feeder());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COIBlockEntityTypes.POWER_CORE.get(),
                 (be, side) -> be.feeder());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, COIBlockEntityTypes.CONDENSER.get(),
+                (be, side) -> side == null || side == Direction.UP ? be : null);
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 COIBlockEntityTypes.POWER_CORE.get(),

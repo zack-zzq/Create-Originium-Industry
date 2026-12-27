@@ -45,6 +45,11 @@
   "item.create_originium_industry.originium_super_cooling_chamber.tooltip.summary": "Stores twice as much cold per tier. Feed snowballs or ice for _cooling_, blue ice for _supercooling_. Normal cooling resumes afterwards.",
   "item.create_originium_industry.originium_power_core.tooltip.summary": "Mount on connected _Fluid Tanks_ to fit the casing and _stability gauges_. Place a _Snow Golem Cooler_ below. The piston drives a separate shaft.",
 
+  "block.create_originium_industry.originium_condenser": "Originium Condenser",
+  "fluid.create_originium_industry.reactor_condensate": "Reactor Condensate",
+  "block.create_originium_industry.originium_condenser.tooltip.summary": "Set on the _tank roof_ and pump _condensate_ out of the top. All outlets share the exhaust from stable burns.",
+  "message.create_originium_industry.condenser.mount": "Mount on the roof of a tank with an Originium Power Core",
+  "message.create_originium_industry.condenser.amount": "Reactor condensate  %1$s / %2$s mB",
   "block.create_originium_industry.originium_dust_filter": "Originium Dust Filter",
   "block.create_originium_industry.originium_dust_sieve": "Originium Dust Sieve",
   "block.create_originium_industry.originium_dust_nozzle": "Originium Dust Nozzle",

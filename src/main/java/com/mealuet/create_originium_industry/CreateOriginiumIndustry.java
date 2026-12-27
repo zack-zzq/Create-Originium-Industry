@@ -85,7 +85,7 @@ public class CreateOriginiumIndustry
             }
             for (RegistryEntry<Fluid, Fluid> entry : REGISTRATE.getAll(Registries.FLUID)) {
                 Fluid fluid = entry.get();
-                if (fluid.defaultFluidState().isSource()) {
+                if (fluid.defaultFluidState().isSource() && fluid.getBucket() != Items.AIR) {
                     event.accept(fluid.getBucket());
                 }
             }

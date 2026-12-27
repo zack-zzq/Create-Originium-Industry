@@ -1,5 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.simibubi.create.content.fluids.VirtualFluid;
 import com.tterrag.registrate.util.entry.FluidEntry;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
@@ -16,6 +18,10 @@ public class COIFluids {
     public static final FluidEntry<BaseFlowingFluid.Flowing> ORIGINIUM_CATALYST = createLightFluid("originium_catalyst");
     public static final FluidEntry<BaseFlowingFluid.Flowing> ORIGINIUM_COOLANT = createLightFluid("originium_coolant");
     public static final FluidEntry<BaseFlowingFluid.Flowing> HOT_WATER = createLightFluid("hot_water");
+
+    // Pipe-only exhaust. No world block, bucket or infinite source conversion.
+    public static final FluidEntry<VirtualFluid> REACTOR_CONDENSATE = CreateOriginiumIndustry.REGISTRATE
+            .virtualFluid("reactor_condensate").register();
 
     /**
      * Every COI world fluid. Registrate {@code defaultBlock()} already registers a

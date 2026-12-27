@@ -20,7 +20,7 @@ import org.joml.Vector3f;
 
 /** A slow opening cut. Use the player's real attack clock, including haste and fatigue. */
 public final class TidesplitterItem extends SwordItem {
-    private static final DustParticleOptions FOAM = new DustParticleOptions(new Vector3f(.28f, .89f, .85f), .84f);
+    private static final DustParticleOptions FOAM = new DustParticleOptions(new Vector3f(.18f, .56f, 1), .84f);
 
     public TidesplitterItem(Properties properties) {
         super(ToolDrive.ALLOY, properties.attributes(createAttributes(ToolDrive.ALLOY, 5, -3f)));

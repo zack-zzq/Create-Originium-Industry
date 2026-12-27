@@ -43,8 +43,7 @@ public class CreateOriginiumIndustryClient {
                 event.register((stack, index) -> GrassColor.getDefaultColor(), COIBlocks.CONTAMINATED_GRASS.asItem()));
         modEventBus.addListener(RegisterClientExtensionsEvent.class, ToolRenderer::register);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, ToolRenderer::models);
-        modEventBus.addListener(RegisterClientExtensionsEvent.class, TidesplitterRenderer::register);
-        modEventBus.addListener(ModelEvent.RegisterAdditional.class, TidesplitterRenderer::models);
+        modEventBus.addListener(EntityRenderersEvent.AddLayers.class, WeaponLayer::register);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, DustMeterRenderer::registerModels);
@@ -58,7 +57,8 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, PlayerCrystalLayer::register);
         NeoForge.EVENT_BUS.addListener(PlayerCrystalLayer::arm);
         NeoForge.EVENT_BUS.addListener(ToolAnimations::tick);
-        NeoForge.EVENT_BUS.addListener(TidesplitterRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(WeaponActor::tick);
+        NeoForge.EVENT_BUS.addListener(WeaponLayer::firstPerson);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
     }

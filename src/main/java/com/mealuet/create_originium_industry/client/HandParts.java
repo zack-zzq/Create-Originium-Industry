@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -26,8 +27,12 @@ record HandParts(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int
     }
 
     void draw(ModelResourceLocation part, int brightness) {
-        var mc = Minecraft.getInstance();
-        mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers,
-                brightness, overlay, mc.getModelManager().getModel(part));
+        draw(Minecraft.getInstance().getModelManager().getModel(part), brightness);
+    }
+
+    void draw(BakedModel part, int brightness) {
+        if (part == null) return;
+        Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers,
+                brightness, overlay, part);
     }
 }

@@ -402,7 +402,9 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 
 ### Field weapons
 
-**Aegir Tidesplitter** rewards a patient opening. Watch three turquoise marks fill along the spine as the sword recovers. Swing with all three lit to deal 13 damage to an unwounded hostile mob, before armor or critical hits. A full swing normally deals 9. Finish a hostile mob with a fully recovered blow to gain Resistance I for three seconds. The bonus requires a hostile target. The sword takes one second to recover at base attack speed and lasts 900 uses. Repair it with Originium Alloy Ingots.
+**Aegir Tidesplitter** rewards a patient opening. Watch the guard wind up and three blue tide marks light along the spine as the sword recovers. Swing with all three lit to deal 13 damage to an unwounded hostile mob, before armor or critical hits. A full swing normally deals 9. Finish a hostile mob with a fully recovered blow to gain Resistance I for three seconds. The bonus requires a hostile target. The sword takes one second to recover at base attack speed and lasts 900 uses. Repair it with Originium Alloy Ingots.
+
+Hold the greatsword in your main hand to grip it with both hands. The supporting hand comes free while you eat or raise a shield. The two copper pistons next to the gear compress during each cut.
 
 [Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
 

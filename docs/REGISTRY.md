@@ -391,7 +391,7 @@ Machine casing reduction applies only to machine processing. Turning off
 
 ### Field weapons
 
-`aegir_tidesplitter` is a `minecraft:swords` item with 900 durability, 9 total attack damage and 1 attack per second. Repair it with `originium_alloy_ingot`. Full attack strength gives +4 before crit against living, full-health `Enemy` targets. A fully recovered killing blow on an enemy grants Resistance I for 60 ticks regardless of the target's starting health. The moving guard and three tide marks use client-side attack recovery. No charge is persisted on the stack.
+`aegir_tidesplitter` is a `minecraft:swords` item with 900 durability, 9 total attack damage and 1 attack per second. Repair it with `originium_alloy_ingot`. Full attack strength gives +4 before crit against living, full-health `Enemy` targets. A fully recovered killing blow on an enemy grants Resistance I for 60 ticks regardless of the target's starting health. The brass gear, piston pair and three luminous tide marks track client-side attack recovery. A shared first- and third-person pose keeps both hands on the haft during a draw or swing. The support hand releases while using the offhand item. No charge is persisted on the stack.
 
 ## Frozen recipe ids
 

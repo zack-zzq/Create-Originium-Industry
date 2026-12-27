@@ -368,7 +368,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Sieve or Deployer](docs/images/ponder-sieve.png) | Leave two spaces between the arm and Basin. Feed replacements from above and catch recovered dust below. |
 | [Purest Originium, Power Core or Threshold Switch](docs/images/ponder-fuel.png) | Connect the fuel and ice hoppers and stop ignition when cold runs low. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
-| Originium Condenser or Mechanical Pump | Power a mixer from the core and return Blue Ice to its cooler. |
+| [Originium Condenser or Mechanical Pump](docs/images/ponder-recovery.png) | Power a mixer from the core and return Blue Ice to its cooler. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing the drive, loading fuel with a hopper and stopping at a fuel boundary with redstone. |
 
 ### Reading JEI and EMI pages

@@ -8,7 +8,8 @@ from pathlib import Path
 
 from factory import factory
 from fuel_line import fuel_line
-from structure_nbt import DisplayLink, Pos, coi, create, encode_structure, palette_entry
+from structure_nbt import (ArmRoute, DisplayLink, Pos, RecipeFilter, StockThreshold,
+                           coi, create, encode_structure, palette_entry)
 
 SIZE = 7
 RESOURCES = Path(__file__).resolve().parents[1] / "src/main/resources"
@@ -16,7 +17,8 @@ ROOT = RESOURCES / "assets/create_originium_industry/ponder"
 REACTOR = RESOURCES / "data/create_originium_industry/structure/example/originium_reactor.nbt"
 
 
-def stage(name: str, parts: list[tuple[Pos, dict]]) -> tuple[str, bytes]:
+def stage(name: str, parts: list[tuple[Pos, dict]],
+          settings: dict[Pos, DisplayLink | RecipeFilter | ArmRoute | StockThreshold] | None = None) -> tuple[str, bytes]:
     plate = []
     for x in range(SIZE):
         for z in range(SIZE):
@@ -25,7 +27,7 @@ def stage(name: str, parts: list[tuple[Pos, dict]]) -> tuple[str, bytes]:
             plate.append(((x, 0, z), palette_entry("minecraft:" + tile)))
 
     height = max(pos[1] for pos, _ in parts) + 1
-    return name, encode_structure(name, (SIZE, height, SIZE), plate + parts)
+    return name, encode_structure(name, (SIZE, height, SIZE), plate + parts, settings)
 
 
 def reactor_example() -> bytes:
@@ -235,6 +237,35 @@ def scenes():
         ((2, 2, 4), create("chute", facing="down")),
         ((2, 1, 4), palette_entry("minecraft:hopper", {"facing": "east"})),
     ])
+
+    # Face both funnels north. Route the cog train on the opposite side so the torch stays in view.
+    yield stage("surplus_fuel", [
+        ((3, 1, 4), coi("cooling_chamber", cooling="idle")),
+        *[((x, 2, z), create("fluid_tank", top="true", bottom="true"))
+          for x in (3, 4) for z in (4, 5)],
+        ((3, 2, 3), coi("power_core", facing="north", indicator="industrial")),
+        ((3, 3, 4), coi("condenser")),
+        ((2, 3, 4), create("display_link", facing="west", powered="false")),
+        ((1, 1, 2), create("nixie_tube", facing="west", double_face="floor")),
+        ((2, 2, 3), create("stockpile_switch", facing="east", target="wall", level="0")),
+        ((2, 2, 2), palette_entry("minecraft:redstone_wall_torch", {"facing": "north", "lit": "true"})),
+        ((2, 3, 3), palette_entry("minecraft:barrel", {"facing": "up"})),
+        ((3, 3, 3), palette_entry("minecraft:hopper", {"facing": "down"})),
+        *[((x, 3, 2), create("andesite_funnel", facing="north", extracting="false", powered=powered))
+          for x, powered in ((2, "true"), (3, "false"))],
+        *[((x, 2, 1), create("shaft", axis="x")) for x in (3, 4)],
+        ((5, 2, 1), create("large_cogwheel", axis="x")),
+        ((4, 3, 1), create("large_cogwheel", axis="y")),
+        ((4, 4, 1), create("cogwheel", axis="y")),
+        ((3, 4, 1), create("mechanical_arm", ceiling="false")),
+        ((4, 4, 3), coi("cooling_chamber", cooling="idle")),
+        ((4, 5, 3), create("basin", facing="down")),
+    ], {
+        (2, 3, 4): DisplayLink("reactor_reserve", "", (1, 1, 2)),
+        (2, 2, 3): StockThreshold(16, 24),
+        (3, 4, 1): ArmRoute(((4, 5, 3),), ((3, 3, 2), (2, 3, 2)), deposit_type="funnel"),
+        (4, 5, 3): RecipeFilter("create_originium_industry:purest_originium"),
+    })
 
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),

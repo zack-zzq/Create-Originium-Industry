@@ -19,11 +19,12 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys SIEVE_FEEDING = new COIPonderKeys("sieve_feeding", 6);
     public static final COIPonderKeys FUEL_SUPPLY = new COIPonderKeys("fuel_supply", 6);
     public static final COIPonderKeys FACTORY_RECOVERY = new COIPonderKeys("factory_recovery", 6);
+    public static final COIPonderKeys SURPLUS_FUEL = new COIPonderKeys("surplus_fuel", 7);
     public static final COIPonderKeys POWERED_TOOLS = new COIPonderKeys("powered_tools", 5);
     public static final List<COIPonderKeys> SCENES = List.of(
             DUST_GENERATION, DUST_FILTER, PUREST_SUPERCOOLING, POWER_CORE, ORIGINIUM_GEODE,
             CRYSTAL_CLUSTERS, CRYSTAL_FARMING, CATALYST_SUPPLY, SIEVE_FEEDING, FUEL_SUPPLY, FACTORY_RECOVERY,
-            POWERED_TOOLS);
+            SURPLUS_FUEL, POWERED_TOOLS);
 
     public static final String TAG_ORIGINIUM_INDUSTRY = "originium_industry";
     private static final String PREFIX = CreateOriginiumIndustry.MODID + ".ponder.";

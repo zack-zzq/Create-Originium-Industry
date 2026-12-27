@@ -392,6 +392,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Purest Originium, Power Core or Threshold Switch](docs/images/ponder-fuel.png) | Connect the fuel and ice hoppers and stop ignition when cold runs low. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Originium Condenser or Mechanical Pump](docs/images/ponder-recovery.png) | Power a mixer from the core and return Blue Ice to its cooler. |
+| [Mechanical Arm, Andesite Funnel or Threshold Switch](docs/images/ponder-dispatch.png) | Watch the arm refuel the reactor, share new batches at 24 spare charges and stop exports at 16. Available in 1.1 development builds. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing the drive, loading fuel with a hopper and stopping at a fuel boundary with redstone. |
 
 ### Reading JEI and EMI pages
@@ -422,7 +423,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
 | **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and ship new fuel through a second funnel |
 
-The reactor depends on the dust APIs and the purest fuel chain. The twelve Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools, the three stages of the fuel line and reactor-powered ice production.
+The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds a thirteenth lesson on sharing fuel between workshops.
 
 ## Documentation for contributors
 

@@ -17,6 +17,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import com.simibubi.create.content.redstone.nixieTube.NixieTubeBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -94,6 +95,11 @@ public final class PonderGameTests {
         for (var item : Set.of(COIBlocks.CONDENSER.getId(), COIBlocks.POWER_CORE.getId(),
                 COIBlocks.COOLING_CHAMBER.getId(), AllBlocks.MECHANICAL_PUMP.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("factory_recovery"), "recovery from " + item);
+        }
+        for (var item : Set.of(COIBlocks.CONDENSER.getId(), COIBlocks.POWER_CORE.getId(),
+                COIItems.PUREST_ORIGINIUM.getId(), AllBlocks.THRESHOLD_SWITCH.getId(),
+                AllBlocks.MECHANICAL_ARM.getId(), AllBlocks.ANDESITE_FUNNEL.getId())) {
+            helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("surplus_fuel"), "dispatch from " + item);
         }
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
@@ -412,6 +418,55 @@ public final class PonderGameTests {
             helper.assertTrue(cooler.remainingTicks() > 6000, "a new ice block reached the golem");
             PowerCoreBlockEntity core = helper.getBlockEntity(base.north());
             helper.assertTrue(core.isGenerating() && core.instability() == 0, "still generating");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "test_workshop", batch = "ponder", timeoutTicks = 1050)
+    public static void surplusLessonReturnsFuelBeforeItSharesAny(GameTestHelper helper) throws IOException {
+        var template = new StructureTemplate();
+        template.load(BuiltInRegistries.BLOCK.asLookup(), schematic(COIPonderKeys.SURPLUS_FUEL));
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(BlockPos.ZERO);
+        helper.assertTrue(template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.random, 2),
+                "place the surplus lesson");
+        var corePos = new BlockPos(3, 2, 3);
+        var base = corePos.south();
+        var fuel = COIItems.PUREST_ORIGINIUM;
+        PowerCoreBlockEntity core = helper.getBlockEntity(corePos);
+        BarrelBlockEntity barrel = helper.getBlockEntity(corePos.west().above());
+        BasinBlockEntity basin = helper.getBlockEntity(corePos.east().above(3));
+        NixieTubeBlockEntity gauge = helper.getBlockEntity(new BlockPos(1, 1, 2));
+        var gate = corePos.west().north().above();
+        helper.runAfterDelay(40, () -> {
+            FluidTankBlockEntity tank = helper.getBlockEntity(base);
+            Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
+            tank.getTankInventory().setFluid(new FluidStack(coolant, 3000));
+            CoolingChamberBlockEntity cooler = helper.getBlockEntity(base.below());
+            helper.assertTrue(cooler.feed(Items.BLUE_ICE.getDefaultInstance(), false), "prime the cooler");
+            HopperBlockEntity hopper = helper.getBlockEntity(corePos.above());
+            hopper.setItem(0, fuel.asStack(16));
+        });
+        helper.runAfterDelay(230, () -> {
+            KineticBlockEntity arm = helper.getBlockEntity(new BlockPos(3, 4, 1));
+            helper.assertValueEqual(Math.abs(arm.getSpeed()), 32f, "the reactor drives the lesson arm");
+            helper.assertValueEqual(gauge.getFullText().getString(), "15", "roof link excludes the active fuel");
+            helper.assertTrue(helper.getBlockState(gate).getValue(BlockStateProperties.POWERED), "torch locks exports");
+            basin.getOutputInventory().setStackInSlot(0, fuel.asStack());
+        });
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(barrel.isEmpty() && core.fuelReserve() == 16, "first item refuels the core");
+            for (int i = 0; i < 8; i++) helper.assertTrue(core.insertFuel(fuel.asStack(), false), "warm-up");
+        });
+        helper.runAfterDelay(460, () -> {
+            helper.assertValueEqual(gauge.getFullText().getString(), "24", "reserve reaches the upper threshold");
+            helper.assertFalse(helper.getBlockState(gate).getValue(BlockStateProperties.POWERED), "export unlocked");
+            basin.getOutputInventory().setStackInSlot(0, fuel.asStack());
+        });
+        helper.runAfterDelay(610, () -> basin.getOutputInventory().setStackInSlot(0, fuel.asStack()));
+        helper.runAfterDelay(780, () -> {
+            helper.assertValueEqual(barrel.countItem(fuel.get()), 1, "one new charge delivered");
+            helper.assertValueEqual(core.fuelReserve(), 25, "the other returns");
             helper.succeed();
         });
     }

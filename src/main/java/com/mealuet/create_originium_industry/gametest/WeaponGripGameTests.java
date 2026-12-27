@@ -1,0 +1,58 @@
+package com.mealuet.create_originium_industry.gametest;
+
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.animation.TideStroke;
+import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Check the exact shoulder and wrist math on a headless dedicated server. */
+@GameTestHolder(CreateOriginiumIndustry.MODID)
+@PrefixGameTestTemplate(false)
+public final class WeaponGripGameTests {
+    private WeaponGripGameTests() {}
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void greatswordKeepsBothWristsOnTheHaft(GameTestHelper helper) {
+        for (int side : new int[]{-1, 1}) {
+            for (boolean slim : new boolean[]{false, true}) {
+                for (float yaw : new float[]{-1.3f, 0, 1.3f}) {
+                    for (float pitch : new float[]{-.9f, 0, .9f}) {
+                        var shoulder = new Vector3f(5 * side, 0, 0).rotateY(yaw * .27f);
+                        for (int i = 0; i <= 96; i++) {
+                            var stroke = TideStroke.at(i * .25f, i * .2f, .8f, Math.min(i / 24f, 1),
+                                    i / 96f, Math.max(0, i * .25f - 6), false);
+                            var body = stroke.body(side, shoulder, yaw, pitch, true);
+                            verifyGrip(helper, body);
+                            verifyGrip(helper, stroke.camera(side, true));
+                            verifyArm(helper, shoulder, body.leading(), side, slim);
+                            verifyArm(helper, new Vector3f(shoulder).negate(), body.trailing(), -side, slim);
+                        }
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void verifyGrip(GameTestHelper helper, WeaponGrip grip) {
+        var along = grip.attitude().transform(new Vector3f(WeaponGrip.SPACING, 0, 0));
+        var between = new Vector3f(grip.leading()).sub(grip.trailing());
+        helper.assertTrue(along.distance(between) < .001, "wrists follow the blade");
+        helper.assertTrue(grip.center().distance(new Vector3f(grip.leading()).lerp(grip.trailing(), .5f)) < .001,
+                "hands straddle the handle");
+    }
+
+    private static void verifyArm(GameTestHelper helper, Vector3f shoulder, Vector3f wrist, int side, boolean slim) {
+        var rot = WeaponGrip.modelAngles(shoulder, wrist, side, slim);
+        var offset = (slim ? .5f : 1) * side;
+        float reach = WeaponGrip.REACH;
+        var point = new Vector3f(-offset, (float) Math.sqrt(reach * reach - offset * offset), 0);
+        point.rotate(new Quaternionf().rotationZYX(rot.z, rot.y, rot.x)).mul(-1, -1, 1).add(shoulder);
+        helper.assertTrue(point.distance(wrist) < .008f, "wrist lies inside an unscaled arm");
+    }
+}

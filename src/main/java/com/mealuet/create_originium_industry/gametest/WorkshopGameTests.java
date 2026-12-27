@@ -186,33 +186,39 @@ public final class WorkshopGameTests {
 
     @GameTest(template = "empty", batch = "workshop")
     public static void fieldWeaponsAssembleTheirInventorySilhouettes(GameTestHelper helper) {
-        checkWeapon(helper, "aegir_tidesplitter", List.of("tide_body", "tide_guard",
-                "tide_channel_0", "tide_channel_1", "tide_channel_2"));
+        checkWeapon(helper, "aegir_tidesplitter", List.of("steel", "guard", "gear", "sapphire",
+                "tide_0", "tide_1", "tide_2"));
         helper.succeed();
     }
 
     private static void checkWeapon(GameTestHelper helper, String name, List<String> parts) {
         var model = readJson(ASSETS + "models/item/" + name + ".json");
-        var base = model.getAsJsonObject("base");
-        var hands = model.getAsJsonObject("perspectives");
-        helper.assertValueEqual(model.get("loader").getAsString(), "neoforge:separate_transforms", name);
-        for (String view : List.of("firstperson_righthand", "firstperson_lefthand",
-                "thirdperson_righthand", "thirdperson_lefthand")) {
-            var hand = hands.getAsJsonObject(view);
-            helper.assertValueEqual(hand.get("parent").getAsString(), "minecraft:builtin/entity", view);
-            helper.assertValueEqual(hand.getAsJsonObject("display").get(view),
-                    base.getAsJsonObject("display").get(view), "matching grips");
-        }
-        var assembled = new com.google.gson.JsonArray();
+        helper.assertValueEqual(model.get("loader").getAsString(), "neoforge:composite", name);
+        var display = model.getAsJsonObject("display");
+        for (String view : List.of("gui", "ground", "fixed", "firstperson_righthand", "firstperson_lefthand",
+                "thirdperson_righthand", "thirdperson_lefthand"))
+            helper.assertTrue(display.has(view), "native fallback view " + view);
+        var children = model.getAsJsonObject("children");
+        helper.assertValueEqual(children.keySet(), new HashSet<>(parts), "inventory uses every animated part");
+        String skin = CreateOriginiumIndustry.MODID + ":item/" + name;
+        helper.assertValueEqual(model.getAsJsonObject("textures").get("particle").getAsString(), skin, "particle");
         for (String part : parts) {
-            var partial = readJson(ASSETS + "models/item/motion/" + part + ".json");
-            helper.assertValueEqual(partial.getAsJsonObject("textures").get("skin"),
-                    base.getAsJsonObject("textures").get("skin"), "matching palette");
-            var elements = partial.getAsJsonArray("elements");
-            helper.assertTrue(!elements.isEmpty(), "animated " + part);
-            assembled.addAll(elements);
+            var mesh = children.getAsJsonObject(part);
+            helper.assertValueEqual(mesh.getAsJsonObject("textures").get("skin").getAsString(), skin, part);
+            var elements = mesh.getAsJsonArray("elements");
+            helper.assertTrue(!elements.isEmpty(), "visible geometry for " + part);
+            for (var element : elements) {
+                var faces = element.getAsJsonObject().getAsJsonObject("faces");
+                for (var face : faces.entrySet()) {
+                    var data = face.getValue().getAsJsonObject();
+                    helper.assertValueEqual(data.get("texture").getAsString(), "#skin", part);
+                    for (var coordinate : data.getAsJsonArray("uv")) {
+                        float uv = coordinate.getAsFloat();
+                        helper.assertTrue(uv >= 0 && uv <= 16, "UV within skin " + part);
+                    }
+                }
+            }
         }
-        helper.assertValueEqual(assembled, base.getAsJsonArray("elements"), "complete " + name);
         helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + name + ".png"),
                 new TestResources.PngSize(16, 16), name);
     }

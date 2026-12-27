@@ -1,0 +1,93 @@
+package com.mealuet.create_originium_industry.client;
+
+import com.mealuet.create_originium_industry.item.TidesplitterItem;
+import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/** Render clocks belong to a hand. Durability synchronization can replace its ItemStack at any time. */
+final class WeaponActor {
+    private static final Map<AbstractClientPlayer, WeaponActor> PLAYERS = new WeakHashMap<>();
+    private static final int STOW_TICKS = 3;
+    private final Hand main = new Hand();
+    private final Hand off = new Hand();
+
+    record Motion(ItemStack stack, float draw, float recovery, float swing) {}
+
+    private static final class Hand {
+        ItemStack held = ItemStack.EMPTY;
+        ItemStack stowing = ItemStack.EMPTY;
+        int changed, deploy, swingStart = -100;
+        float lastRecovery, recovery;
+
+        void tick(AbstractClientPlayer player, InteractionHand hand) {
+            int tick = player.tickCount;
+            ItemStack next = player.getItemInHand(hand);
+            if (!weapon(next)) next = ItemStack.EMPTY;
+            if (!ItemStack.isSameItem(next, held)) {
+                stowing = held;
+                changed = tick;
+                deploy = tick + (stowing.isEmpty() ? 0 : STOW_TICKS);
+                swingStart = tick - 100;
+                recovery = 0;
+            }
+            held = next;
+            if (tick - changed > STOW_TICKS) stowing = ItemStack.EMPTY;
+            if (held.isEmpty()) return;
+            // The observer gets the vanilla swing packet, but no local attack clock reset.
+            if (player.swinging && hand == player.swingingArm && player.swingTime <= 1 && tick - swingStart > 7) {
+                swingStart = tick;
+                if (hand == InteractionHand.MAIN_HAND) recovery = 0;
+            }
+            lastRecovery = recovery;
+            recovery = hand == InteractionHand.OFF_HAND ? 1 : player == Minecraft.getInstance().player
+                    ? player.getAttackStrengthScale(.5f)
+                    : Math.min(1, recovery + 1 / player.getCurrentItemAttackStrengthDelay());
+        }
+
+        Motion sample(int tick, float t) {
+            float elapsed = tick - changed + t;
+            if (!stowing.isEmpty() && elapsed < STOW_TICKS) {
+                return new Motion(stowing, 1 - WeaponGrip.ease(elapsed / STOW_TICKS), lastRecovery, 100);
+            }
+            if (held.isEmpty()) return null;
+            return new Motion(held, WeaponGrip.ease((tick - deploy + t) / 6), Mth.lerp(t, lastRecovery, recovery), tick - swingStart + t);
+        }
+
+        boolean idle() {
+            return stowing.isEmpty() && held.isEmpty();
+        }
+    }
+
+    static boolean weapon(ItemStack stack) {
+        return stack.getItem() instanceof TidesplitterItem;
+    }
+
+    static void tick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
+        WeaponActor actor = of(player);
+        if (actor == null) {
+            if (!weapon(player.getMainHandItem()) && !weapon(player.getOffhandItem())) return;
+            actor = new WeaponActor();
+            PLAYERS.put(player, actor);
+        }
+        actor.main.tick(player, InteractionHand.MAIN_HAND);
+        actor.off.tick(player, InteractionHand.OFF_HAND);
+        if (actor.main.idle() && actor.off.idle()) PLAYERS.remove(player);
+    }
+
+    static WeaponActor of(AbstractClientPlayer player) {
+        return PLAYERS.get(player);
+    }
+
+    Motion motion(AbstractClientPlayer player, InteractionHand hand, float t) {
+        return (hand == InteractionHand.MAIN_HAND ? main : off).sample(player.tickCount, t);
+    }
+}

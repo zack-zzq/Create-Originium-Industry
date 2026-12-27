@@ -1099,8 +1099,8 @@ High-dust volume follows `simplifyParticles` / `particleDensity`. `reduceFlicker
 
 ### Field equipment sounds
 
-These 24 positional, mono Vorbis events use the Players sound category and
-the subtitle key `subtitles.create_originium_industry.<event>`. An observer
+These 25 positional events use 54 mono Vorbis files at 48 kHz. They share
+the Players sound category and the subtitle key `subtitles.create_originium_industry.<event>`. An observer
 plays draw and swing cues from the hand animation. The server sends the
 impact, overdrive switch, reload, focus, shot and reveal cues.
 
@@ -1112,13 +1112,19 @@ impact, overdrive switch, reload, focus, shot and reveal cues.
 | Tide’s Lament | `tide_draw`, `tide_swing`, `tide_impact` |
 | Law of the Golden Age | `rapier_draw`, `rapier_thrust`, `rapier_strike`, `rapier_mark` |
 | Ember of Homecoming | `lantern_chain`, `lantern_reveal` |
-| The First Toll | `watchlight_draw`, `watchlight_open`, `watchlight_eject`, `watchlight_seat`, `watchlight_close`, `watchlight_focus`, `watchlight_fire`, `watchlight_impact` |
+| The First Toll | `watchlight_draw`, `watchlight_open`, `watchlight_eject`, `watchlight_eject_one`, `watchlight_seat`, `watchlight_close`, `watchlight_focus`, `watchlight_fire`, `watchlight_impact` |
 
 Work cues start on contact, then follow the spindle. Industrial sound settings
 control these repeated cues and `reduceFlicker` doubles their interval. The
 lantern signals newly revealed targets once per pulse. Reload sounds fall on
-ticks 5, 12, 23 and 31. An empty cylinder without spent cases skips ejection.
+ticks 5, 12, 23 and 31. A fresh cylinder skips ejection. A lone spent case
+gets a single drop. Two or more cases use the longer spill.
 A shot includes a catch as the next chamber comes into position.
+
+Minecraft chooses an alternate take on repeated shots, strikes and tool work.
+[Recording credits](../src/main/resources/COI-SOUND-CREDITS.txt) accompany
+the shipped sounds. The [remixing guide](../scripts/art/README.md#recorded-effects)
+covers source verification and offline checks.
 
 ## Debug surface
 

@@ -5,7 +5,7 @@ import net.minecraft.util.Mth;
 /** A per-hand spindle. Integrating changing speed keeps the angle continuous on starts and stops. */
 public final class ToolMotion {
     public enum Drive {
-        DRILL(37, 61), SAW(18, 32), PROBE(0, 0);
+        DRILL(36, 60), SAW(18, 32), PROBE(0, 0);
 
         private final float working, overdrive;
 
@@ -44,6 +44,15 @@ public final class ToolMotion {
         velocity = approach(velocity, targetSpeed, spinning ? .42f : drive == Drive.SAW ? .14f : .22f);
         load = approach(load, spinning ? 1 : 0, spinning ? .46f : .3f);
         heat = approach(heat, hot ? 1 : 0, .3f);
+    }
+
+    /** The drill's two impacts span one complete turn at the selected working speed. */
+    public int cuePeriod(boolean hot) {
+        return switch (drive) {
+            case DRILL -> Math.round(360 / (hot ? drive.overdrive : drive.working));
+            case SAW -> hot ? 6 : 8;
+            case PROBE -> 8;
+        };
     }
 
     /** Play the first contact immediately. Brief gaps between blocks keep the same cadence. */

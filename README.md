@@ -433,7 +433,7 @@ Carry the light opposite the rapier to see your next target and strike for the f
 
 [Assemble the lantern in a 3 × 4 array of Create Mechanical Crafters](docs/images/lantern.png). Hang a core of Purest Originium and a Sea Lantern below a Chain. Fit Iron Sheets around the core and Pink Stained Glass around the light. Finish the base with an Originium Alloy Ingot.
 
-The [field equipment sounds](docs/REGISTRY.md#field-equipment-sounds) use the **Players** volume slider. Listen for the click at full aim, the cylinder latch, and a brighter ring when the rapier hits a marked enemy. Enable Minecraft subtitles for the same cues in text.
+The [field equipment sounds](docs/REGISTRY.md#field-equipment-sounds) use the **Players** volume slider. Listen for the click at full aim, the cylinder latch, and a brighter ring when the rapier hits a marked enemy. Enable Minecraft subtitles for the same cues in text. [Recording credits and licenses](src/main/resources/COI-SOUND-CREDITS.txt) are also included in the JAR.
 
 ### Systems
 

@@ -539,6 +539,7 @@
   "subtitles.create_originium_industry.watchlight_draw": "Revolver drawn",
   "subtitles.create_originium_industry.watchlight_open": "Cylinder swings open",
   "subtitles.create_originium_industry.watchlight_eject": "Spent casings scatter",
+  "subtitles.create_originium_industry.watchlight_eject_one": "One casing drops",
   "subtitles.create_originium_industry.watchlight_seat": "Loader seats rounds",
   "subtitles.create_originium_industry.watchlight_close": "Cylinder locks in place",
   "subtitles.create_originium_industry.watchlight_focus": "Revolver cocks",

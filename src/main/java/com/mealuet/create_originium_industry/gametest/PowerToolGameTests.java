@@ -234,6 +234,10 @@ public final class PowerToolGameTests {
     public static void firstToolContactSoundsImmediatelyAndCoastingCannotRetriggerIt(GameTestHelper helper) {
         for (var kind : ToolMotion.Drive.values()) {
             var motion = new ToolMotion(kind);
+            if (kind == ToolMotion.Drive.DRILL) {
+                helper.assertValueEqual(motion.cuePeriod(false), 10, "two strikes in 500 ms");
+                helper.assertValueEqual(motion.cuePeriod(true), 6, "two strikes in 300 ms");
+            }
             helper.assertFalse(motion.workCue(8), "silent at rest");
             for (int tick = 0; tick <= 12; ++tick) {
                 motion.tick(tick != 2 && tick != 3 && tick < 9, false);

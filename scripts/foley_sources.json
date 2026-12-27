@@ -1,0 +1,502 @@
+{
+  "libraries": {
+    "10-impactshield-blocks": {
+      "title": "10 Impact/Shield Blocks",
+      "author": "StarNinjas",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/10-impactshield-blocks"
+    },
+    "35-wooden-crackshitsdestructions": {
+      "title": "35 wooden cracks/hits/destructions",
+      "author": "Independent.nu",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions"
+    },
+    "68-workshop-sounds": {
+      "title": "68 Workshop Sounds",
+      "author": "bart",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/68-workshop-sounds"
+    },
+    "air-whoosh": {
+      "title": "Air whoosh",
+      "author": "pyranostudios",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/air-whoosh"
+    },
+    "chainsaw-3": {
+      "title": "Chainsaw 3.ogg",
+      "author": "ezwa",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Chainsaw_3.ogg"
+    },
+    "clock-wind-sounds": {
+      "title": "Clock Wind Sounds",
+      "author": "BMacZero",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/clock-wind-sounds"
+    },
+    "fantasy-accessory-sfx-library": {
+      "title": "Fantasy Accessory SFX Library",
+      "author": "Jan Schupke (Vehicle)",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/fantasy-accessory-sfx-library"
+    },
+    "fantasy-weapons-and-apparel-sfx-library": {
+      "title": "Fantasy Weapons and Apparel SFX Library",
+      "author": "Jan Schupke (Vehicle)",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+    },
+    "glass-break": {
+      "title": "Glass Break",
+      "author": "Till Behrend",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/glass-break"
+    },
+    "gun-reload-sound-effects": {
+      "title": "Gun Reload Sound Effects",
+      "author": "BMacZero",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/gun-reload-sound-effects"
+    },
+    "mechanical-sounds": {
+      "title": "Mechanical Sounds",
+      "author": "BMacZero",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/mechanical-sounds"
+    },
+    "pneumatic-drill": {
+      "title": "Pneumatic drill - The Cleveland Pneumatic Tool Company.ogg",
+      "author": "ldezem",
+      "license": "CC0-1.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Pneumatic_drill_-_The_Cleveland_Pneumatic_Tool_Company.ogg"
+    },
+    "saw-or-wood-impact": {
+      "title": "Saw or Wood Impact",
+      "author": "StarNinjas",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/saw-or-wood-impact"
+    },
+    "swishes-sound-pack": {
+      "title": "Swishes Sound Pack",
+      "author": "artisticdude",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/swishes-sound-pack"
+    },
+    "the-free-firearm-sound-library": {
+      "title": "The Free Firearm Sound Library",
+      "author": "Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/the-free-firearm-sound-library"
+    },
+    "water-waves": {
+      "title": "Water Waves",
+      "author": "transitking",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/water-waves"
+    }
+  },
+  "takes": {
+    "belt_buckle_03": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/belt-buckle-03.wav",
+      "sha256": "3214f31e7a1f71a41f07145ef444b1a2f1400b89122b27c858a84eb2e41b1df9"
+    },
+    "belt_buckle_04": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/belt-buckle-04.wav",
+      "sha256": "6bd265c996eab899b4946ed8df59055cf621745b8acf5f269d827d0d2b3a77af"
+    },
+    "blade_scrape_01": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-table-leg-scrape-01.wav",
+      "sha256": "81292025e19534abb435bf31eba872eeb09a220ecd40fa3e9278c11a51360d59"
+    },
+    "blade_scrape_02": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-table-leg-scrape-02.wav",
+      "sha256": "b57c73119d4a455c7525a828240c541eb16685755794ec6ccea47470de47f32e"
+    },
+    "blade_scrape_03": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-table-leg-scrape-03.wav",
+      "sha256": "abb6e76ddedb441644c626af2e36dabfd4cbfd8ed051bf3ccd804e56e2d21de4"
+    },
+    "blade_scrape_04": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-table-leg-scrape-04.wav",
+      "sha256": "63f9131c7d018dceecc707b08c8e636abe1ee4b2599ef9623aad5d144cd45e77"
+    },
+    "chainsaw": {
+      "library": "chainsaw-3",
+      "path": "Chainsaw_3.ogg",
+      "sha256": "a459778879f93bda4ddac51981606b318ab5aa8bddc79eb861653cbc5435ca3f"
+    },
+    "clash_07": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-knife-clash-07.wav",
+      "sha256": "17a430a74ee96afc777182e5f15fb6059f369de39b7185d414e7fa739593b6a7"
+    },
+    "clash_18": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-knife-clash-18.wav",
+      "sha256": "0c29dc18d174b1b91d64b3b9750189a6748fa0773fafaf6865815d9ba116d28c"
+    },
+    "clash_42": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-knife-clash-42.wav",
+      "sha256": "2f1ff55afb2c16cc4964dbbf497e07e4a470cc845a214af49931f8ec995ff444"
+    },
+    "clink1": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - clink1.wav",
+      "sha256": "8116ce69fbbe1ac150d8c193bfb31c01266acb60ede47baed72b01537440c684"
+    },
+    "clink2": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - clink2.wav",
+      "sha256": "df8dd90099b90c362e60a8cd480c0e55e83a489562621e32033389020d893058"
+    },
+    "clink3": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - clink3.wav",
+      "sha256": "a54af9cd11f12d23ef4bdc75ba2d7d3d43898ec8fc805dd5aef40202dfa71ad9"
+    },
+    "clipload1": {
+      "library": "gun-reload-sound-effects",
+      "path": "clipload1.wav",
+      "sha256": "1cdc10c50a26834ce7562a5f2925b9aa1118e3bb58a86fea80f34558bf2c5101"
+    },
+    "clipload2": {
+      "library": "gun-reload-sound-effects",
+      "path": "clipload2.wav",
+      "sha256": "a5441641e7e9ede24f3ac311642e06265c6f480e3b1ba4b92c19c81c3a5e4d86"
+    },
+    "crack01": {
+      "library": "35-wooden-crackshitsdestructions",
+      "path": "wood_impact/crack01.mp3.flac",
+      "sha256": "a25993adc8c2bbfdd80490980d83c27a587f2d3452ee4e5bd784f02c082ec448"
+    },
+    "crack02": {
+      "library": "35-wooden-crackshitsdestructions",
+      "path": "wood_impact/crack02.mp3.flac",
+      "sha256": "357e4ade8eaeff386d01a68d795d49e6a2e971fb33b9dea203b9e66e9e52b0a1"
+    },
+    "crack03": {
+      "library": "35-wooden-crackshitsdestructions",
+      "path": "wood_impact/crack03.mp3.flac",
+      "sha256": "7175b9c70b7d25f81d70b5dccd3b584d797ca00a1e3d1da2f671e907daa488cf"
+    },
+    "drill_long": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - drill long.wav",
+      "sha256": "47fb1c103f25d5e110aa1d73a02b83e2006ec9d5313e198952dc8b23025e0117"
+    },
+    "dull_hammering": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - dull hammering.wav",
+      "sha256": "07129074e9c9379abd4180c9828ecdbdd2a836b87b526e8656a0d3cbc71a7537"
+    },
+    "dull_ping": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - dull ping.wav",
+      "sha256": "3e7984cc0b4290b7a824534541d39d6d48651fc7233c3cbd6fb958d136a68c2c"
+    },
+    "glass_breaking": {
+      "library": "glass-break",
+      "path": "glass_breaking.wav",
+      "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    },
+    "impact_1": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.1.ogg",
+      "sha256": "00787cc514099b2e7f7b6b77a973f8c484863ef640326ebb318ba5d7791bf48e"
+    },
+    "impact_10": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.10.ogg",
+      "sha256": "d51c100b3ac661628a2eea9168e56011feb78d8142495c19981d2356dcd339a8"
+    },
+    "impact_2": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.2.ogg",
+      "sha256": "694ca0394d9c4ce49b96738f429bf6ec209610fd1163ede0e8ebf3fada41931e"
+    },
+    "impact_3": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.3.ogg",
+      "sha256": "0323ef813b34fcf63f0d9f63b6d5318029305e95a44f7ce88cdff17210f83dc9"
+    },
+    "impact_6": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.6.ogg",
+      "sha256": "1c87444d5fd08692c1954517dd6352de530fcec2ee4c8c17cf322748a0fa4c25"
+    },
+    "impact_7": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.7.ogg",
+      "sha256": "7380c2fc3ea24064e6691de4fda888230ef85722fd94692d90f24fa593c5def8"
+    },
+    "impact_8": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.8.ogg",
+      "sha256": "ea0351509f3ecb6a1e01e508de5706b37b5cadcb1b285c4656a4cf6bbf4e2784"
+    },
+    "impact_9": {
+      "library": "10-impactshield-blocks",
+      "path": "impact.9.ogg",
+      "sha256": "aff85e62c0ab2f0bcb702150ddbb82bcdcdf60b96780547d911275e38a2cbc45"
+    },
+    "jingle4": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - jingle4.wav",
+      "sha256": "1615714e7a29224063dd8e8947a68a7d447f6d108437ed22bd3d07a1264dc9c2"
+    },
+    "leather": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/quiver-leather-squeeze-01.wav",
+      "sha256": "c53929968eb63bf07080be8d4f0ed9a02ce40e688c094c50dff92243ca3e334f"
+    },
+    "lightclunk2": {
+      "library": "mechanical-sounds",
+      "path": "lightclunk2.wav",
+      "sha256": "987be837a5941ded9a81572c319b9bf8f57d9f89741a5781fc7104adc87d60f5"
+    },
+    "lock_insert_02": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/keyhole-lockbox-insert-02.wav",
+      "sha256": "a3eb4ecadc87fcf6213c9e75c37673a788a72b3bd9e5470a35dafc90662c84e6"
+    },
+    "lock_turn_01": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/keyhole-lockbox-turn-01.wav",
+      "sha256": "8a534c1cecba50a61ad031bb4fd2a2d085adb547b4652b960ec4e4fccc9bfb69"
+    },
+    "lock_turn_03": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/keyhole-lockbox-turn-03.wav",
+      "sha256": "83bba8dbb0b9119fc6de1afdd7a3e38206708999ff1e43f50fbf445e9c6aa6e6"
+    },
+    "lock_unlock_01": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/keyhole-lockbox-unlock-01.wav",
+      "sha256": "4a8307c941dc56d984fc460b4730b70bf4833252c29922f08457b96d1ce10df0"
+    },
+    "lock_unlock_05": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/keyhole-lockbox-unlock-05.wav",
+      "sha256": "719f5642244cdb9a595c7e05546d777e77d1c1fc05e9784a93e057e2f2a1f954"
+    },
+    "low_hammering": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - low hammering.wav",
+      "sha256": "02c9c5d04f0bb5f1f0f7a12ec8fefd3c5d25b8f63ed34d3bed74af69ef34c77f"
+    },
+    "mechanical1": {
+      "library": "mechanical-sounds",
+      "path": "mechanical1.wav",
+      "sha256": "de520ad93fa9f4df357b31a8fdef7778d8df994574c861f9337d5241fee5db33"
+    },
+    "mechanical2": {
+      "library": "mechanical-sounds",
+      "path": "mechanical2.wav",
+      "sha256": "27b4b6c3517c90d635295fca48fccd747950f869d680c871662f26038c3665ef"
+    },
+    "metal_drop": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - metal drop.wav",
+      "sha256": "6f66f7f9c2a89123e03e0778397687cb6e639851800a9ec0ec63fedce3dd6ff9"
+    },
+    "metal_drop_3": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - metal drop 3.wav",
+      "sha256": "e66fb7f839d7508d0b8ea55019d802e66691253e2188f12d1d8e064d03363112"
+    },
+    "metal_hammering": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - metal hammering.wav",
+      "sha256": "1e27a1cb5247382c7eec8d7f1d16eedf7411c2e2122ed171ebc570d1d6740aae"
+    },
+    "model1917_a": {
+      "library": "the-free-firearm-sound-library",
+      "path": "Prepared SFX Library/1917/B_16P.wav",
+      "sha256": "3ca70be2422b3ff36710952acb626f1dfef1c923e236c28474f8a77b7d229139"
+    },
+    "model1917_b": {
+      "library": "the-free-firearm-sound-library",
+      "path": "Prepared SFX Library/1917/B_24P.wav",
+      "sha256": "6e0ec58bc70c39d68afdc7dc9e6d100ef6394eb7f4ab9671385d468b3b14b931"
+    },
+    "multiwind1": {
+      "library": "clock-wind-sounds",
+      "path": "multiwind1.wav",
+      "sha256": "c3a60aa4c0da900956b2756dc558b068425d42062869ba6ea11c471f6fa1a585"
+    },
+    "nails": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - rummaging through nails.wav",
+      "sha256": "e97a07a214d95a8b93e957c103ea8641fb8fb2e05739a14c6a936a07a56dfa89"
+    },
+    "ping": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - ping.wav",
+      "sha256": "0171d9a862a51907daf5188d8fb7a01bef1d1c6b488a97c3a18dc70b9a58bc8d"
+    },
+    "ping2": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - ping2.wav",
+      "sha256": "566703a2aa051f4d200b92429998cd315eed3e32f93aa57f2cfdce5b87fd3702"
+    },
+    "pneumatic": {
+      "library": "pneumatic-drill",
+      "path": "Pneumatic_drill_-_The_Cleveland_Pneumatic_Tool_Company.ogg",
+      "sha256": "db2a2bad5c22d1b28943051aacbe10444fa9688761687a5cbf92ea811a126f01"
+    },
+    "ratchet1": {
+      "library": "68-workshop-sounds",
+      "path": "workshop/workshop - ratchet1.wav",
+      "sha256": "e075b655154ad88bcd5b5ed002826664a4ef40c3afa7852f99c5efcfd8626836"
+    },
+    "saw": {
+      "library": "saw-or-wood-impact",
+      "path": "saw_-_starninjas_0.ogg",
+      "sha256": "4ed1587394af8adde4fe6443ca6367a16b6dbb8e5e09d39c96df608de32c5d32"
+    },
+    "seax_unsheathe_01": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/seax-unsheathe-01.wav",
+      "sha256": "d03e39f47367530c6cb251f8be3b7a21f15c1fc68cb204c5077456e3b45309d4"
+    },
+    "seax_unsheathe_03": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/seax-unsheathe-03.wav",
+      "sha256": "c9a69a0631f7c094a4c9a0c388979858a3f5642564062783770b15b8fc28f570"
+    },
+    "singlebullet1": {
+      "library": "gun-reload-sound-effects",
+      "path": "singlebullet1.wav",
+      "sha256": "422bb2b92072cf8ecb77fda83e70d27bdcb7fa8cee33415ef66985a8cc14dde2"
+    },
+    "singlewind1": {
+      "library": "clock-wind-sounds",
+      "path": "singlewind1.wav",
+      "sha256": "05216ac924a8616cb7e7862ab1a8b621c86e201b945eebdc5cdd5130c76c8984"
+    },
+    "singlewind2": {
+      "library": "clock-wind-sounds",
+      "path": "singlewind2.wav",
+      "sha256": "86a7731f216c682b178a51032d8e5f290816fe4f3f0adb0b75bd205c087f1542"
+    },
+    "singlewind3": {
+      "library": "clock-wind-sounds",
+      "path": "singlewind3.wav",
+      "sha256": "dbe2be55d7778b9b2e57b010a8be10dd081f02941e20bdfb518f1ff341ac4f3b"
+    },
+    "steel_hit_01": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-thermos-hit-01.wav",
+      "sha256": "49c3751cab523ad03410f4bd5653ce318ceb31aa2596918556de363f5bf07e13"
+    },
+    "steel_scrape_01": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-thermos-scrape-01.wav",
+      "sha256": "94618d8a49ccad2f421a851008eeee3fda481f6ca63677a96c185bad662c5380"
+    },
+    "steel_scrape_03": {
+      "library": "fantasy-weapons-and-apparel-sfx-library",
+      "path": "sfx/sword-thermos-scrape-03.wav",
+      "sha256": "af8babd127cb46ac0978676497ff27213595454baaceebb2c6bc8bc30577cb67"
+    },
+    "sw642_a": {
+      "library": "the-free-firearm-sound-library",
+      "path": "Prepared SFX Library/Smith & Wesson 642/V_22P.wav",
+      "sha256": "2ddbaff76737abe2b9af2a13eb5f00056364c0a0de170b8c19bddfb5c4058f25"
+    },
+    "sw642_b": {
+      "library": "the-free-firearm-sound-library",
+      "path": "Prepared SFX Library/Smith & Wesson 642/V_27P.wav",
+      "sha256": "dc9a11f7e6544139f38cadccf3373fed733f2e000caca1b2328575293838fc58"
+    },
+    "swish_1": {
+      "library": "swishes-sound-pack",
+      "path": "swishes/swish-1.wav",
+      "sha256": "9a15c881345c1ce1c39cc31f52f081c8c4dc81fa41111e0079400f39d3ba0e45"
+    },
+    "swish_3": {
+      "library": "swishes-sound-pack",
+      "path": "swishes/swish-3.wav",
+      "sha256": "55b100e2c67fa43dad8510e31e85bbd51a68d5ce84a6e0259e21e19030083e24"
+    },
+    "swish_4": {
+      "library": "swishes-sound-pack",
+      "path": "swishes/swish-4.wav",
+      "sha256": "0060f4a7040edce4cc50d1daa10a9cb76764128a942e4688339e69cd1d5d784c"
+    },
+    "swish_6": {
+      "library": "swishes-sound-pack",
+      "path": "swishes/swish-6.wav",
+      "sha256": "edcaacf008da7ae692566f4fe0d6023ea68d0a014149889e95209be7ee0b746d"
+    },
+    "swish_8": {
+      "library": "swishes-sound-pack",
+      "path": "swishes/swish-8.wav",
+      "sha256": "113a3709ad889ad2fcf38eaceaf4eb9d67ffe1e96713fed93a6f0aed08769980"
+    },
+    "swish_9": {
+      "library": "swishes-sound-pack",
+      "path": "swishes/swish-9.wav",
+      "sha256": "123883f006ce55feecbff11eea5f87c4493df4399989983037144570a23723c1"
+    },
+    "vial_glass_small_drop_01": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/vial-glass-small-drop-01.wav",
+      "sha256": "3a6807cb1d5a7f0a0622ae5760415ad0ac0c73b66d4a40c094cc65472a19d1d5"
+    },
+    "vials_01": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/vials-glass-rattle-01.wav",
+      "sha256": "3ba1ecb9db1a823b68e11faab14f6a39375da1309f47504ad5796be356c396aa"
+    },
+    "vials_02": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/vials-glass-rattle-02.wav",
+      "sha256": "9a61d013aa5567bfd328967f23dd605e498805c6567b979a9e27090c924dd0d7"
+    },
+    "vials_03": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/vials-glass-rattle-03.wav",
+      "sha256": "99fcfcce72676e35d8b283575bb1b76c6db80c5d355d19ceae19372772a4e830"
+    },
+    "vials_04": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/vials-glass-rattle-04.wav",
+      "sha256": "4563d079da442160daf9d9f9fbfab1d6a7cfba066c620a36a27bf03dd6f47bae"
+    },
+    "vials_05": {
+      "library": "fantasy-accessory-sfx-library",
+      "path": "sfx/vials-glass-rattle-05.wav",
+      "sha256": "e8e23dfad36a93df1d7ade4d18a0fe7b783a3b9d555ba882225759d49f03feb2"
+    },
+    "wave_02": {
+      "library": "water-waves",
+      "path": "wave_02_cc0-11505__transitking__wavesound.flac",
+      "sha256": "afa112a66c4cafe06ef76d5e2d4d00a701d4520c58eef63b862afa771991d77a"
+    },
+    "wave_03": {
+      "library": "water-waves",
+      "path": "wave_03_cc0-11505__transitking__wavesound.flac",
+      "sha256": "1657a0002367e6e97eb34fc9f4d841f4a910981450c634bdc6c09ae1978049c1"
+    },
+    "wave_04": {
+      "library": "water-waves",
+      "path": "wave_04_cc0-11505__transitking__wavesound.flac",
+      "sha256": "6c5b59562bf9b00e77f7bd8d6550912b6326e190ce97e9b8c1a1faa887bb4fac"
+    },
+    "whoosh": {
+      "library": "air-whoosh",
+      "path": "whoosh2_0.wav",
+      "sha256": "d3fbff5bb78b289af16b2dfa29083f07ef83b0cbaff4514c48dfda16d082b468"
+    }
+  }
+}

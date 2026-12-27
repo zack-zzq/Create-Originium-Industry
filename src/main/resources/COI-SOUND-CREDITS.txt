@@ -1,0 +1,88 @@
+Create Originium Industry | Field equipment sound credits
+
+The equipment effects were edited, layered, filtered and mixed in mono.
+Sources are CC0 1.0 Universal except where marked Public domain.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+For source paths, SHA-256 digests and the mix for each variation, see
+scripts/foley_sources.json and scripts/equipment_sounds.py in the source tree.
+
+10 Impact/Shield Blocks
+StarNinjas (CC0-1.0)
+https://opengameart.org/content/10-impactshield-blocks
+Used in rapier_mark, rapier_strike, tide_impact, watchlight_impact
+
+35 wooden cracks/hits/destructions
+Independent.nu (CC0-1.0)
+https://opengameart.org/content/35-wooden-crackshitsdestructions
+Used in saw_overdrive, saw_work
+
+68 Workshop Sounds
+bart (CC0-1.0)
+https://opengameart.org/content/68-workshop-sounds
+Used in clutch_in, clutch_out, drill_overdrive, drill_work, lantern_chain, lantern_reveal, probe_tick, tide_draw, tide_impact, watchlight_eject, watchlight_eject_one, watchlight_impact, watchlight_seat
+
+Air whoosh
+pyranostudios (CC0-1.0)
+https://opengameart.org/content/air-whoosh
+Used in lantern_reveal, rapier_thrust, tide_swing
+
+Chainsaw 3.ogg
+ezwa (Public domain)
+https://commons.wikimedia.org/wiki/File:Chainsaw_3.ogg
+Used in saw_overdrive, saw_work
+
+Clock Wind Sounds
+BMacZero (CC0-1.0)
+https://opengameart.org/content/clock-wind-sounds
+Used in clutch_in, clutch_out, probe_tick, watchlight_draw
+
+Fantasy Accessory SFX Library
+Jan Schupke (Vehicle) (CC0-1.0)
+https://opengameart.org/content/fantasy-accessory-sfx-library
+Used in clutch_in, clutch_out, lantern_chain, lantern_reveal, watchlight_close, watchlight_focus, watchlight_open
+
+Fantasy Weapons and Apparel SFX Library
+Jan Schupke (Vehicle) (CC0-1.0)
+https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+Used in lantern_chain, lantern_reveal, rapier_draw, rapier_mark, rapier_strike, rapier_thrust, tide_draw, tide_impact, tide_swing, watchlight_draw
+
+Glass Break
+Till Behrend (CC0-1.0)
+https://opengameart.org/content/glass-break
+Used in watchlight_impact
+
+Gun Reload Sound Effects
+BMacZero (CC0-1.0)
+https://opengameart.org/content/gun-reload-sound-effects
+Used in watchlight_eject, watchlight_eject_one, watchlight_fire, watchlight_focus, watchlight_open, watchlight_seat
+
+Mechanical Sounds
+BMacZero (CC0-1.0)
+https://opengameart.org/content/mechanical-sounds
+Used in watchlight_close, watchlight_eject, watchlight_eject_one, watchlight_open
+
+Pneumatic drill - The Cleveland Pneumatic Tool Company.ogg
+ldezem (CC0-1.0)
+https://commons.wikimedia.org/wiki/File:Pneumatic_drill_-_The_Cleveland_Pneumatic_Tool_Company.ogg
+Used in drill_overdrive, drill_work
+
+Saw or Wood Impact
+StarNinjas (CC0-1.0)
+https://opengameart.org/content/saw-or-wood-impact
+Used in saw_overdrive, saw_work
+
+Swishes Sound Pack
+artisticdude (CC0-1.0)
+https://opengameart.org/content/swishes-sound-pack
+Used in rapier_thrust, tide_swing
+
+The Free Firearm Sound Library
+Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney (CC0-1.0)
+https://opengameart.org/content/the-free-firearm-sound-library
+Used in watchlight_fire
+
+Water Waves
+transitking (CC0-1.0)
+https://opengameart.org/content/water-waves
+Used in tide_impact

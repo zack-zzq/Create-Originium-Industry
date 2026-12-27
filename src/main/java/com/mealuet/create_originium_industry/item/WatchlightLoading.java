@@ -110,7 +110,8 @@ public final class WatchlightLoading {
         switch (++elapsed) {
             case 5 -> click(player, COISounds.WATCHLIGHT_OPEN.get(), .45f);
             case 12 -> {
-                if (initial.spent() > 0) click(player, COISounds.WATCHLIGHT_EJECT.get(), .5f);
+                if (initial.spent() == 1) click(player, COISounds.WATCHLIGHT_EJECT_ONE.get(), .45f);
+                else if (initial.spent() > 1) click(player, COISounds.WATCHLIGHT_EJECT.get(), .5f);
             }
             case 23 -> click(player, COISounds.WATCHLIGHT_SEAT.get(), .52f);
             case 31 -> click(player, COISounds.WATCHLIGHT_CLOSE.get(), .53f);

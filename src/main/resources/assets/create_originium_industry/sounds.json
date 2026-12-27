@@ -58,31 +58,41 @@
   "drill_work": {
     "subtitle": "subtitles.create_originium_industry.drill_work",
     "sounds": [
-      "create_originium_industry:drill_work"
+      "create_originium_industry:drill_work",
+      "create_originium_industry:drill_work_2",
+      "create_originium_industry:drill_work_3"
     ]
   },
   "drill_overdrive": {
     "subtitle": "subtitles.create_originium_industry.drill_overdrive",
     "sounds": [
-      "create_originium_industry:drill_overdrive"
+      "create_originium_industry:drill_overdrive",
+      "create_originium_industry:drill_overdrive_2",
+      "create_originium_industry:drill_overdrive_3"
     ]
   },
   "saw_work": {
     "subtitle": "subtitles.create_originium_industry.saw_work",
     "sounds": [
-      "create_originium_industry:saw_work"
+      "create_originium_industry:saw_work",
+      "create_originium_industry:saw_work_2",
+      "create_originium_industry:saw_work_3"
     ]
   },
   "saw_overdrive": {
     "subtitle": "subtitles.create_originium_industry.saw_overdrive",
     "sounds": [
-      "create_originium_industry:saw_overdrive"
+      "create_originium_industry:saw_overdrive",
+      "create_originium_industry:saw_overdrive_2",
+      "create_originium_industry:saw_overdrive_3"
     ]
   },
   "probe_tick": {
     "subtitle": "subtitles.create_originium_industry.probe_tick",
     "sounds": [
-      "create_originium_industry:probe_tick"
+      "create_originium_industry:probe_tick",
+      "create_originium_industry:probe_tick_2",
+      "create_originium_industry:probe_tick_3"
     ]
   },
   "clutch_in": {
@@ -100,55 +110,70 @@
   "tide_draw": {
     "subtitle": "subtitles.create_originium_industry.tide_draw",
     "sounds": [
-      "create_originium_industry:tide_draw"
+      "create_originium_industry:tide_draw",
+      "create_originium_industry:tide_draw_2"
     ]
   },
   "tide_swing": {
     "subtitle": "subtitles.create_originium_industry.tide_swing",
     "sounds": [
-      "create_originium_industry:tide_swing"
+      "create_originium_industry:tide_swing",
+      "create_originium_industry:tide_swing_2",
+      "create_originium_industry:tide_swing_3"
     ]
   },
   "tide_impact": {
     "subtitle": "subtitles.create_originium_industry.tide_impact",
     "sounds": [
-      "create_originium_industry:tide_impact"
+      "create_originium_industry:tide_impact",
+      "create_originium_industry:tide_impact_2",
+      "create_originium_industry:tide_impact_3"
     ]
   },
   "rapier_draw": {
     "subtitle": "subtitles.create_originium_industry.rapier_draw",
     "sounds": [
-      "create_originium_industry:rapier_draw"
+      "create_originium_industry:rapier_draw",
+      "create_originium_industry:rapier_draw_2"
     ]
   },
   "rapier_thrust": {
     "subtitle": "subtitles.create_originium_industry.rapier_thrust",
     "sounds": [
-      "create_originium_industry:rapier_thrust"
+      "create_originium_industry:rapier_thrust",
+      "create_originium_industry:rapier_thrust_2",
+      "create_originium_industry:rapier_thrust_3"
     ]
   },
   "rapier_strike": {
     "subtitle": "subtitles.create_originium_industry.rapier_strike",
     "sounds": [
-      "create_originium_industry:rapier_strike"
+      "create_originium_industry:rapier_strike",
+      "create_originium_industry:rapier_strike_2",
+      "create_originium_industry:rapier_strike_3"
     ]
   },
   "rapier_mark": {
     "subtitle": "subtitles.create_originium_industry.rapier_mark",
     "sounds": [
-      "create_originium_industry:rapier_mark"
+      "create_originium_industry:rapier_mark",
+      "create_originium_industry:rapier_mark_2",
+      "create_originium_industry:rapier_mark_3"
     ]
   },
   "lantern_chain": {
     "subtitle": "subtitles.create_originium_industry.lantern_chain",
     "sounds": [
-      "create_originium_industry:lantern_chain"
+      "create_originium_industry:lantern_chain",
+      "create_originium_industry:lantern_chain_2"
     ]
   },
   "lantern_reveal": {
     "subtitle": "subtitles.create_originium_industry.lantern_reveal",
     "sounds": [
-      "create_originium_industry:lantern_reveal"
+      "create_originium_industry:lantern_reveal",
+      "create_originium_industry:lantern_reveal_2",
+      "create_originium_industry:lantern_reveal_3"
     ]
   },
   "watchlight_draw": {
@@ -190,13 +215,23 @@
   "watchlight_fire": {
     "subtitle": "subtitles.create_originium_industry.watchlight_fire",
     "sounds": [
-      "create_originium_industry:watchlight_fire"
+      "create_originium_industry:watchlight_fire",
+      "create_originium_industry:watchlight_fire_2",
+      "create_originium_industry:watchlight_fire_3"
     ]
   },
   "watchlight_impact": {
     "subtitle": "subtitles.create_originium_industry.watchlight_impact",
     "sounds": [
-      "create_originium_industry:watchlight_impact"
+      "create_originium_industry:watchlight_impact",
+      "create_originium_industry:watchlight_impact_2",
+      "create_originium_industry:watchlight_impact_3"
+    ]
+  },
+  "watchlight_eject_one": {
+    "subtitle": "subtitles.create_originium_industry.watchlight_eject_one",
+    "sounds": [
+      "create_originium_industry:watchlight_eject_one"
     ]
   }
 }

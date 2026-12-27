@@ -98,9 +98,26 @@ If it can overload, make the clutch and the change in cadence audible.
    and Chinese subtitles and make sure a canceled action stays canceled.
 4. Include a short in-game recording with sound when changing the timing.
 
-The [equipment sound generator](../equipment_sounds.py) uses Python 3,
-NumPy, SciPy and FFmpeg with libvorbis. It needs no recordings. Run
-`python3 scripts/equipment_sounds.py` to regenerate the mono Ogg files or
-`python3 scripts/equipment_sounds.py --check` to decode the checked-in files
-and verify the level, duration and waveform of each event. Building the mod
-uses the checked-in assets directly.
+### Recorded effects
+
+The [equipment mixer](../equipment_sounds.py) uses Python 3, NumPy, SciPy
+and FFmpeg with libvorbis. Gradle uses the committed Ogg files directly.
+The [credits](../../src/main/resources/COI-SOUND-CREDITS.txt) also ship in
+the mod. The [take list](../foley_sources.json) identifies the original
+recordings, licenses, page URLs, file names and SHA-256 hashes.
+
+* Run `python3 scripts/equipment_sounds.py --check` offline to decode all
+  54 takes and verify levels, timing, channel layout, event lists and credits.
+* To remix, download the individual audio files and archives from the listed
+  pages and unpack them in a separate directory. Keep only sound effects in
+  that directory. Matching uses the original bytes, so the directory layout
+  does not matter. Run `python3 scripts/equipment_sounds.py --recordings DIR`.
+  Add `--check` to compare a fresh mix with the shipped waveforms without
+  changing anything. Raw libraries stay outside the project.
+
+Place each cut in milliseconds and trim the recording before balancing
+its level. Check the cadence with the actual contact timings in the game.
+For the saw and drill, listen through several consecutive strokes. Keep a
+little motor sound across the join. A thrust into air, steel hitting a
+marked target, and steel hitting an ordinary target should be distinguishable
+with the screen hidden.

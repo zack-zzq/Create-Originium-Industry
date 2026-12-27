@@ -160,13 +160,17 @@ public final class WorkshopGameTests {
                 .getAsJsonArray("elements").size() > 1, "mask depth");
         for (String kind : List.of("filter", "sealed")) {
             String id = "originium_" + kind + "_canister";
-            checkItem(helper, id, 1);
+            var model = readJson(ASSETS + "models/item/" + id + ".json");
+            int parts = model.getAsJsonArray("elements").size();
+            helper.assertTrue(parts > 10, "cartridge and fittings");
+            helper.assertTrue(model.getAsJsonObject("display").has("gui"), "inventory angle");
+            helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + id + ".png"),
+                    new TestResources.PngSize(16, 16), "canister atlas");
             var worn = readJson(ASSETS + "models/item/worn/" + id + ".json");
             helper.assertValueEqual(worn.getAsJsonObject("textures").get("tank").getAsString(),
                     "create_originium_industry:item/" + id, "worn tank");
+            helper.assertTrue(worn.getAsJsonArray("elements").size() > parts, "matching canister plus harness");
         }
-        helper.assertTrue(readJson(ASSETS + "models/item/worn/harness.json")
-                .getAsJsonArray("elements").size() > 1, "harness depth");
         helper.succeed();
     }
 

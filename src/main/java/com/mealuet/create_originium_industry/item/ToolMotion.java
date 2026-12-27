@@ -15,10 +15,12 @@ public final class ToolMotion {
         }
     }
 
+    private static final int RUN_ON_TICKS = 3;
+
     private final Drive drive;
     private float angle, velocity, lastVelocity;
     private float load, lastLoad, heat, lastHeat;
-    private int runOn;
+    private int runOn, soundCooldown;
 
     public ToolMotion(Drive drive) {
         this.drive = drive;
@@ -33,13 +35,22 @@ public final class ToolMotion {
         lastVelocity = velocity;
         lastLoad = load;
         lastHeat = heat;
-        if (working) runOn = 3;
+        if (working) runOn = RUN_ON_TICKS;
         else if (runOn > 0) runOn--;
         boolean spinning = working || runOn > 0;
+        if (!spinning) soundCooldown = 0;
+        else if (soundCooldown > 0) soundCooldown--;
         float targetSpeed = spinning ? (hot ? drive.overdrive : drive.working) : (hot ? drive.overdrive * .065f : 0);
         velocity = approach(velocity, targetSpeed, spinning ? .42f : drive == Drive.SAW ? .14f : .22f);
         load = approach(load, spinning ? 1 : 0, spinning ? .46f : .3f);
         heat = approach(heat, hot ? 1 : 0, .3f);
+    }
+
+    /** Play the first contact immediately. Brief gaps between blocks keep the same cadence. */
+    public boolean workCue(int period) {
+        if (runOn != RUN_ON_TICKS || soundCooldown > 0) return false;
+        soundCooldown = Math.max(1, period);
+        return true;
     }
 
     private static float approach(float current, float target, float rate) {

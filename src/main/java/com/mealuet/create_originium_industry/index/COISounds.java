@@ -16,12 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.WeakHashMap;
 
-/**
- * Industrial SFX. Additive registry ids — do not rename.
- * <p>
- * Placeholders are low metal / steam / grit. Do not replace with magic or
- * high-frequency crystal stings.
- */
+/** Positional industrial and field equipment sounds. Keep the registry paths stable. */
 public final class COISounds {
 
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
@@ -38,6 +33,35 @@ public final class COISounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLER_SNOW = register("cooler_snow");
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLER_FROST = register("cooler_frost");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRILL_WORK = register("drill_work");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRILL_OVERDRIVE = register("drill_overdrive");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAW_WORK = register("saw_work");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAW_OVERDRIVE = register("saw_overdrive");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROBE_TICK = register("probe_tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLUTCH_IN = register("clutch_in");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLUTCH_OUT = register("clutch_out");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIDE_DRAW = register("tide_draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIDE_SWING = register("tide_swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIDE_IMPACT = register("tide_impact");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_DRAW = register("rapier_draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_THRUST = register("rapier_thrust");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_STRIKE = register("rapier_strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_MARK = register("rapier_mark");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_CHAIN = register("lantern_chain");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_REVEAL = register("lantern_reveal");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_DRAW = register("watchlight_draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_OPEN = register("watchlight_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_EJECT = register("watchlight_eject");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_SEAT = register("watchlight_seat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_CLOSE = register("watchlight_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_FOCUS = register("watchlight_focus");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_FIRE = register("watchlight_fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_IMPACT = register("watchlight_impact");
 
     // Random display ticks only run near the listener. A bank of coolers shares one breath.
     private static final WeakHashMap<Level, Long> NEXT_BREATH = new WeakHashMap<>();

@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.client;
 
+import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
@@ -8,6 +9,7 @@ import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -57,10 +59,30 @@ final class WeaponActor {
                 swingStart = tick;
                 if (hand == InteractionHand.MAIN_HAND) recovery = 0;
             }
+            if (tick == deploy || tick == swingStart) sound(player, hand, tick == swingStart);
             lastRecovery = recovery;
             recovery = hand == InteractionHand.OFF_HAND ? 1 : player == Minecraft.getInstance().player
                     ? player.getAttackStrengthScale(.5f)
                     : Math.min(1, recovery + 1 / player.getCurrentItemAttackStrengthDelay());
+        }
+
+        // One cue per real transition on each observing client. Neither a render pass nor
+        // a durability update can replay it. Impacts and ammunition changes are server cues.
+        private void sound(AbstractClientPlayer player, InteractionHand hand, boolean swing) {
+            if (player.isSilent() || player.isInvisible() || player.isSpectator() || player.isSleeping()) return;
+            if (hand == InteractionHand.OFF_HAND && player.getMainHandItem().getItem() instanceof TidesplitterItem)
+                return;
+            var cue = switch (held.getItem()) {
+                case TidesplitterItem ignored -> swing ? COISounds.TIDE_SWING : COISounds.TIDE_DRAW;
+                case RapierItem ignored -> swing ? COISounds.RAPIER_THRUST : COISounds.RAPIER_DRAW;
+                case InquisitionLanternItem ignored -> COISounds.LANTERN_CHAIN;
+                case WatchlightItem ignored -> swing ? null : COISounds.WATCHLIGHT_DRAW;
+                default -> null;
+            };
+            if (cue == null) return;
+            float gain = held.getItem() instanceof InquisitionLanternItem ? .23f : swing ? .43f : .31f;
+            player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
+                    cue.get(), SoundSource.PLAYERS, gain, 1, false);
         }
 
         Motion sample(int tick, float t) {

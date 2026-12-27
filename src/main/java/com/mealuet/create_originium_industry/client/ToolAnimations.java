@@ -2,13 +2,13 @@ package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.item.ToolDrive;
 import com.mealuet.create_originium_industry.item.ToolMotion;
 import com.mealuet.create_originium_industry.item.ToolMotion.Drive;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -69,10 +69,11 @@ final class ToolAnimations {
         boolean hot = ToolDrive.engaged(stack);
         spindle.tick(mining || swing, hot);
         if ((mining || swing) && !player.isSpectator() && !player.isInvisible()) {
-            feedback(player, hand, kind, hot);
+            feedback(player, hand, spindle, hot);
         }
     }
-    private static void feedback(AbstractClientPlayer player, InteractionHand hand, Drive kind, boolean hot) {
+
+    private static void feedback(AbstractClientPlayer player, InteractionHand hand, ToolMotion spindle, boolean hot) {
         if (player.tickCount % COIClientOptions.particlePeriod() == 0 && hot
                 && COIClientOptions.particleCount(1) > 0 && !COIClientOptions.simplifyParticles()) {
             var arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
@@ -82,14 +83,20 @@ final class ToolAnimations {
             player.level().addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, 0, .015, 0);
         }
         float volume = COIClientOptions.machineSoundVolume();
-        int period = COIClientOptions.soundPeriod(kind == Drive.DRILL ? (hot ? 4 : 6) : 8);
-        if (volume <= 0 || player.isSilent() || player.tickCount % period != 0) return;
-        var sound = switch (kind) {
-            case DRILL -> SoundEvents.COPPER_GRATE_HIT;
-            case SAW -> SoundEvents.CHAIN_HIT;
-            case PROBE -> SoundEvents.AMETHYST_CLUSTER_HIT;
+        if (volume <= 0 || player.isSilent()) return;
+        int ticks = switch (spindle.drive()) {
+            case DRILL -> hot ? 6 : 10;
+            case SAW -> hot ? 6 : 8;
+            case PROBE -> 8;
         };
-        player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), sound,
-                SoundSource.PLAYERS, volume * .16f, hot ? 1.6f : 1.2f, false);
+        if (!spindle.workCue(COIClientOptions.soundPeriod(ticks))) return;
+        var sound = switch (spindle.drive()) {
+            case DRILL -> hot ? COISounds.DRILL_OVERDRIVE : COISounds.DRILL_WORK;
+            case SAW -> hot ? COISounds.SAW_OVERDRIVE : COISounds.SAW_WORK;
+            case PROBE -> COISounds.PROBE_TICK;
+        };
+        float gain = spindle.drive() == Drive.SAW ? .26f : .37f;
+        player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), sound.get(),
+                SoundSource.PLAYERS, volume * gain, 1, false);
     }
 }

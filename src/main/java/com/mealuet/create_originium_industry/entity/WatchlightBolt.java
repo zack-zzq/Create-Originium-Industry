@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.entity;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.index.COIEntityTypes;
+import com.mealuet.create_originium_industry.index.COISounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -10,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -92,8 +92,8 @@ public final class WatchlightBolt extends ThrowableProjectile {
             var at = result.getLocation();
             server.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, .13, .15, .13, .032);
             server.sendParticles(ParticleTypes.WAX_ON, at.x, at.y, at.z, 7, .19, .23, .19, .052);
-            server.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK,
-                    SoundSource.PLAYERS, .58f, 1.35f);
+            server.playSound(null, at.x, at.y, at.z, COISounds.WATCHLIGHT_IMPACT.get(),
+                    SoundSource.PLAYERS, .56f, 1);
         }
         discard();
     }

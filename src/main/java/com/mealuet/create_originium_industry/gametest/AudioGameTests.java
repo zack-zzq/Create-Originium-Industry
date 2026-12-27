@@ -23,8 +23,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Coverage for issue #23: industrial SFX, sounds.json, subtitles, and
@@ -35,12 +35,14 @@ import java.util.Set;
 public final class AudioGameTests {
 
     private static final List<String> EVENTS = List.of(
-            "filter_work",
-            "high_dust",
-            "reactor_steady",
-            "reactor_alarm",
-            "cooler_snow",
-            "cooler_frost"
+            "filter_work", "high_dust", "reactor_steady", "reactor_alarm", "cooler_snow", "cooler_frost",
+            "drill_work", "drill_overdrive", "saw_work", "saw_overdrive",
+            "probe_tick", "clutch_in", "clutch_out",
+            "tide_draw", "tide_swing", "tide_impact",
+            "rapier_draw", "rapier_thrust", "rapier_strike", "rapier_mark",
+            "lantern_chain", "lantern_reveal",
+            "watchlight_draw", "watchlight_open", "watchlight_eject", "watchlight_seat",
+            "watchlight_close", "watchlight_focus", "watchlight_fire", "watchlight_impact"
     );
 
     private AudioGameTests() {}
@@ -86,8 +88,14 @@ public final class AudioGameTests {
             helper.assertValueEqual(name, CreateOriginiumIndustry.MODID + ":" + path, path + " ogg name");
             String ogg = "/assets/create_originium_industry/sounds/" + path + ".ogg";
             try (InputStream in = CreateOriginiumIndustry.class.getResourceAsStream(ogg)) {
-                helper.assertTrue(in != null && new String(in.readNBytes(4), java.nio.charset.StandardCharsets.US_ASCII)
-                        .equals("OggS"), "missing or invalid " + ogg);
+                helper.assertTrue(in != null, "missing " + ogg);
+                // The first Ogg page contains just the Vorbis identification packet.
+                byte[] header = in.readNBytes(40);
+                helper.assertTrue(header.length == 40
+                        && new String(header, 0, 4, StandardCharsets.US_ASCII).equals("OggS")
+                        && header[26] == 1 && header[28] == 1
+                        && new String(header, 29, 6, StandardCharsets.US_ASCII).equals("vorbis")
+                        && header[39] == 1, "expected mono Vorbis for positional sound " + ogg);
             } catch (IOException e) {
                 throw new IllegalStateException(ogg, e);
             }
@@ -106,15 +114,8 @@ public final class AudioGameTests {
         for (String key : zh.keySet()) {
             helper.assertTrue(en.has(key), "en_us missing " + key);
         }
-        Set<String> required = Set.of(
-                "subtitles.create_originium_industry.filter_work",
-                "subtitles.create_originium_industry.high_dust",
-                "subtitles.create_originium_industry.reactor_steady",
-                "subtitles.create_originium_industry.reactor_alarm",
-                "subtitles.create_originium_industry.cooler_snow",
-                "subtitles.create_originium_industry.cooler_frost"
-        );
-        for (String key : required) {
+        for (String path : EVENTS) {
+            String key = "subtitles.create_originium_industry." + path;
             helper.assertTrue(en.has(key) && zh.has(key), key);
             helper.assertFalse(en.get(key).getAsString().isBlank(), key + " en");
             helper.assertFalse(zh.get(key).getAsString().isBlank(), key + " zh");

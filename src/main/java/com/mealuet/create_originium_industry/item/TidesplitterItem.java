@@ -1,9 +1,9 @@
 package com.mealuet.create_originium_industry.item;
 
+import com.mealuet.create_originium_industry.index.COISounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -67,7 +67,7 @@ public final class TidesplitterItem extends SwordItem {
         }
         level.sendParticles(ParticleTypes.SPLASH, contact.x, contact.y, contact.z, finisher ? 15 : 7,
                 .26, .18, .26, .08);
-        level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS,
-                finisher ? .55f : .35f, finisher ? 1.28f : .91f);
+        level.playSound(null, victim.blockPosition(), COISounds.TIDE_IMPACT.get(), SoundSource.PLAYERS,
+                finisher ? .79f : .61f, finisher ? .9f : 1);
     }
 }

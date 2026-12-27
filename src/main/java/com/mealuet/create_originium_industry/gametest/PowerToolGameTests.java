@@ -231,6 +231,26 @@ public final class PowerToolGameTests {
     }
 
     @GameTest(template = "empty", batch = "power_tools")
+    public static void firstToolContactSoundsImmediatelyAndCoastingCannotRetriggerIt(GameTestHelper helper) {
+        for (var kind : ToolMotion.Drive.values()) {
+            var motion = new ToolMotion(kind);
+            helper.assertFalse(motion.workCue(8), "silent at rest");
+            for (int tick = 0; tick <= 12; ++tick) {
+                motion.tick(tick != 2 && tick != 3 && tick < 9, false);
+                helper.assertValueEqual(motion.workCue(8), tick == 0 || tick == 8, "contact " + tick);
+                helper.assertFalse(motion.workCue(8), "no duplicate");
+            }
+            motion.tick(true, true);
+            helper.assertTrue(motion.workCue(16), "restart");
+            for (int tick = 1; tick <= 16; ++tick) {
+                motion.tick(true, true);
+                helper.assertValueEqual(motion.workCue(16), tick == 16, "reduced cadence " + tick);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "power_tools")
     public static void changingWearOrPowerDoesNotDropTheHeldTool(GameTestHelper helper) {
         for (var tool : List.of(COIItems.IMPACT_DRILL.asStack(), COIItems.FLYWHEEL_SAW.asStack())) {
             var next = tool.copy();

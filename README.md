@@ -411,9 +411,9 @@ Hold the greatsword in your main hand to grip it with both hands. The supporting
 
 [Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
 
-**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. Your free hand works the extractor, lifts a speedloader to the cylinder and pushes the yoke closed. Let go before the latch closes to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
+**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. Your free hand works the extractor, lifts a speedloader to the cylinder and pushes the yoke closed. Keep holding until the weapon returns to the ready position. Let go before the end of the animation to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
 
-With a round seated, hold use for 0.6 seconds and release at the chime. A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
+With a round seated, hold use for 0.6 seconds and release at the click. A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
 
 After firing, wait 0.7 seconds before starting the next shot. Each shot in survival costs one durability and releases 12 dust. Spare rounds stay in the cylinder when you put the weapon away. Repair it with Originium Alloy Ingots.
 
@@ -428,6 +428,8 @@ After firing, wait 0.7 seconds before starting the next shot. Each shot in survi
 Carry the light opposite the rapier to see your next target and strike for the full 7 damage. The lantern stays on its own side with any one-handed weapon, even while aiming or firing. During a hand cannon reload the bail slips over your wrist to free that hand. The lamp returns to your palm when the cylinder locks. A two-handed greatsword stows the lantern.
 
 [Assemble the lantern in a 3 × 4 array of Create Mechanical Crafters](docs/images/lantern.png). Hang a core of Purest Originium and a Sea Lantern below a Chain. Fit Iron Sheets around the core and Pink Stained Glass around the light. Finish the base with an Originium Alloy Ingot.
+
+The [field equipment sounds](docs/REGISTRY.md#field-equipment-sounds) use the **Players** volume slider. Listen for the click at full aim, the cylinder latch, and a brighter ring when the rapier hits a marked enemy. Enable Minecraft subtitles for the same cues in text.
 
 ### Systems
 

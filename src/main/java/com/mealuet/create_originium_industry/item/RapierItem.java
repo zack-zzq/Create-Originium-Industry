@@ -1,10 +1,10 @@
 package com.mealuet.create_originium_industry.item;
 
+import com.mealuet.create_originium_industry.index.COISounds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -69,8 +69,9 @@ public final class RapierItem extends SwordItem {
                 level.sendParticles(lit ? ROSE : SILVER, point.x, point.y, point.z, 1, .012, .012, .012, 0);
             }
             if (lit) level.sendParticles(ParticleTypes.END_ROD, hit.x, hit.y, hit.z, 4, .06, .07, .06, .029);
-            level.playSound(null, target.blockPosition(), lit ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.TRIDENT_HIT,
-                    SoundSource.PLAYERS, lit ? .52f : .42f, lit ? 1.64f : 1.86f);
+            level.playSound(null, target.blockPosition(),
+                    lit ? COISounds.RAPIER_MARK.get() : COISounds.RAPIER_STRIKE.get(),
+                    SoundSource.PLAYERS, lit ? .58f : .46f, 1);
         }
         super.postHurtEnemy(stack, target, attacker);
     }

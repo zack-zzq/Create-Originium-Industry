@@ -2,9 +2,9 @@ package com.mealuet.create_originium_industry.item;
 
 import com.mealuet.create_originium_industry.index.COIAttachments;
 import com.mealuet.create_originium_industry.index.COITags;
+import com.mealuet.create_originium_industry.index.COISounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -49,6 +49,6 @@ public final class InquisitionLanternItem extends Item {
             revealed++;
         }
         if (revealed > 0)
-            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .5f, .83f);
+            level.playSound(null, player.blockPosition(), COISounds.LANTERN_REVEAL.get(), SoundSource.PLAYERS, .42f, 1);
     }
 }

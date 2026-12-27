@@ -106,6 +106,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_sealed_canister` | 源石密封滤毒罐 | Originium Sealed Canister | Alloy chest upgrade; also tagged `originium_reinforced_protection` |
 | `originium_flywheel_saw` | 源石飞轮锯 | Originium Flywheel Saw | Sword with switchable overdrive |
 | `originium_impact_drill` | 源石冲击钻 | Originium Impact Drill | Single-block pickaxe with switchable overdrive |
+| `aegir_tidesplitter` | 阿戈尔断潮大剑 | Aegir Tidesplitter | Alloy greatsword with three charge marks |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -388,6 +389,10 @@ that the drill can harvest as a pickaxe. Nearby purifiers can capture this dust.
 Machine casing reduction applies only to machine processing. Turning off
 `enableDustProduction` stops the exhaust while preserving the wear cost.
 
+### Field weapons
+
+`aegir_tidesplitter` is a `minecraft:swords` item with 900 durability, 9 total attack damage and 1 attack per second. Repair it with `originium_alloy_ingot`. Full attack strength gives +4 before crit against living, full-health `Enemy` targets. A fully recovered killing blow on an enemy grants Resistance I for 60 ticks regardless of the target's starting health. The moving guard and three tide marks use client-side attack recovery. No charge is persisted on the stack.
+
 ## Frozen recipe ids
 
 Datapack path is the recipe id (`create_originium_industry:<path>`).
@@ -417,6 +422,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_power_core` | `minecraft:crafting_shaped` | 3 core housing + purest originium + shaft |
 | `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
+| `mechanical_crafting/aegir_tidesplitter` | `create:mechanical_crafting` | 3 alloy, prismarine crystals, diamond sword, 2 brass, purest originium, leather |
 | `crafting/empty_snow_golem_cage` | `minecraft:crafting_shaped` | 4 iron bars + copper casing + 2 alloy ingots |
 | `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | empty cage + 2 snow blocks + carved pumpkin |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |

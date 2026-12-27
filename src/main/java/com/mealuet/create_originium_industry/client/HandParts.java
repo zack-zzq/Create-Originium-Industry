@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.client;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +15,10 @@ record HandParts(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int
     static ModelResourceLocation model(String name) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
                 CreateOriginiumIndustry.MODID, "item/motion/" + name));
+    }
+
+    int lit(int minimum) {
+        return LightTexture.pack(Math.max(minimum, LightTexture.block(light)), LightTexture.sky(light));
     }
 
     void draw(ModelResourceLocation part) {

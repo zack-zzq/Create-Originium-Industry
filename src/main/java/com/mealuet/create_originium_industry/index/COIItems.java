@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.OriginiumDebugWandItem;
 import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
+import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -41,6 +42,10 @@ public final class COIItems {
             .register();
     public static final ItemEntry<ImpactDrillItem> IMPACT_DRILL = REGISTRATE
             .item("originium_impact_drill", ImpactDrillItem::new)
+            .register();
+
+    public static final ItemEntry<TidesplitterItem> TIDESPLITTER = REGISTRATE
+            .item("aegir_tidesplitter", TidesplitterItem::new)
             .register();
 
     private COIItems() {}

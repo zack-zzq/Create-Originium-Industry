@@ -212,6 +212,30 @@ def scenes():
         ((5, 3, 1), create("cogwheel", axis="x")),
     ])
 
+    # A short gravity return from the ice Basin to the vessel's only cooler.
+    yield stage("factory_recovery", [
+        ((3, 1, 4), coi("cooling_chamber", cooling="idle")),
+        *[((x, 2, z), create("fluid_tank", top="true", bottom="true"))
+          for x in (3, 4) for z in (4, 5)],
+        ((3, 2, 3), coi("power_core", facing="north", indicator="industrial")),
+        ((3, 2, 1), create("shaft", axis="x")),
+        ((4, 2, 1), create("gearbox", axis="z")),
+        ((4, 3, 1), create("shaft", axis="y")),
+        *[((4, 4, z), create("cogwheel", axis="y")) for z in (1, 2, 3)],
+        *[((x, 5, 2), create("cogwheel", axis="y")) for x in (2, 3, 4)],
+        ((2, 5, 3), create("cogwheel", axis="y")),
+        ((4, 3, 4), coi("condenser")),
+        ((4, 4, 4), create("mechanical_pump", facing="up")),
+        ((4, 5, 4), create("encased_fluid_pipe", down="true", west="true")),
+        ((3, 5, 4), create("encased_fluid_pipe", east="true", down="true")),
+        ((3, 4, 4), create("fluid_pipe", up="true", down="true")),
+        ((3, 3, 4), create("encased_fluid_pipe", up="true", west="true")),
+        ((2, 5, 4), create("mechanical_mixer")),
+        ((2, 3, 4), create("basin", facing="down")),
+        ((2, 2, 4), create("chute", facing="down")),
+        ((2, 1, 4), palette_entry("minecraft:hopper", {"facing": "east"})),
+    ])
+
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),
         ((2, 1, 2), create("depot")),

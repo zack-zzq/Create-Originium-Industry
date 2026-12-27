@@ -57,6 +57,8 @@ public class COIPonderPlugin implements PonderPlugin {
                     COIBlocks.DUST_SIEVE, COIBlocks.ALLOY_SIEVE, COIItems.PUREST_ORIGINIUM, AllBlocks.DEPLOYER),
             lesson(COIPonderKeys.FUEL_SUPPLY, FuelLineScenes::reactor,
                     COIBlocks.POWER_CORE, COIBlocks.COOLING_CHAMBER, COIItems.PUREST_ORIGINIUM, AllBlocks.THRESHOLD_SWITCH),
+            lesson(COIPonderKeys.FACTORY_RECOVERY, FactoryScenes::recovery,
+                    COIBlocks.CONDENSER, COIBlocks.POWER_CORE, COIBlocks.COOLING_CHAMBER, AllBlocks.MECHANICAL_PUMP),
             lesson(COIPonderKeys.POWERED_TOOLS, FieldScenes::tools,
                     COIItems.FLYWHEEL_SAW, COIItems.IMPACT_DRILL, COIItems.ORIGINIUM_ALLOY_INGOT));
 

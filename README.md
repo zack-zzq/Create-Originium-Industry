@@ -132,6 +132,8 @@ This panel uses three links and three rows of four Nixie Tubes. The labels are *
 
 ### Self-powered Originium factory
 
+[![The reactor shaft powers the harvesters, refinery and recovery mixers](docs/images/factory.png)](docs/FACTORY.zh-CN.md)
+
 [Download the factory](src/main/resources/data/create_originium_industry/structure/example/originium_factory.nbt?raw=1) · [中文开机指南、端口与材料清单](docs/FACTORY.zh-CN.md)
 
 Run `/coi blueprint factory` and select the file at a Schematic Table. The 22 × 14 × 18 build uses 606 parts and two gunpowder with default Schematicannon settings. If you need your first fuel, start with the [externally driven line](#automated-originium-fuel-line).
@@ -140,7 +142,7 @@ Run `/coi blueprint factory` and select the file at a Schematic Table. The 22 ×
 2. Put **one blue ice** in the barrel beside the cooler under the tank. Once the ICE gauge lights up, leave the lever off and put **16 Purest Originium** into the hopper above the core.
 3. The shaft now powers the entire plant. The first return takes about 13 minutes at 20 TPS. Use the far right shaft to power other equipment. The factory uses about 4,032 of the available 8,192 SU at 32 RPM with default settings.
 
-Two roof condensers share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Adding water makes blue ice for both coolers. A second Mechanical Arm returns sieve dust to the first heated Basin. Keep the whole build loaded and leave water source conversion enabled. Coolers keep consuming ice during shutdown, so check the gauge before restarting.
+[Two roof condensers](docs/images/factory-condenser.png) share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Water from the [three-block trough](docs/images/factory-water.png) feeds two [blue ice mixers](docs/images/factory-ice.png), one for each cooler. A second Mechanical Arm returns sieve dust to the first heated Basin. Keep the whole build loaded and leave water source conversion enabled. Coolers keep consuming ice during shutdown, so check the gauge before restarting.
 
 ### Automated Originium fuel line
 
@@ -366,6 +368,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Sieve or Deployer](docs/images/ponder-sieve.png) | Leave two spaces between the arm and Basin. Feed replacements from above and catch recovered dust below. |
 | [Purest Originium, Power Core or Threshold Switch](docs/images/ponder-fuel.png) | Connect the fuel and ice hoppers and stop ignition when cold runs low. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
+| [Originium Condenser or Mechanical Pump](docs/images/ponder-recovery.png) | Power a mixer from the core and return Blue Ice to its cooler. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing the drive, loading fuel with a hopper and stopping at a fuel boundary with redstone. |
 
 ### Reading JEI and EMI pages
@@ -393,7 +396,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
-The reactor depends on the dust APIs and the purest fuel chain. The eleven Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools and the three stages of the fuel line.
+The reactor depends on the dust APIs and the purest fuel chain. The twelve Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools, the three stages of the fuel line and reactor-powered ice production.
 
 ## Documentation for contributors
 

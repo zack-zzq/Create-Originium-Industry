@@ -47,7 +47,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `bed.mjs` | Vented crystal bed, brass clamps and inlaid matrix |
 | `grass.mjs` | Biome-tinted turf, soil and branching mineral veins on contaminated grass |
 | `tools.mjs` | Standard and overdrive saw and drill heads |
-| `liquids.mjs` | Bucket markings and seven world fluids and pipe-only reactor condensate |
+| `liquids.mjs` | Seven 32-texel liquid overlays on the vanilla bucket, seven world fluids and pipe-only reactor condensate |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |
 
 ## Visual checks

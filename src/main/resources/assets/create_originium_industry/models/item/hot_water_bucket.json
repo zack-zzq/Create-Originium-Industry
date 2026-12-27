@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "create_originium_industry:item/hot_water_bucket"
+    "layer0": "minecraft:item/bucket",
+    "layer1": "create_originium_industry:item/hot_water_bucket"
   }
 }

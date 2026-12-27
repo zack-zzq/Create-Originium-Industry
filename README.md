@@ -407,7 +407,7 @@ Exposure, infection and meltdown have their own milestones. You can unlock all p
 ### In-game tutorials
 
 Hover over an item in your inventory. Hold **Shift** for its role in the
-production line, including the seven filled buckets. On the Power Core or
+production line, including the [seven filled buckets](docs/images/buckets.png). On the Power Core or
 Dust Filter, hold **Ctrl** to see the controls for loading, reading gauges
 and removing fuel or a sieve. These hints work with Create alone.
 

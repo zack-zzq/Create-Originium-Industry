@@ -19,6 +19,8 @@ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import javax.imageio.ImageIO;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -119,13 +121,37 @@ public final class FluidAssetsGameTests {
                     0xFFFFFFFF, id + " world sprite has full alpha and unchanged colours");
             String bucket = BuiltInRegistries.ITEM.getKey(source.getBucket()).getPath();
             helper.assertValueEqual(bucket, id + "_bucket", id);
-            var texture = TestResources.readJson(TestResources.ASSETS + "models/item/" + bucket + ".json")
-                    .getAsJsonObject("textures").get("layer0").getAsString();
-            helper.assertValueEqual(texture, CreateOriginiumIndustry.MODID + ":item/" + bucket, bucket);
-            var sprite = TestResources.pngSize(TestResources.ASSETS + "textures/item/" + bucket + ".png");
-            helper.assertValueEqual(sprite, new TestResources.PngSize(16, 16), bucket);
+            var model = TestResources.readJson(TestResources.ASSETS + "models/item/" + bucket + ".json");
+            helper.assertValueEqual(model.get("parent").getAsString(), "minecraft:item/generated", bucket);
+            var textures = model.getAsJsonObject("textures");
+            helper.assertValueEqual(textures.get("layer0").getAsString(), "minecraft:item/bucket", bucket);
+            helper.assertValueEqual(textures.get("layer1").getAsString(),
+                    CreateOriginiumIndustry.MODID + ":item/" + bucket, bucket);
+            checkLiquidOverlay(helper, bucket);
         }
         helper.succeed();
+    }
+
+    private static void checkLiquidOverlay(GameTestHelper helper, String bucket) {
+        String path = TestResources.ASSETS + "textures/item/" + bucket + ".png";
+        helper.assertValueEqual(TestResources.pngSize(path), new TestResources.PngSize(16, 16), bucket);
+        try (var input = FluidAssetsGameTests.class.getResourceAsStream(path)) {
+            var image = ImageIO.read(input);
+            Set<Integer> colours = new HashSet<>();
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+                boolean inside = switch (y) {
+                    case 2, 5 -> x >= 5 && x <= 10;
+                    case 3, 4 -> x >= 3 && x <= 12;
+                    default -> false;
+                };
+                int pixel = image.getRGB(x, y);
+                helper.assertValueEqual(pixel >>> 24, inside ? 255 : 0, bucket + " pixel " + x + "," + y);
+                if (inside) colours.add(pixel);
+            }
+            helper.assertTrue(colours.size() >= 3, bucket + " shading");
+        } catch (IOException e) {
+            throw new IllegalStateException(path, e);
+        }
     }
 
     @GameTest(template = "empty", batch = "fluid_assets")

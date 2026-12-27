@@ -55,7 +55,6 @@ public class CreateOriginiumIndustry
         COIAttachments.register(modEventBus);
         COICriteria.register(modEventBus);
         COISounds.register(modEventBus);
-        COIWorldGen.register(modEventBus);
 
         modEventBus.addListener(COICapabilities::register);
         modEventBus.addListener(COIBlocks::onModConfig);

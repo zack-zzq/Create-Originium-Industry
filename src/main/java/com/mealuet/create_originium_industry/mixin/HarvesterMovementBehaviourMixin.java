@@ -30,7 +30,7 @@ public abstract class HarvesterMovementBehaviourMixin {
         if (!world.hasChunkAt(support)) return;
         BlockState root = world.getBlockState(support);
         if (COIBlocks.BUDDING_ORIGINIUM.has(root) || facing == Direction.UP
-                && (COIBlocks.CONTAMINATED_GRASS.has(root) || COIBlocks.CRYSTAL_BED.has(root))) {
+                && COIBlocks.CRYSTAL_BED.has(root)) {
             cir.setReturnValue(true);
         }
     }

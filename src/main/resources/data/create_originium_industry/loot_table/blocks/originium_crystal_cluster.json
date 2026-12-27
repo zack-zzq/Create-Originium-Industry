@@ -28,6 +28,110 @@
             },
             {
               "type": "minecraft:item",
+              "name": "create_originium_industry:raw_originium",
+              "conditions": [
+                {
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "create_originium_industry:originium_crystal_cluster",
+                          "properties": { "facing": "up" }
+                        },
+                        {
+                          "condition": "minecraft:location_check",
+                          "offsetY": -1,
+                          "predicate": { "block": { "blocks": "create_originium_industry:budding_originium" } }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "create_originium_industry:originium_crystal_cluster",
+                          "properties": { "facing": "down" }
+                        },
+                        {
+                          "condition": "minecraft:location_check",
+                          "offsetY": 1,
+                          "predicate": { "block": { "blocks": "create_originium_industry:budding_originium" } }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "create_originium_industry:originium_crystal_cluster",
+                          "properties": { "facing": "north" }
+                        },
+                        {
+                          "condition": "minecraft:location_check",
+                          "offsetZ": 1,
+                          "predicate": { "block": { "blocks": "create_originium_industry:budding_originium" } }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "create_originium_industry:originium_crystal_cluster",
+                          "properties": { "facing": "south" }
+                        },
+                        {
+                          "condition": "minecraft:location_check",
+                          "offsetZ": -1,
+                          "predicate": { "block": { "blocks": "create_originium_industry:budding_originium" } }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "create_originium_industry:originium_crystal_cluster",
+                          "properties": { "facing": "west" }
+                        },
+                        {
+                          "condition": "minecraft:location_check",
+                          "offsetX": 1,
+                          "predicate": { "block": { "blocks": "create_originium_industry:budding_originium" } }
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:block_state_property",
+                          "block": "create_originium_industry:originium_crystal_cluster",
+                          "properties": { "facing": "east" }
+                        },
+                        {
+                          "condition": "minecraft:location_check",
+                          "offsetX": -1,
+                          "predicate": { "block": { "blocks": "create_originium_industry:budding_originium" } }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                { "function": "minecraft:explosion_decay" }
+              ]
+            },
+            {
+              "type": "minecraft:item",
               "name": "create_originium_industry:originium_dust",
               "functions": [
                 { "function": "minecraft:explosion_decay" }

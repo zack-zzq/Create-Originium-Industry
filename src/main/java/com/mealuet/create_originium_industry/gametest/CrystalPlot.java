@@ -74,6 +74,10 @@ final class CrystalPlot implements AutoCloseable {
         return level.getBlockState(site);
     }
 
+    boolean growOnBed() {
+        return CrystalClusterGrowth.growOnBed(level, site.below(), new FixedRoll(0));
+    }
+
     int grow() {
         return CrystalClusterGrowth.growNearPlayers(level, List.of(player),
                 COIConfig.CLUSTER_GROWTH_INTERVAL.get(), new FixedRoll(0));

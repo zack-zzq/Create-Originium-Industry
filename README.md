@@ -50,7 +50,7 @@ For a first build, try the [single reactor](#originium-reactor). If you already 
 
 ### Items
 
-See the [in-game material chart](docs/images/materials.png) for the ore, processing stages and protective gear.
+See the [in-game material chart](docs/images/materials.png) for the materials, processing stages and protective gear.
 The [respirator and canisters](docs/images/protection.png) fit the head and chest slots respectively.
 Look for a copper body and grille on the standard canister. The sealed upgrade has a dark alloy body, brass bands and an amber latch.
 
@@ -302,7 +302,7 @@ Dark flecks mark the raw melt. The filtered melt has a single long drip and the 
 ### Processing (Create)
 
 ```
-raw originium (mined from uncommon Overworld ore, iron pickaxe)
+raw originium (mine mature clusters on budding rock inside an Overworld geode)
   ├─ milling / crushing → originium shards
   └─ (heated mix 4 shards) → originium
         └─ superheated mix → molten originium
@@ -317,7 +317,7 @@ purest originium (superheated mix) → purest molten originium (late reactor int
 
 redstone + sugar + lapis + water (heated mix) → originium catalyst (培养液)
 
-originium dust (filter / sieve / spent protection / mined crystal clusters)
+originium dust (filter / sieve / spent protection / crystal beds)
   └─ heated mix 4 dust → originium shard (recovery; still emits dust)
 
 4 iron bars + 2 originium alloy ingots + copper casing → empty snow golem cage
@@ -337,17 +337,13 @@ water + 培养液 (mix over a fed cooler) → originium coolant
 
 In newly explored Overworld terrain, look for a shell of smooth basalt and a pale calcite band around a hollow of dark **Originium Matrix**. The amber fissures mark **Budding Originium**. Leave those blocks in place. Their exposed faces sprout small, medium and large buds, then full clusters. Buds grow in air or source water and regrow after harvest even in clean air.
 
-A pickaxe recovers one Originium Dust from a mature cluster. Silk Touch preserves a bud or cluster at its present size. Mining the budding wall destroys it even with Silk Touch. Ordinary matrix blocks can be collected for building. Crystal contact still adds exposure underground.
+A pickaxe or Mechanical Harvester recovers one **Raw Originium** from a mature cluster attached to Budding Originium. Feed it into a Millstone or Crushing Wheels for shards. New terrain generates Originium only in geodes. Stone and deepslate ores in previously explored terrain remain mineable. Silk Touch preserves a bud or cluster at its present size. Mining the budding wall destroys it even with Silk Touch. Ordinary matrix blocks can be collected for building. Crystal contact still adds exposure underground.
 
 ### Crystal clusters
 
-![A mature Originium cluster above contaminated grass](docs/images/contaminated-grass.png)
+Dark seams and amber cracks on exposed **Grass Blocks** mark areas of sustained pollution. Cracks persist after the air clears. Dig for dirt or use Silk Touch to recover ordinary grass. Grass, stone and cave floors no longer grow wild crystals. Existing buds and clusters stay where they are.
 
-On exposed **Grass Blocks**, contamination starts with dark veins and an amber crack. When a later growth check selects that spot, the next stage appears. A small bud becomes a medium bud, then a large bud and finally a cluster. Clean the air to pause growth. Dig out the contaminated block for dirt or use Silk Touch to recover ordinary grass. Short grass, flowers, snow, water and machinery already occupying a site stay in place.
-
-When the dust meter reads **High Risk** or **Critical**, look for dark crystals with orange veins on exposed ground, including cave floors. They persist after the air clears. Standing in a cluster adds exposure, so wear protection and mine it with a pickaxe. Each cluster yields **one Originium Dust**. Silk Touch collects the intact cluster instead, and Fortune adds no extra dust.
-
-By default, the server checks the 3×3 area of loaded chunks around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a growth attempt. An attempt targets one of four sites per chunk. Only a newly matured cluster removes 100 dust. Tune `crystal_clusters` in the common config or set `enabled = false` to stop dust-driven growth. See the [growth rules and settings](docs/REGISTRY.md#crystal-cluster-growth).
+By default, the server checks loaded chunks in a 3×3 area around Overworld players every 10 seconds. Each chunk with at least 4,000 dust has a 20% chance of a check at one of four sites. Staining the grass costs no dust. A dry **Crystal Bed** spends 100 dust when a cluster matures. See the [growth settings](docs/REGISTRY.md#crystal-cluster-growth).
 
 ### Crystal farming
 
@@ -356,7 +352,7 @@ By default, the server checks the 3×3 area of loaded chunks around Overworld pl
 3. Right-click a bed with an empty hand to check its supply. A comparator reads **0 → 3 → 7 → 11 → 15**. A **Mechanical Harvester** at bud height leaves immature buds in place and takes one Originium Dust from each ripe cluster.
 4. Use a gantry for rows or a Mechanical Bearing for a circular sweep. Put outward-facing blades on both sides of the rotating arm, attach a barrel and dock a pair of Portable Storage Interfaces to unload. Pipe the dust into a heated Basin. Four dust make one shard.
 
-With Create's default collection settings a full carriage leaves ripe clusters on beds for the next pass. Bare harvesters still drop items. The harvester can also tend contaminated grass and the faces of Budding Originium. Crystals placed for decoration on ordinary building blocks stay put.
+With Create's default collection settings a full carriage leaves ripe clusters on beds for the next pass. Bare harvesters still drop items. The harvester can also collect Raw Originium on any face of Budding Originium. Crystals placed for decoration on ordinary building blocks stay put.
 
 ### Handheld tools
 
@@ -373,7 +369,6 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 
 - Per-chunk originium dust, diffusion, and decay (overworld)
 - Overworld [geodes](#originium-geodes) on fresh terrain and [contaminated grass](#crystal-clusters) where dust stays high, including in existing chunks
-- Uncommon Overworld raw originium ore (`raw_originium_ore` / `deepslate_raw_originium_ore`, config `worldgen.*`)
 - Create mill / crush / mix hooks that emit dust via `IOridustProducer` (datapack `coi_dust_emission` JSON; config overrides frozen recipe ids). Heated shard mix and superheated melt emit more than cold milling; `catalyst_mixing` is heated but ships amount 0 (no originium feedstock). No furnace/fan recipes.
 - Player exposure, Originium Exposure Sickness, and a 4-stage infection course (weakness → restricted → growth → bargain)
 - Protection gear (`originium_respirator` + `originium_filter_canister`) tagged `originium_protection`; wearing a full set halves exposure gain. Spent gear drops `originium_dust`. `originium_sealed_canister` is an alloy chest upgrade with extra durability and a 10% residual-gain bonus.
@@ -390,7 +385,7 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 - The optional JEI and EMI plugins share the same process diagrams, ingredient descriptions and server data. Neither viewer is bundled.
 - Optional Create: Aeronautics / Sable (`compat.WorldSpace`): when `sable` is loaded, plot-grid positions remap to the ship's logical overworld chunk so dust does not travel with the ship. Without Sable the mapping is identity. Neither Sable nor Aeronautics is packaged in this jar.
 - Fluid world blocks ship `level=0..15` blockstates, particle models, still/flow textures, and `assets/minecraft/atlases/blocks.json` entries so leaked / piped fluids render.
-- Common + client config (`create_originium_industry-common.toml` / `-client.toml`): dust, exposure, infection stages, filter, worldgen, crystal clusters, protection gear, alloy parts, reactor (heat / cooling / stability / meltdown), dedicated-server spread policy, accessibility, industrial SFX
+- Common + client config (`create_originium_industry-common.toml` / `-client.toml`): dust, exposure, infection stages, filter, crystal clusters, protection gear, alloy parts, reactor (heat / cooling / stability / meltdown), dedicated-server spread policy, accessibility, industrial SFX
 - `/coi_debug` and the debug wand for inspection
 - The [advancement tree](#advancements) covers crystal harvesting, clean production, tools, early symptoms and the full cooler-to-shaft path.
 - Industrial SFX (`sounds.json`): filter work, high-dust ambience, reactor steady / alarm. Subtitles in `en_us` / `zh_cn`. Client `enableIndustrialSounds` / `soundDensity` plus `reduceFlicker` / particle knobs.
@@ -427,7 +422,7 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | Dust Filter, sieve or Dust Nozzle | Feed sieves with a hopper, collect dust in a barrel, check wear, or move dust downwind with a fan. |
 | [Purest Originium](docs/images/ponder-purest.png) | Replace the burner below the Basin with a cooler. Feed the cooler blue ice to crystallize cultured fluid or recover molten fuel. |
 | [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |
-| [Contaminated Grass](docs/images/ponder-grass.png), Crystal Cluster, protective gear or Originium Dust | Watch the turf change, protect yourself and harvest crystals. Heat and mix four dust into one shard. |
+| Crystal Bed, Contaminated Grass, Crystal Cluster, protective gear or Originium Dust | Recognize contaminated turf and recover dust from beds. Heat and mix four dust into one shard. |
 | Crystal Bed, Alloy Casing, Originium Matrix or Mechanical Harvester | Fit a bed, check its comparator and run a gantry across the row. |
 | [Crystal Bed or Mechanical Pump](docs/images/ponder-catalyst.png) | Set a Catalyst Bucket filter. Pump the output into a tank under a bed. |
 | [Sieve or Deployer](docs/images/ponder-sieve.png) | Leave two spaces between the arm and Basin. Feed replacements from above and catch recovered dust below. |

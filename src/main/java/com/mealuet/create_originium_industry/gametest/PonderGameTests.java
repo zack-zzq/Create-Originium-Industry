@@ -9,7 +9,6 @@ import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
-import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -257,13 +256,11 @@ public final class PonderGameTests {
     public static void fieldLessonsUseRealSubstratesAndTools(GameTestHelper helper) throws IOException {
         var deposits = blocks(schematic(COIPonderKeys.CRYSTAL_CLUSTERS));
         for (var pos : Set.of(new BlockPos(3, 2, 2), new BlockPos(2, 2, 2))) {
-            helper.assertTrue(deposits.get(pos.below()).is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES),
-                    "cluster substrate at " + pos);
-            boolean turf = pos.getX() == 2;
-            helper.assertTrue(deposits.get(pos.below()).is(turf ? Blocks.GRASS_BLOCK : Blocks.STONE), "ground type");
-            helper.assertValueEqual(deposits.get(pos), turf ? COIBlocks.SMALL_ORIGINIUM_BUD.getDefaultState()
+            helper.assertTrue(COIBlocks.CRYSTAL_BED.has(deposits.get(pos.below())), "bed under " + pos);
+            helper.assertValueEqual(deposits.get(pos), pos.getX() == 2 ? COIBlocks.SMALL_ORIGINIUM_BUD.getDefaultState()
                     : COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState(), "first visible stage");
         }
+        helper.assertTrue(deposits.get(new BlockPos(1, 1, 2)).is(Blocks.GRASS_BLOCK), "separate turf sample");
         var rig = blocks(schematic(COIPonderKeys.PUREST_SUPERCOOLING));
         for (var entry : rig.entrySet()) {
             var pos = entry.getKey();
@@ -277,7 +274,7 @@ public final class PonderGameTests {
         helper.assertValueEqual(id(tools.get(anvil.east())), "create:depot", "drill depot");
         helper.assertValueEqual(id(tools.get(anvil.west())), "create:depot", "saw depot");
         var ore = tools.get(anvil.east().south(2));
-        helper.assertTrue(ore.is(COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE.get())
+        helper.assertTrue(ore.is(Blocks.DEEPSLATE_IRON_ORE)
                 && COIItems.IMPACT_DRILL.asStack().isCorrectToolForDrops(ore), "harvestable drill target");
         helper.succeed();
     }

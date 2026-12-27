@@ -161,14 +161,14 @@ def scenes():
 
     yield stage("originium_geode", list(geode_slice()))
 
-    # Natural rock in front of the station. The mixer is revealed after harvesting.
+    # Two crystal beds in front of the station. The mixer is revealed after harvesting.
     yield stage("crystal_clusters", [
         *mixing_station(),
         ((4, 1, 1), coi("dust_meter", facing="north", risk="high")),
         ((4, 1, 2), palette_entry("minecraft:andesite")),
-        ((3, 1, 2), palette_entry("minecraft:stone")),
+        ((3, 1, 2), coi("crystal_bed")),
         ((3, 2, 2), coi("crystal_cluster", facing="up", waterlogged="false")),
-        ((2, 1, 2), palette_entry("minecraft:grass_block", {"snowy": "false"})),
+        ((2, 1, 2), coi("crystal_bed")),
         ((2, 2, 2), palette_entry("create_originium_industry:small_originium_bud",
                                    {"facing": "up", "waterlogged": "false"})),
         ((1, 1, 2), palette_entry("minecraft:grass_block", {"snowy": "false"})),
@@ -287,7 +287,7 @@ def scenes():
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),
         ((2, 1, 2), create("depot")),
-        ((4, 1, 4), palette_entry("create_originium_industry:deepslate_raw_originium_ore")),
+        ((4, 1, 4), palette_entry("minecraft:deepslate_iron_ore")),
         ((3, 1, 4), palette_entry("minecraft:deepslate")),
         ((2, 1, 4), palette_entry("minecraft:deepslate")),
         ((3, 1, 2), palette_entry("minecraft:anvil", {"facing": "north"})),

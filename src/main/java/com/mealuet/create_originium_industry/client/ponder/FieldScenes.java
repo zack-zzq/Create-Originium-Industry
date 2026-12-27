@@ -53,7 +53,7 @@ public final class FieldScenes {
         growCrystal(scene, tip);
 
         scene.caption(util.vector().centerOf(tip)).colored(PonderPalette.GREEN);
-        harvest(scene, tip, new ItemStack(Items.IRON_PICKAXE), COIItems.ORIGINIUM_DUST.asStack());
+        harvest(scene, tip, new ItemStack(Items.IRON_PICKAXE), COIItems.RAW_ORIGINIUM.asStack());
         scene.world().modifyEntities(ItemEntity.class, Entity::discard);
         scene.caption(util.vector().topOf(floor)).colored(PonderPalette.OUTPUT);
         scene.idle(20);
@@ -73,12 +73,11 @@ public final class FieldScenes {
     public static void clusters(SceneBuilder builder, SceneBuildingUtil util) {
         var scene = new IndustryScene(builder, COIPonderKeys.CRYSTAL_CLUSTERS);
         var meter = util.grid().at(4, 1, 1);
-        var stone = util.grid().at(3, 1, 2);
-        var deposit = stone.above();
+        var deposit = util.grid().at(3, 2, 2);
         var second = deposit.west();
-        var rock = util.select().fromTo(1, 1, 2, 4, 1, 2);
+        var beds = util.select().fromTo(1, 1, 2, 4, 1, 2);
         var site = util.select().fromTo(1, 1, 1, 4, 2, 2);
-        scene.world().showSection(rock, Direction.DOWN);
+        scene.world().showSection(beds, Direction.DOWN);
         scene.world().showSection(util.select().position(meter), Direction.DOWN);
         scene.idle(18);
 
@@ -89,9 +88,9 @@ public final class FieldScenes {
         scene.world().showSection(util.select().position(deposit), Direction.UP);
         scene.idle(72);
 
-        var turf = second.below();
+        var turf = second.west().below();
         scene.caption(util.vector().topOf(turf)).colored(PonderPalette.INPUT);
-        scene.effects().emitParticles(util.vector().centerOf(second),
+        scene.effects().emitParticles(util.vector().centerOf(turf.above()),
                 scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, -0.03, 0)), 0.3f, 24);
         scene.idle(24);
         scene.world().setBlock(turf, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), false);
@@ -111,7 +110,7 @@ public final class FieldScenes {
                 .withItem(COIItems.ORIGINIUM_SEALED_CANISTER.asStack());
         scene.idle(98);
 
-        scene.caption(util.vector().topOf(stone)).colored(PonderPalette.GREEN);
+        scene.caption(util.vector().topOf(deposit.below())).colored(PonderPalette.GREEN);
         harvest(scene, deposit, new ItemStack(Items.IRON_PICKAXE), COIItems.ORIGINIUM_DUST.asStack());
 
         scene.caption(util.vector().topOf(second.below())).colored(PonderPalette.INPUT);
@@ -243,7 +242,7 @@ public final class FieldScenes {
         scene.world().destroyBlock(ore);
         scene.effects().emitParticles(util.vector().centerOf(ore),
                 scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, 0.07, 0)), 0.5f, 28);
-        var raw = scene.world().createItemEntity(util.vector().centerOf(ore), Vec3.ZERO, COIItems.RAW_ORIGINIUM.asStack());
+        var raw = scene.world().createItemEntity(util.vector().centerOf(ore), Vec3.ZERO, new ItemStack(Items.RAW_IRON));
         scene.idle(71);
         scene.world().modifyEntity(raw, Entity::discard);
         scene.world().hideSection(rocks, Direction.UP);

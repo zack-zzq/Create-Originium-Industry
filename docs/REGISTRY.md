@@ -664,6 +664,14 @@ and checks the three Nixie rows in idle, running and interrupted states.
 A second test supplies a real Schematicannon with the 55 parts, rotates the
 blueprint 90 degrees and checks all three labelled rows after construction.
 
+#### Exporting examples in game
+
+`/coi blueprint fuel_line` and `/coi blueprint reactor` are local client commands.
+`WorkshopBlueprint` reads the two fixed mod resources and writes to the client's
+`schematics` folder only on request. A matching file is reused. An edited copy
+keeps its name, and the export uses the next numbered name. No server permissions,
+downloads or automatic placement are involved. Both cannon tests print these exports.
+
 #### Automated fuel line
 
 `create_originium_industry:example/originium_fuel_line` is the [399-part survival
@@ -857,6 +865,9 @@ Ponder scene ids (additive; do not rename once shipped):
 | `originium_geode` | `ponder/originium_geode.nbt` | matrix, budding originium, all three buds and the mature cluster |
 | `crystal_clusters` | `ponder/crystal_clusters.nbt` | contaminated grass, crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `crystal_farming` | `ponder/crystal_farming.nbt` | crystal bed, alloy casing, matrix, mechanical harvester |
+| `catalyst_supply` | `ponder/catalyst_supply.nbt` | crystal bed, originium dust, mechanical pump |
+| `sieve_feeding` | `ponder/sieve_feeding.nbt` | either sieve, purest originium, deployer |
+| `fuel_supply` | `ponder/fuel_supply.nbt` | power core, snow golem cooler, purest originium, threshold switch |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
 
 Tag id: `originium_industry`.

@@ -11,6 +11,7 @@ import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.core.BlockPos;
@@ -25,11 +26,16 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -75,6 +81,10 @@ public final class PonderGameTests {
                 COIBlocks.ORIGINIUM_MATRIX.getId(), AllBlocks.MECHANICAL_HARVESTER.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("crystal_farming"), "farm from " + item);
         }
+        helper.assertTrue(bindings.get(COIBlocks.CRYSTAL_BED.getId()).contains("catalyst_supply"), "feed the beds");
+        helper.assertTrue(bindings.get(COIBlocks.DUST_SIEVE.getId()).contains("sieve_feeding"), "resupply the filter");
+        helper.assertTrue(bindings.get(COIItems.PUREST_ORIGINIUM.getId()).containsAll(Set.of("sieve_feeding", "fuel_supply")),
+                "follow the fuel to the core");
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
@@ -302,6 +312,56 @@ public final class PonderGameTests {
             helper.assertBlockPresent(COIBlocks.MEDIUM_ORIGINIUM_BUD.get(), crop.east());
             helper.assertValueEqual(helper.getBlockState(comparator).getSignal(helper.getLevel(),
                     helper.absolutePos(comparator), Direction.SOUTH), 0, "comparator reset after harvest");
+        });
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void factoryCutawaysFitTheSupplyPath(GameTestHelper helper) throws IOException {
+        var farm = blocks(schematic(COIPonderKeys.CATALYST_SUPPLY));
+        var pump = new BlockPos(2, 1, 2);
+        helper.assertTrue(AllBlocks.MECHANICAL_PUMP.has(farm.get(pump)), "outlet pump");
+        var outlet = pump.relative(farm.get(pump).getValue(BlockStateProperties.FACING));
+        helper.assertTrue(AllBlocks.FLUID_TANK.has(farm.get(outlet))
+                && COIBlocks.CRYSTAL_BED.has(farm.get(outlet.above())), "pump into the bed's tank");
+        helper.assertTrue(AllBlocks.BASIN.has(farm.get(pump.east())), "pull from buffer, not mixing inputs");
+        var works = blocks(schematic(COIPonderKeys.SIEVE_FEEDING));
+        var hand = new BlockPos(3, 2, 0);
+        helper.assertTrue(AllBlocks.DEPLOYER.has(works.get(hand)), "replacement arm");
+        var face = works.get(hand).getValue(BlockStateProperties.FACING);
+        var mesh = hand.relative(face, 2);
+        helper.assertFalse(works.containsKey(hand.relative(face)), "clear reach");
+        helper.assertTrue(COIBlocks.DUST_SIEVE.has(works.get(mesh)), "reach the mesh");
+        checkAttachment(helper, works, mesh, "create:basin");
+        helper.assertTrue(works.get(mesh.below()).is(Blocks.BARREL), "collect recovered dust");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "ponder")
+    public static void supplyLessonStartsFromItsHoppers(GameTestHelper helper) throws IOException {
+        var template = new StructureTemplate();
+        template.load(BuiltInRegistries.BLOCK.asLookup(), schematic(COIPonderKeys.FUEL_SUPPLY));
+        var level = helper.getLevel();
+        var base = helper.absolutePos(BlockPos.ZERO);
+        helper.assertTrue(template.placeInWorld(level, base, base, new StructurePlaceSettings(), level.random, 2),
+                "place the fuel lesson");
+        var corePos = new BlockPos(3, 3, 3);
+        helper.runAfterDelay(25, () -> {
+            PowerCoreBlockEntity core = helper.getBlockEntity(corePos);
+            helper.assertTrue(level.hasNeighborSignal(core.getBlockPos()), "cold interlock defaults to held");
+            helper.assertBlockPresent(Blocks.REDSTONE_WALL_TORCH, corePos.below(2));
+            FluidTankBlockEntity tank = helper.getBlockEntity(new BlockPos(3, 2, 4));
+            helper.assertValueEqual(tank.getTotalTankSize(), 8, "cutaway assembles a vessel");
+            Fluid coolant = COIFluids.ORIGINIUM_COOLANT.getSource();
+            tank.getTankInventory().setFluid(new FluidStack(coolant, 3000));
+            BarrelBlockEntity bin = helper.getBlockEntity(new BlockPos(5, 2, 4));
+            bin.setItem(0, Items.BLUE_ICE.getDefaultInstance());
+            HopperBlockEntity hopper = helper.getBlockEntity(corePos.above());
+            hopper.setItem(0, COIItems.PUREST_ORIGINIUM.asStack());
+        });
+        helper.succeedWhen(() -> {
+            PowerCoreBlockEntity core = helper.getBlockEntity(corePos);
+            helper.assertTrue(core.isGenerating() && core.fuelCount() == 1 && core.instability() == 0,
+                    "automated supply starts the illustrated circuit");
         });
     }
 

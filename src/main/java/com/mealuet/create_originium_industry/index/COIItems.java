@@ -5,8 +5,12 @@ import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.OriginiumDebugWandItem;
 import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import static com.mealuet.create_originium_industry.CreateOriginiumIndustry.REGISTRATE;
 
@@ -45,5 +49,16 @@ public final class COIItems {
         return REGISTRATE.item(name, Item::new).register();
     }
 
-    public static void register() {}
+    private static <T extends Monster> void egg(DeferredHolder<EntityType<?>, EntityType<T>> type, int shell) {
+        REGISTRATE.item(type.getId().getPath() + "_spawn_egg",
+                p -> new DeferredSpawnEggItem(type, shell, 0xE78E32, p)).register();
+    }
+
+    public static void register() {
+        egg(COIEntityTypes.INFECTED_ZOMBIE, 0x4E6953);
+        egg(COIEntityTypes.INFECTED_SKELETON, 0xADA5A0);
+        egg(COIEntityTypes.INFECTED_CREEPER, 0x78A343);
+        egg(COIEntityTypes.INFECTED_SPIDER, 0x33252B);
+        egg(COIEntityTypes.INFECTED_STRAY, 0x577681);
+    }
 }

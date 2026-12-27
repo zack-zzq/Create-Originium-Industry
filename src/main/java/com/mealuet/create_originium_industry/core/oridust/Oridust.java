@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.core.oridust.internal.CrystalCluste
 import com.mealuet.create_originium_industry.core.oridust.internal.DustCacheManager;
 import com.mealuet.create_originium_industry.core.oridust.internal.DustDiffusionEngine;
 import com.mealuet.create_originium_industry.core.oridust.internal.DustSyncTracker;
+import com.mealuet.create_originium_industry.core.oridust.internal.InfectedMobs;
 import com.mealuet.create_originium_industry.core.oridust.internal.PlayerDeathDustHandler;
 import com.mealuet.create_originium_industry.core.oridust.internal.PlayerExposureHandler;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +35,7 @@ public final class Oridust {
         gameBus.register(DustEmissionIndex.class);
         gameBus.register(PlayerExposureHandler.class);
         gameBus.register(PlayerDeathDustHandler.class);
+        gameBus.register(InfectedMobs.class);
     }
 
     /**

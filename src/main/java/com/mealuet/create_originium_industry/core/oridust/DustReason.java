@@ -26,7 +26,9 @@ public enum DustReason {
     /** Airborne dust condensed into a mineable crystal cluster */
     CRYSTALLIZATION("crystallization"),
     /** Exhaust from an overdriven handheld tool */
-    TOOL_USE("tool_use");
+    TOOL_USE("tool_use"),
+    /** Crystals shed when an infected mob dies or detonates */
+    INFECTED_DEATH("infected_death");
 
     private final String id;
 

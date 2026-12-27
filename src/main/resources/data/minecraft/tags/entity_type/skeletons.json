@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_originium_industry:originium_infected_skeleton",
+    "create_originium_industry:originium_infected_stray"
+  ]
+}

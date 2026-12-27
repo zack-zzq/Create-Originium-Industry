@@ -46,6 +46,8 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, PowerCoreRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, ReactorTankModel::registerModels);
         modEventBus.addListener(ModelEvent.BakingCompleted.class, ReactorTankModel::bake);
+        modEventBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class, InfectionModel::register);
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, InfectionLayer::register);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());

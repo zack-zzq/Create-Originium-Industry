@@ -210,6 +210,20 @@ both tint paths. `NO_TINT` lets the sprites supply the colour in the world and i
 Without those files, world leaks (including meltdown `purest_molten_originium`)
 and placed fluid blocks show the missing-model texture.
 
+### Infected monsters
+
+Each type uses its host's AI and a separate registry entry. Each also has an item with the suffix `_spawn_egg` in the Spawn Eggs tab. Loot tables reference the host's entity loot and `entities/originium_infected` for one shard and one dust, subject to mob loot rules.
+
+| Type | 中文 | Base health |
+|---|---|---:|
+| `originium_infected_zombie` | 源石感染僵尸 | 28 |
+| `originium_infected_skeleton` | 源石感染骷髅 | 26 |
+| `originium_infected_creeper` | 源石感染苦力怕 | 26 |
+| `originium_infected_spider` | 源石感染蜘蛛 | 22 |
+| `originium_infected_stray` | 源石感染流浪者 | 26 |
+
+The server adds weight 4 with group size 1 to existing Overworld monster pools containing the host. At the configured medium threshold this becomes weight 12 and size 1–2. A matching entry supplied by another mod or a pack takes precedence. Injured hosts regenerate one health point every 100 ticks unless still recoiling. Attacks apply the exposure multiplier and the victim's protection after damage is confirmed. Death and creeper detonation emit `infected_death` dust at the logical position.
+
 ### Effect
 
 | Registry id | zh_cn | en_us |
@@ -259,6 +273,7 @@ Common config spec is `COIConfig.COMMON_SPEC`. Top-level keys:
 - `dust_production`
 - `player_exposure`
 - `feature_toggles`
+- `infected_mobs` with `enableInfectedSpawns` (true), `infectedHitExposure` (40) and `infectedDeathDust` (80). Set either amount to zero to disable that effect.
 - `dust_filter`
 - `dust_nozzle` *(additive)*
 - `dust_meter` *(additive)*
@@ -847,6 +862,7 @@ Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 |---|---|---|
 | `item/originium_materials` | raw, shard, originium, dust, purest | present |
 | `item/dust_producing` | items whose processing emits chunk dust | present (raw, shard, originium, dust, purest) |
+| `entity_type/originium_infected` | Regeneration, hit exposure and death dust for hostile mobs | present (five infected variants) |
 | `item/originium_protection` | protection gear that reduces exposure/infection | present (`originium_respirator`, `originium_filter_canister`, `originium_sealed_canister`) |
 | `item/originium_reinforced_protection` | alloy-grade extra protection bonus | present (`originium_sealed_canister`) |
 | `block/dust_sources` | blocks that emit dust | present (empty; future COI machines) |

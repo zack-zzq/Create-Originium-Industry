@@ -32,6 +32,9 @@ const steel = [
   block([3.875, -.1875, -.3125], [4.75, .4375, .3125], brass, cap(nut)),
   block([1, 4, -.875], [5.25, 4.5, .875], edge),
   block([0, 4.125, -.875], [1.25, 4.625, .875], blue, cap(slot)),
+  // The two cheeks frame a narrow red post when the bore is on the camera axis.
+  ...[-.625, .25].map(z => block([.25, 4.625, z], [.875, 5.125, z + .375], blue,
+    { west: gold, up: iron })),
   block([4.625, 1.25, -1.25], [5.25, 4.375, 1.25], iron, sides(pin)),
   block([5.25, 1.375, -1.125], [5.625, 4.375, 1.125], brass),
 ]
@@ -47,6 +50,7 @@ const barrel = [
   ...[10.125, 10.875, 11.625].map(x =>
     block([x, 1.4375, -.9375], [x + .375, 2.0625, .9375], dark, {}, [x, 1.5, 0], 22.5)),
   block([12.125, 4.25, -.3125], [13, 4.75, .3125], blue, sides(glass)),
+  block([12.25, 4.75, -.1875], [12.875, 5.125, .1875], glass, { west: lens }),
   block([13.25, 2.25, -.9375], [13.75, 4.25, .9375], iron, cap(pin)),
   block([13.75, 2.625, -.625], [13.875, 3.875, .625], iron, cap(dark)),
 ]

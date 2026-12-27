@@ -36,6 +36,7 @@ public class CreateOriginiumIndustryClient {
 
     public CreateOriginiumIndustryClient(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::registerToolModels);
+        modEventBus.addListener(WatchlightControls::register);
         modEventBus.addListener(RegisterColorHandlersEvent.Block.class, event ->
                 event.register((state, level, pos, index) -> level == null || pos == null
                                 ? GrassColor.getDefaultColor() : BiomeColors.getAverageGrassColor(level, pos),
@@ -63,6 +64,7 @@ public class CreateOriginiumIndustryClient {
         NeoForge.EVENT_BUS.addListener(ToolAnimations::tick);
         NeoForge.EVENT_BUS.addListener(WeaponActor::tick);
         NeoForge.EVENT_BUS.addListener(WeaponLayer::firstPerson);
+        NeoForge.EVENT_BUS.register(WatchlightControls.class);
         NeoForge.EVENT_BUS.register(COIClientEvents.class);
         PonderIndex.addPlugin(new COIPonderPlugin());
     }

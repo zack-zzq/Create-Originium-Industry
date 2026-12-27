@@ -1,4 +1,5 @@
 {
+  "key.create_originium_industry.reload": "Reload The First Toll",
   "itemGroup.create_originium_industry.main": "Create: Originium Industry",
 
   "item.create_originium_industry.originium_dust": "Originium Dust",
@@ -510,7 +511,7 @@
   "item.create_originium_industry.aegir_tidesplitter": "Tide’s Lament",
   "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "When all _three tide marks_ glow, deal _4 extra damage_ to a hostile mob at full health. A fully charged killing blow against a hostile mob grants _Resistance I_ for 3 seconds.",
   "item.create_originium_industry.iberian_watchlight": "The First Toll",
-  "item.create_originium_industry.iberian_watchlight.tooltip.summary": "Hold _Use_ on an empty cylinder to load up to _six Originium Shards_. Hold again and release at the chime. A bolt makes hostile mobs _rise and glow_. Each shot vents _12 dust_.",
+  "item.create_originium_industry.iberian_watchlight.tooltip.summary": "Hold _Use_ to aim. Press _Attack_ to fire. An empty cylinder loads up to _six Originium Shards_ automatically. Press _Reload_ to top up. Bolts make hostile mobs _rise and glow_. Each shot vents _12 dust_.",
   "entity.create_originium_industry.watchlight_bolt": "Watchlight Bolt",
   "death.attack.create_originium_industry.watchlight": "%1$s was struck by %2$s’s Watchlight bolt",
   "death.attack.create_originium_industry.watchlight.item": "%1$s was struck by %2$s using %3$s",

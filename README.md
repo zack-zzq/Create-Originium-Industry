@@ -413,9 +413,11 @@ Hold the greatsword in your main hand to grip it with both hands. The supporting
 
 [Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
 
-**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. Your free hand works the extractor, lifts a speedloader to the cylinder and pushes the yoke closed. Keep holding until the weapon returns to the ready position. Let go before the end of the animation to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
+**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold **Use** (right mouse) to aim. Press **Attack** (left mouse) once per shot. You can fire from the hip, or let the sights settle for 0.3 seconds to tighten the spread. Keep aiming between shots. Releasing Use lowers the weapon safely.
 
-With a round seated, hold use for 0.6 seconds and release at the click. A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
+An empty cylinder reloads automatically when shards are available. Press **R** to top up a partial load. You can rebind Reload The First Toll under Controls → Gameplay. The free hand opens the cylinder, ejects spent cases and seats the missing rounds in 1.8 seconds. Only missing rounds cost shards, taken from the offhand first. Switching away cancels the reload and preserves live ammunition.
+
+A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
 
 After firing, wait 0.7 seconds before starting the next shot. Each shot in survival costs one durability and releases 12 dust. Spare rounds stay in the cylinder when you put the weapon away. Repair it with Originium Alloy Ingots.
 

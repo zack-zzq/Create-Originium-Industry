@@ -33,6 +33,8 @@ final class WeaponActor {
         int changed, deploy, swingStart = -100;
         float lastRecovery, recovery;
         WatchlightClock gun, holster;
+        WatchlightCyclePayload pending;
+        int pendingAt;
 
         void tick(AbstractClientPlayer player, InteractionHand hand) {
             int tick = player.tickCount;
@@ -51,6 +53,11 @@ final class WeaponActor {
             if (tick - changed >= STOW_TICKS) {
                 stowing = ItemStack.EMPTY;
                 holster = null;
+            }
+            // An automatic reload may arrive before the first equipment update on a tracking client.
+            if (pending != null) {
+                if (gun != null) gun.signal(pendingAt, pending);
+                if (gun != null || tick - pendingAt > 5) pending = null;
             }
             if (gun != null) gun.tick(player, hand, held);
             if (held.isEmpty()) return;
@@ -95,7 +102,7 @@ final class WeaponActor {
         }
 
         boolean idle() {
-            return stowing.isEmpty() && held.isEmpty();
+            return stowing.isEmpty() && held.isEmpty() && pending == null;
         }
     }
 
@@ -121,9 +128,11 @@ final class WeaponActor {
         return PLAYERS.get(player);
     }
 
-    void signal(AbstractClientPlayer player, WatchlightCyclePayload packet) {
-        var gun = (packet.offhand() ? off : main).gun;
-        if (gun != null) gun.signal(player.tickCount, packet);
+    static void signal(AbstractClientPlayer player, WatchlightCyclePayload packet) {
+        var actor = PLAYERS.computeIfAbsent(player, ignored -> new WeaponActor());
+        var hand = packet.offhand() ? actor.off : actor.main;
+        hand.pending = packet;
+        hand.pendingAt = player.tickCount;
     }
 
     Motion motion(AbstractClientPlayer player, InteractionHand hand, float t) {

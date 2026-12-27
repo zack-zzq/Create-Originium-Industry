@@ -222,6 +222,8 @@ Each type uses its host's AI and a separate registry entry. Each also has an ite
 | `originium_infected_spider` | 源石感染蜘蛛 | 22 |
 | `originium_infected_stray` | 源石感染流浪者 | 26 |
 
+Every 200 ticks an ordinary Overworld host rolls `infectedConversionChance` at high risk or triple that chance at critical risk (capped at 1). This applies only to the five vanilla types above. The `crystal_growth` attachment persists signed progress for up to 240 loaded ticks. Negative values count back toward zero at double speed in cleaner air. A tracking snapshot, direction changes and three-second corrections keep growth synchronized. Completion preserves the host's health ratio, equipment, effects and passengers. A burning creeper fuse delays the swap. Conversion itself produces neither loot nor a death dust burst.
+
 The server adds weight 4 with group size 1 to existing Overworld monster pools containing the host. At the configured medium threshold this becomes weight 12 and size 1–2. A matching entry supplied by another mod or a pack takes precedence. Injured hosts regenerate one health point every 100 ticks unless still recoiling. Attacks apply the exposure multiplier and the victim's protection after damage is confirmed. Death and creeper detonation emit `infected_death` dust at the logical position.
 
 ### Effect
@@ -273,7 +275,7 @@ Common config spec is `COIConfig.COMMON_SPEC`. Top-level keys:
 - `dust_production`
 - `player_exposure`
 - `feature_toggles`
-- `infected_mobs` with `enableInfectedSpawns` (true), `infectedHitExposure` (40) and `infectedDeathDust` (80). Set either amount to zero to disable that effect.
+- `infected_mobs` with `enableInfectedSpawns` (true), `infectedConversionChance` (0.06), `infectedHitExposure` (40) and `infectedDeathDust` (80). Set a chance or amount to zero to disable that effect independently of natural spawns.
 - `dust_filter`
 - `dust_nozzle` *(additive)*
 - `dust_meter` *(additive)*

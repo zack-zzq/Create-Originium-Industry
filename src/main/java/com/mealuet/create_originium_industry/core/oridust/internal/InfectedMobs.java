@@ -41,7 +41,8 @@ public final class InfectedMobs {
 
     // Build after registration and keep these exact entries. NaturalSpawner checks
     // that the chosen SpawnerData is still in the pool at each candidate position.
-    private record Population(EntityType<?> host, SpawnerData rare, SpawnerData polluted) {
+    private record Population(EntityType<?> host, EntityType<? extends Monster> infected,
+                              SpawnerData rare, SpawnerData polluted) {
         static final List<Population> ALL = List.of(
                 new Population(EntityType.ZOMBIE, COIEntityTypes.INFECTED_ZOMBIE.get()),
                 new Population(EntityType.SKELETON, COIEntityTypes.INFECTED_SKELETON.get()),
@@ -49,8 +50,8 @@ public final class InfectedMobs {
                 new Population(EntityType.CREEPER, COIEntityTypes.INFECTED_CREEPER.get()),
                 new Population(EntityType.SPIDER, COIEntityTypes.INFECTED_SPIDER.get()));
 
-        Population(EntityType<?> host, EntityType<?> infected) {
-            this(host, new SpawnerData(infected, 4, 1, 1), new SpawnerData(infected, 12, 1, 2));
+        Population(EntityType<?> host, EntityType<? extends Monster> infected) {
+            this(host, infected, new SpawnerData(infected, 4, 1, 1), new SpawnerData(infected, 12, 1, 2));
         }
 
         boolean eligible(List<SpawnerData> pool) {
@@ -61,6 +62,13 @@ public final class InfectedMobs {
             }
             return present;
         }
+    }
+
+    static EntityType<? extends Monster> variant(EntityType<?> host) {
+        for (var population : Population.ALL) {
+            if (population.host == host) return population.infected;
+        }
+        return null;
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

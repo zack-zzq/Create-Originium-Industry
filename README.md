@@ -350,6 +350,8 @@ Look for black crystal spines with amber seams. In the Overworld, an infected va
 | Stray | 26 | A jagged crown and slowness arrows |
 | Spider | 22 | A ridge across the abdomen |
 
+At **high risk** (4,000 dust by default), each ordinary member of these five species has a **6% chance every ten seconds** to begin crystallizing. At **critical risk** (8,000 dust) the chance rises to **18%**. Watch the dark plates form and the amber spines grow over **12 seconds**. Move the mob into cleaner air or use a filter in time and the growth recedes twice as fast. A fully transformed mob stays infected.
+
 A damaging bite, strike, arrow or blast adds **40 exposure**. A respirator with a sealed canister lowers this to **18**. Killing an infected mob adds **80 airborne dust** at the site and drops **one Originium Shard and one Originium Dust** alongside its usual loot. A creeper that finishes its fuse spreads dust and leaves no loot. Keep a filter handy near a farm.
 
 ### Crystal clusters

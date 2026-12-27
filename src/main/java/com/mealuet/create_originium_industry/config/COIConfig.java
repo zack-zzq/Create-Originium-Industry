@@ -82,6 +82,7 @@ public class COIConfig {
 
     // --- Infected mobs ---
     public static final ModConfigSpec.BooleanValue ENABLE_INFECTED_SPAWNS;
+    public static final ModConfigSpec.DoubleValue INFECTED_CONVERSION_CHANCE;
     public static final ModConfigSpec.IntValue INFECTED_HIT_EXPOSURE;
     public static final ModConfigSpec.IntValue INFECTED_DEATH_DUST;
 
@@ -364,6 +365,9 @@ public class COIConfig {
         ENABLE_INFECTED_SPAWNS = builder
                 .comment("Include infected variants where the matching Overworld host can spawn")
                 .define("enableInfectedSpawns", true);
+        INFECTED_CONVERSION_CHANCE = builder
+                .comment("Chance per ten seconds for a matching host in high dust. Tripled in critical dust. Zero disables conversion.")
+                .defineInRange("infectedConversionChance", 0.06, 0.0, 1.0);
         INFECTED_HIT_EXPOSURE = builder
                 .comment("Exposure from a damaging hit before gear reduction and the exposure multiplier")
                 .defineInRange("infectedHitExposure", 40, 0, 10000);

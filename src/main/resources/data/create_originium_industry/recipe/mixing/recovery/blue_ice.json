@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "processing_time": 7000,
+  "ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 300,
+      "fluid": "create_originium_industry:reactor_condensate"
+    },
+    {
+      "type": "fluid_stack",
+      "amount": 1000,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:blue_ice"
+    }
+  ]
+}

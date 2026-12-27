@@ -1,0 +1,16 @@
+{
+  "type": "create:mixing",
+  "processing_time": 130,
+  "ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 25,
+      "fluid": "create_originium_industry:reactor_condensate"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:lapis_lazuli"
+    }
+  ]
+}

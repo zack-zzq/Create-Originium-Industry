@@ -1,0 +1,16 @@
+{
+  "type": "create:mixing",
+  "processing_time": 16000,
+  "ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 400,
+      "fluid": "create_originium_industry:reactor_condensate"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:coal_block"
+    }
+  ]
+}

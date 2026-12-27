@@ -13,6 +13,7 @@ import java.util.Arrays;
 
 /** Only the bundled example files can be exported. Never use a server's data pack as a local file source. */
 public enum WorkshopBlueprint {
+    FACTORY("factory"),
     FUEL_LINE("fuel_line"),
     REACTOR("reactor");
 

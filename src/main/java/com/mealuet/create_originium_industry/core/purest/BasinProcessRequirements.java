@@ -23,6 +23,11 @@ public final class BasinProcessRequirements {
 
     private BasinProcessRequirements() {}
 
+    public static boolean isRecovery(ResourceLocation id) {
+        return id != null && id.getNamespace().equals(CreateOriginiumIndustry.MODID)
+                && id.getPath().startsWith("mixing/recovery/");
+    }
+
     public static boolean matches(BasinBlockEntity basin, Recipe<?> recipe) {
         if (basin == null || recipe == null) {
             return true;
@@ -32,8 +37,7 @@ public final class BasinProcessRequirements {
                 level instanceof ServerLevel serverLevel ? serverLevel : null, recipe);
         // Condensate is common to several recipes. An empty filter would choose a product
         // according to recipe iteration order. Check the selected item again at completion.
-        if (id != null && id.getNamespace().equals(CreateOriginiumIndustry.MODID)
-                && id.getPath().startsWith("mixing/recovery/")) {
+        if (isRecovery(id)) {
             if (level == null || basin.getFilter() == null) return false;
             ItemStack selected = basin.getFilter().getFilter();
             if (selected.isEmpty() || !ItemStack.isSameItemSameComponents(selected,

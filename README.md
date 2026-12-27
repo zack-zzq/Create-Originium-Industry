@@ -130,6 +130,18 @@ Right-click a sign, a row of Nixie Tubes or a powered Display Board with a Displ
 
 This panel uses three links and three rows of four Nixie Tubes. The labels are **RPM**, **BURN** and **ALARM**. A stopped shaft can still have a hot charge. Check the remaining burn time before disconnecting the coolers. Readings refresh every 20 game ticks while both ends are loaded and the link is unpowered. A disconnected display can retain the last value.
 
+### Self-powered Originium factory
+
+[Download the factory](src/main/resources/data/create_originium_industry/structure/example/originium_factory.nbt?raw=1) · [中文开机指南、端口与材料清单](docs/FACTORY.zh-CN.md)
+
+Run `/coi blueprint factory` and select the file at a Schematic Table. The 22 × 14 × 18 build uses 606 parts and two gunpowder with default Schematicannon settings. If you need your first fuel, start with the [externally driven line](#automated-originium-fuel-line).
+
+1. Put one water source at each end of the three-block trough. Check for a source under the pump. Fill the reactor's 2 × 2 × 3 tank with **three buckets of Originium Coolant**.
+2. Put **one blue ice** in the barrel beside the cooler under the tank. Once the ICE gauge lights up, leave the lever off and put **16 Purest Originium** into the hopper above the core.
+3. The shaft now powers the entire plant. The first return takes about 13 minutes at 20 TPS. Use the far right shaft to power other equipment. The factory uses about 4,032 of the available 8,192 SU at 32 RPM with default settings.
+
+Two roof condensers share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Adding water makes blue ice for both coolers. A second Mechanical Arm returns sieve dust to the first heated Basin. Keep the whole build loaded and leave water source conversion enabled. Coolers keep consuming ice during shutdown, so check the gauge before restarting.
+
 ### Automated Originium fuel line
 
 [![Rotary crystal harvest, six processing stages and a running reactor](docs/images/fuel-line.png)](docs/FUEL_LINE.zh-CN.md)

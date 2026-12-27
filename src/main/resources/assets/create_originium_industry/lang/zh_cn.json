@@ -179,7 +179,8 @@
   "commands.coi.blueprint.saved": "已保存蓝图 %s。在蓝图桌放入空白蓝图，再选择此文件。",
   "commands.coi.blueprint.existing": "蓝图 %s 已就绪。请在蓝图桌选择此文件。",
   "commands.coi.blueprint.failed": "无法保存蓝图。请检查游戏目录下的 schematics 文件夹。",
-  "commands.coi.blueprint.hint": "产线蓝图  %s",
+  "commands.coi.blueprint.hint": "燃料产线蓝图  %s",
+  "commands.coi.blueprint.factory": "自持工厂蓝图  %s",
 
   "item.create_originium_industry.originium_debug_wand.tooltip": "§7右键空气§r - 查看玩家暴露信息",
   "item.create_originium_industry.originium_debug_wand.tooltip2": "§7Shift+右键方块§r - 查看区块源石尘信息",

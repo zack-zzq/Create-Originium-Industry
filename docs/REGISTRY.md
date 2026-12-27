@@ -661,6 +661,9 @@ exhaust. Extra fittings only add connections to the same header.
 Basin recipe filter at both selection and completion. The filter is a ghost
 item. The fluids are actual inputs. The seven built-in recipes each make
 one item and use Create's standard processing time, which scales with RPM.
+On older Create versions that cap mixing at 512 ticks, the mod removes that
+cap only for its own recovery recipes. This keeps the near outlets from
+draining the shared supply before it reaches the catalyst line.
 
 | Product | Condensate (mB) | Water (mB) | `processing_time` |
 |---|---:|---:|---:|
@@ -670,7 +673,7 @@ one item and use Create's standard processing time, which scales with RPM.
 | `minecraft:coal_block` | 400 | 0 | 16000 |
 | `create:blaze_cake` | 500 | 0 | 3600 |
 | `create_originium_industry:originium_dust_sieve` | 500 | 0 | 18000 |
-| `minecraft:blue_ice` | 300 | 1000 | 7000 |
+| `minecraft:blue_ice` | 300 | 1000 | 5800 |
 
 #### Reactor example
 
@@ -697,11 +700,27 @@ blueprint 90 degrees and checks all three labelled rows after construction.
 
 #### Exporting examples in game
 
-`/coi blueprint fuel_line` and `/coi blueprint reactor` are local client commands.
-`WorkshopBlueprint` reads the two fixed mod resources and writes to the client's
+`/coi blueprint factory`, `/coi blueprint fuel_line` and `/coi blueprint reactor` are local client commands.
+`WorkshopBlueprint` reads three fixed mod resources and writes to the client's
 `schematics` folder only on request. A matching file is reused. An edited copy
 keeps its name, and the export uses the next numbered name. No server permissions,
-downloads or automatic placement are involved. Both cannon tests print these exports.
+downloads or automatic placement are involved. The cannon tests print all three exports.
+
+#### Self-powered factory
+
+`create_originium_industry:example/originium_factory` is the [606-part survival
+build](FACTORY.zh-CN.md). The 22 × 14 × 18 template uses the same local coordinate
+system as the fuel line. Its 18 recipe filters, two Mechanical Arm routes and
+three Display Links store settings only. The player primes the three-block spring
+with two water buckets and the reactor with 3,000 mB coolant, one blue ice and
+16 Purest Originium. The tank roof feeds two pumps, distributing condensate to
+11 additional mixers. Copper casings preserve branch and elbow directions while
+the cannon places adjacent pipes. The return shaft and three gearboxes power
+the shared drive. Default stress is 4,032 SU before external loads.
+
+`FactoryGameTests` rotates the export, prints it with a Schematicannon and
+checks the shaft, harvest rotor and press until after the entire starting charge
+would have expired. There is no external drive or subsequent restocking.
 
 #### Automated fuel line
 

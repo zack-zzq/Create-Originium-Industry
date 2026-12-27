@@ -1,5 +1,7 @@
 # 至纯源石全自动产线
 
+已经备好 16 枚至纯源石时，可以直接搭建[自持源石工厂](FACTORY.zh-CN.md)。它把动力接回车间，并自动补齐蓝冰和耗材。本页的基础产线适合制作第一批启动燃料。
+
 [下载机械动力蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_fuel_line.nbt?raw=1) · [反应炉单机指南](REACTOR.zh-CN.md) · [返回首页](../README.md)
 
 从培晶到点火，全线只接一个 **32 RPM、可用应力至少 2,048 SU** 的动力源。接好外部供料后，动力臂配料，旋转收割臂卸货，机械手补燃料和滤网，工作盆逐级加工。成品直接送进右侧的反应炉，独立输出轴可接工厂负载。

@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
 import com.mealuet.create_originium_industry.core.oridust.internal.DustSyncTracker;
+import com.mealuet.create_originium_industry.core.oridust.internal.PlayerCrystallization;
 import com.mealuet.create_originium_industry.index.COIAttachments;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -58,6 +59,7 @@ public final class PlayerExposure {
     public static void markDirty(IAttachmentHolder holder) {
         if (holder instanceof ServerPlayer player) {
             DustSyncTracker.markExposureDirty(player);
+            PlayerCrystallization.refresh(player);
         }
     }
 }

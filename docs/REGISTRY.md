@@ -517,7 +517,7 @@ comparator). Nearby players also receive a low-frequency dirty-set / on-demand
 window of chunk dust (`multiplayer.syncDustToClients`, default on). Meter
 goggles, debug overlay, and debug tooltips read `VisibleDust` so two
 clients looking at the same chunk agree after a short delay. Exposure and
-infection sync only to the local player.
+exact infection values sync only to the local player. The `crystal_coverage` payload sends only the player's UUID, visible stage and a transition flag to tracking players and the wearer. The transient `crystal_coverage` attachment interpolates over 48 ticks. Login, respawn, dimension change and new observers use immediate snapshots.
 
 Instruments leave normal empty-hand clicks free. The core and filter accept
 sneak-clicks to remove fuel and sieves. Look at a tank-fed bed to inspect its
@@ -551,13 +551,17 @@ piece-count formula left. Iron canister behaviour is unchanged.
 Infection stages (additive `infection` section) apply vanilla effects from stored
 infection. `ori_dust_sickness` stays the exposure-layer effect.
 
-| Stage | Default infection | Effects |
-|---|---|---|
-| none | below 200 | — |
-| weakness | 200 | Weakness I |
-| restricted | 800 | Weakness I + Mining Fatigue I |
-| growth | 2500 | Mining Fatigue II + Slowness I + Hunger I |
-| bargain | 6000 | Haste I + Strength I + Hunger II |
+| Stage | Default infection | Arts damage | Effects |
+|---|---|---|---|
+| none | below 200 | +0% | — |
+| weakness | 200 | +10% | Weakness I |
+| restricted | 800 | +20% | Weakness I + Mining Fatigue I |
+| growth | 2500 | +30% | Mining Fatigue II + Slowness I + Hunger I |
+| bargain | 6000 | +40% | Haste I + Strength I + Hunger II |
+
+In Survival and Adventure, exposure above `infectionThreshold` (500) adds 1 infection per check, 2 in high risk or 3 in critical risk before the configured multiplier and protective equipment. The interval defaults to one second. Wounds add 5 exposure per lost HP in high or critical risk. Over threshold or already infected, wounds also add 2 infection per lost HP, including in clean air. These additions are capped at 10 lost HP per hit before multipliers and gear. Blocked and absorbed damage contribute nothing.
+
+Damage types in `#create_originium_industry:originium_arts` gain the stage bonus once before mitigation when the causing entity is a player and the victim is someone else. The tag includes `minecraft:magic`, `minecraft:indirect_magic` and `#neoforge:is_magic`. Turning off infection stages removes appearance, stage effects and the bonus.
 
 `create_originium_industry:example/datapack_only` is a shipped mapping (amount
 33) for GameTests / pack authors. It is **not** a real recipe.

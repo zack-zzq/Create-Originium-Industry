@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.ReactorMount;
+import com.mealuet.create_originium_industry.core.oridust.CrystalCoverage;
 import com.mealuet.create_originium_industry.core.oridust.OriDustData;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposureData;
 import com.mealuet.create_originium_industry.core.oridust.internal.MobCrystallization;
@@ -38,6 +39,11 @@ public class COIAttachments {
     public static final Supplier<AttachmentType<PlayerExposureData>> PLAYER_EXPOSURE_TYPE = ATTACHMENT_TYPES.register(
             "player_exposure_data",
             () -> AttachmentType.serializable(PlayerExposureData::new).copyOnDeath().build()
+    );
+
+    /** Public appearance only, separate from private exposure and permanent infection. */
+    public static final Supplier<AttachmentType<CrystalCoverage>> CRYSTAL_COVERAGE = ATTACHMENT_TYPES.register(
+            "crystal_coverage", () -> AttachmentType.builder(() -> CrystalCoverage.CLEAR).build()
     );
 
     /** Signed growth ticks on a vanilla monster. Negative values mean the crystals are receding. */

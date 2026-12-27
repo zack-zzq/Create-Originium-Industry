@@ -1,6 +1,8 @@
 package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.config.COIClientOptions;
+import com.mealuet.create_originium_industry.item.RapierItem;
+import com.mealuet.create_originium_industry.item.animation.RapierStroke;
 import com.mealuet.create_originium_industry.item.animation.TideStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -102,6 +104,13 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot);
             return new Held(arm, motion.stack(), mesh, grip,
                     (parts, bakedGun) -> WatchlightRenderer.draw(parts, bakedGun, action, side));
+        }
+        if (motion.stack().getItem() instanceof RapierItem) {
+            var action = RapierStroke.at(player.tickCount + t, player.walkAnimation.position(t), player.walkAnimation.speed(t),
+                    motion.draw(), motion.recovery(), motion.swing(), COIClientOptions.reduceFlicker());
+            var grip = model == null ? action.camera(side)
+                    : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot);
+            return new Held(arm, motion.stack(), mesh, grip, (parts, foil) -> RapierRenderer.draw(parts, foil, action));
         }
         // Two hands at rest. A shield or food temporarily borrows the supporting arm.
         boolean both = main ? !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.OFF_HAND

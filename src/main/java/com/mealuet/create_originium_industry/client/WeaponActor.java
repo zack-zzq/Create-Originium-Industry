@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.client;
 
+import com.mealuet.create_originium_industry.item.RapierItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
@@ -76,7 +77,8 @@ final class WeaponActor {
     }
 
     static boolean weapon(ItemStack stack) {
-        return stack.getItem() instanceof TidesplitterItem || stack.getItem() instanceof WatchlightItem;
+        return stack.getItem() instanceof TidesplitterItem || stack.getItem() instanceof WatchlightItem
+                || stack.getItem() instanceof RapierItem;
     }
 
     static void tick(PlayerTickEvent.Post event) {

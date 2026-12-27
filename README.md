@@ -72,8 +72,9 @@ Look for a copper body and steel bands on the standard canister. The sealed upgr
 | `originium_sealed_canister` | Originium Sealed Canister | 源石密封滤毒罐 (alloy chest upgrade) |
 | `originium_flywheel_saw` | Originium Flywheel Saw | 源石飞轮锯 |
 | `originium_impact_drill` | Originium Impact Drill | 源石冲击钻 |
-| `aegir_tidesplitter` | Aegir Tidesplitter | 阿戈尔断潮大剑 |
-| `iberian_watchlight` | Iberian Watchlight | 伊比利亚铳 |
+| `aegir_tidesplitter` | Tide’s Lament | 涌潮悲歌 |
+| `iberian_watchlight` | The First Toll | 破寂钟声 |
+| `inquisition_rapier` | Law of the Golden Age | 黄金遗律 |
 | `originium_debug_wand` | Originium Debug Wand | 源石调试棒 (creative / OP) |
 
 ### Blocks
@@ -403,19 +404,23 @@ Standard gear produces no exhaust. A nearby sieve or kinetic filter can recover 
 
 ### Field weapons
 
-**Aegir Tidesplitter** rewards a patient opening. Watch the guard wind up and three blue tide marks light along the spine as the sword recovers. Swing with all three lit to deal 13 damage to an unwounded hostile mob, before armor or critical hits. A full swing normally deals 9. Finish a hostile mob with a fully recovered blow to gain Resistance I for three seconds. The bonus requires a hostile target. The sword takes one second to recover at base attack speed and lasts 900 uses. Repair it with Originium Alloy Ingots.
+**Tide’s Lament**, a two-handed Aegir greatsword, rewards a patient opening. Watch the guard wind up and three blue tide marks light along the spine as the sword recovers. Swing with all three lit to deal 13 damage to an unwounded hostile mob, before armor or critical hits. A full swing normally deals 9. Finish a hostile mob with a fully recovered blow to gain Resistance I for three seconds. The bonus requires a hostile target. The sword takes one second to recover at base attack speed and lasts 900 uses. Repair it with Originium Alloy Ingots.
 
 Hold the greatsword in your main hand to grip it with both hands. The supporting hand comes free while you eat or raise a shield. The two copper pistons next to the gear compress during each cut.
 
 [Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
 
-**Iberian Watchlight** takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. The yoke swings out, spent cases fall away and fresh rounds slide home. Let go before the latch closes to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
+**The First Toll**, an Iberian hand cannon, takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. The yoke swings out, spent cases fall away and fresh rounds slide home. Let go before the latch closes to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
 
 With a round seated, hold use for 0.6 seconds and release at the chime. A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
 
 After firing, wait 0.7 seconds before starting the next shot. Each shot in survival costs one durability and releases 12 dust. Spare rounds stay in the cylinder when you put the weapon away. Repair it with Originium Alloy Ingots.
 
 [Assemble the gun in a 5 × 3 array of Create Mechanical Crafters](docs/images/watchlight.png). Use a Sea Lantern, a Precision Mechanism, Purest Originium, two alloy ingots, two Brass Ingots and Dark Oak Planks.
+
+**Law of the Golden Age** is an Iberian rapier that delivers two thrusts per second. A hit deals 5 damage. Let the rose lens on the guard brighten before striking a glowing hostile mob to deal 7. Try following a shot from The First Toll with a thrust while the outline is visible. The point only hits one target, so you can use it near friendly mobs.
+
+[Assemble the rapier in a 3 × 5 array of Create Mechanical Crafters](docs/images/rapier.png). Put Purest Originium above two alloy ingots. Flank a Precision Mechanism with Iron Sheets and fit Leather below it.
 
 ### Systems
 

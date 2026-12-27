@@ -11,6 +11,7 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingInput;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.simibubi.create.content.kinetics.crafter.RecipeGridHandler;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,9 +28,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -376,6 +380,53 @@ public final class FieldWeaponGameTests {
 
     private static WatchlightStroke motion(WatchlightCylinder cylinder, float reload, float shot) {
         return WatchlightStroke.at(0, 0, 0, 1, 0, reload, 1, shot, 100, cylinder, 6, false);
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void rapierUsesSheetFinsAndKeepsAPlainEdge(GameTestHelper helper) {
+        var empty = ItemStack.EMPTY;
+        var alloy = COIItems.ORIGINIUM_ALLOY_INGOT;
+        var foil = craft(helper, "inquisition_rapier", 3, List.of(
+                empty, COIItems.PUREST_ORIGINIUM.asStack(), empty,
+                empty, alloy.asStack(), empty,
+                empty, alloy.asStack(), empty,
+                AllItems.IRON_SHEET.asStack(), AllItems.PRECISION_MECHANISM.asStack(), AllItems.IRON_SHEET.asStack(),
+                empty, new ItemStack(Items.LEATHER), empty));
+        helper.assertTrue(foil.is(COIItems.RAPIER.get()) && foil.is(ItemTags.SWORDS), "rapier");
+        helper.assertValueEqual(foil.getMaxDamage(), 900, "alloy tier");
+        helper.assertTrue(foil.getItem().isValidRepairItem(foil, alloy.asStack()), "alloy repair");
+        var enchants = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        helper.assertTrue(foil.supportsEnchantment(enchants.getOrThrow(Enchantments.SHARPNESS)), "sharpness");
+        helper.assertFalse(foil.supportsEnchantment(enchants.getOrThrow(Enchantments.SWEEPING_EDGE)), "no sweep upgrade");
+        helper.assertFalse(foil.canPerformAction(ItemAbilities.SWORD_SWEEP), "single target");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void recoveredThrustFindsAMarkedEnemy(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var foil = COIItems.RAPIER.asStack();
+        var player = wielder(helper, foil);
+        var mob = EntityType.CREEPER.create(level);
+        mob.setPos(player.position().add(0, 0, 2));
+        recover(player);
+        helper.assertValueEqual(player.getAttributeValue(Attributes.ATTACK_DAMAGE), 5.0, "point damage");
+        helper.assertValueEqual(player.getAttributeValue(Attributes.ATTACK_SPEED), 2.0, "two thrusts per second");
+        player.attack(mob);
+        helper.assertValueEqual(mob.getHealth(), 15f, "unmarked");
+        mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
+        var source = level.damageSources().playerAttack(player);
+        helper.assertValueEqual(foil.getItem().getAttackDamageBonus(mob, 5, source), 0f, "early attack");
+        for (int i = 0; i < 10; ++i) player.tick();
+        var animal = EntityType.PIG.create(level);
+        animal.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
+        helper.assertValueEqual(foil.getItem().getAttackDamageBonus(animal, 5, source), 0f, "lit bystander");
+        mob.invulnerableTime = 0;
+        player.attack(mob);
+        helper.assertValueEqual(mob.getHealth(), 8f, "two extra points against lit enemies");
+        helper.assertValueEqual(foil.getDamageValue(), 2, "one wear each");
+        helper.assertTrue(mob.hasEffect(MobEffects.GLOWING), "does not consume other players' marks");
+        helper.succeed();
     }
 
     private static Player wielder(GameTestHelper helper, ItemStack stack) {

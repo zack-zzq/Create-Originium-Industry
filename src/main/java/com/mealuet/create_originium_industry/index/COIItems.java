@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.OriginiumDebugWandItem;
 import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
+import com.mealuet.create_originium_industry.item.RapierItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -51,6 +52,10 @@ public final class COIItems {
 
     public static final ItemEntry<WatchlightItem> WATCHLIGHT = REGISTRATE
             .item("iberian_watchlight", WatchlightItem::new)
+            .register();
+
+    public static final ItemEntry<RapierItem> RAPIER = REGISTRATE
+            .item("inquisition_rapier", RapierItem::new)
             .register();
 
     private COIItems() {}

@@ -1,0 +1,35 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    " C ",
+    "IPI",
+    "GSG",
+    " A "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "G": {
+      "item": "minecraft:pink_stained_glass"
+    },
+    "S": {
+      "item": "minecraft:sea_lantern"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:inquisition_lantern",
+    "count": 1
+  }
+}

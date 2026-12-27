@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
+import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.OriginiumDebugWandItem;
 import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
@@ -56,6 +57,10 @@ public final class COIItems {
 
     public static final ItemEntry<RapierItem> RAPIER = REGISTRATE
             .item("inquisition_rapier", RapierItem::new)
+            .register();
+
+    public static final ItemEntry<InquisitionLanternItem> LANTERN = REGISTRATE
+            .item("inquisition_lantern", InquisitionLanternItem::new)
             .register();
 
     private COIItems() {}

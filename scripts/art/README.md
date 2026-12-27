@@ -53,6 +53,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `tidesplitter.mjs` | Blue steel greatsword, winding gear, twin copper pistons and three tide marks |
 | `watchlight.mjs` | Steel jacket, yoke, six-shot cylinder, moving hammer, cartridges and bolt |
 | `rapier.mjs` | A needle point, long hinged knuckle bow, short counterguard and rose bearing |
+| `lantern.mjs` | Pivoted carrying handle, wrought cage, glowing rose glass and flickering wick |
 | `liquids.mjs` | Seven 32-texel liquid overlays on the vanilla bucket, seven world fluids and pipe-only reactor condensate |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |
 

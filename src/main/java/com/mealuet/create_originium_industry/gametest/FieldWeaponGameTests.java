@@ -3,6 +3,8 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposure;
 import com.mealuet.create_originium_industry.entity.WatchlightBolt;
+import com.mealuet.create_originium_industry.index.COIAttachments;
+import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.WatchlightCylinder;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
@@ -426,6 +428,66 @@ public final class FieldWeaponGameTests {
         helper.assertValueEqual(mob.getHealth(), 8f, "two extra points against lit enemies");
         helper.assertValueEqual(foil.getDamageValue(), 2, "one wear each");
         helper.assertTrue(mob.hasEffect(MobEffects.GLOWING), "does not consume other players' marks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void mechanicalCraftersMountTheRoseGlass(GameTestHelper helper) {
+        var empty = ItemStack.EMPTY;
+        var sheet = AllItems.IRON_SHEET;
+        var lamp = craft(helper, "inquisition_lantern", 3, List.of(
+                empty, new ItemStack(Items.CHAIN), empty,
+                sheet.asStack(), COIItems.PUREST_ORIGINIUM.asStack(), sheet.asStack(),
+                new ItemStack(Items.PINK_STAINED_GLASS), new ItemStack(Items.SEA_LANTERN),
+                new ItemStack(Items.PINK_STAINED_GLASS),
+                empty, COIItems.ORIGINIUM_ALLOY_INGOT.asStack(), empty));
+        helper.assertTrue(lamp.is(COIItems.LANTERN.get()) && lamp.getMaxStackSize() == 1, "one lantern");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "field_weapons")
+    public static void handLightRevealsOnlyNearbyCrystallineMonsters(GameTestHelper helper) {
+        var player = wielder(helper, COIItems.RAPIER.asStack());
+        var lamp = COIItems.LANTERN.asStack();
+        var visible = COIEntityTypes.INFECTED_SPIDER.get().create(helper.getLevel());
+        var hidden = COIEntityTypes.INFECTED_STRAY.get().create(helper.getLevel());
+        var growing = EntityType.ZOMBIE.create(helper.getLevel());
+        var normal = EntityType.CREEPER.create(helper.getLevel());
+        growing.setData(COIAttachments.CRYSTAL_GROWTH, 48);
+        var mobs = List.of(visible, hidden, growing, normal);
+        try {
+            for (var mob : mobs) {
+                mob.setPos(player.position().add(0, 0, mob == hidden ? 10.25 : 2));
+                helper.getLevel().addFreshEntity(mob);
+            }
+            player.getInventory().setItem(2, lamp);
+            player.tickCount = 40;
+            player.getInventory().tick();
+            helper.assertFalse(visible.hasEffect(MobEffects.GLOWING), "packed lights stay dark");
+            player.getInventory().setItem(2, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.OFF_HAND, lamp);
+            player.tickCount = 41;
+            player.getInventory().tick();
+            helper.assertFalse(visible.hasEffect(MobEffects.GLOWING), "wait for pulse");
+            player.tickCount = 80;
+            player.getInventory().tick();
+            helper.assertTrue(visible.hasEffect(MobEffects.GLOWING) && growing.hasEffect(MobEffects.GLOWING),
+                    "the off hand outlines infected and changing hosts");
+            helper.assertFalse(hidden.hasEffect(MobEffects.GLOWING) || normal.hasEffect(MobEffects.GLOWING),
+                    "range and species filter");
+            visible.removeEffect(MobEffects.GLOWING);
+            growing.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300));
+            player.setItemInHand(InteractionHand.MAIN_HAND, COIItems.TIDESPLITTER.asStack());
+            player.getInventory().tick();
+            helper.assertFalse(visible.hasEffect(MobEffects.GLOWING), "a sheathed lamp leaves two hands free");
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.MAIN_HAND, lamp);
+            player.getInventory().tick();
+            helper.assertTrue(visible.hasEffect(MobEffects.GLOWING), "main hand");
+            helper.assertValueEqual(growing.getEffect(MobEffects.GLOWING).getDuration(), 300, "long glow preserved");
+        } finally {
+            for (var mob : mobs) mob.discard();
+        }
         helper.succeed();
     }
 

@@ -191,6 +191,7 @@ public final class WorkshopGameTests {
         checkWeapon(helper, "iberian_watchlight", List.of("steel", "barrel", "hammer", "trigger", "cylinder",
                 "crane", "extractor", "casing", "charge", "loader", "flash"));
         checkWeapon(helper, "inquisition_rapier", List.of("steel", "foil", "gem", "upper", "lower"));
+        checkWeapon(helper, "inquisition_lantern", List.of("steel", "frame", "panes", "flame"));
         var gun = readJson(ASSETS + "models/item/iberian_watchlight.json");
         var closed = gun.getAsJsonArray("item_render_order");
         helper.assertValueEqual(closed.size(), 7, "no flash or flying cartridges in the inventory");

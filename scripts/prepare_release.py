@@ -34,7 +34,10 @@ def main() -> None:
             raise SystemExit("Unexpected mod ID or version inside the JAR")
         package.getinfo(mod["logoFile"])
         package.getinfo("LICENSE")
-        package.getinfo("data/create_originium_industry/structure/example/originium_factory.nbt")
+        for plan in ("factory", "fuel_line", "reactor"):
+            resource = f"data/create_originium_industry/structure/example/originium_{plan}.nbt"
+            if package.read(resource) != (Path("src/main/resources") / resource).read_bytes():
+                raise SystemExit(f"Packaged schematic differs from the release source: {resource}")
         if package.testzip():
             raise SystemExit("Corrupt JAR")
 

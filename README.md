@@ -10,11 +10,11 @@
     <a href="https://modrinth.com/mod/create-originium-industry"><img src="https://img.shields.io/modrinth/dt/create-originium-industry?logo=modrinth&label=&suffix=%20&style=flat&color=242629&labelColor=5ca424&logoColor=1c1c1c" alt="Modrinth"></a>
 </div>
 
-**[Version 1.0.0](docs/releases/1.0.0.md)** · [Modrinth](https://modrinth.com/mod/create-originium-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-originium-industry) · [中文建厂指南](docs/FACTORY.zh-CN.md)
+**[Version 1.0.1](docs/releases/1.0.1.md)** · [Modrinth](https://modrinth.com/mod/create-originium-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-originium-industry) · [中文建厂指南](docs/FACTORY.zh-CN.md)
 
 Grow Originium crystals, harvest them with [Create](https://github.com/Creators-of-Create/Create) machines and power your workshop with a reactor cooled by snow golems. Collect dust before it spreads and pump the reactor's exhaust back into the factory to make fresh supplies.
 
-Start with an [externally driven fuel line](#automated-originium-fuel-line). Once you have 16 Purest Originium, build the [self-powered factory](#self-powered-originium-factory). Download the revised factory below or use `/coi blueprint factory` for the design bundled with your version. Hold **W** over an Originium Condenser to see how the ice returns to the reactor.
+Start with an [externally driven fuel line](#automated-originium-fuel-line). Once you have 16 Purest Originium, build the [self-powered factory](#self-powered-originium-factory). Run `/coi blueprint factory` to save the revised schematic. Hold **W** over an Originium Condenser to see how the ice returns to the reactor.
 
 ## Requirements
 
@@ -40,7 +40,7 @@ Two industrial routes:
 1. **Alloy route** — molten originium + iron → originium alloy ingot (safer structural material).
 2. **Purest route** — filter molten originium in a Basin with a sieve, then mix in Originium Catalyst (培养液) over heat. Replace the burner with a Snow Golem Cooler and feed it blue ice. Mix 100 mB of Cultured Originium into one Purest Originium. Superheating the culture produces Purest Molten Originium, which the same cooler can recover.
 
-## What's in version 1.0.0
+## What's in version 1.0.1
 
 ### Items
 
@@ -136,7 +136,9 @@ This panel uses three links and three rows of four Nixie Tubes. The labels are *
 
 [Download the factory](src/main/resources/data/create_originium_industry/structure/example/originium_factory.nbt?raw=1) · [中文开机指南、端口与材料清单](docs/FACTORY.zh-CN.md)
 
-The 22 × 14 × 18 build uses 608 parts and two gunpowder with default Schematicannon settings. **On 1.0.0**, the command `/coi blueprint factory` exports the original 606-part design. For sustained operation at full storage, save the revised download above as `schematics/originium_factory_balanced.nbt` in your game instance and select it at a Schematic Table. If you need your first fuel, start with the [externally driven line](#automated-originium-fuel-line).
+Run `/coi blueprint factory` in 1.0.1 or later. At a Schematic Table, select the filename shown in chat. The 22 × 14 × 18 build uses 608 parts and two gunpowder with default Schematicannon settings. If you need your first fuel, start with the [externally driven line](#automated-originium-fuel-line).
+
+**Upgrading from 1.0.0** — Export again. A different file already on disk stays intact, so the new name may be `originium_factory-2.nbt`. If you printed the 608-part download, the design is identical. The 606-part original can be [updated in place](#retrofit-the-original-factory).
 
 1. Put one water source at each end of the three-block trough. Check for a source under the pump. Fill the reactor's 2 × 2 × 3 tank with **three buckets of Originium Coolant**.
 2. Put **one blue ice** in the barrel beside the cooler under the tank. Once the ICE gauge lights up, leave the lever off and put **16 Purest Originium** into the hopper above the core.
@@ -144,7 +146,9 @@ The 22 × 14 × 18 build uses 608 parts and two gunpowder with default Schematic
 
 [Two roof condensers](docs/images/factory-condenser.png) share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Water from the [three-block trough](docs/images/factory-water.png) feeds two [blue ice mixers](docs/images/factory-ice.png), one for each cooler. A second Mechanical Arm shares the first heated Basin between the harvest and sieve returns.
 
-**Retrofit the original factory.** Hold the next charge with the lever and keep the reactor cool until the shaft stops. Replace the hopper below the fixed Portable Storage Interface with a vertical Chute and a new Depot below it. Move the sieve's Depot down one block and put the old hopper above it, pointing down. Reinstall the return arm with the sieve Depot first and the harvest Depot second as inputs, and the first heated Basin as its only output. Leave the arm in round-robin mode. This prevents harvested dust from taking every free slot while the sieve spills its returns.
+#### Retrofit the original factory
+
+Hold the next charge with the lever and keep the reactor cool until the shaft stops. Replace the hopper below the fixed Portable Storage Interface with a vertical Chute and a new Depot below it. Move the sieve's Depot down one block and put the old hopper above it, pointing down. Reinstall the return arm with the sieve Depot first and the harvest Depot second as inputs, and the first heated Basin as its only output. Leave the arm in round-robin mode. This prevents harvested dust from taking every free slot while the sieve spills its returns.
 
 Keep the whole build loaded and leave water source conversion enabled. Coolers keep consuming ice during shutdown, so check the gauge before restarting.
 
@@ -400,6 +404,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
+| **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
 
 The reactor depends on the dust APIs and the purest fuel chain. The twelve Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools, the three stages of the fuel line and reactor-powered ice production.
 

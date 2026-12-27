@@ -20,7 +20,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -238,34 +237,6 @@ public class DustFilterBlockEntity extends KineticBlockEntity implements IDustPu
         var tag = new CompoundTag();
         byproduct.save(tag);
         BlockItem.setBlockEntityData(filter, getType(), tag);
-    }
-
-    /**
-     * Sends a status message to the player about the filter's current state.
-     */
-    public void sendStatusMessage(ServerPlayer player) {
-        if (hasSieve) {
-            int maxDurability = sieveKind.durability();
-            int percent = maxDurability > 0 ? (sieveDurability * 100 / maxDurability) : 0;
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_filter.status",
-                    sieveDurability, maxDurability, percent
-            ));
-        } else {
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_filter.no_sieve"));
-        }
-
-        float speed = Math.abs(getSpeed());
-        if (speed > 0) {
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_filter.speed",
-                    String.format("%.0f", speed), String.format("%.1fx", speedMultiplier(speed)), absorptionPerCycle()
-            ));
-        } else {
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_filter.no_power"));
-        }
     }
 
     // ==================== Create Goggle Info ====================

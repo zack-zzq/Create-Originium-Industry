@@ -94,7 +94,7 @@ public final class ReactorScenes {
         scene.effects().rotationSpeedIndicator(shaft.east(2));
         scene.idle(74);
 
-        scene.overlay().showControls(hatch, Pointing.DOWN, 52).rightClick();
+        scene.overlay().showControls(hatch, Pointing.DOWN, 52).withItem(AllItems.GOGGLES.asStack());
         scene.caption(face);
         scene.idle(98);
 

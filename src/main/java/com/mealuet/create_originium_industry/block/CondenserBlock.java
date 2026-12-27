@@ -3,16 +3,11 @@ package com.mealuet.create_originium_industry.block;
 import com.mealuet.create_originium_industry.index.COIBlockEntityTypes;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -40,16 +35,5 @@ public final class CondenserBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return COIBlockEntityTypes.CONDENSER.create(pos, state);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CondenserBlockEntity outlet) {
-            var core = outlet.core();
-            player.displayClientMessage(core == null
-                    ? Component.translatable("message.create_originium_industry.condenser.mount")
-                    : Component.translatable("message.create_originium_industry.condenser.amount", core.condensate(), outlet.getTankCapacity(0)), true);
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

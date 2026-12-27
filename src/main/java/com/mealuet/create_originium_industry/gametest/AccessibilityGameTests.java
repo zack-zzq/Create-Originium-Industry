@@ -21,13 +21,17 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -385,27 +389,67 @@ public final class AccessibilityGameTests {
 
     private static void verifyCore(GameTestHelper helper, PowerCoreBlockEntity core, String assembly, String sign) {
         String root = COIBlocks.POWER_CORE.get().getDescriptionId() + ".";
-        List<Component> chat = new ArrayList<>();
-        core.sendStatusMessage(new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "coi-reader")) {
-            @Override
-            public void sendSystemMessage(Component message) {
-                chat.add(message);
-            }
-        });
-        List<Component> goggles = new ArrayList<>();
-        helper.assertTrue(core.addToGoggleTooltip(goggles, false), assembly + " visible");
+        List<Component> lines = new ArrayList<>();
+        helper.assertTrue(core.addToGoggleTooltip(lines, false), assembly + " visible");
         boolean hot = sign != null;
-        helper.assertTrue(containsKey(chat, root + "status") == hot, assembly + " chat values");
-        helper.assertTrue(containsKey(goggles, root + "goggle.s") == hot, assembly + " goggle values");
-        for (var lines : List.of(chat, goggles)) {
-            helper.assertTrue(containsKey(lines, root + "assembly." + assembly), assembly + " in " + lines);
-            helper.assertTrue(containsKey(lines, root + "status.idle") == (!hot && !core.shutdown()), assembly + " idle");
-            helper.assertTrue(containsKey(lines, root + "residual") == (hot && !core.isGenerating()), assembly + " heat");
-            for (String suffix : List.of("positive", "zero", "negative")) {
-                helper.assertTrue(containsKey(lines, root + "sign." + suffix) == suffix.equals(sign), assembly + " " + suffix);
-            }
-            if (core.shutdown()) helper.assertValueEqual(lines.size(), 1, "one shutdown message");
+        helper.assertTrue(containsKey(lines, root + "goggle.s") == hot, assembly + " goggle values");
+        helper.assertTrue(containsKey(lines, root + "assembly." + assembly), assembly + " in " + lines);
+        helper.assertTrue(containsKey(lines, root + "status.idle") == (!hot && !core.shutdown()), assembly + " idle");
+        helper.assertTrue(containsKey(lines, root + "residual") == (hot && !core.isGenerating()), assembly + " heat");
+        for (String suffix : List.of("positive", "zero", "negative")) {
+            helper.assertTrue(containsKey(lines, root + "sign." + suffix) == suffix.equals(sign), assembly + " " + suffix);
         }
+        if (core.shutdown()) helper.assertValueEqual(lines.size(), 1, "one shutdown message");
+    }
+
+    @GameTest(template = "test_workshop", batch = "a11y")
+    public static void instrumentsLeaveEmptyClicksFree(GameTestHelper helper) {
+        var level = helper.getLevel();
+        List<Component> chat = new ArrayList<>();
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "coi-reader")) {
+            @Override public void sendSystemMessage(Component message) { chat.add(message); }
+            @Override public void displayClientMessage(Component message, boolean actionBar) { chat.add(message); }
+        };
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BlockPos absolute = helper.absolutePos(pos);
+        var hit = new BlockHitResult(absolute.getCenter(), Direction.UP, absolute, false);
+        for (var entry : List.of(COIBlocks.CRYSTAL_BED, COIBlocks.CONDENSER, COIBlocks.DUST_SIEVE,
+                COIBlocks.ALLOY_SIEVE, COIBlocks.DUST_NOZZLE, COIBlocks.DUST_METER, COIBlocks.COOLING_CHAMBER,
+                COIBlocks.POWER_CORE, COIBlocks.DUST_FILTER)) {
+            helper.setBlock(pos, entry.getDefaultState());
+            var state = level.getBlockState(absolute);
+            helper.assertTrue(state.is(entry.get()), "placed " + entry.getId());
+            var itemUse = state.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+            helper.assertFalse(itemUse.consumesAction(), "no empty item action " + entry.getId());
+            helper.assertValueEqual(state.useWithoutItem(level, player, hit), InteractionResult.PASS,
+                    "empty hand passes through " + entry.getId());
+        }
+        var filter = COIBlocks.DUST_FILTER.get().getBlockEntity(level, absolute);
+        var sieve = COIBlocks.ALLOY_SIEVE.asStack(2);
+        var state = level.getBlockState(absolute);
+        helper.assertTrue(state.useItemOn(sieve, level, player, InteractionHand.MAIN_HAND, hit).consumesAction(),
+                "load a filter");
+        helper.assertTrue(filter.hasSieve() && sieve.getCount() == 1, "one sieve installed");
+        state.useItemOn(sieve, level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertValueEqual(sieve.getCount(), 1, "no silent consumption on rejection");
+        player.setShiftKeyDown(true);
+        helper.assertTrue(state.useWithoutItem(level, player, hit).consumesAction(), "unload a filter");
+        helper.assertFalse(filter.hasSieve(), "unloaded");
+        helper.assertTrue(chat.isEmpty(), "no chat or action bar " + chat);
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "a11y")
+    public static void bedProxiesOnlyItsOwnFeedTank(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BlockPos abs = helper.absolutePos(pos);
+        var bed = COIBlocks.CRYSTAL_BED.get();
+        helper.setBlock(pos, bed);
+        var state = helper.getLevel().getBlockState(abs);
+        helper.assertValueEqual(bed.getInformationSource(helper.getLevel(), abs, state), abs, "dry bed");
+        helper.setBlock(pos.below(), AllBlocks.FLUID_TANK.getDefaultState());
+        helper.assertValueEqual(bed.getInformationSource(helper.getLevel(), abs, state), abs.below(), "irrigated bed");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "a11y")
@@ -418,6 +462,9 @@ public final class AccessibilityGameTests {
             CoolingChamberBlockEntity be = helper.getBlockEntity(pos);
             List<Component> lines = new ArrayList<>();
             be.addToGoggleTooltip(lines, false);
+            helper.assertValueEqual(lines.size(), 1, "only tier and time by default");
+            lines.clear();
+            be.addToGoggleTooltip(lines, true);
             helper.assertTrue(containsKey(lines, key + "core") == tank, key + "tank");
             helper.assertTrue(containsKey(lines, key + "hint") != tank, key + "basin");
         }

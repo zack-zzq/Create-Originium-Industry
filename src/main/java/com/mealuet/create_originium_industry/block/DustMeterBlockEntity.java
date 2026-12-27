@@ -17,7 +17,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -29,7 +28,7 @@ import java.util.List;
 
 /**
  * Server-accurate dust readout. Comparator uses the BE snapshot.
- * Goggles / status share {@link com.mealuet.create_originium_industry.core.oridust.VisibleDust}
+ * Goggles and the dial use {@link com.mealuet.create_originium_industry.core.oridust.VisibleDust}
  * with HUD and debug so two players looking at the same chunk agree after nearby sync.
  */
 public class DustMeterBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
@@ -62,7 +61,7 @@ public class DustMeterBlockEntity extends SmartBlockEntity implements IHaveGoggl
     }
 
     /**
-     * Value shown to players (goggles / status). Server is SavedData;
+     * Value shown to players in the goggle tooltip. Server is SavedData;
      * client prefers the nearby sync cache and falls back to the BE snapshot.
      */
     public int displayedDust() {
@@ -85,28 +84,8 @@ public class DustMeterBlockEntity extends SmartBlockEntity implements IHaveGoggl
         return Mth.clamp(Mth.ceil(syncedDust * 15.0 / full), 0, 15);
     }
 
-    public void sendStatusMessage(ServerPlayer player) {
-        refreshFromServer();
-        DustLevel risk = DustLevel.fromDust(syncedDust);
-        player.sendSystemMessage(Component.translatable(
-                "block.create_originium_industry.originium_dust_meter.status",
-                syncedDust,
-                Component.translatable(risk.getLangKey())
-        ));
-        if (protectionPercent > 0) {
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_meter.protection.active",
-                    protectionPercent
-            ));
-        } else {
-            player.sendSystemMessage(Component.translatable(
-                    "block.create_originium_industry.originium_dust_meter.protection.none"
-            ));
-        }
-    }
-
     /**
-     * Force a live server read (right-click / GameTest). Goggles use the
+     * Read the server value on the configured interval. Goggles use the
      * last lazy-tick snapshot so the client packet stays consistent.
      */
     public void refreshFromServer() {

@@ -15,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -150,25 +149,20 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
         return Component.translatable(KEY + "seconds", value);
     }
 
-    public void sendStatusMessage(ServerPlayer player) {
-        player.sendSystemMessage(Component.translatable(KEY + "status",
-                stage(), getCurrentValue(), getMaxValue()));
-        if (superTicks > 0 && coolingTicks > 0)
-            player.sendSystemMessage(Component.translatable(KEY + "queued", seconds(coolingTicks)));
-    }
-
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         if (COIClientOptions.uiDetailLevel() == UiDetailLevel.MINIMAL) return true;
         tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.durability",
                 stage(), getCurrentValue())));
-        if (COIClientOptions.verboseUi()) {
-            tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.detail",
-                    seconds(coolingTicks), seconds(superTicks))));
+        if (sneaking || COIClientOptions.verboseUi()) {
+            if (coolingTicks > 0 && superTicks > 0) {
+                tooltip.add(Component.literal("    ").append(Component.translatable(KEY + "goggle.detail",
+                        seconds(coolingTicks), seconds(superTicks))));
+            }
+            boolean tank = level != null && AllBlocks.FLUID_TANK.has(level.getBlockState(worldPosition.above()));
+            tooltip.add(Component.literal("    ").append(Component.translatable(
+                    KEY + (tank ? "goggle.core" : "goggle.hint"))));
         }
-        boolean tank = level != null && AllBlocks.FLUID_TANK.has(level.getBlockState(worldPosition.above()));
-        tooltip.add(Component.literal("    ").append(Component.translatable(getBlockState().getBlock()
-                .getDescriptionId() + (tank ? ".goggle.core" : ".goggle.hint"))));
         return true;
     }
 

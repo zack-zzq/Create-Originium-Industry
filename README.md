@@ -52,7 +52,7 @@ For a first build, try the [single reactor](#originium-reactor). If you already 
 ### Items
 
 See the [in-game material chart](docs/images/materials.png) for the materials, processing stages and protective gear.
-Craft an **Originium Respirator** from Engineer's Goggles, three leather, two andesite alloy and an Originium Dust Sieve. It enables Create's instrument readouts. Wear it in the helmet slot or the [Curios head slot beside a helmet](docs/images/curios.png). Only one active mask counts, even with both slots filled. Both [canisters](docs/images/canisters.png) fit the chest slot. The valve, copper pipe and dial are visible in your inventory and [on your back](docs/images/protection.png).
+Craft an **Originium Respirator** from Engineer's Goggles, three leather, two andesite alloy and an Originium Dust Sieve. It enables Create's instrument readouts. Wear it in the helmet slot or the [Curios head slot beside a helmet](docs/images/curios.png). Only one active mask counts, even with both slots filled. Both [canisters](docs/images/canisters.png) work in the chest slot. A spare in either hand stays intact and gives no protection. The valve, copper pipe and dial are visible in your inventory and [on your back](docs/images/protection.png).
 Look for a copper body and steel bands on the standard canister. The sealed upgrade has a dark alloy body, brass bands and a locking clasp.
 
 | Id | English | 中文 |

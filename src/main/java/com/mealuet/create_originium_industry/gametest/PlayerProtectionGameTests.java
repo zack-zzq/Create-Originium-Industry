@@ -81,6 +81,30 @@ public final class PlayerProtectionGameTests {
     }
 
     @GameTest(template = "empty", batch = "player_protection")
+    public static void spareCanistersDoNotFilterOrWear(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var ordinary = COIItems.ORIGINIUM_FILTER_CANISTER.asStack();
+        var sealed = COIItems.ORIGINIUM_SEALED_CANISTER.asStack();
+        player.setItemSlot(EquipmentSlot.MAINHAND, ordinary);
+        player.setItemSlot(EquipmentSlot.OFFHAND, sealed);
+        helper.assertValueEqual(ProtectionHooks.countProtectionPieces(player), 0, "no filters in hand");
+        helper.assertFalse(ProtectionHooks.wearsReinforcedProtection(player), "held seal gives no bonus");
+        player.setItemSlot(EquipmentSlot.HEAD, COIItems.ORIGINIUM_RESPIRATOR.asStack());
+        helper.assertValueEqual(ProtectionHooks.exposureReductionPercent(player), 25, "mask only");
+        var worn = ordinary.copy();
+        player.setItemSlot(EquipmentSlot.CHEST, worn);
+        helper.assertValueEqual(ProtectionHooks.exposureReductionPercent(player), 50, "held seal cannot boost ordinary harness");
+        ProtectionHooks.wearProtectionInDust(player);
+        helper.assertValueEqual(worn.getDamageValue(), COIConfig.PROTECTION_DURABILITY_LOSS.get(), "worn filter used");
+        helper.assertValueEqual(ordinary.getDamageValue(), 0, "spare filter intact");
+        helper.assertValueEqual(sealed.getDamageValue(), 0, "spare sealed filter intact");
+        player.setItemSlot(EquipmentSlot.CHEST, sealed.copy());
+        helper.assertValueEqual(ProtectionHooks.exposureReductionPercent(player), 55, "worn seal now active");
+        helper.assertValueEqual(ProtectionHooks.countProtectionPieces(player), 2, "spares never add coverage");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "player_protection")
     public static void optionalHeadSlotWithAHelmet(GameTestHelper helper) {
         Player wearer = helper.makeMockPlayer(GameType.SURVIVAL);
         if (ModList.get().isLoaded("curios")) CurioChecks.test(helper, wearer);
@@ -112,7 +136,9 @@ public final class PlayerProtectionGameTests {
             helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 1, "no double masks");
             wearer.setItemSlot(EquipmentSlot.HEAD, helmet);
             wearer.setItemSlot(EquipmentSlot.CHEST, COIItems.ORIGINIUM_FILTER_CANISTER.asStack());
+            wearer.setItemSlot(EquipmentSlot.OFFHAND, COIItems.ORIGINIUM_SEALED_CANISTER.asStack());
             helper.assertValueEqual(ProtectionHooks.countProtectionPieces(wearer), 2, "canister completes the set");
+            helper.assertValueEqual(ProtectionHooks.exposureReductionPercent(wearer), 50, "seal in reserve");
             ProtectionHooks.wearProtectionInDust(wearer);
             helper.assertValueEqual(head.getStacks().getStackInSlot(0).getDamageValue(),
                     COIConfig.PROTECTION_DURABILITY_LOSS.get(), "wear the curio");

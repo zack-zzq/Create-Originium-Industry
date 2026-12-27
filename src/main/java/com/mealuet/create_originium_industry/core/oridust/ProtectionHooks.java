@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.compat.curios.RespiratorCurio;
 import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
+import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -37,8 +38,13 @@ public final class ProtectionHooks {
         return entity != null && !respirator(entity).isEmpty();
     }
 
-    private static boolean otherProtection(ItemStack stack) {
-        return isProtectionItem(stack) && !COIItems.ORIGINIUM_RESPIRATOR.isIn(stack);
+    private static boolean inSlot(ItemStack stack, EquipmentSlot slot) {
+        // Only our own gear declares a required slot. Preserve pack-defined protection tags.
+        return !(stack.getItem() instanceof OriginiumProtectionItem gear) || gear.getEquipmentSlot() == slot;
+    }
+
+    private static boolean otherProtection(ItemStack stack, EquipmentSlot slot) {
+        return isProtectionItem(stack) && !COIItems.ORIGINIUM_RESPIRATOR.isIn(stack) && inSlot(stack, slot);
     }
 
     public static double incomingExposureFactor(LivingEntity entity) {
@@ -86,7 +92,7 @@ public final class ProtectionHooks {
         }
         int count = isProtectionItem(respirator(entity)) ? 1 : 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (otherProtection(entity.getItemBySlot(slot))) count++;
+            if (otherProtection(entity.getItemBySlot(slot), slot)) count++;
         }
         return count;
     }
@@ -103,13 +109,11 @@ public final class ProtectionHooks {
         if (entity == null) {
             return false;
         }
-        for (ItemStack stack : entity.getArmorSlots()) {
-            if (isReinforcedProtectionItem(stack)) {
-                return true;
-            }
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (isReinforcedProtectionItem(stack) && inSlot(stack, slot)) return true;
         }
-        return isReinforcedProtectionItem(entity.getMainHandItem())
-                || isReinforcedProtectionItem(entity.getOffhandItem());
+        return false;
     }
 
     /**
@@ -144,7 +148,7 @@ public final class ProtectionHooks {
         }
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = entity.getItemBySlot(slot);
-            if (!otherProtection(stack)) continue;
+            if (!otherProtection(stack, slot)) continue;
             stack.hurtAndBreak(loss, world, entity, item -> {
                 entity.onEquippedItemBroken(item, slot);
                 returnDust(entity);

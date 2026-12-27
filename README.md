@@ -136,7 +136,7 @@ This panel uses three links and three rows of four Nixie Tubes. The labels are *
 
 [Download the Create schematic](src/main/resources/data/create_originium_industry/structure/example/originium_fuel_line.nbt?raw=1) · [开机步骤、接口坐标与材料清单](docs/FUEL_LINE.zh-CN.md)
 
-Use a Schematic Table and a blank schematic. The **21 × 14 × 16** build takes 399 parts and one gunpowder at default Schematicannon settings. Leave the sweep of the arm clear. Its front is the side with the three Nixie rows.
+Run `/coi blueprint fuel_line` in game to save a local copy, then use a [Schematic Table](docs/images/fuel-table.png) and a blank schematic. Scroll over the filename to select a design and click the check mark. The **21 × 14 × 16** build takes 399 parts and one gunpowder at default Schematicannon settings. Leave the sweep of the arm clear. Its front is the side with the three Nixie rows.
 
 1. Attach a **32 RPM** source with **2,048 SU** available to the front input cog on the left. The rotor runs at half speed. The shaft by the reactor on the right is a separate output.
 2. Fill the tall water column with four buckets of water and the reactor with three buckets of Originium Coolant. Feed one blue ice to **each** cooler. Check the reactor's cold timer on the top row.
@@ -175,7 +175,7 @@ Both tiers turn 200 mB of water and 50 mB of catalyst into 250 mB of coolant. Su
 
 ### Originium Reactor
 
-Try the [reactor schematic](src/main/resources/data/create_originium_industry/structure/example/originium_reactor.nbt?raw=1) with a Create Schematic Table. The [illustrated Chinese guide](docs/REACTOR.zh-CN.md) includes the parts list and a command for test worlds. The assembled example starts empty. Add three buckets of Originium Coolant, feed one blue ice to each of the four coolers and insert one Purest Originium in the core.
+Use `/coi blueprint reactor` to export the standalone reactor, or open the [reactor schematic](src/main/resources/data/create_originium_industry/structure/example/originium_reactor.nbt?raw=1) with a Create Schematic Table. The [illustrated Chinese guide](docs/REACTOR.zh-CN.md) includes the parts list and a command for test worlds. The assembled example starts empty. Add three buckets of Originium Coolant, feed one blue ice to each of the four coolers and insert one Purest Originium in the core.
 
 | Connected tanks | Core fitted | Power delivered |
 | --- | --- | --- |
@@ -350,6 +350,9 @@ Wear Engineer's Goggles to read the tier and remaining time on a cooler. Right-c
 | [Budding Originium](docs/images/ponder-geode.png), matrix or any bud | Find the amber fissures, watch all four stages of growth and harvest without breaking the wall. |
 | [Contaminated Grass](docs/images/ponder-grass.png), Crystal Cluster, protective gear or Originium Dust | Watch the turf change, protect yourself and harvest crystals. Heat and mix four dust into one shard. |
 | Crystal Bed, Alloy Casing, Originium Matrix or Mechanical Harvester | Fit a bed, check its comparator and run a gantry across the row. |
+| [Crystal Bed or Mechanical Pump](docs/images/ponder-catalyst.png) | Set a Catalyst Bucket filter. Pump the output into a tank under a bed. |
+| [Sieve or Deployer](docs/images/ponder-sieve.png) | Leave two spaces between the arm and Basin. Feed replacements from above and catch recovered dust below. |
+| [Purest Originium, Power Core or Threshold Switch](docs/images/ponder-fuel.png) | Connect the fuel and ice hoppers and stop ignition when cold runs low. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing the drive, loading fuel with a hopper and stopping at a fuel boundary with redstone. |
 
@@ -378,7 +381,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 
-The reactor depends on the dust APIs and the purest fuel chain. The eight Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming and powered tools.
+The reactor depends on the dust APIs and the purest fuel chain. The eleven Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools and the three stages of the fuel line.
 
 ## Documentation for contributors
 

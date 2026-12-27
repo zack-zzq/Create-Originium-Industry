@@ -12,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
+import java.util.List;
+
 /** Matches mixing_station() in the schematic generator. Only the basin's contents change between batches. */
 record MixingStation(IndustryScene scene, BlockPos basin) {
     static final int MIX_TICKS = 54;
@@ -29,7 +31,11 @@ record MixingStation(IndustryScene scene, BlockPos basin) {
     }
 
     void mix(ItemStack solid, Fluid... fluids) {
-        contents(solid, fluids);
+        mix(List.of(solid), fluids);
+    }
+
+    void mix(List<ItemStack> solids, Fluid... fluids) {
+        contents(solids, fluids);
         scene.world().modifyBlockEntity(basin.above(2), MechanicalMixerBlockEntity.class, motor -> {
             motor.startProcessingBasin();
             motor.processingTicks = 12;
@@ -38,11 +44,17 @@ record MixingStation(IndustryScene scene, BlockPos basin) {
     }
 
     void contents(ItemStack solid, Fluid... fluids) {
+        contents(List.of(solid), fluids);
+    }
+
+    private void contents(List<ItemStack> solids, Fluid... fluids) {
         scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, be -> {
             var tank = be.inputTank.getCapability();
             for (int i = 0; i < tank.getTanks(); i++) tank.drain(1000, FluidAction.EXECUTE);
             for (Fluid fluid : fluids) tank.fill(new FluidStack(fluid, 100), FluidAction.EXECUTE);
-            be.inputInventory.setStackInSlot(0, solid.copy());
+            for (int i = 0; i < be.inputInventory.getSlots(); i++) {
+                be.inputInventory.setStackInSlot(i, i < solids.size() ? solids.get(i).copy() : ItemStack.EMPTY);
+            }
         });
     }
 

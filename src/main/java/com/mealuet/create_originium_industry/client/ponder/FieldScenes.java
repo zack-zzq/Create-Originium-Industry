@@ -62,7 +62,7 @@ public final class FieldScenes {
         scene.finish(20);
     }
 
-    private static void growCrystal(IndustryScene scene, BlockPos tip) {
+    static void growCrystal(IndustryScene scene, BlockPos tip) {
         for (var stage : List.of(COIBlocks.MEDIUM_ORIGINIUM_BUD,
                 COIBlocks.LARGE_ORIGINIUM_BUD, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER)) {
             scene.world().setBlock(tip, stage.getDefaultState(), false);

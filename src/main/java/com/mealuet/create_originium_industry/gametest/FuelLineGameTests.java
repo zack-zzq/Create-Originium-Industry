@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.core.oridust.SieveKind;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
+import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
@@ -40,7 +41,7 @@ import java.io.IOException;
 @GameTestHolder(CreateOriginiumIndustry.MODID)
 @PrefixGameTestTemplate(false)
 public final class FuelLineGameTests {
-    private static final String EXAMPLE = "originium_fuel_line";
+    private static final WorkshopBlueprint EXAMPLE = WorkshopBlueprint.FUEL_LINE;
 
     private FuelLineGameTests() {}
 
@@ -48,7 +49,7 @@ public final class FuelLineGameTests {
     public static void continuousSupplyPausesAndRestartsWithIce(GameTestHelper helper) {
         // Loading as the GameTest fixture itself would clear the beds' scheduled ticks.
         var level = helper.getLevel();
-        var id = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "example/" + EXAMPLE);
+        var id = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "example/" + EXAMPLE.id());
         var template = level.getStructureManager().get(id).orElseThrow();
         var line = new Line(helper, new BlockPos(5, 2, 6), Rotation.NONE);
         var base = helper.absolutePos(line.anchor);

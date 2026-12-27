@@ -15,10 +15,13 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys ORIGINIUM_GEODE = new COIPonderKeys("originium_geode", 5);
     public static final COIPonderKeys CRYSTAL_CLUSTERS = new COIPonderKeys("crystal_clusters", 7);
     public static final COIPonderKeys CRYSTAL_FARMING = new COIPonderKeys("crystal_farming", 5);
+    public static final COIPonderKeys CATALYST_SUPPLY = new COIPonderKeys("catalyst_supply", 6);
+    public static final COIPonderKeys SIEVE_FEEDING = new COIPonderKeys("sieve_feeding", 6);
+    public static final COIPonderKeys FUEL_SUPPLY = new COIPonderKeys("fuel_supply", 6);
     public static final COIPonderKeys POWERED_TOOLS = new COIPonderKeys("powered_tools", 5);
     public static final List<COIPonderKeys> SCENES = List.of(
             DUST_GENERATION, DUST_FILTER, PUREST_SUPERCOOLING, POWER_CORE, ORIGINIUM_GEODE,
-            CRYSTAL_CLUSTERS, CRYSTAL_FARMING, POWERED_TOOLS);
+            CRYSTAL_CLUSTERS, CRYSTAL_FARMING, CATALYST_SUPPLY, SIEVE_FEEDING, FUEL_SUPPLY, POWERED_TOOLS);
 
     public static final String TAG_ORIGINIUM_INDUSTRY = "originium_industry";
     private static final String PREFIX = CreateOriginiumIndustry.MODID + ".ponder.";

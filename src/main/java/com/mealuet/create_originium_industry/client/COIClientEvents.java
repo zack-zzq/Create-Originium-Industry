@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.client;
 
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.compat.recipeviewer.ClientViewerData;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.config.COIConfig;
@@ -10,12 +11,17 @@ import com.mealuet.create_originium_industry.core.audio.IndustrialSoundPolicy;
 import com.mealuet.create_originium_industry.core.oridust.DustLevel;
 import com.mealuet.create_originium_industry.core.oridust.SieveKind;
 import com.mealuet.create_originium_industry.core.oridust.VisibleDust;
+import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIEffects;
+import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.index.COITags;
+import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -23,10 +29,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+import java.io.IOException;
 
 /**
  * Client presentation gated by {@link COIClientOptions}.
@@ -35,6 +45,27 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class COIClientEvents {
 
     private COIClientEvents() {}
+
+    @SubscribeEvent
+    public static void onClientCommands(RegisterClientCommandsEvent event) {
+        var blueprint = Commands.literal("blueprint");
+        for (var plan : WorkshopBlueprint.values()) {
+            blueprint.then(Commands.literal(plan.command()).executes(context -> {
+                try {
+                    var copy = plan.install(FMLPaths.GAMEDIR.get().resolve("schematics"));
+                    var key = copy.created() ? "saved" : "existing";
+                    context.getSource().sendSuccess(() -> Component.translatable(
+                            "commands.coi.blueprint." + key, copy.file().getFileName().toString()), false);
+                    return 1;
+                } catch (IOException | SecurityException e) {
+                    CreateOriginiumIndustry.LOGGER.warn("Could not export {}", plan.id(), e);
+                    context.getSource().sendFailure(Component.translatable("commands.coi.blueprint.failed"));
+                    return 0;
+                }
+            }));
+        }
+        event.getDispatcher().register(Commands.literal("coi").then(blueprint));
+    }
 
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
@@ -113,6 +144,11 @@ public final class COIClientEvents {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        if (Screen.hasShiftDown() && (stack.is(COIBlocks.CRYSTAL_BED.asItem())
+                || stack.is(COIItems.PUREST_ORIGINIUM.get()) || stack.is(COIBlocks.POWER_CORE.asItem()))) {
+            event.getToolTip().add(Component.translatable("commands.coi.blueprint.hint",
+                    "/coi blueprint " + WorkshopBlueprint.FUEL_LINE.command()).withStyle(ChatFormatting.GOLD));
+        }
         var kind = SieveKind.fromStack(stack);
         if (kind != null) {
             int remaining = kind.remaining(stack);

@@ -59,15 +59,7 @@ public final class ReactorScenes {
         scene.idle(26);
         scene.world().showSection(util.select().position(core), Direction.SOUTH);
         scene.idle(8);
-        // Ponder has no server simulation. Send its virtual core the same bounds as a real mount.
-        scene.world().modifyBlockEntity(core, PowerCoreBlockEntity.class, engine -> {
-            var registries = engine.getLevel().registryAccess();
-            var packet = engine.getUpdateTag(registries);
-            packet.putInt("TankSize", 2);
-            new ReactorShell(core, bottom, 1, 2).write(packet);
-            engine.readClient(packet, registries);
-        });
-        scene.addInstruction(s -> s.getBaseWorldSection().queueRedraw());
+        showShell(scene, new ReactorShell(core, bottom, 1, 2));
         scene.idle(64);
 
         scene.caption(face);
@@ -163,5 +155,17 @@ public final class ReactorScenes {
         scene.effects().emitParticles(util.vector().topOf(leak),
                 scene.effects().simpleParticleEmitter(ParticleTypes.WHITE_ASH, new Vec3(0, 0.06, 0)), 0.6f, 52);
         scene.finish(30);
+    }
+
+    static void showShell(IndustryScene scene, ReactorShell shell) {
+        // Ponder has no server simulation. Send its virtual core the same bounds as a real mount.
+        scene.world().modifyBlockEntity(shell.owner(), PowerCoreBlockEntity.class, engine -> {
+            var registries = engine.getLevel().registryAccess();
+            var packet = engine.getUpdateTag(registries);
+            packet.putInt("TankSize", shell.width() * shell.width() * shell.height());
+            shell.write(packet);
+            engine.readClient(packet, registries);
+        });
+        scene.addInstruction(s -> s.getBaseWorldSection().queueRedraw());
     }
 }

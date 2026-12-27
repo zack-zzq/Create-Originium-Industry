@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.block.ReactorShaftBlock;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -94,7 +95,7 @@ public final class ReactorExampleGameTests {
         parts.setItem(7, COIBlocks.POWER_CORE.asStack());
         parts.setItem(8, COIBlocks.COOLING_CHAMBER.asStack(4));
         cannon.inventory.setStackInSlot(4, Items.GUNPOWDER.getDefaultInstance());
-        ExamplePrinter.load(helper, cannon, anchor, "originium_reactor", Rotation.CLOCKWISE_90);
+        ExamplePrinter.load(helper, cannon, anchor, WorkshopBlueprint.REACTOR, Rotation.CLOCKWISE_90);
         cannon.state = SchematicannonBlockEntity.State.RUNNING;
 
         helper.succeedWhen(() -> {

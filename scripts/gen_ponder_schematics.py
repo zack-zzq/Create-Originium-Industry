@@ -61,10 +61,10 @@ def reactor_example() -> bytes:
     return encode_structure("originium_reactor", (10, 4, 3), parts, links)
 
 
-def mixing_station():
-    return [
-        ((3, 1, 3), create("blaze_burner", blaze="kindled")),
-        ((3, 2, 3), create("basin")),
+def mixing_station(outlet=None, heat=True):
+    base = [((3, 1, 3), create("blaze_burner", blaze="kindled"))] if heat else []
+    return base + [
+        ((3, 2, 3), create("basin", facing=outlet) if outlet else create("basin")),
         ((3, 4, 3), create("mechanical_mixer")),
         ((4, 4, 3), create("cogwheel", axis="y")),
         ((4, 3, 3), create("shaft", axis="y")),
@@ -170,6 +170,47 @@ def scenes():
         ((0, 2, 3), palette_entry("minecraft:barrel", {"facing": "north"})),
         ((1, 2, 3), create("mechanical_harvester", facing="east")),
     ])
+    # A single branch of the catalyst manifold, viewed from the north-west.
+    yield stage("catalyst_supply", [
+        *mixing_station(outlet="north"),
+        ((3, 1, 2), create("basin", facing="down")),
+        ((2, 1, 2), create("mechanical_pump", facing="west")),
+        ((2, 1, 1), create("cogwheel", axis="z")),
+        ((1, 1, 2), create("fluid_tank", top="true", bottom="true")),
+        ((1, 2, 2), coi("crystal_bed")),
+        ((1, 3, 2), palette_entry("create_originium_industry:small_originium_bud",
+                                   {"facing": "up", "waterlogged": "false"})),
+    ])
+
+    yield stage("sieve_feeding", [
+        *mixing_station(heat=False),
+        ((3, 1, 2), palette_entry("minecraft:barrel", {"facing": "north"})),
+        ((3, 2, 2), coi("dust_sieve", facing="north")),
+        ((3, 2, 0), create("deployer", facing="south", axis_along_first="true")),
+        ((4, 2, 0), create("shaft", axis="x")),
+        ((3, 3, 0), palette_entry("minecraft:hopper", {"facing": "down"})),
+        ((3, 4, 0), palette_entry("minecraft:barrel", {"facing": "north"})),
+    ])
+
+    # Present the side of the switch with the wall torch to Ponder's default camera.
+    yield stage("fuel_supply", [
+        *[((x, y, z), create("fluid_tank", top=str(y == 3).lower(), bottom=str(y == 2).lower()))
+          for x in (3, 4) for z in (4, 5) for y in (2, 3)],
+        ((4, 1, 4), coi("cooling_chamber", cooling="idle")),
+        ((5, 1, 4), palette_entry("minecraft:hopper", {"facing": "west"})),
+        ((5, 2, 4), palette_entry("minecraft:barrel", {"facing": "up"})),
+        ((4, 1, 3), create("stockpile_switch", facing="south", target="wall", level="0")),
+        ((3, 1, 3), palette_entry("minecraft:redstone_wall_torch", {"facing": "west", "lit": "true"})),
+        ((3, 2, 3), create("brass_casing")),
+        ((3, 2, 2), palette_entry("minecraft:lever", {"face": "wall", "facing": "north"})),
+        ((3, 3, 3), coi("power_core", facing="north", indicator="industrial")),
+        ((3, 4, 3), palette_entry("minecraft:hopper", {"facing": "down"})),
+        ((3, 5, 3), create("chute", facing="down")),
+        ((3, 3, 1), create("shaft", axis="x")),
+        ((4, 3, 1), create("shaft", axis="x")),
+        ((5, 3, 1), create("cogwheel", axis="x")),
+    ])
+
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),
         ((2, 1, 2), create("depot")),

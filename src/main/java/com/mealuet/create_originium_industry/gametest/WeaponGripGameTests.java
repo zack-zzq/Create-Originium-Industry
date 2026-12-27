@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.item.WatchlightCylinder;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
+import com.mealuet.create_originium_industry.item.animation.RapierStroke;
 import com.mealuet.create_originium_industry.item.animation.TideStroke;
 import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
@@ -58,6 +59,29 @@ public final class WeaponGripGameTests {
                         }
                     }
                 }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "workshop")
+    public static void thrustExtendsThePointAndLeavesTheSecondHandFree(GameTestHelper helper) {
+        for (int side : new int[]{-1, 1}) {
+            var shoulder = new Vector3f(side * 5, 0, 0);
+            for (int i = 0; i <= 40; ++i) {
+                var stroke = RapierStroke.at(0, 0, 0, 1, i / 40f, i * .25f, false);
+                var camera = stroke.camera(side);
+                var body = stroke.body(side, shoulder, -.65f, .31f);
+                helper.assertTrue(camera.trailing() == null && body.trailing() == null, "one hand");
+                verifyArm(helper, shoulder, body.leading(), side, true);
+                verifyArm(helper, shoulder, body.leading(), side, false);
+                if (i == 14) {
+                    var tip = camera.attitude().transform(new Vector3f(26.25f + stroke.travel(), 0, 0))
+                            .add(camera.center());
+                    helper.assertTrue(Math.abs(tip.x) < .6f && Math.abs(tip.y) < .6f && tip.z < -40, "on target");
+                    helper.assertTrue(stroke.spread() == 12 && stroke.travel() > 0, "guard opens");
+                }
+                if (i == 40) helper.assertTrue(stroke.spread() == 0 && stroke.travel() == 0, "return");
             }
         }
         helper.succeed();

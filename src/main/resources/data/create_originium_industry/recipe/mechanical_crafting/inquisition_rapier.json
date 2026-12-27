@@ -1,0 +1,33 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    " P ",
+    " A ",
+    " A ",
+    "IMI",
+    " L "
+  ],
+  "key": {
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:inquisition_rapier",
+    "count": 1
+  }
+}

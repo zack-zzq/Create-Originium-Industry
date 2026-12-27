@@ -507,12 +507,14 @@
   "entity.create_originium_industry.originium_infected_stray": "Originium-Infected Stray",
   "item.create_originium_industry.originium_infected_stray_spawn_egg": "Originium-Infected Stray Spawn Egg",
   "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "Its slowness arrows also increase _exposure_.",
-  "item.create_originium_industry.aegir_tidesplitter": "Aegir Tidesplitter",
+  "item.create_originium_industry.aegir_tidesplitter": "Tide’s Lament",
   "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "When all _three tide marks_ glow, deal _4 extra damage_ to a hostile mob at full health. A fully charged killing blow against a hostile mob grants _Resistance I_ for 3 seconds.",
-  "item.create_originium_industry.iberian_watchlight": "Iberian Watchlight",
+  "item.create_originium_industry.iberian_watchlight": "The First Toll",
   "item.create_originium_industry.iberian_watchlight.tooltip.summary": "Hold _Use_ on an empty cylinder to load up to _six Originium Shards_. Hold again and release at the chime. A bolt makes hostile mobs _rise and glow_. Each shot vents _12 dust_.",
   "entity.create_originium_industry.watchlight_bolt": "Watchlight Bolt",
   "death.attack.create_originium_industry.watchlight": "%1$s was struck by %2$s’s Watchlight bolt",
   "death.attack.create_originium_industry.watchlight.item": "%1$s was struck by %2$s using %3$s",
-  "death.attack.create_originium_industry.watchlight.player": "%1$s was struck by a Watchlight bolt while fighting %2$s"
+  "death.attack.create_originium_industry.watchlight.player": "%1$s was struck by a Watchlight bolt while fighting %2$s",
+  "item.create_originium_industry.inquisition_rapier": "Law of the Golden Age",
+  "item.create_originium_industry.inquisition_rapier.tooltip.summary": "An Iberian _rapier_. Let the lens brighten, then thrust at a _glowing enemy_ for extra damage."
 }

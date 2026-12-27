@@ -106,8 +106,9 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_sealed_canister` | 源石密封滤毒罐 | Originium Sealed Canister | Alloy chest upgrade; also tagged `originium_reinforced_protection` |
 | `originium_flywheel_saw` | 源石飞轮锯 | Originium Flywheel Saw | Sword with switchable overdrive |
 | `originium_impact_drill` | 源石冲击钻 | Originium Impact Drill | Single-block pickaxe with switchable overdrive |
-| `aegir_tidesplitter` | 阿戈尔断潮大剑 | Aegir Tidesplitter | Alloy greatsword with three charge marks |
-| `iberian_watchlight` | 伊比利亚铳 | Iberian Watchlight | Six-shot hand cannon |
+| `aegir_tidesplitter` | 涌潮悲歌 | Tide’s Lament | Alloy greatsword with three charge marks |
+| `iberian_watchlight` | 破寂钟声 | The First Toll | Six-shot hand cannon |
+| `inquisition_rapier` | 黄金遗律 | Law of the Golden Age | Single-target thrust, +2 against glowing enemies |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -398,6 +399,8 @@ The `iberian_watchlight` item has 480 durability and accepts alloy ingots for re
 
 The `watchlight_bolt` projectile expires after 60 ticks. It skips its owner and allies. The `watchlight` damage type belongs to `#minecraft:is_projectile`, `#neoforge:is_magic` and `#create_originium_industry:originium_arts`. A hit deals 8 damage before stage bonuses, armor and other mitigation. A surviving `Enemy` that takes the hit gets Levitation I for 10 ticks and Glowing for 60. Lighting, the rolling vanes, the barrel kick and the hammer are client visuals.
 
+`inquisition_rapier` belongs to `#minecraft:swords`. It has 900 durability, 5 total attack damage and 2 attacks per second. It accepts alloy repairs and disables both the sweep ability and Sweeping Edge. At full attack strength a direct thrust deals +2 damage before critical hits to an enemy with the Glowing effect. Team outlines alone give no bonus. A hit leaves the effect duration intact.
+
 ## Frozen recipe ids
 
 Datapack path is the recipe id (`create_originium_industry:<path>`).
@@ -429,6 +432,7 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
 | `mechanical_crafting/aegir_tidesplitter` | `create:mechanical_crafting` | 3 alloy, prismarine crystals, diamond sword, 2 brass, purest originium, leather |
 | `mechanical_crafting/iberian_watchlight` | `create:mechanical_crafting` | sea lantern, precision mechanism, purest originium, 2 alloy, 2 brass, dark oak planks |
+| `mechanical_crafting/inquisition_rapier` | `create:mechanical_crafting` | purest originium, 2 alloy, 2 iron sheets, precision mechanism, leather |
 | `crafting/empty_snow_golem_cage` | `minecraft:crafting_shaped` | 4 iron bars + copper casing + 2 alloy ingots |
 | `crafting/originium_cooling_chamber` | `minecraft:crafting_shaped` | empty cage + 2 snow blocks + carved pumpkin |
 | `mixing/filtered_molten_originium` | `create:mixing` + basin sieve | filtered molten from molten |

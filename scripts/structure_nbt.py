@@ -155,6 +155,10 @@ class NbtWriter:
     def end(self) -> None:
         self.buf.write(bytes([TAG_END]))
 
+    def bool_named(self, name: str, value: bool) -> None:
+        self.named(TAG_BYTE, name)
+        self.buf.write(struct.pack(">?", value))
+
     def int_named(self, name: str, value: int) -> None:
         self.named(TAG_INT, name)
         self.buf.write(struct.pack(">i", value))
@@ -233,12 +237,15 @@ class RecipeFilter(NamedTuple):
 class StockThreshold(NamedTuple):
     low: int
     high: int
+    inverted: bool = False
 
     def write(self, w: NbtWriter, pos: Pos) -> None:
         w.compound_start("nbt")
         w.string_named("id", "create:stockpile_switch")
         w.int_named("OffBelowAmount", self.low)
         w.int_named("OnAboveAmount", self.high)
+        if self.inverted:
+            w.bool_named("Inverted", True)
         w.end()
 
 

@@ -145,6 +145,19 @@ Run `/coi blueprint dispatch` to build a factory that can supply a second reacto
 - **Watch the two funnels.** At first, the lit torch locks the export funnel. Every batch returns through the starter hopper. At 24 spares the torch goes out. The arm alternates between the hopper and the export barrel. At 16 spares the torch lights again. Between these values the switch keeps its previous state.
 - **Collect from the barrel** beside the starter hopper. Its east face is free. A full barrel still lets the arm refuel the reactor in normal round-robin mode. Leave the separate low-ice lockout connected. Keep power and conveyors away from the connecting rod.
 
+### A second workshop on intermittent deliveries (1.1 development builds)
+
+Run `/coi blueprint station` to export a **7 × 6 × 7** power station. Hold Shift over a Power Core for the shortcut. The [63-part schematic](src/main/resources/data/create_originium_industry/structure/example/originium_station.nbt?raw=1) uses one gunpowder. The press, Depot and room in the picture are examples of how to use it.
+
+[![An independent workshop press powered by the station](docs/images/station.png)](docs/images/station.png)
+
+1. Face the square [spring](docs/images/station-spring.png) from the glass side with the pump at the back left. Pour water into the back right and front left corners. The water must renew. Fill the tank bank with three buckets of Originium Coolant. Leave the lever off.
+2. Put one Blue Ice into the [hopper under the lit torch](docs/images/station-ice.png) next to the Snow Golem Cooler. It waits there until the first delivery.
+3. Send one Purest Originium to the [upper hopper above the Brass Casing](docs/images/station-feed.png). Attach a load to the 32 RPM shaft at the same end of the station. With default settings the two pumps and the 256 RPM mixer use 1,664 of 8,192 SU. That leaves 6,528 SU for the workshop.
+4. The last burning charge locks the ice hopper. The next delivery unlocks it, so the little reactor can start even after the cooler has gone completely cold. If the spring dries up, restore water and replace the missing ice before restarting.
+
+A regular cooler holds up to ten minutes of cold. On Create 6.0.4 the mixer can finish a pending batch after the shaft stops, so the next start can take two ice blocks. Allow one fresh charge per minute for continuous operation. Expect pauses when relying on surplus from a single factory. Power the delivery belt from the main plant so it keeps moving between charges. [中文开机指南、接口坐标和材料表](docs/STATION.zh-CN.md)
+
 ### Self-powered Originium factory
 
 [![The reactor shaft powers the harvesters, refinery and recovery mixers](docs/images/factory.png)](docs/FACTORY.zh-CN.md)
@@ -421,7 +434,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
-| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and ship new fuel through a second funnel |
+| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) |
 
 The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds a thirteenth lesson on sharing fuel between workshops.
 

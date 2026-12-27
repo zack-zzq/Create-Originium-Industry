@@ -182,6 +182,7 @@
   "commands.coi.blueprint.hint": "Fuel line schematic  %s",
   "commands.coi.blueprint.factory": "Self-powered factory  %s",
   "commands.coi.blueprint.dispatch": "Surplus factory schematic  %s",
+  "commands.coi.blueprint.station": "Workshop power station  %s",
 
   "item.create_originium_industry.originium_debug_wand.tooltip": "§7Right-click air§r - View player exposure info",
   "item.create_originium_industry.originium_debug_wand.tooltip2": "§7Shift+Right-click block§r - View chunk dust info",

@@ -15,6 +15,7 @@ import java.util.Arrays;
 public enum WorkshopBlueprint {
     FACTORY("factory"),
     DISPATCH("dispatch"),
+    STATION("station"),
     FUEL_LINE("fuel_line"),
     REACTOR("reactor");
 

@@ -701,11 +701,11 @@ blueprint 90 degrees and checks all three labelled rows after construction.
 
 #### Exporting examples in game
 
-`/coi blueprint factory`, `/coi blueprint dispatch`, `/coi blueprint fuel_line` and
-`/coi blueprint reactor` are local client commands. `WorkshopBlueprint` reads four fixed mod resources and writes to the client's
+`/coi blueprint factory`, `/coi blueprint dispatch`, `/coi blueprint station`, `/coi blueprint fuel_line` and
+`/coi blueprint reactor` are local client commands. `WorkshopBlueprint` reads five fixed mod resources and writes to the client's
 `schematics` folder only on request. A matching file is reused. An edited copy
 keeps its name, and the export uses the next numbered name. No server permissions,
-downloads or automatic placement are involved. The cannon tests print all four exports.
+downloads or automatic placement are involved. The cannon tests print all five exports.
 
 #### Self-powered factory
 
@@ -747,6 +747,20 @@ retain a reference to a removed core.
 from the same starting supplies. A separate test checks both switching points,
 alternating deliveries and the full-barrel fallback. `WorkshopDisplayGameTests`
 checks the reserve reading across removal and replacement of the core.
+
+#### Workshop power station (1.1)
+
+`create_originium_industry:example/originium_station` is a [63-part workshop engine](STATION.zh-CN.md).
+An inverted Threshold Switch below the core holds ignition at 64 seconds of remaining
+cold, releasing at 128 seconds. A second switch sees the spare fuel count. Its 0/1
+threshold and a torch lock the final ice hopper while the last charge burns. The
+water source next to the hopper updates its initial powered state after a cannon
+print. The 2 × 2 spring and the rooftop condenser feed a filtered Blue Ice Basin.
+Three 2:1 speed increases give the mixer 256 RPM on the standard 32 RPM crank.
+
+`StationGameTests` prints a rotated station, primes it once and processes copper on
+three isolated deliveries. It checks for new ice before each charge runs out and waits 13,000 ticks between arrivals to outlast a fully charged cooler. A dry-spring test verifies that ignition stops while fuel
+remains, then restores water and ice and uses the remaining charges.
 
 #### Automated fuel line
 

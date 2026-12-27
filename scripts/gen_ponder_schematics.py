@@ -8,6 +8,7 @@ from pathlib import Path
 
 from factory import factory
 from fuel_line import fuel_line
+from station import station
 from structure_nbt import (ArmRoute, DisplayLink, Pos, RecipeFilter, StockThreshold,
                            coi, create, encode_structure, palette_entry)
 
@@ -286,6 +287,7 @@ def main() -> None:
     outputs.append((REACTOR.with_name("originium_fuel_line.nbt"), fuel_line()))
     outputs.append((REACTOR.with_name("originium_factory.nbt"), factory()))
     outputs.append((REACTOR.with_name("originium_dispatch.nbt"), factory(dispatch=True)))
+    outputs.append((REACTOR.with_name("originium_station.nbt"), station()))
     expected = set()
     for path, raw in outputs:
         if path in expected:

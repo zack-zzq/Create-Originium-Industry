@@ -42,6 +42,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `models.mjs` | Machine and attachment templates, orientation and state variants |
 | `materials.mjs` | Two sets of ore veins, processed materials, respirator and sickness indicator |
 | `wear.mjs` | Worn respirator, shared fittings, 3D canisters and matching chest harnesses |
+| `infection.mjs` | Fractured shale, amber fissures and mineral spikes worn by the five infected mobs |
 | `crystal.mjs` | Geode lining, amber budding fissures and four sizes of solid, tilted crystal spires |
 | `condenser.mjs` | Copper cooling fins, glass inspection tubes and tank outlet |
 | `bed.mjs` | Vented crystal bed, brass clamps and inlaid matrix |

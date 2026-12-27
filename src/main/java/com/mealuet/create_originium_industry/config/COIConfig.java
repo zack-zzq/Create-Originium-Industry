@@ -80,6 +80,11 @@ public class COIConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_REACTOR_MELTDOWN;
     public static final ModConfigSpec.BooleanValue ENABLE_DEATH_DUST_BURST;
 
+    // --- Infected mobs ---
+    public static final ModConfigSpec.BooleanValue ENABLE_INFECTED_SPAWNS;
+    public static final ModConfigSpec.IntValue INFECTED_HIT_EXPOSURE;
+    public static final ModConfigSpec.IntValue INFECTED_DEATH_DUST;
+
     // --- Dust Filter ---
     public static final ModConfigSpec.IntValue FILTER_ABSORPTION_RATE;
     public static final ModConfigSpec.IntValue FILTER_ABSORPTION_INTERVAL;
@@ -353,6 +358,18 @@ public class COIConfig {
                 .comment("Whether players release dust upon death from originium exposure (Phase 3+)")
                 .define("enableDeathDustBurst", true);
 
+        builder.pop();
+
+        builder.comment("Infected hostiles").push("infected_mobs");
+        ENABLE_INFECTED_SPAWNS = builder
+                .comment("Include infected variants where the matching Overworld host can spawn")
+                .define("enableInfectedSpawns", true);
+        INFECTED_HIT_EXPOSURE = builder
+                .comment("Exposure from a damaging hit before gear reduction and the exposure multiplier")
+                .defineInRange("infectedHitExposure", 40, 0, 10000);
+        INFECTED_DEATH_DUST = builder
+                .comment("Local airborne dust released on death or detonation")
+                .defineInRange("infectedDeathDust", 80, 0, 10000);
         builder.pop();
 
         // ==================== Dust Filter ====================

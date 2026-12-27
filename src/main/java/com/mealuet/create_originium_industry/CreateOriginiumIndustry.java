@@ -54,6 +54,7 @@ public class CreateOriginiumIndustry
         COIBlocks.register();
         COIBlockEntityTypes.register();
         COIFluids.register();
+        COIEntityTypes.register(modEventBus);
         COIEffects.register(modEventBus);
         COIAttachments.register(modEventBus);
         COICriteria.register(modEventBus);
@@ -74,11 +75,16 @@ public class CreateOriginiumIndustry
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
+            for (RegistryEntry<Item, Item> entry : REGISTRATE.getAll(Registries.ITEM)) {
+                if (entry.get() instanceof SpawnEggItem egg) event.accept(egg);
+            }
+        }
         if (event.getTabKey().equals(COICreativeTabs.MAIN_CREATIVE_TAB.getKey())) {
             for (RegistryEntry<Item, Item> entry : REGISTRATE.getAll(Registries.ITEM)) {
                 Item item = entry.get();
                 if (item instanceof BlockItem) continue;
-                if (item instanceof BucketItem) continue;
+                if (item instanceof BucketItem || item instanceof SpawnEggItem) continue;
                 event.accept(item);
             }
             for (RegistryEntry<Block, Block> entry : REGISTRATE.getAll(Registries.BLOCK)) {

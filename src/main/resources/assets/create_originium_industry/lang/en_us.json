@@ -491,5 +491,20 @@
   "jei.create_originium_industry.info.originium_crystal_bed": "Apply Originium Matrix to an Originium Alloy Casing. Pump Originium Catalyst into a Fluid Tank under the bed. Each cluster costs 25 mB at maturity by default. Dry beds use high dust. A comparator reads 15 when a Mechanical Harvester can collect one dust.",
   "jei.create_originium_industry.info.originium_crystal_cluster": "A mature cluster yields one Raw Originium on Budding Originium and one Originium Dust on a Crystal Bed. Use a pickaxe or a Mechanical Harvester. Silk Touch keeps the cluster intact. Contact increases exposure.",
   "subtitles.create_originium_industry.cooler_snow": "Cooler puffs snow",
-  "subtitles.create_originium_industry.cooler_frost": "Cooler crackles with frost"
+  "subtitles.create_originium_industry.cooler_frost": "Cooler crackles with frost",
+  "entity.create_originium_industry.originium_infected_zombie": "Originium-Infected Zombie",
+  "item.create_originium_industry.originium_infected_zombie_spawn_egg": "Originium-Infected Zombie Spawn Egg",
+  "item.create_originium_industry.originium_infected_zombie_spawn_egg.tooltip.summary": "Slowly regenerates. Its strikes increase _exposure_.",
+  "entity.create_originium_industry.originium_infected_skeleton": "Originium-Infected Skeleton",
+  "item.create_originium_industry.originium_infected_skeleton_spawn_egg": "Originium-Infected Skeleton Spawn Egg",
+  "item.create_originium_industry.originium_infected_skeleton_spawn_egg.tooltip.summary": "Arrows that deal damage also increase _exposure_.",
+  "entity.create_originium_industry.originium_infected_creeper": "Originium-Infected Creeper",
+  "item.create_originium_industry.originium_infected_creeper_spawn_egg": "Originium-Infected Creeper Spawn Egg",
+  "item.create_originium_industry.originium_infected_creeper_spawn_egg.tooltip.summary": "A completed fuse disperses _dust_. Take it down first for _shards_.",
+  "entity.create_originium_industry.originium_infected_spider": "Originium-Infected Spider",
+  "item.create_originium_industry.originium_infected_spider_spawn_egg": "Originium-Infected Spider Spawn Egg",
+  "item.create_originium_industry.originium_infected_spider_spawn_egg.tooltip.summary": "Climbs walls and spreads _dust_ on death.",
+  "entity.create_originium_industry.originium_infected_stray": "Originium-Infected Stray",
+  "item.create_originium_industry.originium_infected_stray_spawn_egg": "Originium-Infected Stray Spawn Egg",
+  "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "Its slowness arrows also increase _exposure_."
 }

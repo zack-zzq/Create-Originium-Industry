@@ -1,0 +1,82 @@
+package com.mealuet.create_originium_industry.index;
+
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Stray;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Independent types keep the host AI, equipment, hit boxes and save format. */
+public final class COIEntityTypes {
+    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(
+            BuiltInRegistries.ENTITY_TYPE, CreateOriginiumIndustry.MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Zombie>> INFECTED_ZOMBIE =
+            register("zombie", EntityType.Builder.<Zombie>of(Zombie::new, MobCategory.MONSTER)
+                    .sized(.6f, 1.95f).eyeHeight(1.74f).passengerAttachments(2.0125f).ridingOffset(-.7f));
+    public static final DeferredHolder<EntityType<?>, EntityType<Skeleton>> INFECTED_SKELETON =
+            register("skeleton", archer(Skeleton::new));
+    public static final DeferredHolder<EntityType<?>, EntityType<Stray>> INFECTED_STRAY =
+            register("stray", COIEntityTypes.<Stray>archer(Stray::new).immuneTo(Blocks.POWDER_SNOW));
+    public static final DeferredHolder<EntityType<?>, EntityType<Creeper>> INFECTED_CREEPER =
+            register("creeper", EntityType.Builder.of(Creeper::new, MobCategory.MONSTER).sized(.6f, 1.7f));
+    public static final DeferredHolder<EntityType<?>, EntityType<Spider>> INFECTED_SPIDER =
+            register("spider", EntityType.Builder.of(Spider::new, MobCategory.MONSTER)
+                    .sized(1.4f, .9f).eyeHeight(.65f).passengerAttachments(.765f));
+
+    private COIEntityTypes() {}
+
+    private static <T extends AbstractSkeleton> EntityType.Builder<T> archer(EntityType.EntityFactory<T> factory) {
+        return EntityType.Builder.of(factory, MobCategory.MONSTER)
+                .sized(.6f, 1.99f).eyeHeight(1.74f).ridingOffset(-.7f);
+    }
+
+    private static <T extends Monster> DeferredHolder<EntityType<?>, EntityType<T>> register(
+            String host, EntityType.Builder<T> builder) {
+        return TYPES.register("originium_infected_" + host, id -> builder.clientTrackingRange(8).build(id.toString()));
+    }
+
+    public static void register(IEventBus bus) {
+        TYPES.register(bus);
+        bus.addListener(COIEntityTypes::attributes);
+        bus.addListener(COIEntityTypes::placements);
+    }
+
+    private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(INFECTED_ZOMBIE.get(), Zombie.createAttributes().add(Attributes.MAX_HEALTH, 28).build());
+        event.put(INFECTED_SKELETON.get(), AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26).build());
+        event.put(INFECTED_STRAY.get(), AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26).build());
+        event.put(INFECTED_CREEPER.get(), Creeper.createAttributes().add(Attributes.MAX_HEALTH, 26).build());
+        event.put(INFECTED_SPIDER.get(), Spider.createAttributes().add(Attributes.MAX_HEALTH, 22).build());
+    }
+
+    private static void placements(RegisterSpawnPlacementsEvent event) {
+        onGround(event, INFECTED_ZOMBIE.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, INFECTED_SKELETON.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, INFECTED_CREEPER.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, INFECTED_SPIDER.get(), Monster::checkMonsterSpawnRules);
+        onGround(event, INFECTED_STRAY.get(), Stray::checkStraySpawnRules);
+    }
+
+    private static <T extends Monster> void onGround(RegisterSpawnPlacementsEvent event, EntityType<T> type,
+                                                     SpawnPlacements.SpawnPredicate<T> check) {
+        event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                check, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+}

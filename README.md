@@ -336,6 +336,22 @@ In newly explored Overworld terrain, look for a shell of smooth basalt and a pal
 
 A pickaxe or Mechanical Harvester recovers one **Raw Originium** from a mature cluster attached to Budding Originium. Feed it into a Millstone or Crushing Wheels for shards. New terrain generates Originium only in geodes. Stone and deepslate ores in previously explored terrain remain mineable. Silk Touch preserves a bud or cluster at its present size. Mining the budding wall destroys it even with Silk Touch. Ordinary matrix blocks can be collected for building. Crystal contact still adds exposure underground.
 
+### Infected mobs
+
+![Five infected hostiles with different mineral growths](docs/images/infected.png)
+
+Look for black crystal spines with amber seams. In the Overworld, an infected variant can appear wherever its host already spawns. They are uncommon in clear air. At **medium risk** or higher the spawn weight triples and a pair can appear. All five recover half a heart every five seconds when wounded, unless they are reacting to a hit.
+
+| Host | Health | What to watch for |
+|---|---:|---|
+| Zombie | 28 | A mineral plate on the raised arm |
+| Skeleton | 26 | Spikes through the ribs and bow arm |
+| Creeper | 26 | A crystal vent on its flank |
+| Stray | 26 | A jagged crown and slowness arrows |
+| Spider | 22 | A ridge across the abdomen |
+
+A damaging bite, strike, arrow or blast adds **40 exposure**. A respirator with a sealed canister lowers this to **18**. Killing an infected mob adds **80 airborne dust** at the site and drops **one Originium Shard and one Originium Dust** alongside its usual loot. A creeper that finishes its fuse spreads dust and leaves no loot. Keep a filter handy near a farm.
+
 ### Crystal clusters
 
 Dark seams and amber cracks on exposed **Grass Blocks** mark areas of sustained pollution. Cracks persist after the air clears. Dig for dirt or use Silk Touch to recover ordinary grass. Grass, stone and cave floors no longer grow wild crystals. Existing buds and clusters stay where they are.
@@ -455,6 +471,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
+| **1.1 (in development)** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
 | **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
 
 The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds two lessons, one on sharing surplus fuel and one on restarting a workshop between deliveries.

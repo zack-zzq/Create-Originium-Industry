@@ -491,5 +491,20 @@
   "jei.create_originium_industry.info.originium_crystal_bed": "用源石晶岩右击源石合金壳体，顶部留空。下接机械动力流体储罐，泵入培养液。默认每簇成熟消耗 25 mB。缺液时可在高尘区继续生长。比较器读数为 15 时，动力收割机可收取一份源石尘。",
   "jei.create_originium_industry.info.originium_crystal_cluster": "源石母岩上的成熟结晶簇产出一份粗制源石，培晶床上的产出一份源石尘。用镐或动力收割机采收，精准采集可保留整簇。接触结晶会增加暴露值。",
   "subtitles.create_originium_industry.cooler_snow": "冷却室喷出雪雾",
-  "subtitles.create_originium_industry.cooler_frost": "冷却室凝霜作响"
+  "subtitles.create_originium_industry.cooler_frost": "冷却室凝霜作响",
+  "entity.create_originium_industry.originium_infected_zombie": "源石感染僵尸",
+  "item.create_originium_industry.originium_infected_zombie_spawn_egg": "源石感染僵尸刷怪蛋",
+  "item.create_originium_industry.originium_infected_zombie_spawn_egg.tooltip.summary": "可缓慢恢复生命值，近战命中会提高_暴露值_。",
+  "entity.create_originium_industry.originium_infected_skeleton": "源石感染骷髅",
+  "item.create_originium_industry.originium_infected_skeleton_spawn_egg": "源石感染骷髅刷怪蛋",
+  "item.create_originium_industry.originium_infected_skeleton_spawn_egg.tooltip.summary": "箭矢造成伤害时会提高_暴露值_。",
+  "entity.create_originium_industry.originium_infected_creeper": "源石感染苦力怕",
+  "item.create_originium_industry.originium_infected_creeper_spawn_egg": "源石感染苦力怕刷怪蛋",
+  "item.create_originium_industry.originium_infected_creeper_spawn_egg.tooltip.summary": "自爆会散播_粉尘_。引爆前将其击杀可获得_源石碎片_。",
+  "entity.create_originium_industry.originium_infected_spider": "源石感染蜘蛛",
+  "item.create_originium_industry.originium_infected_spider_spawn_egg": "源石感染蜘蛛刷怪蛋",
+  "item.create_originium_industry.originium_infected_spider_spawn_egg.tooltip.summary": "可攀爬墙壁，被击杀时会散播_粉尘_。",
+  "entity.create_originium_industry.originium_infected_stray": "源石感染流浪者",
+  "item.create_originium_industry.originium_infected_stray_spawn_egg": "源石感染流浪者刷怪蛋",
+  "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "迟缓箭命中并造成伤害时会提高_暴露值_。"
 }

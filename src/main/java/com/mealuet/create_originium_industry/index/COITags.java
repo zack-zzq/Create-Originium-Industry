@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
@@ -34,6 +35,11 @@ public class COITags {
             return TagKey.create(Registries.ITEM,
                     ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, name));
         }
+    }
+
+    public static class EntityTypes {
+        public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "originium_infected"));
     }
 
     public static class Blocks {

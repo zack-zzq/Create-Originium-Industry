@@ -655,6 +655,23 @@ stable ticks. The header is separate from coolant and survives a normal
 stop. Excess vents when full. Mining the core or a meltdown loses this
 exhaust. Extra fittings only add connections to the same header.
 
+#### Recovery mixing
+
+`mixing/recovery/<output path>` recipes require the plain product as the
+Basin recipe filter at both selection and completion. The filter is a ghost
+item. The fluids are actual inputs. The seven built-in recipes each make
+one item and use Create's standard processing time, which scales with RPM.
+
+| Product | Condensate (mB) | Water (mB) | `processing_time` |
+|---|---:|---:|---:|
+| `minecraft:sugar` | 25 | 0 | 130 |
+| `minecraft:redstone` | 25 | 0 | 130 |
+| `minecraft:lapis_lazuli` | 25 | 0 | 130 |
+| `minecraft:coal_block` | 400 | 0 | 16000 |
+| `create:blaze_cake` | 500 | 0 | 3600 |
+| `create_originium_industry:originium_dust_sieve` | 500 | 0 | 18000 |
+| `minecraft:blue_ice` | 300 | 1000 | 7000 |
+
 #### Reactor example
 
 `create_originium_industry:example/originium_reactor` is a vanilla structure template

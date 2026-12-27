@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.core.purest;
 
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.core.oridust.DustProductionHelper;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 
@@ -28,6 +30,15 @@ public final class BasinProcessRequirements {
         Level level = basin.getLevel();
         ResourceLocation id = DustProductionHelper.resolveRecipeId(
                 level instanceof ServerLevel serverLevel ? serverLevel : null, recipe);
+        // Condensate is common to several recipes. An empty filter would choose a product
+        // according to recipe iteration order. Check the selected item again at completion.
+        if (id != null && id.getNamespace().equals(CreateOriginiumIndustry.MODID)
+                && id.getPath().startsWith("mixing/recovery/")) {
+            if (level == null || basin.getFilter() == null) return false;
+            ItemStack selected = basin.getFilter().getFilter();
+            if (selected.isEmpty() || !ItemStack.isSameItemSameComponents(selected,
+                    recipe.getResultItem(level.registryAccess()))) return false;
+        }
         return matches(level, basin.getBlockPos(), id);
     }
 

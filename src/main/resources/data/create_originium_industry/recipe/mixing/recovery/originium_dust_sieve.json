@@ -1,0 +1,16 @@
+{
+  "type": "create:mixing",
+  "processing_time": 18000,
+  "ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 500,
+      "fluid": "create_originium_industry:reactor_condensate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_originium_industry:originium_dust_sieve"
+    }
+  ]
+}

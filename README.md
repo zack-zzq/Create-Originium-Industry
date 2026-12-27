@@ -123,7 +123,8 @@ Right-click a sign, a row of Nixie Tubes or a powered Display Board with a Displ
 
 | Link placement | Reading |
 |---|---|
-| Power Core | Signed output RPM, total fuel including the current charge, seconds left on that charge, or alarm (1 for a red warning or shutdown, 0 otherwise) |
+| Power Core | Signed output RPM, total fuel including the current charge, spare fuel (1.1), seconds left on that charge, or alarm (1 for a red warning or shutdown, 0 otherwise) |
+| Originium Condenser (1.1) | Spare fuel in the core attached to the same tank group |
 | Snow Golem Cooler | Seconds left on the active tier. Supercooling pauses ordinary cooling. |
 | Dust Meter | Dust in the measured chunk |
 | Dust Filter or a sieve mounted on a Basin | Remaining uses, down to 0 with an empty filter |
@@ -132,9 +133,17 @@ This panel uses three links and three rows of four Nixie Tubes. The labels are *
 
 ### Keeping a fuel reserve (1.1 development builds)
 
-Mount a **Threshold Switch** on a free face of the Power Core. It counts spare Purest Originium. A Display Link set to **Fuel in reserve** shows the same count. With 17 fuel inside and one burning, the switch reads 16. Losing the shaft or cooling does not turn a partly burned item back into spare fuel.
+Run `/coi blueprint dispatch` to build a factory that can supply a second reactor. Use the same [startup supplies and water sources](#self-powered-originium-factory) as the standard factory. The new design needs 615 parts, two gunpowder and a 22 × 14 × 18 space. At 32 RPM the plant uses 4,096 of the available 8,192 SU before external loads. The 608-part `factory` design is still available.
 
-Set the switch to turn on at **24** and off at **16**. Its signal can open an export route for newly refined fuel. Between those levels, it keeps its previous state. Keep the cooling switch in place and give returning fuel a separate path to the core. The core's feed port only accepts fuel.
+[Download the surplus factory](src/main/resources/data/create_originium_industry/structure/example/originium_dispatch.nbt?raw=1) · [中文开机、外接物流和改造指南](docs/DISPATCH.zh-CN.md)
+
+| Startup | Ready to share |
+|---|---|
+| [![15 spare charges and a lit torch](docs/images/dispatch-locked.png)](docs/images/dispatch-locked.png) | [![24 spare charges and the export funnel unlocked](docs/images/dispatch-open.png)](docs/images/dispatch-open.png) |
+
+- **Read SPARE.** The middle row counts fresh charges in the core. With 16 fuel inside and one burning, it reads 15. A partly burned item stays out of the count if the shaft or cooling fails. The [link on the roof Condenser](docs/images/dispatch-link.png) leaves the side of the core free for a Threshold Switch.
+- **Watch the two funnels.** At first, the lit torch locks the export funnel. Every batch returns through the starter hopper. At 24 spares the torch goes out. The arm alternates between the hopper and the export barrel. At 16 spares the torch lights again. Between these values the switch keeps its previous state.
+- **Collect from the barrel** beside the starter hopper. Its east face is free. A full barrel still lets the arm refuel the reactor in normal round-robin mode. Leave the separate low-ice lockout connected. Keep power and conveyors away from the connecting rod.
 
 ### Self-powered Originium factory
 
@@ -411,7 +420,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
-| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Monitor spare fuel with a Threshold Switch or Display Link |
+| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and ship new fuel through a second funnel |
 
 The reactor depends on the dust APIs and the purest fuel chain. The twelve Ponder lessons cover dust, filters, supercooling, the power core, geodes, crystal clusters, automated crystal farming, powered tools, the three stages of the fuel line and reactor-powered ice production.
 

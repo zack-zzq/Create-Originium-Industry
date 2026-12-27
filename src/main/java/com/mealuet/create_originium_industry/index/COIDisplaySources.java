@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.CondenserBlockEntity;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.DustFilterBlockEntity;
 import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
@@ -27,7 +28,10 @@ public final class COIDisplaySources {
     public static final RegistryEntry<DisplaySource, Reading> FUEL =
             core("reactor_fuel", PowerCoreBlockEntity::fuelCount);
     public static final RegistryEntry<DisplaySource, Reading> RESERVE =
-            core("reactor_reserve", PowerCoreBlockEntity::fuelReserve);
+            register("reactor_reserve", be -> {
+                if (be instanceof CondenserBlockEntity outlet) be = outlet.core();
+                return be instanceof PowerCoreBlockEntity core ? core.fuelReserve() : null;
+            });
     public static final RegistryEntry<DisplaySource, Reading> BURN =
             core("reactor_burn_seconds", PowerCoreBlockEntity::burnSeconds);
     public static final RegistryEntry<DisplaySource, Reading> ALARM =

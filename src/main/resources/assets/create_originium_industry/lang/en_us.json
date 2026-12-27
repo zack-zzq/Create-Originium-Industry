@@ -181,6 +181,7 @@
   "commands.coi.blueprint.failed": "Could not save the blueprint. Check the schematics folder in your game directory.",
   "commands.coi.blueprint.hint": "Fuel line schematic  %s",
   "commands.coi.blueprint.factory": "Self-powered factory  %s",
+  "commands.coi.blueprint.dispatch": "Surplus factory schematic  %s",
 
   "item.create_originium_industry.originium_debug_wand.tooltip": "§7Right-click air§r - View player exposure info",
   "item.create_originium_industry.originium_debug_wand.tooltip2": "§7Shift+Right-click block§r - View chunk dust info",
@@ -474,7 +475,7 @@
   "jei.create_originium_industry.reactor.cooling.body": "S = C × M − H. S ≥ 0 yields coolant. S < 0 yields hot water and dust.",
   "jei.create_originium_industry.reactor.structure": "Tanks and connecting rod",
   "jei.create_originium_industry.reactor.structure.body": "Stack tanks above a fed cooler. Mount the core. Use a shaft on it to place the drive.",
-  "jei.create_originium_industry.info.display_link": "Select a display, then place the link on a machine. A core shows RPM, total fuel, spare fuel, seconds left or alarm (1). A Threshold Switch on the core counts only spare fuel. Other machines show active cooling seconds, dust or sieve uses.",
+  "jei.create_originium_industry.info.display_link": "Select a display, then place the link on a machine. A core shows RPM, total fuel, spare fuel, seconds left or alarm (1). A Threshold Switch on the core or a link on a Condenser reads spare fuel. Other machines show active cooling seconds, dust or sieve uses.",
   "jei.create_originium_industry.info.cooling_switch": "Aim a Threshold Switch at a Snow Golem Cooler to read seconds left in its active tier. Invert with a redstone torch to hold the next ignition at 64 seconds and release at 128.",
   "jei.create_originium_industry.info.condenser": "Pump condensate from the tank roof. Set a Basin filter to the product and mix at 32 RPM or more. Recover sugar, redstone, lapis, coal blocks, Blaze Cakes or dust sieves. For blue ice, add a bucket of water as well.",
   "jei.create_originium_industry.info.power_core": "Mount a core on connected Fluid Tanks and fit a shaft two blocks out. Keep the gap clear. Supply coolant and feed the cooler below. A hopper can load Purest Originium. Redstone prevents the next ignition. Keep cooling during a burn. After a meltdown, refuel by hand.",

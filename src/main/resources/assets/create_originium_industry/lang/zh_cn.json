@@ -181,6 +181,7 @@
   "commands.coi.blueprint.failed": "无法保存蓝图。请检查游戏目录下的 schematics 文件夹。",
   "commands.coi.blueprint.hint": "燃料产线蓝图  %s",
   "commands.coi.blueprint.factory": "自持工厂蓝图  %s",
+  "commands.coi.blueprint.dispatch": "余量外供蓝图  %s",
 
   "item.create_originium_industry.originium_debug_wand.tooltip": "§7右键空气§r - 查看玩家暴露信息",
   "item.create_originium_industry.originium_debug_wand.tooltip2": "§7Shift+右键方块§r - 查看区块源石尘信息",
@@ -474,7 +475,7 @@
   "jei.create_originium_industry.reactor.cooling.body": "S = C × M − H。S ≥ 0 时生成冷却液，S < 0 时转为热水并泄漏粉尘。",
   "jei.create_originium_industry.reactor.structure": "组装储罐与连杆",
   "jei.create_originium_industry.reactor.structure.body": "至少两罐。罐底供冷，侧面装核心。右键核心安装横轴，中间留空一格。",
-  "jei.create_originium_industry.info.display_link": "先右击显示目标，再把链接器装到设备上。核心可显示转速、燃料总数、备用燃料数、本枚剩余秒数或报警值（1 表示报警）。存量转信器贴在核心上时只计算备用燃料。冷却室显示当前档剩余秒数，源石尘计显示区块粉尘，滤网机和工作盆滤网显示剩余耐久。",
+  "jei.create_originium_industry.info.display_link": "先右击显示目标，再把链接器装到设备上。核心可显示转速、燃料总数、备用燃料数、本枚剩余秒数或报警值（1 表示报警）。贴在核心上的存量转信器和贴在冷凝器上的显示链接器都可读取备用燃料数。冷却室显示当前档剩余秒数，源石尘计显示区块粉尘，滤网机和工作盆滤网显示剩余耐久。",
   "jei.create_originium_industry.info.cooling_switch": "把存量转信器贴在雪傀儡冷却室上，读取当前档剩余秒数。用红石火把反转信号后接到核心。默认在 64 秒时暂停下次点火，补到 128 秒才恢复。",
   "jei.create_originium_industry.info.condenser": "从罐顶泵出冷凝液。用目标物品给工作盆设置产物过滤，再以 32 RPM 或更快的速度搅拌。可回收糖、红石粉、青金石、煤炭块、烈焰蛋糕和源石尘滤网。制蓝冰时还需要一桶水。",
   "jei.create_originium_industry.info.power_core": "在相连的储罐上装一个核心，手持转轴右键核心，留一格给连杆。注入冷却液并给罐底冷却室投喂。可用漏斗补充至纯源石。输入红石信号会暂停下次点火，当前燃料仍需冷却。熔毁后手动装料复位。",

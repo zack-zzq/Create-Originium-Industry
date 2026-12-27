@@ -254,6 +254,7 @@ def main() -> None:
     outputs.append((REACTOR, reactor_example()))
     outputs.append((REACTOR.with_name("originium_fuel_line.nbt"), fuel_line()))
     outputs.append((REACTOR.with_name("originium_factory.nbt"), factory()))
+    outputs.append((REACTOR.with_name("originium_dispatch.nbt"), factory(dispatch=True)))
     expected = set()
     for path, raw in outputs:
         if path in expected:

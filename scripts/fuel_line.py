@@ -126,7 +126,7 @@ class FuelLine:
             self.hopper(x, 9, -9, "south", True)
             self.put(x, 9, -8, create("basin", facing="down"))
         self.put(0, 9, -6, create("mechanical_arm", ceiling="false"))
-        self.settings[at(0, 9, -6)] = ArmRoute(tuple(at(x, 9, -8) for x in (-2, -1, 0)), at(2, 9, -6))
+        self.settings[at(0, 9, -6)] = ArmRoute(tuple(at(x, 9, -8) for x in (-2, -1, 0)), (at(2, 9, -6),))
         self.gear(1, 9, -6)
         self.put(1, 8, -6, create("shaft", axis="y"))
         self.gear(1, 7, -6)

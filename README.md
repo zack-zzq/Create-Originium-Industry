@@ -14,7 +14,7 @@
 
 Grow Originium crystals, harvest them with [Create](https://github.com/Creators-of-Create/Create) machines and power your workshop with a reactor cooled by snow golems. Collect dust before it spreads and pump the reactor's exhaust back into the factory to make fresh supplies.
 
-Start with an [externally driven fuel line](#automated-originium-fuel-line). Once you have 16 Purest Originium, build the [self-powered factory](#self-powered-originium-factory). In game, use `/coi blueprint factory` and hold **W** over an Originium Condenser to see how the ice returns to the reactor.
+Start with an [externally driven fuel line](#automated-originium-fuel-line). Once you have 16 Purest Originium, build the [self-powered factory](#self-powered-originium-factory). Download the revised factory below or use `/coi blueprint factory` for the design bundled with your version. Hold **W** over an Originium Condenser to see how the ice returns to the reactor.
 
 ## Requirements
 
@@ -136,13 +136,17 @@ This panel uses three links and three rows of four Nixie Tubes. The labels are *
 
 [Download the factory](src/main/resources/data/create_originium_industry/structure/example/originium_factory.nbt?raw=1) · [中文开机指南、端口与材料清单](docs/FACTORY.zh-CN.md)
 
-Run `/coi blueprint factory` and select the file at a Schematic Table. The 22 × 14 × 18 build uses 606 parts and two gunpowder with default Schematicannon settings. If you need your first fuel, start with the [externally driven line](#automated-originium-fuel-line).
+The 22 × 14 × 18 build uses 608 parts and two gunpowder with default Schematicannon settings. **On 1.0.0**, the command `/coi blueprint factory` exports the original 606-part design. For sustained operation at full storage, save the revised download above as `schematics/originium_factory_balanced.nbt` in your game instance and select it at a Schematic Table. If you need your first fuel, start with the [externally driven line](#automated-originium-fuel-line).
 
 1. Put one water source at each end of the three-block trough. Check for a source under the pump. Fill the reactor's 2 × 2 × 3 tank with **three buckets of Originium Coolant**.
 2. Put **one blue ice** in the barrel beside the cooler under the tank. Once the ICE gauge lights up, leave the lever off and put **16 Purest Originium** into the hopper above the core.
 3. The shaft now powers the entire plant. The first return takes about 13 minutes at 20 TPS. Use the far right shaft to power other equipment. The factory uses about 4,032 of the available 8,192 SU at 32 RPM with default settings.
 
-[Two roof condensers](docs/images/factory-condenser.png) share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Water from the [three-block trough](docs/images/factory-water.png) feeds two [blue ice mixers](docs/images/factory-ice.png), one for each cooler. A second Mechanical Arm returns sieve dust to the first heated Basin. Keep the whole build loaded and leave water source conversion enabled. Coolers keep consuming ice during shutdown, so check the gauge before restarting.
+[Two roof condensers](docs/images/factory-condenser.png) share a 2,400 mB header. Set each recovery Basin's filter to the desired output before mixing. The plant supplies its own sugar, redstone, lapis, coal blocks, Blaze Cakes and dust sieves. Water from the [three-block trough](docs/images/factory-water.png) feeds two [blue ice mixers](docs/images/factory-ice.png), one for each cooler. A second Mechanical Arm shares the first heated Basin between the harvest and sieve returns.
+
+**Retrofit the original factory.** Hold the next charge with the lever and keep the reactor cool until the shaft stops. Replace the hopper below the fixed Portable Storage Interface with a vertical Chute and a new Depot below it. Move the sieve's Depot down one block and put the old hopper above it, pointing down. Reinstall the return arm with the sieve Depot first and the harvest Depot second as inputs, and the first heated Basin as its only output. Leave the arm in round-robin mode. This prevents harvested dust from taking every free slot while the sieve spills its returns.
+
+Keep the whole build loaded and leave water source conversion enabled. Coolers keep consuming ice during shutdown, so check the gauge before restarting.
 
 ### Automated Originium fuel line
 

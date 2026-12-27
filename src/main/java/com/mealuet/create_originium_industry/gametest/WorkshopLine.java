@@ -1,8 +1,10 @@
 package com.mealuet.create_originium_industry.gametest;
 
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.PowerCoreBlockEntity;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
+import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -12,11 +14,13 @@ import com.simibubi.create.content.redstone.nixieTube.NixieTubeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -24,6 +28,18 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** X/Z relative to the bearing. Y from the base of the schematic, as in scripts/fuel_line.py. */
 record WorkshopLine(GameTestHelper helper, BlockPos anchor, Rotation rotation) {
+    // Loading as the GameTest fixture itself would clear the beds' scheduled ticks.
+    static WorkshopLine place(GameTestHelper helper, WorkshopBlueprint plan) {
+        var level = helper.getLevel();
+        var id = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "example/" + plan.id());
+        var template = level.getStructureManager().get(id).orElseThrow();
+        var line = new WorkshopLine(helper, new BlockPos(5, 2, 6), Rotation.NONE);
+        var base = helper.absolutePos(line.anchor());
+        helper.assertTrue(template.placeInWorld(level, base, base, new StructurePlaceSettings(), level.random, 2),
+                "place the packaged survival template");
+        return line;
+    }
+
     BlockPos at(int x, int y, int z) {
         return anchor.offset(new BlockPos(4 + x, y, 10 + z).rotate(rotation));
     }

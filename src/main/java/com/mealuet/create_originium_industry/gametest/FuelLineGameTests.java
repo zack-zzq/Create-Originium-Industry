@@ -11,11 +11,9 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -31,14 +29,7 @@ public final class FuelLineGameTests {
 
     @GameTest(template = "test_geode", batch = "fuel_line", timeoutTicks = 7200)
     public static void continuousSupplyPausesAndRestartsWithIce(GameTestHelper helper) {
-        // Loading as the GameTest fixture itself would clear the beds' scheduled ticks.
-        var level = helper.getLevel();
-        var id = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "example/" + EXAMPLE.id());
-        var template = level.getStructureManager().get(id).orElseThrow();
-        var line = new WorkshopLine(helper, new BlockPos(5, 2, 6), Rotation.NONE);
-        var base = helper.absolutePos(line.anchor());
-        helper.assertTrue(template.placeInWorld(level, base, base, new StructurePlaceSettings(), level.random, 2),
-                "place the packaged survival template");
+        var line = WorkshopLine.place(helper, EXAMPLE);
         helper.runAfterDelay(40, () -> line.start(true));
         // Sample for longer than a charge lasts. The next delivery varies with the docking phase.
         for (int t = 2850; t <= 4350; t += 100) {

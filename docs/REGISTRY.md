@@ -708,7 +708,7 @@ downloads or automatic placement are involved. The cannon tests print all three 
 
 #### Self-powered factory
 
-`create_originium_industry:example/originium_factory` is the [606-part survival
+`create_originium_industry:example/originium_factory` is the [608-part survival
 build](FACTORY.zh-CN.md). The 22 × 14 × 18 template uses the same local coordinate
 system as the fuel line. Its 18 recipe filters, two Mechanical Arm routes and
 three Display Links store settings only. The player primes the three-block spring
@@ -717,6 +717,10 @@ with two water buckets and the reactor with 3,000 mB coolant, one blue ice and
 11 additional mixers. Copper casings preserve branch and elbow directions while
 the cannon places adjacent pipes. The return shaft and three gearboxes power
 the shared drive. Default stress is 4,032 SU before external loads.
+The return arm takes from the sieve Depot first and the harvest Depot second.
+A hopper buffers sieve drops and a vertical Chute unloads the stationary
+interface in batches. The intake test repeatedly removes four items from a
+full stack and checks that both paths resume.
 
 `FactoryGameTests` rotates the export, prints it with a Schematicannon and
 checks the shaft, harvest rotor and press until after the entire starting charge

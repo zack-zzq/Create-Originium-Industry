@@ -5,7 +5,7 @@ from fuel_line import BARREL, FuelLine, at
 from structure_nbt import ArmRoute, DisplayLink, RecipeFilter, StockThreshold, coi, create, encode_structure, palette_entry
 
 
-def factory(*, dispatch: bool = False) -> bytes:
+def factory_layout(*, dispatch: bool = False) -> Factory:
     plant = Factory()
     plant.farm()
     plant.refinery()
@@ -22,6 +22,11 @@ def factory(*, dispatch: bool = False) -> bytes:
     plant.frame()
     if dispatch:
         plant.dispatch()
+    return plant
+
+
+def factory(*, dispatch: bool = False) -> bytes:
+    plant = factory_layout(dispatch=dispatch)
     name = "originium_dispatch" if dispatch else "originium_factory"
     return encode_structure(name, (22, 14, 18), list(plant.parts.items()), plant.settings)
 

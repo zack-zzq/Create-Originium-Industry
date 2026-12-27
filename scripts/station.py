@@ -1,9 +1,9 @@
 """A workshop engine that can start again after a long gap between fuel deliveries."""
 
-from structure_nbt import RecipeFilter, StockThreshold, coi, create, encode_structure, palette_entry
+from structure_nbt import Pos, RecipeFilter, StockThreshold, coi, create, encode_structure, palette_entry
 
 
-def station() -> bytes:
+def station_layout() -> tuple[list[tuple[Pos, dict]], dict[Pos, StockThreshold | RecipeFilter]]:
     wall = palette_entry("minecraft:stone_bricks")
     glass = palette_entry("minecraft:glass")
     small = create("cogwheel", axis="y")
@@ -71,8 +71,12 @@ def station() -> bytes:
         ((1, 2, 3), small),
         ((1, 2, 4), small),
     ]
-    return encode_structure("originium_station", (7, 6, 7), parts, {
+    return parts, {
         (4, 1, 2): StockThreshold(64, 128, inverted=True),
         (3, 2, 2): StockThreshold(0, 1),
         (2, 3, 3): RecipeFilter("minecraft:blue_ice"),
-    })
+    }
+
+
+def station() -> bytes:
+    return encode_structure("originium_station", (7, 6, 7), *station_layout())

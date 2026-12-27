@@ -180,9 +180,12 @@ class NbtWriter:
         for v in values:
             self.buf.write(struct.pack(">i", v))
 
-    def offset(self, name: str, target: Pos, origin: Pos) -> None:
+    def int_array(self, name: str, values: Pos) -> None:
         self.named(TAG_INT_ARRAY, name)
-        self.buf.write(struct.pack(">iiii", 3, *(a - b for a, b in zip(target, origin))))
+        self.buf.write(struct.pack(">iiii", 3, *values))
+
+    def offset(self, name: str, target: Pos, origin: Pos) -> None:
+        self.int_array(name, tuple(a - b for a, b in zip(target, origin)))
 
     def unnamed_compound(self, write_body) -> None:
         """Write one TAG_Compound list element.
@@ -249,6 +252,49 @@ class StockThreshold(NamedTuple):
         w.end()
 
 
+class CoreDrive(NamedTuple):
+    """A core needs a block entity before Create transforms the placed schematic."""
+    reversed: bool = False
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        w.compound_start("nbt")
+        w.string_named("id", "create_originium_industry:originium_power_core")
+        w.bool_named("Reversed", self.reversed)
+        w.end()
+
+
+class EastboundBelt(NamedTuple):
+    """Horizontal belt run. The cannon needs the length even on an end printed first."""
+    start: Pos
+    end: Pos
+
+    def accepts(self, pos: Pos, state: dict, settings: dict[Pos, Setting]) -> bool:
+        first, last = self.start[0], self.end[0]
+        props = state["Properties"]
+        if (not first < last or not first <= pos[0] <= last or pos[1:] != self.start[1:]
+                or pos[1:] != self.end[1:] or props.get("facing") != "east" or props.get("slope") != "horizontal"):
+            return False
+        if pos == self.start:
+            return props.get("part") == "start" and all(
+                settings.get((x, pos[1], pos[2])) == self for x in range(first + 1, last + 1))
+        if settings.get(self.start) != self:
+            return False
+        if pos == self.end:
+            return props.get("part") == "end"
+        return props.get("part") in {"middle", "pulley"}
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        w.compound_start("nbt")
+        w.string_named("id", "create:belt")
+        w.int_named("Length", self.end[0] - self.start[0] + 1)
+        w.int_named("Index", pos[0] - self.start[0])
+        if pos == self.start:
+            w.bool_named("IsController", True)
+        else:
+            w.int_array("Controller", self.start)
+        w.end()
+
+
 class ArmRoute(NamedTuple):
     pickups: tuple[Pos, ...]
     deposits: tuple[Pos, ...]
@@ -276,8 +322,11 @@ def matches_deposit(state: dict, kind: str) -> bool:
     return kind == "basin" and state["Name"] == "create:basin"
 
 
+Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive
+
+
 def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
-                     settings: dict[Pos, DisplayLink | RecipeFilter | ArmRoute | StockThreshold] | None = None) -> bytes:
+                     settings: dict[Pos, Setting] | None = None) -> bytes:
     palette = []
     blocks = {}
     for pos, state in parts:
@@ -288,6 +337,9 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
         blocks[pos] = palette.index(state)
 
     settings = settings or {}
+    for pos, state in blocks.items():
+        if palette[state]["Name"] == "create:belt" and not isinstance(settings.get(pos), EastboundBelt):
+            raise ValueError(f"{name}: belt without a run at {pos}")
     for pos, data in settings.items():
         if pos not in blocks:
             raise ValueError(f"{name}: settings without a block at {pos}")
@@ -296,6 +348,10 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
             valid = block == "create:display_link" and data.target in blocks
         elif isinstance(data, StockThreshold):
             valid = block == "create:stockpile_switch" and 0 <= data.low < data.high
+        elif isinstance(data, CoreDrive):
+            valid = block == "create_originium_industry:originium_power_core"
+        elif isinstance(data, EastboundBelt):
+            valid = block == "create:belt" and data.accepts(pos, palette[blocks[pos]], settings)
         elif isinstance(data, ArmRoute):
             points = (*data.pickups, *data.deposits)
             valid = (block == "create:mechanical_arm" and data.pickups and data.deposits

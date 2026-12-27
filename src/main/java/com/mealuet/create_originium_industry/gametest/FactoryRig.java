@@ -35,10 +35,15 @@ final class FactoryRig {
 
     static void prime(WorkshopLine line) {
         var helper = line.helper();
-        helper.assertValueEqual(line.core().fuelCount(), 0, "no free fuel");
-        helper.assertValueEqual(line.core().condensate(), 0, "empty header");
         helper.setBlock(line.at(18, 2, 2), AllBlocks.MECHANICAL_PRESS.getDefaultState().setValue(
                 BlockStateProperties.HORIZONTAL_FACING, line.rotation().rotate(Direction.EAST)));
+        startPlant(line);
+    }
+
+    static void startPlant(WorkshopLine line) {
+        var helper = line.helper();
+        helper.assertValueEqual(line.core().fuelCount(), 0, "no free fuel");
+        helper.assertValueEqual(line.core().condensate(), 0, "empty header");
         helper.setBlock(line.at(6, 1, -5), Blocks.WATER);
         helper.setBlock(line.at(6, 1, -3), Blocks.WATER);
         line.fill(line.at(12, 1, -1), COIFluids.ORIGINIUM_COOLANT.getSource(), 3000);
@@ -54,13 +59,17 @@ final class FactoryRig {
     }
 
     static void assertNoSpills(WorkshopLine line) {
+        assertNoSpills(line, 17);
+    }
+
+    static void assertNoSpills(WorkshopLine line, int lastX) {
         var helper = line.helper();
         var area = new AABB(helper.absolutePos(line.anchor()))
-                .minmax(new AABB(helper.absolutePos(line.at(17, 13, 7))));
+                .minmax(new AABB(helper.absolutePos(line.at(lastX, 13, 7))));
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "no loose items");
     }
 
-    private static ItemStack[] parts(WorkshopBlueprint plan) {
+    static ItemStack[] parts(WorkshopBlueprint plan) {
         var parts = new ArrayList<>(List.of(
                 AllBlocks.FLUID_TANK.asStack(37), COIBlocks.CRYSTAL_BED.asStack(16),
                 AllBlocks.MECHANICAL_BEARING.asStack(), AllBlocks.LINEAR_CHASSIS.asStack(4),

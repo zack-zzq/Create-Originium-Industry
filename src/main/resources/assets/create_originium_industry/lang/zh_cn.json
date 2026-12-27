@@ -183,6 +183,7 @@
   "commands.coi.blueprint.factory": "自持工厂蓝图  %s",
   "commands.coi.blueprint.dispatch": "余量外供蓝图  %s",
   "commands.coi.blueprint.station": "分厂供能站蓝图  %s",
+  "commands.coi.blueprint.twin": "双厂联供蓝图  %s",
 
   "item.create_originium_industry.originium_debug_wand.tooltip": "§7右键空气§r - 查看玩家暴露信息",
   "item.create_originium_industry.originium_debug_wand.tooltip2": "§7Shift+右键方块§r - 查看区块源石尘信息",

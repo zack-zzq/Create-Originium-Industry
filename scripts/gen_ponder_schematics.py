@@ -9,8 +9,9 @@ from pathlib import Path
 from factory import factory
 from fuel_line import fuel_line
 from station import station
-from structure_nbt import (ArmRoute, DisplayLink, Pos, RecipeFilter, StockThreshold,
+from structure_nbt import (ArmRoute, DisplayLink, Pos, RecipeFilter, Setting, StockThreshold,
                            coi, create, encode_structure, palette_entry)
+from twin import twin
 
 SIZE = 7
 RESOURCES = Path(__file__).resolve().parents[1] / "src/main/resources"
@@ -19,7 +20,7 @@ REACTOR = RESOURCES / "data/create_originium_industry/structure/example/originiu
 
 
 def stage(name: str, parts: list[tuple[Pos, dict]],
-          settings: dict[Pos, DisplayLink | RecipeFilter | ArmRoute | StockThreshold] | None = None) -> tuple[str, bytes]:
+          settings: dict[Pos, Setting] | None = None) -> tuple[str, bytes]:
     plate = []
     for x in range(SIZE):
         for z in range(SIZE):
@@ -288,6 +289,7 @@ def main() -> None:
     outputs.append((REACTOR.with_name("originium_factory.nbt"), factory()))
     outputs.append((REACTOR.with_name("originium_dispatch.nbt"), factory(dispatch=True)))
     outputs.append((REACTOR.with_name("originium_station.nbt"), station()))
+    outputs.append((REACTOR.with_name("originium_twin.nbt"), twin()))
     expected = set()
     for path, raw in outputs:
         if path in expected:

@@ -10,6 +10,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -85,8 +86,11 @@ public class CoolingChamberBlockEntity extends SmartBlockEntity implements IHave
             world.playSound(null, worldPosition, blue ? SoundEvents.GLASS_PLACE : SoundEvents.POWDER_SNOW_PLACE,
                     SoundSource.BLOCKS, .7f, (blue ? 1.28f : .95f) + world.random.nextFloat() * .15f);
             if (previous != coolingKind()) {
-                world.playSound(null, worldPosition, SoundEvents.SNOW_GOLEM_AMBIENT, SoundSource.BLOCKS,
-                        .65f, blue ? 1.26f : 1.05f);
+                // The vanilla snow golem's ambient event has an empty sound list in 1.21.1.
+                world.playSound(null, worldPosition, SoundEvents.SNOW_GOLEM_SHOOT, SoundSource.BLOCKS,
+                        .48f, blue ? 1.14f : .83f);
+                world.sendParticles(ParticleTypes.ITEM_SNOWBALL, worldPosition.getX() + .5, worldPosition.getY() + .64,
+                        worldPosition.getZ() + .5, blue ? 12 : 6, .25, .08, .25, .035);
             }
         }
         return true;

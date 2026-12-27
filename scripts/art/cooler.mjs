@@ -124,7 +124,11 @@ for (const x of [2, 12]) for (const z of [2, 12]) {
   fins.push(box([x, 3.5, z], [x + 2, 10.5, z + 2], channel, { up: snowCap },
     { origin: [x + 1, 4, z + 1], axis: 'z', angle: x === 2 ? 22.5 : -22.5 }))
 }
-const display = { gui: { rotation: [30, 225, 0], scale: [.7, .7, .7] } }
+// Both icons share the same silhouette. Turn the golem's head away from the front post.
+const display = { gui: { rotation: [30, 225, 0], scale: [.625, .625, .625] } }
+const portrait = head.map(part => ({
+  ...part, rotation: { origin: [8, 11, 8], axis: 'y', angle: -22.5 },
+}))
 const name = 'originium_cooling_chamber'
 const t = new Tile(16, 16, alloy[2])
 for (const [x, shade] of [4, 2, 1].entries()) t.rect(x, 0, 1, 10, iron[shade])
@@ -144,7 +148,7 @@ for (const [i, state] of states.entries()) {
   if (!i) item(name, {
     textures: { ...textures, snow },
     display,
-    elements: [...elements, ...head, ...body],
+    elements: [...elements, ...portrait, ...body],
   })
 }
 saveModel('blockstates/' + name, { variants })

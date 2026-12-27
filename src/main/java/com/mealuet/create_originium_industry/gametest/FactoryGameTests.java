@@ -3,12 +3,16 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlockEntity;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
+import com.mealuet.create_originium_industry.core.oridust.DustByproduct;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.schematic.WorkshopBlueprint;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -75,6 +79,43 @@ public final class FactoryGameTests {
         });
     }
 
+    @GameTest(template = "test_geode", batch = "factory_intake", timeoutTicks = 1050)
+    public static void fullBasinMakesRoomForSieveDustBeforeTheNextHarvest(GameTestHelper helper) {
+        var line = WorkshopLine.place(helper, WorkshopBlueprint.FACTORY);
+        BasinBlockEntity basin = helper.getBlockEntity(line.at(6, 10, 0));
+        ChuteBlockEntity unload = helper.getBlockEntity(line.at(5, 10, 0));
+        DepotBlockEntity harvest = helper.getBlockEntity(line.at(5, 9, 0));
+        DepotBlockEntity returns = helper.getBlockEntity(line.at(9, 5, 1));
+        Container buffer = (Container) helper.getBlockEntity(line.at(9, 6, 1));
+        var dust = COIItems.ORIGINIUM_DUST;
+        var input = basin.getInputInventory();
+        helper.runAfterDelay(40, () -> {
+            // Leave the burners cold. Open exactly one batch of space at a time.
+            input.setStackInSlot(0, dust.asStack(64));
+            unload.setItem(dust.asStack(16));
+            DustByproduct.deliver(helper.getLevel(), helper.absolutePos(line.at(9, 7, 1)), 4, true);
+            MachineDrive.power(helper, line.at(18, 2, 2), Direction.WEST, 32);
+        });
+        helper.runAfterDelay(220, () -> {
+            helper.assertValueEqual(harvest.getHeldItem().getCount(), 16, "harvest waits on its own depot");
+            helper.assertValueEqual(returns.getHeldItem().getCount(), 1, "one return on the depot");
+            helper.assertValueEqual(buffer.getItem(0).getCount(), 3, "the hopper catches later returns");
+            input.setStackInSlot(0, dust.asStack(60));
+        });
+        helper.runAfterDelay(560, () -> {
+            helper.assertValueEqual(buffer.getItem(0).getCount(), 2, "tailings took the first vacancy");
+            helper.assertValueEqual(harvest.getHeldItem().getCount(), 13, "harvest filled the other three");
+            helper.assertValueEqual(input.getStackInSlot(0).getCount(), 64, "returned dust reached the Basin");
+            input.setStackInSlot(0, dust.asStack(60));
+        });
+        helper.runAfterDelay(900, () -> {
+            helper.assertValueEqual(buffer.getItem(0).getCount(), 1, "tailings still have a route");
+            helper.assertValueEqual(harvest.getHeldItem().getCount(), 10, "harvest still has a route");
+            helper.assertValueEqual(input.getStackInSlot(0).getCount(), 64, "harvest reached the same Basin");
+            helper.succeed();
+        });
+    }
+
     private static void stock(WorkshopLine line, int x, int y, int z, ItemStack stack) {
         Container bin = (Container) line.helper().getBlockEntity(line.at(x, y, z));
         line.helper().assertTrue(bin.isEmpty(), "empty at start");
@@ -90,14 +131,14 @@ public final class FactoryGameTests {
                 AllBlocks.BASIN.asStack(22), AllBlocks.MECHANICAL_MIXER.asStack(18),
                 AllBlocks.COGWHEEL.asStack(63), AllBlocks.LARGE_COGWHEEL.asStack(3), AllBlocks.GEARBOX.asStack(4),
                 AllBlocks.SHAFT.asStack(64), AllBlocks.SHAFT.asStack(41), AllBlocks.BLAZE_BURNER.asStack(5),
-                AllBlocks.DEPLOYER.asStack(6), COIBlocks.COOLING_CHAMBER.asStack(2), AllBlocks.CHUTE.asStack(28),
+                AllBlocks.DEPLOYER.asStack(6), COIBlocks.COOLING_CHAMBER.asStack(2), AllBlocks.CHUTE.asStack(29),
                 COIBlocks.POWER_CORE.asStack(), AllBlocks.MECHANICAL_ARM.asStack(2), AllBlocks.MECHANICAL_PUMP.asStack(6),
                 AllBlocks.FLUID_PIPE.asStack(64), AllBlocks.FLUID_PIPE.asStack(48), AllBlocks.BRASS_CASING.asStack(5),
                 AllBlocks.ANDESITE_CASING.asStack(32), AllBlocks.ORANGE_NIXIE_TUBE.asStack(12),
                 AllBlocks.DISPLAY_LINK.asStack(3), AllBlocks.METAL_GIRDER.asStack(51), new ItemStack(Items.BARREL, 9),
                 new ItemStack(Items.HOPPER, 32), AllBlocks.THRESHOLD_SWITCH.asStack(),
                 Items.REDSTONE_TORCH.getDefaultInstance(), Items.LEVER.getDefaultInstance(),
-                COIBlocks.CONDENSER.asStack(2), AllBlocks.DEPOT.asStack(), new ItemStack(Items.GLASS, 6),
+                COIBlocks.CONDENSER.asStack(2), AllBlocks.DEPOT.asStack(2), new ItemStack(Items.GLASS, 6),
                 new ItemStack(Items.STONE_BRICKS, 5)
         };
     }

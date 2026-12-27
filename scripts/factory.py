@@ -151,8 +151,16 @@ class Factory(FuelLine):
             self.pipe(x, 11, 6, "down north")
 
     def reclaim_dust(self):
-        """Send sieve tailings to the first heated Basin, without an overflowing bin."""
-        self.parts[at(9, 6, 1)] = create("depot")
+        """Share the first Basin's input even after the fuel store fills up."""
+        # A direct harvest hopper wins every free slot before the arm can reach it.
+        # Chutes drop batches of up to 16. A hopper would put only one item
+        # per swing on a depot, too slow to keep the core running.
+        self.parts[at(5, 10, 0)] = create("chute", facing="down")
+        self.put(5, 9, 0, create("depot"))
+        # Move the hopper under the sieve to catch dust while the arm is busy.
+        del self.parts[at(9, 6, 1)]
+        self.hopper(9, 6, 1, "down")
+        self.put(9, 5, 1, create("depot"))
         self.parts[at(8, 8, 2)] = create("cogwheel", axis="y")
         self.put(8, 8, 1, create("mechanical_arm", ceiling="false"))
-        self.settings[at(8, 8, 1)] = ArmRoute((at(9, 6, 1),), at(6, 10, 0), "depot")
+        self.settings[at(8, 8, 1)] = ArmRoute((at(9, 5, 1), at(5, 9, 0)), at(6, 10, 0), "depot")

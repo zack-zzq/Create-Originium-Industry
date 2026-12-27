@@ -1,4 +1,4 @@
-import { Tile, pal } from './pixel.mjs'
+import { Tile } from './pixel.mjs'
 import { block, frame, casing, iron, alloy, brass, copper, canvas, wood, frost } from './workshop.mjs'
 
 // The alloy sleeve surrounds timber. A housing has a forged inner panel and
@@ -42,36 +42,7 @@ for (let i = 0; i < 3; i++) {
 block('filter_grille', grille)
 block('air_intake', intake)
 
-// Dust indicator. Five angular positions and a row of discrete brass studs
-// show the same reading without requiring colour vision or particles.
-const dial = pal('4f3b2e 7e634b b09772 d6c399 e6d7b6 f5ebcd 7c241a b53423 de5a33')
-function meter(i) {
-  const t = casing(iron)
-  t.rect(2, 2, 12, 11, brass[0]).rect(3, 3, 10, 9, dial[3])
-    .rect(3, 4, 10, 7, dial[4]).rect(4, 4, 8, 5, dial[5])
-    .rect(2, 2, 12, 1, brass[6]).rect(2, 3, 1, 9, brass[4])
-    .rect(13, 3, 1, 9, brass[3]).rect(3, 11, 10, 1, dial[2])
-    .rect(3, 12, 10, 1, brass[3])
-  for (const [x, y] of [[3, 8], [4, 6], [5, 5], [7, 4], [9, 5], [11, 6], [12, 8]])
-    t.dot(x, y, x > 9 ? dial[7] : dial[1])
-  // The long needle crosses the face, the counterweight stays below the pivot.
-  const [x, y] = [[3, 9], [4, 6], [7, 4], [11, 6], [12, 9]][i]
-  t.line(7, 10, x, y, dial[6]).line(8, 10, x, y, dial[7])
-    .rect(6, 9, 4, 3, iron[1]).rect(7, 10, 2, 1, brass[4]).dot(7, 10, brass[7])
-  t.rect(2, 12, 12, 2, wood[0])
-  for (let j = 0; j < 5; j++) {
-    const lit = j <= i
-    const lamp = i >= 3 ? dial : brass
-    t.dot(3 + 2 * j, 12, lit ? lamp[7] : iron[2])
-      .dot(3 + 2 * j, 13, lit ? (i >= 3 ? lamp[8] : lamp[4]) : iron[1])
-  }
-  if (i >= 3) {
-    t.rect(3, 4, 1, 3, dial[7]).dot(3, 8, dial[7])
-    if (i === 4) t.rect(5, 4, 1, 3, dial[7]).dot(5, 8, dial[7])
-  }
-  block('originium_dust_meter' + ['', '_low', '_medium', '_high', '_critical'][i], t)
-}
-for (let i = 0; i < 5; i++) meter(i)
+// Side intake and the timber lid of the workshop instruments.
 const pipe = casing(iron)
 pipe.rect(6, 0, 4, 16, copper[2]).rect(6, 0, 1, 16, copper[3])
   .rect(7, 0, 1, 16, copper[6]).rect(8, 0, 1, 16, copper[4])

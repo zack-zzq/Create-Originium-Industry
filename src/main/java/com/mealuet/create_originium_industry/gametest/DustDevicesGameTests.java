@@ -9,6 +9,7 @@ import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.compat.WorldSpace;
 import com.mealuet.create_originium_industry.config.COIConfig;
+import com.mealuet.create_originium_industry.core.oridust.DustDial;
 import com.mealuet.create_originium_industry.core.oridust.DustLevel;
 import com.mealuet.create_originium_industry.core.oridust.DustProductionHelper;
 import com.mealuet.create_originium_industry.core.oridust.DustPurification;
@@ -182,9 +183,69 @@ public final class DustDevicesGameTests {
         meter.refreshFromServer();
         helper.assertValueEqual(meter.syncedDust(), 1500, "meter matches SavedData");
         helper.assertValueEqual(meter.risk(), DustLevel.MEDIUM, "risk tier");
-        helper.assertValueEqual(meter.protectionPercent(), 0, "no protection gear");
+        helper.assertValueEqual(meter.protectionPercent(), 0, "no player on a dedicated server");
+        var registry = helper.getLevel().registryAccess();
+        var snapshot = meter.getUpdateTag(registry);
+        helper.assertFalse(snapshot.contains("ProtectionPercent"), "no bystander data on the wire");
+        snapshot.putInt("ProtectionPercent", 92);
+        snapshot.putString("Risk", "critical");
+        meter.readClient(snapshot, registry);
+        helper.assertValueEqual(meter.protectionPercent(), 0, "old gear hint ignored");
+        helper.assertValueEqual(meter.risk(), DustLevel.MEDIUM, "legacy risk cannot override a reading");
+        helper.assertFalse(meter.saveWithoutMetadata(registry).contains("ProtectionPercent"), "no player data on disk");
         int expectedSignal = (int) Math.ceil(1500 * 15.0 / COIConfig.METER_COMPARATOR_FULL_DUST.get());
         helper.assertValueEqual(meter.comparatorSignal(), expectedSignal, "comparator scale");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "dust_dial")
+    public static void everyDustValueHasItsOwnMark(GameTestHelper helper) {
+        int[] stops = {0, 500, 1500, 4000, 8000, 10_000};
+        for (int i = 0; i < stops.length; i++) {
+            helper.assertValueEqual(DustLevel.deflection(stops[i]), i / 5f, "risk boundary " + i);
+        }
+        float previous = -1;
+        for (int dust = 0; dust <= COIConfig.MAX_DUST_LEVEL.get(); dust++) {
+            float value = DustLevel.deflection(dust);
+            helper.assertTrue(value > previous, "continuous reading " + dust);
+            previous = value;
+        }
+        helper.assertValueEqual(DustLevel.deflection(-1), 0f, "lower stop");
+        helper.assertValueEqual(DustLevel.deflection(Integer.MAX_VALUE), 1f, "upper stop");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "dust_dial")
+    public static void dialIsIndependentOfFrameRateAndStaysWithinStops(GameTestHelper helper) {
+        var dial = new DustDial(0);
+        var unseen = new DustDial(0);
+        for (float goal : new float[]{1, 0, .3f, .6f, 0}) {
+            boolean rising = goal > dial.sample(1);
+            float start = dial.sample(1);
+            for (int tick = 0; tick < 24; tick++) {
+                float end = dial.sample(1);
+                dial.tick(goal);
+                unseen.tick(goal);
+                helper.assertTrue(Math.abs(end - dial.sample(0)) < .000001f, "joined tick samples");
+                float last = dial.sample(0);
+                for (int sub = 1; sub <= 12; sub++) {
+                    float sample = dial.sample(sub / 12f);
+                    helper.assertTrue(rising ? sample >= last : sample <= last, "no backlash");
+                    helper.assertTrue(sample >= 0 && sample <= 1, "bounded travel");
+                    last = sample;
+                }
+                if (tick == 0) helper.assertTrue(dial.sample(.5f) != start && dial.sample(.5f) != goal,
+                        "real sub-tick travel");
+                helper.assertValueEqual(dial.sample(1), unseen.sample(1), "render passes never move the spring");
+            }
+            helper.assertValueEqual(dial.sample(1), goal, "stable stop");
+        }
+        dial.tick(1);
+        dial.tick(1);
+        float before = dial.sample(1);
+        dial.tick(0);
+        helper.assertTrue(Math.abs(dial.sample(0) - before) < .000001f, "no snap on reversal");
+        helper.assertTrue(dial.sample(.05f) > before, "preserves momentum on reversal");
         helper.succeed();
     }
 

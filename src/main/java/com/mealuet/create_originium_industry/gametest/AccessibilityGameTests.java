@@ -268,6 +268,12 @@ public final class AccessibilityGameTests {
         meter.addToGoggleTooltip(meterTip, false);
         helper.assertTrue(containsKey(meterTip, DustLevel.HIGH.getLangKey()), "meter still uses colored risk key");
         helper.assertFalse(containsText(meterTip, AccessibilityCues.ICON_HIGH + " "), "meter default has no icon");
+        String reading = COIBlocks.DUST_METER.get().getDescriptionId() + ".goggle.";
+        helper.assertTrue(containsKey(meterTip, reading + "dust"), "precise reading");
+        helper.assertFalse(containsKey(meterTip, reading + "protection"), "compact readout");
+        meterTip.clear();
+        meter.addToGoggleTooltip(meterTip, true);
+        helper.assertTrue(containsKey(meterTip, reading + "protection"), "viewer detail on sneak");
 
         helper.setBlock(new BlockPos(2, 1, 1), COIBlocks.POWER_CORE.getDefaultState());
         PowerCoreBlockEntity core = helper.getBlockEntity(new BlockPos(2, 1, 1));

@@ -135,7 +135,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_alloy_casing` | Pollution-resistant casing. Tagged `pollution_resistant` + `reactor_housing`. No BE. |
 | `originium_core_housing` | Denser M3 shell. Same tags as the casing; stronger per-face emission seal. No BE. |
 | `originium_dust_nozzle` | Encased Fan nozzle (block + BE share this path with the item). BE NBT: `LastMoved`, `HasFlow` |
-| `originium_dust_meter` | Dust gauge. BE NBT: `Dust`, `Risk`, `ProtectionPercent` (client packet snapshot; goggles prefer nearby `VisibleDust` cache) |
+| `originium_dust_meter` | Dust gauge. Saves and sends `Dust`. The dial and goggles share `VisibleDust`. Sneak to see personal protection. |
 | `empty_snow_golem_cage` | Placeable empty cage, no block entity |
 | `originium_cooling_chamber` | Standalone cooler. BE NBT `version` 2, `CoolingTicks`, `SuperTicks`. The `cooling` property is `idle`, `cooling` or `supercooling`. Legacy `ChamberDurability` supplies no charge. |
 | `originium_condenser` | Tank roof outlet. A non-ticking block entity exposes a drain-only top face and stores no fluid. |
@@ -159,7 +159,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 
 Both properties are derived on the server. An older block without the property
 starts at the first value and reconciles on its next normal update. The meter
-keeps the existing `Dust`, `Risk` and `ProtectionPercent` tags. Neither property
+ignores legacy `Risk` and `ProtectionPercent` tags. Neither property
 drives comparator output or kinetics. Models point north and use the existing
 `facing` rotations. Sieve and nozzle models occupy the rear two pixels. Coolers fill an entire block.
 
@@ -487,6 +487,13 @@ batch to the filter once. Pristine inserts stack as before.
 `originium_dust_nozzle` attaches to an Encased Fan (`IAirCurrentSource`) and
 redirects chunk dust into the downwind neighbouring chunk (`DustReason.DIFFUSER`).
 It never voids dust.
+
+A critically damped hand travels 144 degrees across five equal sectors. The
+sector boundaries follow the configured risk thresholds and maximum dust.
+The final five windows are discrete, so they also work without colour. No
+animation state is synced. The local player's equipment is only checked when
+they request the detailed reading. The comparator and Display Link continue
+to use server measurements.
 
 The dust meter copies server chunk dust onto the block entity (goggles /
 comparator). Nearby players also receive a low-frequency dirty-set / on-demand

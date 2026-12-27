@@ -269,9 +269,8 @@
   "block.create_originium_industry.originium_dust_nozzle.goggle.no_airflow": "无气流",
   "block.create_originium_industry.originium_dust_nozzle.goggle.flow": "导流 %s 粉尘/周期",
 
-  "block.create_originium_industry.originium_dust_meter.goggle.dust": "浓度: %s",
-  "block.create_originium_industry.originium_dust_meter.goggle.protection": "防护: 暴露 -%s%%",
-  "block.create_originium_industry.originium_dust_meter.goggle.no_protection": "无防护（全额暴露）",
+  "block.create_originium_industry.originium_dust_meter.goggle.dust": "粉尘浓度  %s",
+  "block.create_originium_industry.originium_dust_meter.goggle.protection": "自身暴露减免  %s",
 
   "dust_level.create_originium_industry.safe": "§a[安全]",
   "dust_level.create_originium_industry.low": "§e[低风险]",

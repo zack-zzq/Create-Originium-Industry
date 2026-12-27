@@ -1,4 +1,4 @@
-import { path, box, face, surround, write, item, horizontal } from './workshop.mjs'
+import { path, box, face, surround, write, item } from './workshop.mjs'
 
 write('template/machine', {
   parent: 'minecraft:block/cube',
@@ -56,34 +56,6 @@ item(filter, { elements: [
   ...filterParts,
   box([6, 6, 0], [10, 10, 16], 'side', { north: face('back', [0, 0, 4, 4]), south: face('back', [0, 0, 4, 4]) }),
 ] })
-
-// Recess the face of the meter. The brass bezel and the sampling tubes
-// sit on the outside of its wooden case.
-const meter = 'originium_dust_meter'
-const bands = ['safe', 'low', 'medium', 'high', 'critical']
-write(meter, {
-  parent: 'minecraft:block/block',
-  textures: {
-    front: path(meter), side: path('meter_pipes'), panel: path('enamel_panel'), particle: '#panel',
-  },
-  elements: [
-    box([1, 0, 2], [15, 16, 16], 'side', { north: 'front', south: 'panel', up: 'panel', down: 'panel' }),
-    ...surround(0, 16, 2, 0, 2, 'panel', 'front'),
-    ...surround(2, 14, 1, 1, 2, 'panel', 'front'),
-    box([0, 0, 2], [1, 2, 16], 'panel', { east: null }),
-    box([0, 14, 2], [1, 16, 16], 'panel', { east: null }),
-    box([15, 0, 2], [16, 2, 16], 'panel', { west: null }),
-    box([15, 14, 2], [16, 16, 16], 'panel', { west: null }),
-    box([0, 2, 5], [1, 14, 11], 'side', { east: null }),
-    box([15, 2, 5], [16, 14, 11], 'side', { west: null }),
-  ],
-})
-for (const band of bands.slice(1)) {
-  const id = meter + '_' + band
-  write(id, { parent: path(meter), textures: { front: path(id) } })
-}
-horizontal(meter, 'risk', bands)
-item(meter)
 
 // Rotation about the physical centre of a rear-mounted part. Right/left hand transforms stay symmetrical.
 function attachmentDisplay(d, x, y, s) {

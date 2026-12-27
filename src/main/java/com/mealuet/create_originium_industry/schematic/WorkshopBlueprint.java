@@ -16,6 +16,7 @@ public enum WorkshopBlueprint {
     FACTORY("factory"),
     DISPATCH("dispatch"),
     STATION("station"),
+    TWIN("twin"),
     FUEL_LINE("fuel_line"),
     REACTOR("reactor");
 

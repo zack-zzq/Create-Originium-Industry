@@ -158,6 +158,17 @@ Run `/coi blueprint station` to export a **7 × 6 × 7** power station. Hold Shi
 
 A regular cooler holds up to ten minutes of cold. On Create 6.0.4 the mixer can finish a pending batch after the shaft stops, so the next start can take two ice blocks. Allow one fresh charge per minute for continuous operation. Expect pauses when relying on surplus from a single factory. Power the delivery belt from the main plant so it keeps moving between charges. [中文开机指南、接口坐标和材料表](docs/STATION.zh-CN.md)
 
+### Both plants on one schematic (1.1 development builds)
+
+Run `/coi blueprint twin` or hold Shift over an Originium Crystal Bed to see the command. The [33 × 14 × 18 schematic](src/main/resources/data/create_originium_industry/structure/example/originium_twin.nbt?raw=1) includes the dispatch plant, the smaller workshop, a delivery belt, a Mechanical Press and a Depot. Supply 689 parts and two gunpowder. [中文开机指南、改造步骤和材料表](docs/TWIN.zh-CN.md)
+
+[![The main plant sends fuel along a moving belt to a separate workshop](docs/images/twin.png)](docs/TWIN.zh-CN.md)
+
+Prime **each** plant with two water sources, three buckets of Originium Coolant and one Blue Ice. Use the barrel below the main reactor and the hopper underneath the lit torch at the smaller one. Leave both levers off. Place a copper ingot on the Depot and feed **only the main plant** 16 Purest Originium.
+
+- **Watch the first delivery.** Allow about 50 minutes at 20 TPS for the main plant to reach 24 spares and send [fuel across the belt](docs/images/twin-belt.png). To try the workshop sooner, put one extra charge in the export barrel.
+- **Collect the [copper sheet](docs/images/twin-press.png).** The main shaft drives the belt even while the smaller shaft is idle. The workshop makes ice for later starts. With the press attached it has about 6,272 SU left at 32 RPM when running. Keep both sites within simulation distance.
+
 ### Self-powered Originium factory
 
 [![The reactor shaft powers the harvesters, refinery and recovery mixers](docs/images/factory.png)](docs/FACTORY.zh-CN.md)
@@ -434,7 +445,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
-| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) |
+| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
 
 The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds a thirteenth lesson on sharing fuel between workshops.
 

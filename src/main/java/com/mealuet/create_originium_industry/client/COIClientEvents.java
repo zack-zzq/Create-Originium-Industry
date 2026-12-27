@@ -143,14 +143,16 @@ public final class COIClientEvents {
 
     private static void addBlueprintHints(ItemTooltipEvent event, ItemStack stack) {
         boolean core = stack.is(COIBlocks.POWER_CORE.asItem());
+        boolean bed = stack.is(COIBlocks.CRYSTAL_BED.asItem());
         boolean fuel = stack.is(COIItems.PUREST_ORIGINIUM.get());
         boolean condenser = stack.is(COIBlocks.CONDENSER.asItem());
-        if (core || fuel || stack.is(COIBlocks.CRYSTAL_BED.asItem()))
+        if (core || fuel || bed)
             hint(event, WorkshopBlueprint.FUEL_LINE, ChatFormatting.GOLD);
         if (core || condenser || stack.is(COIBlocks.COOLING_CHAMBER.asItem()))
             hint(event, WorkshopBlueprint.FACTORY, ChatFormatting.AQUA);
         if (fuel || condenser) hint(event, WorkshopBlueprint.DISPATCH, ChatFormatting.GREEN);
         if (core) hint(event, WorkshopBlueprint.STATION, ChatFormatting.GREEN);
+        if (bed) hint(event, WorkshopBlueprint.TWIN, ChatFormatting.AQUA);
     }
 
     private static void hint(ItemTooltipEvent event, WorkshopBlueprint plan, ChatFormatting color) {

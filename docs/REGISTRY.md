@@ -701,11 +701,12 @@ blueprint 90 degrees and checks all three labelled rows after construction.
 
 #### Exporting examples in game
 
-`/coi blueprint factory`, `/coi blueprint dispatch`, `/coi blueprint station`, `/coi blueprint fuel_line` and
-`/coi blueprint reactor` are local client commands. `WorkshopBlueprint` reads five fixed mod resources and writes to the client's
+`/coi blueprint factory`, `/coi blueprint dispatch`, `/coi blueprint station`,
+`/coi blueprint twin`, `/coi blueprint fuel_line` and
+`/coi blueprint reactor` are local client commands. `WorkshopBlueprint` reads six fixed mod resources and writes to the client's
 `schematics` folder only on request. A matching file is reused. An edited copy
 keeps its name, and the export uses the next numbered name. No server permissions,
-downloads or automatic placement are involved. The cannon tests print all five exports.
+downloads or automatic placement are involved. The cannon tests print all six exports.
 
 #### Self-powered factory
 
@@ -761,6 +762,29 @@ Three 2:1 speed increases give the mixer 256 RPM on the standard 32 RPM crank.
 `StationGameTests` prints a rotated station, primes it once and processes copper on
 three isolated deliveries. It checks for new ice before each charge runs out and waits 13,000 ticks between arrivals to outlast a fully charged cooler. A dry-spring test verifies that ignition stops while fuel
 remains, then restores water and ice and uses the remaining charges.
+
+#### Linked workshops (1.1)
+
+`create_originium_industry:example/originium_twin` combines the [two plants](TWIN.zh-CN.md)
+in a single 33 × 14 × 18 print. The export barrel feeds a nine-block horizontal
+belt with an Andesite Funnel at each end. The main shaft turns the intermediate
+pulley via a horizontal Gearbox and two small Cogwheels. A half-turn puts the
+station inlet opposite the barrel. Only the station drives the press over the Depot.
+
+`scripts/twin.py` reuses both layouts. Each belt segment carries length, index and
+controller data so the Schematicannon can reconstruct it in print order.
+The twin template seeds both core block entities with only their drive setting.
+This makes the cores available when Create transforms the schematic. The core
+checks the printed cross-shaft axis and accounts for reflections. Its safe writer
+keeps the wrench direction and leaves out fuel, fluids and operating state.
+Existing placed reactors retain their saved direction.
+
+`TwinGameTests` checks both cores in all 12 rotation and mirror settings. A second
+test supplies 689 parts and two gunpowder, rotates the build 180° and primes both
+sites. Only the main reactor gets 16 starter charges.
+Over 90,000 ticks it checks that the belt runs even with the press at rest, the
+main network stays at 4,096 SU, and the second reactor starts repeatedly, makes
+ice and drives the press through a copper ingot. The two shafts remain separate.
 
 #### Automated fuel line
 

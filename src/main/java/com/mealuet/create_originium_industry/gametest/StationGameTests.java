@@ -98,7 +98,7 @@ public final class StationGameTests {
         });
     }
 
-    private record Station(WorkshopLine line) {
+    record Station(WorkshopLine line) {
         BlockPos at(int x, int y, int z) {
             return line.anchor().offset(new BlockPos(x, y, z).rotate(line.rotation()));
         }
@@ -117,11 +117,15 @@ public final class StationGameTests {
 
         void prepare() {
             var helper = line.helper();
-            helper.assertTrue(ice().isEmpty() && core().fuelCount() == 0 && core().condensate() == 0,
-                    "nothing preloaded");
             helper.setBlock(at(7, 0, 0), AllBlocks.DEPOT.getDefaultState());
             helper.setBlock(at(7, 2, 0), AllBlocks.MECHANICAL_PRESS.getDefaultState().setValue(
                     BlockStateProperties.HORIZONTAL_FACING, line.rotation().rotate(Direction.EAST)));
+            fillCoolant();
+        }
+
+        void fillCoolant() {
+            line.helper().assertTrue(ice().isEmpty() && core().fuelCount() == 0 && core().condensate() == 0,
+                    "nothing preloaded");
             line.fill(at(4, 2, 3), COIFluids.ORIGINIUM_COOLANT.getSource(), 3000);
         }
 
@@ -167,7 +171,7 @@ public final class StationGameTests {
         }
     }
 
-    private static ItemStack[] parts() {
+    static ItemStack[] parts() {
         return new ItemStack[]{
                 AllBlocks.ANDESITE_CASING.asStack(7), AllBlocks.METAL_GIRDER.asStack(3),
                 new ItemStack(Items.STONE_BRICKS, 4), new ItemStack(Items.GLASS, 5),

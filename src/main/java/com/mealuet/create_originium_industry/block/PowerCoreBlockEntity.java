@@ -12,10 +12,13 @@ import com.mealuet.create_originium_industry.core.reactor.ReactorShell;
 import com.mealuet.create_originium_industry.core.reactor.StabilityMath;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -28,6 +31,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -41,11 +46,13 @@ import java.util.List;
 import java.util.Objects;
 
 /** Simulation lives on the mounted core. Only the separate cross-shaft emits rotation. */
-public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ThresholdSwitchObservable {
+public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation,
+        ThresholdSwitchObservable, TransformableBlockEntity {
     private static final int FUEL_LIMIT = 64;
     static final int CONDENSATE_CAPACITY = 2400;
     private static final int CONDENSATE_BATCH = 100;
     private static final String NBT_VERSION = "version";
+    private static final String NBT_REVERSED = "Reversed";
     private static final String NBT_FUEL = "FuelCount";
     private static final String NBT_FUEL_TICKS = "FuelTicks";
     private static final String NBT_INSTABILITY = "Instability";
@@ -116,6 +123,28 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         if (level == null || isRemoved()) return null;
         var tank = ReactorTank.find(level, worldPosition, outward());
         return tank == null || tank.boiler.isActive() || tank.getTotalTankSize() < 2 ? null : tank.getTankInventory();
+    }
+
+    @Override
+    public void transform(BlockEntity blockEntity, StructureTransform transform) {
+        if (!(level instanceof SchematicLevel)) return;
+        var shaft = level.getBlockState(shaftPos());
+        if (!ReactorShaftBlock.compatible(shaft, outward())) return;
+        // Create has already moved both blocks. Map the new positive shaft end
+        // back into the original build. A reflection also reverses handedness.
+        var axis = shaft.getValue(ReactorShaftBlock.AXIS);
+        var positive = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        BlockPos before = transform.unapplyWithoutOffset(BlockPos.ZERO.relative(positive));
+        boolean inverted = before.getX() < 0 || before.getY() < 0 || before.getZ() < 0;
+        boolean mirrored = transform.mirror != null && transform.mirror != Mirror.NONE;
+        if (inverted != mirrored) reversed = !reversed;
+    }
+
+    @Override
+    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+        // Carry the wrench setting through a schematic, never fuel, fluids or heat.
+        super.writeSafe(tag, registries);
+        tag.putBoolean(NBT_REVERSED, reversed);
     }
 
     public void reverse() {
@@ -532,7 +561,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         super.write(tag, registries, clientPacket);
         tag.putInt(NBT_VERSION, 2);
         tag.putBoolean("Burning", burning);
-        tag.putBoolean("Reversed", reversed);
+        tag.putBoolean(NBT_REVERSED, reversed);
         if (clientPacket) {
             tag.putBoolean("Driving", generating);
             tag.putFloat("OutputRpm", outputSpeed());
@@ -562,7 +591,7 @@ public class PowerCoreBlockEntity extends SmartBlockEntity implements IHaveGoggl
         super.read(tag, registries, clientPacket);
         fuelCount = Mth.clamp(tag.getInt(NBT_FUEL), 0, FUEL_LIMIT);
         fuelTicks = Mth.clamp(tag.getInt(NBT_FUEL_TICKS), 0, COIConfig.reactorFuelTicksPerItem() - 1);
-        reversed = tag.getBoolean("Reversed");
+        reversed = tag.getBoolean(NBT_REVERSED);
         shutdown = tag.getBoolean(NBT_SHUTDOWN);
         condensate = shutdown ? 0 : Mth.clamp(tag.getInt("Condensate"), 0, CONDENSATE_CAPACITY);
         condensationProgress = shutdown ? 0 : Mth.clamp(tag.getInt("CondensationProgress"), 0,

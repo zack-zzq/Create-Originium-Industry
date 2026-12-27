@@ -22,7 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Isolate the four possible sites in open air above the tiny 3×3 test structures. */
+/** The four seeded growth columns may fall anywhere in the test chunk. */
 final class CrystalPlot implements AutoCloseable {
     final ServerLevel level;
     final Player player;
@@ -34,13 +34,16 @@ final class CrystalPlot implements AutoCloseable {
 
     CrystalPlot(GameTestHelper helper) {
         level = helper.getLevel();
-        BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1)).above(24);
+        // A 35-block-tall factory fixture can leave barrier walls at Y + 24.
+        // Keep the entire ±8-block growth search above the grid, with space for a roof.
+        BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1)).atY(level.getMaxBuildHeight() - 16);
         player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atBottomCenterOf(center));
         chunk = new ChunkPos(center);
         for (int i = 0; i < sites.length; i++) {
             BlockPos pos = CrystalClusterGrowth.growthColumn(level.getSeed(), chunk, center.getY(), i);
-            helper.assertTrue(level.isEmptyBlock(pos) && level.isEmptyBlock(pos.below()), "empty test plot");
+            helper.assertTrue(level.isEmptyBlock(pos) && level.isEmptyBlock(pos.below())
+                    && level.isEmptyBlock(pos.below(2)), "empty plot, support and tank space at " + pos);
             sites[i] = pos;
         }
         site = sites[0];

@@ -664,6 +664,24 @@ and checks the three Nixie rows in idle, running and interrupted states.
 A second test supplies a real Schematicannon with the 55 parts, rotates the
 blueprint 90 degrees and checks all three labelled rows after construction.
 
+#### Automated fuel line
+
+`create_originium_industry:example/originium_fuel_line` is the [399-part survival
+example](FUEL_LINE.zh-CN.md). Its size is 21 × 14 × 16. The only block entity
+data in the file is the Mechanical Arm's relative route, seven recipe filters,
+eleven intake filters and three Display Link settings. All fluids, items, heat,
+cold and rotation come from the player. The assembly uses a normal bearing
+at half drive speed. The catalyst pump has three equal-length outlet runs so
+a short 100 mB batch reaches all three destinations.
+
+`scripts/fuel_line.py` defines local X/Z relative to the bearing at (4, 9, 10)
+and Y relative to the floor. `scripts/gen_ponder_schematics.py --check` also
+checks this example. `FuelLineGameTests` places the shipped template in a
+running world so the scheduled bed ticks survive. A second test prints it
+rotated with a real Schematicannon. Both use a single external drive and
+supply the eleven filtered intakes, water and coolant. They verify repeated
+fuel delivery, delayed sieve insertion, the redstone hold and the output shaft.
+
 ### Alloy housing
 
 `originium_alloy_ingot` crafts into factory parts, not a dead-end ingot:

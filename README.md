@@ -130,6 +130,20 @@ Right-click a sign, a row of Nixie Tubes or a powered Display Board with a Displ
 
 This panel uses three links and three rows of four Nixie Tubes. The labels are **RPM**, **BURN** and **ALARM**. A stopped shaft can still have a hot charge. Check the remaining burn time before disconnecting the coolers. Readings refresh every 20 game ticks while both ends are loaded and the link is unpowered. A disconnected display can retain the last value.
 
+### Automated Originium fuel line
+
+[![Rotary crystal harvest, six processing stages and a running reactor](docs/images/fuel-line.png)](docs/FUEL_LINE.zh-CN.md)
+
+[Download the Create schematic](src/main/resources/data/create_originium_industry/structure/example/originium_fuel_line.nbt?raw=1) · [开机步骤、接口坐标与材料清单](docs/FUEL_LINE.zh-CN.md)
+
+Use a Schematic Table and a blank schematic. The **21 × 14 × 16** build takes 399 parts and one gunpowder at default Schematicannon settings. Leave the sweep of the arm clear. Its front is the side with the three Nixie rows.
+
+1. Attach a **32 RPM** source with **2,048 SU** available to the front input cog on the left. The rotor runs at half speed. The shaft by the reactor on the right is a separate output.
+2. Fill the tall water column with four buckets of water and the reactor with three buckets of Originium Coolant. Feed one blue ice to **each** cooler. Check the reactor's cold timer on the top row.
+3. Feed the labelled brass funnels. Start with 32 each of sugar, redstone and lapis, one coal block per ordinary burner (four total), two Blaze Cakes for melting and one Originium Dust Sieve. Keep supplies coming for continuous operation.
+
+A Mechanical Arm batches the catalyst ingredients. One pump sends catalyst to both tank roofs and the culture Basin. Two rows of blades harvest ripe clusters into a moving barrel. The dock unloads into six descending Basins for shards, Originium, melting, filtration, culture and supercooling. A Chute and hopper stock the core. The lever holds the **next** ignition. Keep the current burn cooled.
+
 ### Automated dust recovery
 
 [![Dust meter, hopper-fed filter, barrel, comparator and lamp](docs/images/filter-line.png)](docs/images/filter-line.png)

@@ -8,11 +8,9 @@ import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.redstone.nixieTube.NixieTubeBlockEntity;
-import com.simibubi.create.content.schematics.SchematicItem;
 import com.simibubi.create.content.schematics.cannon.SchematicannonBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,15 +20,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.util.Objects;
 
 /** Load the actual player-facing schematic. Let Create form the tanks, crank and links unaided. */
 @GameTestHolder(CreateOriginiumIndustry.MODID)
@@ -99,7 +94,7 @@ public final class ReactorExampleGameTests {
         parts.setItem(7, COIBlocks.POWER_CORE.asStack());
         parts.setItem(8, COIBlocks.COOLING_CHAMBER.asStack(4));
         cannon.inventory.setStackInSlot(4, Items.GUNPOWDER.getDefaultInstance());
-        loadRotatedExample(helper, cannon, anchor);
+        ExamplePrinter.load(helper, cannon, anchor, "originium_reactor", Rotation.CLOCKWISE_90);
         cannon.state = SchematicannonBlockEntity.State.RUNNING;
 
         helper.succeedWhen(() -> {
@@ -111,29 +106,6 @@ public final class ReactorExampleGameTests {
             helper.assertValueEqual(tubeText(helper, anchor.offset(-1, 2, 2)), "BURN 0", "rotated timer");
             helper.assertValueEqual(tubeText(helper, anchor.offset(-1, 3, 2)), "RPM 0", "rotated speed");
         });
-    }
-
-    private static void loadRotatedExample(GameTestHelper helper, SchematicannonBlockEntity cannon,
-                                           BlockPos anchor) throws IOException {
-        // Create reads uploaded files from disk. Use a unique test owner and remove just this fixture.
-        var uploads = Files.createDirectories(FMLPaths.GAMEDIR.get().resolve("schematics/uploaded"));
-        var owner = Files.createTempDirectory(uploads, "coi-test-");
-        var file = owner.resolve("originium_reactor.nbt");
-        try (var stream = ReactorExampleGameTests.class.getResourceAsStream(
-                "/data/create_originium_industry/structure/example/originium_reactor.nbt")) {
-            Files.copy(Objects.requireNonNull(stream), file);
-            var blueprint = SchematicItem.create(helper.getLevel(), file.getFileName().toString(),
-                    owner.getFileName().toString());
-            blueprint.set(AllDataComponents.SCHEMATIC_ANCHOR, helper.absolutePos(anchor));
-            blueprint.set(AllDataComponents.SCHEMATIC_ROTATION, Rotation.CLOCKWISE_90);
-            blueprint.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
-            cannon.inventory.setStackInSlot(0, blueprint);
-            cannon.tick();
-            helper.assertTrue(cannon.printer.isLoaded() && !cannon.printer.isErrored(), "load schematic");
-        } finally {
-            Files.deleteIfExists(file);
-            Files.deleteIfExists(owner);
-        }
     }
 
     private static String row(GameTestHelper helper, int y) {

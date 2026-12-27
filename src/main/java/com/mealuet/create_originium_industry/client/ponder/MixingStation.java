@@ -36,6 +36,18 @@ record MixingStation(IndustryScene scene, BlockPos basin) {
 
     void mix(List<ItemStack> solids, Fluid... fluids) {
         contents(solids, fluids);
+        animateMixer();
+    }
+
+    void mixFluids(FluidStack... inputs) {
+        contents(ItemStack.EMPTY);
+        scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, be -> {
+            for (FluidStack input : inputs) be.inputTank.getCapability().fill(input.copy(), FluidAction.EXECUTE);
+        });
+        animateMixer();
+    }
+
+    private void animateMixer() {
         scene.world().modifyBlockEntity(basin.above(2), MechanicalMixerBlockEntity.class, motor -> {
             motor.startProcessingBasin();
             motor.processingTicks = 12;

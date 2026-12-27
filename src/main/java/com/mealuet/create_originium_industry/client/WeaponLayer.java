@@ -41,22 +41,35 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
     }
 
+    @FunctionalInterface
+    private interface Animation {
+        void draw(HandParts parts, CompositeModel.Baked mesh);
+    }
+
     private record Held(HumanoidArm arm, ItemStack stack, CompositeModel.Baked mesh,
-                        WeaponGrip grip, TideStroke stroke) {
+                        WeaponGrip grip, Animation animation) {
         void draw(PoseStack pose, MultiBufferSource buffers, int light) {
             pose.pushPose();
             var center = grip.center();
             pose.translate(center.x / 16, center.y / 16, center.z / 16);
             pose.mulPose(grip.attitude());
             var parts = new HandParts(stack, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-            TidesplitterRenderer.draw(parts, mesh, stroke);
+            animation.draw(parts, mesh);
             pose.popPose();
         }
     }
 
-    private record Frame(int owner, Held held) {
+    private record Frame(int owner, Held main, Held off) {
+        Held weapon(HumanoidArm arm) {
+            if (main != null && main.arm == arm) return main;
+            if (off != null && off.arm == arm) return off;
+            return null;
+        }
+
         Vector3f hand(HumanoidArm arm) {
-            return held.arm == arm ? held.grip.leading() : held.grip.trailing();
+            var held = weapon(arm);
+            if (held != null) return held.grip.leading();
+            return main != null ? main.grip.trailing() : off.grip.trailing();
         }
     }
 
@@ -68,15 +81,28 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static Frame frame(AbstractClientPlayer player, PlayerModel<?> model, float t) {
         var actor = WeaponActor.of(player);
         if (actor == null || player.isSpectator() || player.isSleeping()) return null;
-        var motion = actor.motion(player, InteractionHand.MAIN_HAND, t);
-        boolean main = motion != null;
-        if (!main) motion = actor.motion(player, InteractionHand.OFF_HAND, t);
+        var main = held(player, actor.motion(player, InteractionHand.MAIN_HAND, t), model, t, true);
+        var off = main != null && main.grip.trailing() != null ? null
+                : held(player, actor.motion(player, InteractionHand.OFF_HAND, t), model, t, false);
+        if (main == null && off == null) return null;
+        return new Frame(player.getId(), main, off);
+    }
+
+    private static Held held(AbstractClientPlayer player, WeaponActor.Motion motion, PlayerModel<?> model,
+                             float t, boolean main) {
         if (motion == null) return null;
         var mc = Minecraft.getInstance();
         var baked = mc.getItemRenderer().getModel(motion.stack(), player.level(), player, player.getId());
         if (!(baked instanceof CompositeModel.Baked mesh) || mesh.getPart("steel") == null) return null;
         var arm = main ? player.getMainArm() : player.getMainArm().getOpposite();
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        if (motion.gun() != null) {
+            var action = motion.gun().sample(player, motion, t);
+            var grip = model == null ? action.camera(side)
+                    : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot);
+            return new Held(arm, motion.stack(), mesh, grip,
+                    (parts, bakedGun) -> WatchlightRenderer.draw(parts, bakedGun, action, side));
+        }
         // Two hands at rest. A shield or food temporarily borrows the supporting arm.
         boolean both = main ? !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.OFF_HAND
                 : player.getMainHandItem().isEmpty();
@@ -84,7 +110,8 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 motion.draw(), motion.recovery(), motion.swing(), COIClientOptions.reduceFlicker());
         var grip = model == null ? stroke.camera(side, both)
                 : stroke.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, both);
-        return new Frame(player.getId(), new Held(arm, motion.stack(), mesh, grip, stroke));
+        return new Held(arm, motion.stack(), mesh, grip,
+                (parts, blade) -> TidesplitterRenderer.draw(parts, blade, stroke));
     }
 
     /** Called after vanilla walking, crouching, attack rotation and sleeve setup. */
@@ -124,7 +151,8 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         pose.pushPose();
         pose.translate(0, model.rightArm.y / 16, 0);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
-        frame.held.draw(pose, buffers, light);
+        if (frame.main != null) frame.main.draw(pose, buffers, light);
+        if (frame.off != null) frame.off.draw(pose, buffers, light);
         pose.popPose();
     }
 
@@ -140,8 +168,8 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         event.setCanceled(true);
         if (!player.isInvisible() && mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)
             drawHand(event, renderer, player, arm, wrist);
-        if (frame.held.arm == arm)
-            frame.held.draw(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        var weapon = frame.weapon(arm);
+        if (weapon != null) weapon.draw(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
     }
 
     private static void drawHand(RenderHandEvent event, PlayerRenderer renderer, AbstractClientPlayer player,

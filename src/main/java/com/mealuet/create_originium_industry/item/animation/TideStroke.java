@@ -38,7 +38,7 @@ public record TideStroke(float draw, float recovery, float wind, float sweep, fl
         float turn = Mth.clamp(yaw, -1.24f, 1.24f);
         float tilt = Mth.clamp(pitch, -1.15f, 1.15f);
         float facing = .46f + .46f * sweep;
-        Quaternionf aim = new Quaternionf().rotationY(turn * facing).rotateX(-tilt * facing);
+        Quaternionf aim = WeaponGrip.look(turn * facing, tilt * facing);
         var rotation = aim.mul(WeaponGrip.along(side, 38 + 34 * wind - 102 * sweep + 21 * lower,
                 37 + 29 * wind - 53 * sweep - 48 * lower + breath + 3 * step, 9 + 27 * wind - 94 * sweep
                         + 20 * follow - 35 * lower), new Quaternionf());

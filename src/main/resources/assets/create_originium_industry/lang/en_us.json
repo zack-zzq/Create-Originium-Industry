@@ -15,7 +15,7 @@
   "item.create_originium_industry.originium_dust.tooltip.summary": "_Heat and mix_ four dust in a Basin to recover one _Originium Shard_. A sieve catches some of the exhaust.",
   "item.create_originium_industry.originium_shard.tooltip.summary": "_Heat and mix_ four shards in a Basin to make one piece of _Originium_.",
   "item.create_originium_industry.originium.tooltip.summary": "_Superheat_ in a Basin and mix to melt it. Add iron for alloy or fit a sieve to refine the melt.",
-  "item.create_originium_industry.originium_alloy_ingot.tooltip.summary": "Craft _Alloy Casings_ and _Alloy Sieves_. Repairs the drill, saw and sealed canister at an anvil.",
+  "item.create_originium_industry.originium_alloy_ingot.tooltip.summary": "Craft _Alloy Casings_ and _Alloy Sieves_. Repair tools, field weapons and sealed canisters at an anvil.",
   "item.create_originium_industry.purest_originium.tooltip.summary": "Fuel for an _Originium Reactor_. Connect a shaft, supply coolant and feed the cooler below the tanks before using on the core.",
   "item.create_originium_industry.originium_flywheel_saw.tooltip.summary": "_Sneak and use in the air_ to toggle overdrive. It adds _3 attack damage_. Each boosted hit costs 2 durability and emits 20 dust. Repair with _Originium Alloy Ingots_.",
   "item.create_originium_industry.originium_impact_drill.tooltip.summary": "_Sneak and use in the air_ to toggle overdrive. It _doubles base speed_ on suitable blocks. Each boosted cut costs 2 durability and emits 10 dust. Repair with _Originium Alloy Ingots_.",
@@ -508,5 +508,11 @@
   "item.create_originium_industry.originium_infected_stray_spawn_egg": "Originium-Infected Stray Spawn Egg",
   "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "Its slowness arrows also increase _exposure_.",
   "item.create_originium_industry.aegir_tidesplitter": "Aegir Tidesplitter",
-  "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "When all _three tide marks_ glow, deal _4 extra damage_ to a hostile mob at full health. A fully charged killing blow against a hostile mob grants _Resistance I_ for 3 seconds."
+  "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "When all _three tide marks_ glow, deal _4 extra damage_ to a hostile mob at full health. A fully charged killing blow against a hostile mob grants _Resistance I_ for 3 seconds.",
+  "item.create_originium_industry.iberian_watchlight": "Iberian Watchlight",
+  "item.create_originium_industry.iberian_watchlight.tooltip.summary": "Hold _Use_ on an empty cylinder to load up to _six Originium Shards_. Hold again and release at the chime. A bolt makes hostile mobs _rise and glow_. Each shot vents _12 dust_.",
+  "entity.create_originium_industry.watchlight_bolt": "Watchlight Bolt",
+  "death.attack.create_originium_industry.watchlight": "%1$s was struck by %2$s’s Watchlight bolt",
+  "death.attack.create_originium_industry.watchlight.item": "%1$s was struck by %2$s using %3$s",
+  "death.attack.create_originium_industry.watchlight.player": "%1$s was struck by a Watchlight bolt while fighting %2$s"
 }

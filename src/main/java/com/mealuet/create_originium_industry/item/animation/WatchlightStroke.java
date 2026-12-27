@@ -1,0 +1,88 @@
+package com.mealuet.create_originium_industry.item.animation;
+
+import com.mealuet.create_originium_industry.item.WatchlightCylinder;
+import com.mealuet.create_originium_industry.item.WatchlightItem;
+import net.minecraft.util.Mth;
+import org.joml.Vector3f;
+
+import static com.mealuet.create_originium_industry.item.animation.WeaponGrip.ease;
+
+/** The firing and loading clocks advance independently of frame rate and item wear. */
+public record WatchlightStroke(float draw, float focus, float load, float latch, float shot, float bash, float breath,
+                               float step, WatchlightCylinder cylinder, int incoming, boolean reduced) {
+    public static WatchlightStroke at(float age, float walk, float amount, float draw, float use,
+                                       float load, float latch, float shot, float swing, WatchlightCylinder cylinder,
+                                       int incoming, boolean reduced) {
+        float jab = ease(swing / 2.25f) * (1 - ease((swing - 2.25f) / 5));
+        return new WatchlightStroke(draw, ease(use / WatchlightItem.FOCUS_TICKS), load, latch, shot, jab,
+                reduced ? 0 : Mth.sin(age * .085f), reduced ? 0 : amount * Mth.sin(walk * .6662f),
+                cylinder, incoming, reduced);
+    }
+
+    public float lift() {
+        return Math.max(focus, 1 - ease((shot - 3) / 8));
+    }
+
+    public float recoil() {
+        return ease(shot / 1.2f) * (1 - ease((shot - 1.2f) / 5.6f));
+    }
+
+    public float cock() {
+        return Math.max(focus * ease(shot), 1 - ease(shot / .85f));
+    }
+
+    public float open() {
+        return ease(latch) * ease((load - 3) / 6) * (1 - ease((load - 26) / 6));
+    }
+
+    public float tip() {
+        return ease(latch) * ease(load / 7) * (1 - ease((load - 28) / 8));
+    }
+
+    public float eject() {
+        return ease((load - 9) / 6);
+    }
+
+    public float insert() {
+        return ease((load - 17) / 7);
+    }
+
+    public float extractor() {
+        return ease(latch) * ease((load - 8) / 2.5f) * (1 - ease((load - 12) / 4));
+    }
+
+    /** Present the next chamber after ignition. Rewind the empty spindle before loading. */
+    public float degrees() {
+        float index = cylinder.spent() - (1 - ease((shot - .5f) / 4.5f));
+        return -60 * index * (1 - ease(latch) * ease((load - 12) / 6));
+    }
+
+    public WeaponGrip camera(int side) {
+        float lower = 1 - draw;
+        float aim = lift();
+        float kick = recoil() * (reduced ? .46f : 1);
+        float x = 6.2f - 2.9f * aim - 1.75f * tip() + 2 * lower - .9f * bash;
+        float y = -5.85f + 1.65f * aim + .47f * kick + 1.38f * tip() - 8 * lower + .75f * bash
+                + (.11f * breath + .19f * step) * (1 - aim);
+        float z = -12.7f - 2 * aim + 1.65f * kick + 1.3f * tip() - 2.8f * bash;
+        var hand = new Vector3f(side * x, y, z);
+        var rotation = WeaponGrip.along(side, -23 + 12 * aim + 16 * tip() + 32 * lower - 18 * bash,
+                6 - 3 * aim + 19 * kick + 19 * tip() - 26 * insert() * tip() - 47 * lower - 23 * bash,
+                -7 + 9 * aim + 38 * tip() + 4 * kick - 34 * bash);
+        return WeaponGrip.single(hand, rotation);
+    }
+
+    public WeaponGrip body(int side, Vector3f shoulder, float yaw, float pitch) {
+        float lower = 1 - draw;
+        float up = lift();
+        float kick = recoil();
+        var gaze = WeaponGrip.look(yaw * (.38f + .62f * up), pitch * (.4f + .6f * up));
+        var direction = gaze.transform(new Vector3f(side * (.12f - .49f * up + .14f * tip() - .34f * bash),
+                -.53f + .68f * up + .28f * kick + .62f * tip() - 1.64f * lower + .22f * bash
+                        + (.018f * breath + .065f * step) * (1 - up), -1));
+        var rotation = gaze.mul(WeaponGrip.along(side, -6 + 6 * up + 27 * tip() - 29 * bash,
+                -17 + 17 * up + 22 * kick + 47 * tip() - 55 * insert() * tip() - 49 * lower - 6 * bash,
+                4 - 4 * up + 28 * tip() + 7 * kick - 29 * bash));
+        return WeaponGrip.single(direction.normalize(WeaponGrip.REACH).add(shoulder), rotation);
+    }
+}

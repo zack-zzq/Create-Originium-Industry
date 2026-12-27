@@ -188,6 +188,11 @@ public final class WorkshopGameTests {
     public static void fieldWeaponsAssembleTheirInventorySilhouettes(GameTestHelper helper) {
         checkWeapon(helper, "aegir_tidesplitter", List.of("steel", "guard", "gear", "sapphire",
                 "tide_0", "tide_1", "tide_2"));
+        checkWeapon(helper, "iberian_watchlight", List.of("steel", "barrel", "hammer", "trigger", "cylinder",
+                "crane", "extractor", "casing", "charge", "loader", "flash"));
+        var gun = readJson(ASSETS + "models/item/iberian_watchlight.json");
+        var closed = gun.getAsJsonArray("item_render_order");
+        helper.assertValueEqual(closed.size(), 7, "no flash or flying cartridges in the inventory");
         helper.succeed();
     }
 
@@ -199,7 +204,7 @@ public final class WorkshopGameTests {
                 "thirdperson_righthand", "thirdperson_lefthand"))
             helper.assertTrue(display.has(view), "native fallback view " + view);
         var children = model.getAsJsonObject("children");
-        helper.assertValueEqual(children.keySet(), new HashSet<>(parts), "inventory uses every animated part");
+        helper.assertValueEqual(children.keySet(), new HashSet<>(parts), "composite declares every animated part");
         String skin = CreateOriginiumIndustry.MODID + ":item/" + name;
         helper.assertValueEqual(model.getAsJsonObject("textures").get("particle").getAsString(), skin, "particle");
         for (String part : parts) {

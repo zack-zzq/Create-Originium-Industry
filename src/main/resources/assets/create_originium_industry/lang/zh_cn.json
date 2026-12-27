@@ -15,7 +15,7 @@
   "item.create_originium_industry.originium_dust.tooltip.summary": "在盆中_加热搅拌_四份粉尘，制成一份_源石碎片_。给工作盆装上滤网可截留扬尘。",
   "item.create_originium_industry.originium_shard.tooltip.summary": "把_四份碎片_投入工作盆，加热搅拌制成一块_源石_。",
   "item.create_originium_industry.originium.tooltip.summary": "在工作盆中_超级加热_并搅拌一块源石，得到熔液。加铁锭制成合金，或用滤网提纯。",
-  "item.create_originium_industry.originium_alloy_ingot.tooltip.summary": "用来制作_合金壳体_和_合金滤网_。也可在铁砧上修复冲击钻、飞轮锯和密封滤毒罐。",
+  "item.create_originium_industry.originium_alloy_ingot.tooltip.summary": "可制作_合金壳体_和_合金滤网_。在铁砧上能修复冲击钻、飞轮锯、断潮大剑、伊比利亚铳和密封滤毒罐。",
   "item.create_originium_industry.purest_originium.tooltip.summary": "为_源石反应炉_提供动力。接好转轴并向储罐注入冷却液，给下方冷却室投喂后右键核心。",
   "item.create_originium_industry.originium_flywheel_saw.tooltip.summary": "_潜行对空右键_切换超载。超载后伤害提高 _3 点_。超载时每次命中消耗 2 点耐久并排尘 20 点。可在铁砧上用_源石合金锭_修复。",
   "item.create_originium_industry.originium_impact_drill.tooltip.summary": "_潜行对空右键_切换超载。适用方块挖掘速度_翻倍_。超载时每挖一块消耗 2 点耐久并排尘 10 点。可在铁砧上用_源石合金锭_修复。",
@@ -508,5 +508,11 @@
   "item.create_originium_industry.originium_infected_stray_spawn_egg": "源石感染流浪者刷怪蛋",
   "item.create_originium_industry.originium_infected_stray_spawn_egg.tooltip.summary": "迟缓箭命中并造成伤害时会提高_暴露值_。",
   "item.create_originium_industry.aegir_tidesplitter": "阿戈尔断潮大剑",
-  "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "剑脊的_三道潮纹_全亮时，对满血敌怪额外造成 _4 点伤害_。蓄满后击杀敌怪可获得 _3 秒抗性提升 I_。"
+  "item.create_originium_industry.aegir_tidesplitter.tooltip.summary": "剑脊的_三道潮纹_全亮时，对满血敌怪额外造成 _4 点伤害_。蓄满后击杀敌怪可获得 _3 秒抗性提升 I_。",
+  "item.create_originium_industry.iberian_watchlight": "伊比利亚铳",
+  "item.create_originium_industry.iberian_watchlight.tooltip.summary": "空膛时按住_使用键_，最多装入_六枚源石碎片_。再次按住，听到鸣响后松开发射。术弹使敌怪短暂_漂浮并发光_，每发排出 _12 点粉尘_。",
+  "entity.create_originium_industry.watchlight_bolt": "审判术弹",
+  "death.attack.create_originium_industry.watchlight": "%1$s 被 %2$s 的审判术弹击中",
+  "death.attack.create_originium_industry.watchlight.item": "%1$s 被 %2$s 用 %3$s 发射的术弹击中",
+  "death.attack.create_originium_industry.watchlight.player": "%1$s 在与 %2$s 战斗时被审判术弹击中"
 }

@@ -4,8 +4,6 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.config.COIConfig;
-import com.mealuet.create_originium_industry.core.oridust.Oridust;
-import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIDataComponents;
 import com.mealuet.create_originium_industry.index.COIItems;
@@ -32,7 +30,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -106,7 +103,7 @@ public final class PowerToolGameTests {
         Player target = operator(helper, GameType.SURVIVAL);
         ItemStack saw = COIItems.FLYWHEEL_SAW.asStack();
         user.setItemInHand(InteractionHand.MAIN_HAND, saw);
-        try (Air air = new Air(helper)) {
+        try (var air = new TestAir(helper.getLevel(), helper.absolutePos(WORK))) {
             helper.assertValueEqual(damage(saw), 7.0, "standard attack");
             saw.postHurtEnemy(target, user);
             helper.assertValueEqual(saw.getDamageValue(), 1, "standard wear");
@@ -133,7 +130,7 @@ public final class PowerToolGameTests {
         BlockPos pos = helper.absolutePos(WORK);
         var stone = Blocks.STONE.defaultBlockState();
         var wood = Blocks.OAK_LOG.defaultBlockState();
-        try (Air air = new Air(helper)) {
+        try (var air = new TestAir(helper.getLevel(), helper.absolutePos(WORK))) {
             helper.assertValueEqual(drill.getDestroySpeed(stone), 8f, "ordinary speed");
             drill.mineBlock(helper.getLevel(), stone, pos, miner);
             shift(miner);
@@ -161,7 +158,7 @@ public final class PowerToolGameTests {
         ItemStack drill = COIItems.IMPACT_DRILL.asStack();
         miner.setItemInHand(InteractionHand.MAIN_HAND, drill);
         shift(miner);
-        try (Air air = new Air(helper)) {
+        try (var air = new TestAir(helper.getLevel(), helper.absolutePos(WORK))) {
             for (int i = 0; i < 15; i++) {
                 drill.mineBlock(helper.getLevel(), Blocks.STONE.defaultBlockState(), helper.absolutePos(WORK), miner);
             }
@@ -178,7 +175,7 @@ public final class PowerToolGameTests {
     @GameTest(template = "empty", batch = "power_tools")
     public static void creativeAndProductionSwitchAreRespected(GameTestHelper helper) {
         boolean enabled = COIConfig.ENABLE_DUST_PRODUCTION.get();
-        try (Air air = new Air(helper)) {
+        try (var air = new TestAir(helper.getLevel(), helper.absolutePos(WORK))) {
             for (GameType mode : List.of(GameType.CREATIVE, GameType.SURVIVAL)) {
                 COIConfig.ENABLE_DUST_PRODUCTION.set(mode == GameType.CREATIVE);
                 Player miner = operator(helper, mode);
@@ -256,28 +253,5 @@ public final class PowerToolGameTests {
         return 1 + stack.getAttributeModifiers().modifiers().stream()
                 .filter(e -> e.attribute().equals(Attributes.ATTACK_DAMAGE) && e.slot().test(EquipmentSlot.MAINHAND))
                 .mapToDouble(e -> e.modifier().amount()).sum();
-    }
-
-    private static final class Air implements AutoCloseable {
-        private final ServerLevel level;
-        private final ChunkPos chunk;
-        private final int saved;
-
-        Air(GameTestHelper helper) {
-            level = helper.getLevel();
-            chunk = new ChunkPos(helper.absolutePos(WORK));
-            saved = dust();
-            OriginiumDustManager.applySimulated(level, chunk, 0);
-        }
-
-        int dust() {
-            return OriginiumDustManager.getDust(level, chunk);
-        }
-
-        @Override
-        public void close() {
-            OriginiumDustManager.applySimulated(level, chunk, saved);
-            Oridust.unmarkWritten(chunk);
-        }
     }
 }

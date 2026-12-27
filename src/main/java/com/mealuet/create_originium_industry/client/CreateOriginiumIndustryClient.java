@@ -5,6 +5,7 @@ import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
 import com.mealuet.create_originium_industry.compat.curios.RespiratorCurioRenderer;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.ToolDrive;
 import net.createmod.ponder.foundation.PonderIndex;
@@ -44,6 +45,9 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(RegisterClientExtensionsEvent.class, ToolRenderer::register);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, ToolRenderer::models);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, WeaponLayer::register);
+        modEventBus.addListener(ModelEvent.RegisterAdditional.class, event -> event.register(WatchlightBoltRenderer.BOLT));
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event ->
+                event.registerEntityRenderer(COIEntityTypes.WATCHLIGHT_BOLT.get(), WatchlightBoltRenderer::new));
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, DustMeterRenderer::registerModels);

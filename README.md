@@ -73,6 +73,7 @@ Look for a copper body and steel bands on the standard canister. The sealed upgr
 | `originium_flywheel_saw` | Originium Flywheel Saw | 源石飞轮锯 |
 | `originium_impact_drill` | Originium Impact Drill | 源石冲击钻 |
 | `aegir_tidesplitter` | Aegir Tidesplitter | 阿戈尔断潮大剑 |
+| `iberian_watchlight` | Iberian Watchlight | 伊比利亚铳 |
 | `originium_debug_wand` | Originium Debug Wand | 源石调试棒 (creative / OP) |
 
 ### Blocks
@@ -408,6 +409,14 @@ Hold the greatsword in your main hand to grip it with both hands. The supporting
 
 [Assemble the blade in a 3 × 5 array of Create Mechanical Crafters](docs/images/tidesplitter.png). The pattern uses three alloy ingots, Prismarine Crystals, a Diamond Sword, two Brass Ingots, Purest Originium and Leather. Cover the empty slots or trigger the array with a redstone pulse.
 
+**Iberian Watchlight** takes up to six Originium Shards. Hold use for 1.8 seconds with an empty cylinder. The yoke swings out, spent cases fall away and fresh rounds slide home. Let go before the latch closes to cancel without spending any shards. The loader draws from your offhand first, then your inventory.
+
+With a round seated, hold use for 0.6 seconds and release at the chime. A bolt deals 8 damage before armor and gains your Oripathy magic bonus. A hostile mob that survives rises for half a second and glows for three. Shots stop at walls and shields. Your allies are safe.
+
+After firing, wait 0.7 seconds before starting the next shot. Each shot in survival costs one durability and releases 12 dust. Spare rounds stay in the cylinder when you put the weapon away. Repair it with Originium Alloy Ingots.
+
+[Assemble the gun in a 5 × 3 array of Create Mechanical Crafters](docs/images/watchlight.png). Use a Sea Lantern, a Precision Mechanism, Purest Originium, two alloy ingots, two Brass Ingots and Dark Oak Planks.
+
 ### Systems
 
 - Per-chunk originium dust, diffusion, and decay (overworld)
@@ -502,7 +511,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
 | **1.1 (in development)** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
-| **1.1 (in development)** | [Field weapons](#field-weapons) | Forge an Aegir greatsword and time your opening strike with the tide marks. |
+| **1.1 (in development)** | [Field weapons](#field-weapons) | Forge an Aegir greatsword or load shards into a six-shot Iberian hand cannon. |
 | **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
 
 The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds two lessons, one on sharing surplus fuel and one on restarting a workshop between deliveries.

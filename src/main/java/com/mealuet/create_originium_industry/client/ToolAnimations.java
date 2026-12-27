@@ -84,11 +84,7 @@ final class ToolAnimations {
         }
         float volume = COIClientOptions.machineSoundVolume();
         if (volume <= 0 || player.isSilent()) return;
-        int ticks = switch (spindle.drive()) {
-            case DRILL -> hot ? 6 : 10;
-            case SAW -> hot ? 6 : 8;
-            case PROBE -> 8;
-        };
+        int ticks = spindle.cuePeriod(hot);
         if (!spindle.workCue(COIClientOptions.soundPeriod(ticks))) return;
         var sound = switch (spindle.drive()) {
             case DRILL -> hot ? COISounds.DRILL_OVERDRIVE : COISounds.DRILL_WORK;

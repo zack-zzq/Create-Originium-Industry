@@ -111,17 +111,17 @@ class Cue:
 
 
 def tools():
-    # Overlap the steady spindle bed between consecutive work cues.
+    # Overlap the steady spindle bed. Each 10/6-tick revolution contains two cam strikes.
     for fast in (False, True):
         for i, (air, motor, knocks, heads) in enumerate((
-                (0, 1435, (228, 645, 1092), (624, 1040, 1820)),
-                (3050, 2030, (1520, 1938, 2347), (2634, 3056, 3459)),
-                (6062, 2860, (2766, 3190, 228), (3854, 2219, 624)))):
+                (0, 1435, (228, 645), (624, 1040)),
+                (3050, 2030, (1520, 1938), (2634, 3056)),
+                (6062, 2860, (2766, 3190), (3854, 2219)))):
             drill = Cue(variant('drill_overdrive' if fast else 'drill_work', i), 385 if fast else 591, -15)
-            drill.add('pneumatic', -11, 0, air, air + 503, 127 if fast else 83, 150, 5100, 17, 95)
-            drill.add('drill_long', -6, 0, motor, motor + 501, 92 if fast else 67, 110, 4600, 35, 71)
+            drill.add('pneumatic', -12, 0, air, air + 503, 127 if fast else 83, 150, 5100, 17, 95)
+            drill.add('drill_long', -5, 0, motor, motor + 501, 92 if fast else 67, 110, 4600, 35, 71)
             for j, (strike, knock) in enumerate(zip(knocks, heads)):
-                at = (2, 99, 201)[j] if fast else (2, 168, 334)[j]
+                at = 3 + j * (150 if fast else 250)
                 accent = (0, -3, -1)[(j+i) % 3]
                 drill.add('dull_hammering', accent, at, strike, strike + 156, 134 if fast else 112, 102, 4400, 2, 48)
                 drill.add('low_hammering', -6 + accent, at, knock, knock + 165, 128 if fast else 102, 62, 1710, 2, 52)

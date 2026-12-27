@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.item;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,12 +29,18 @@ public final class FlywheelSawItem extends SwordItem {
     }
 
     @Override
+    public boolean shouldCauseReequipAnimation(ItemStack previous, ItemStack next, boolean changedSlot) {
+        return changedSlot || !ItemStack.isSameItem(previous, next);
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         return ToolDrive.toggle(player, hand);
     }
 
     @Override
     public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        if (attacker.level() instanceof ServerLevel level) ToolImpacts.saw(level, target, attacker, stack);
         if (ToolDrive.engaged(stack)) {
             ToolDrive.run(stack, attacker, 20);
         } else {

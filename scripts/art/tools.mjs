@@ -1,5 +1,6 @@
 import { sprite, workshop, crystal } from './swatches.mjs'
 import { saveModel } from './assets.mjs'
+import { held, motion } from './held.mjs'
 import { box, face } from './workshop.mjs'
 
 const ns = 'create_originium_industry:'
@@ -8,18 +9,16 @@ const pose = (rotation, translation, scale) => ({ rotation, translation, scale: 
 
 // The grip runs along the local Y axis. The knuckles meet the leather at y=3,
 // the drive and cutting head point away from the player's body.
-saveModel('models/item/powered_tool', {
-  parent: 'minecraft:block/block',
-  display: {
-    gui: pose([17, 199, 44], [-.4, -1.15, 0], .83),
-    ground: pose([0, 0, 0], [0, 2.75, 0], .4),
-    fixed: pose([0, 180, 0], [0, -1.5, 0], .78),
-    firstperson_righthand: pose([-28, 155, -17], [0, 3.375, -1.625], .6),
-    firstperson_lefthand: pose([-28, -25, 17], [0, 3.375, -1.625], .6),
-    thirdperson_righthand: pose([16, 180, 0], [0, 1.94, 1.125], .82),
-    thirdperson_lefthand: pose([16, 0, 0], [0, 1.94, 1.125], .82),
-  },
-})
+const display = {
+  gui: pose([17, 199, 44], [-.4, -1.15, 0], .83),
+  ground: pose([0, 0, 0], [0, 2.75, 0], .4),
+  fixed: pose([0, 180, 0], [0, -1.5, 0], .78),
+  firstperson_righthand: pose([-28, 155, -17], [0, 3.375, -1.625], .6),
+  firstperson_lefthand: pose([-28, -25, 17], [0, 3.375, -1.625], .6),
+  thirdperson_righthand: pose([16, 180, 0], [0, 1.94, 1.125], .82),
+  thirdperson_lefthand: pose([16, 0, 0], [0, 1.94, 1.125], .82),
+}
+saveModel('models/item/powered_tool', { parent: 'minecraft:block/block', display })
 
 // Four vertical strips of leather, brass, copper and gunmetal. The lower half
 // holds the sharpened metal, fluted bearing, inspection port and bolt faces.
@@ -71,23 +70,25 @@ function handle() {
   ]
 }
 
+const vents = [
+  box([5.375, 7.125, 4.625], [10.625, 9.125, 5], gunmetal, { north: slots }),
+  box([5.375, 7.125, 11], [10.625, 9.125, 11.375], gunmetal, { south: slots }),
+]
+
 function motor() {
-  const el = [
+  return [
     ...handle(),
     collar(5.625, 6.75, 2.75, gunmetal),
     collar(6.75, 9.5, 3, copper),
     collar(9.5, 10.25, 2.875, ring),
-    box([5.375, 7.125, 4.625], [10.625, 9.125, 5], gunmetal, { north: slots }),
-    box([5.375, 7.125, 11], [10.625, 9.125, 11.375], gunmetal, { south: slots }),
     // Two replaceable bearing caps.
     box([4.625, 7, 6.75], [5, 9.25, 9.25], brass, { west: nut }),
     box([11, 7, 6.75], [11.375, 9.25, 9.25], brass, { east: nut }),
   ]
-  return el
 }
 
 function drill() {
-  const el = [
+  const body = [
     ...motor(),
     // Side handle behind the chuck.
     box([10.5, 5.625, 7.125], [12.375, 6.75, 8.875], gunmetal),
@@ -96,20 +97,23 @@ function drill() {
     collar(10.25, 11.375, 2.5, iron, edge),
     collar(11.375, 12.25, 2, gunmetal),
   ]
+  // The shaft overlaps the chuck through the whole percussion stroke.
+  const rotor = [collar(10.875, 12.25, 1.375, iron)]
   // Alternating square flights reveal the shadowed core even at inventory scale.
   let y = 12.25
   for (const [i, r] of [2.25, 1.875, 1.5, 1.125, .75].entries()) {
     const flight = collar(y, y + .875, r, edge, barb)
     flight.rotation = { origin: [8, y, 8], axis: 'y', angle: i % 2 ? 22.5 : -22.5 }
-    el.push(flight, collar(y + .875, y + 1.5, r * .67, iron))
+    if (i === 1) flight.faces.north = copper
+    rotor.push(flight, collar(y + .875, y + 1.5, r * .67, iron))
     y += 1.5
   }
-  el.push(collar(y, y + .875, .375, barb, pin))
-  return el
+  rotor.push(collar(y, y + .875, .375, barb, pin))
+  return { body, rotor }
 }
 
 function saw() {
-  const el = [
+  const body = [
     ...motor(),
     // The blade runs between the two halves of the guard.
     box([5.5, 10.25, 5.5], [10.5, 11.75, 7.125], sleeve),
@@ -117,13 +121,16 @@ function saw() {
     box([6.75, 11.75, 5.8125], [9.25, 14.75, 7.125], iron),
     box([6.75, 11.75, 8.875], [9.25, 14.75, 10.1875], iron),
   ]
+  const rotor = []
   const cy = 15
   for (const [a, b, r] of [[-4.75, -3.375, 2.25], [-3.375, -2.25, 3.375],
     [-2.25, 2.25, 4.75], [2.25, 3.375, 3.375], [3.375, 4.75, 2.25]]) {
-    el.push(box([8 - r, cy + a, 7.375], [8 + r, cy + b, 8.625], iron, { north: edge, south: edge }))
+    rotor.push(box([8 - r, cy + a, 7.375], [8 + r, cy + b, 8.625], iron, { north: edge, south: edge }))
   }
-  // Eleven exposed teeth. The lower arc is hidden inside the guard.
-  for (let i = -5; i <= 5; i++) {
+  // The guard hides the bottom of the rotating blade. A brass index on each
+  // face makes motion readable even at frame rates close to the tooth rate.
+  rotor.push(box([7.5, cy + 2, 7.25], [8.5, cy + 4.25, 8.75], brass))
+  for (let i = -8; i < 8; i++) {
     const angle = i * 22.5
     const q = Math.round(angle / 90)
     const side = (q + 4) % 4
@@ -135,43 +142,50 @@ function saw() {
     ][side]
     const tooth = box([...tip[0], 7.5], [...tip[1], 8.5], edge, { north: barb, south: barb })
     tooth.rotation = { origin: [8, cy, 8], axis: 'z', angle: angle - 90 * q }
-    el.push(tooth)
+    rotor.push(tooth)
   }
-  el.push(
+  body.push(
     box([5.875, 12.875, 5.625], [10.125, 17.125, 7.375], brass, { north: nut }),
     box([5.875, 12.875, 8.625], [10.125, 17.125, 10.375], brass, { south: nut }),
     box([6.75, 13.75, 5.25], [9.25, 16.25, 5.625], iron, { north: pin }),
     box([6.75, 13.75, 10.375], [9.25, 16.25, 10.75], iron, { south: pin }),
   )
-  return el
+  return { body, rotor }
 }
 
 function probe() {
-  return [
+  const body = [
     ...handle().slice(0, 4),
     collar(5.625, 11, .8125, iron),
     collar(7, 7.625, 1, sleeve),
     collar(10.5, 11.5, 1.625, ring, nut),
     collar(11.5, 13.5, 2.125, gunmetal, nut),
     box([6.5, 11.875, 5.5], [9.5, 13.125, 5.875], brass, { north: slots }),
-    collar(13.5, 16.875, 1, lens, slots),
-    collar(16.875, 17.75, .5625, brass, nut),
     ...[5.875, 9.25].flatMap(x => [
       box([x, 13.5, 7], [x + .875, 17.25, 9], brass),
       box([x - .125, 17.25, 6.875], [x + 1, 18, 9.125], gunmetal),
     ]),
   ]
+  const rotor = [
+    collar(12.5, 16.875, 1, lens, slots),
+    collar(16.875, 17.75, .5625, brass, nut),
+  ]
+  return { body, rotor }
 }
 
-for (const [kind, elements] of [['impact_drill', drill()], ['flywheel_saw', saw()], ['debug_wand', probe()]]) {
+motion('vents', 'originium_impact_drill', vents)
+motion('vents_hot', 'originium_impact_drill_overdrive', vents)
+for (const [kind, parts] of Object.entries({ impact_drill: drill(), flywheel_saw: saw(), debug_wand: probe() })) {
   const name = 'originium_' + kind
   const powered = kind !== 'debug_wand'
   const active = name + '_overdrive'
   atlas(name, !powered)
+  motion(kind + '_body', name, parts.body)
+  motion(kind + '_head', name, parts.rotor)
   const model = {
     parent: path('powered_tool'),
     textures: { skin: path(name), particle: '#skin' },
-    elements,
+    elements: [...parts.body, ...parts.rotor, ...(powered ? vents : [])],
   }
   if (kind === 'flywheel_saw') model.display = {
     gui: pose([13, 198, 43], [-1.8, -2, 0], .75),
@@ -181,10 +195,12 @@ for (const [kind, elements] of [['impact_drill', drill()], ['flywheel_saw', saw(
     thirdperson_lefthand: pose([16, 97, 0], [0, 1.94, 1.125], .82),
   }
   if (kind === 'debug_wand') model.display = { gui: pose([11, 201, 47], [-.8, -.8, 0], .957) }
+  const poses = { ...display, ...model.display }
+  let overrides
   if (powered) {
     atlas(active, true)
-    saveModel('models/item/' + active, { ...model, textures: { skin: path(active), particle: '#skin' } })
-    model.overrides = [{ predicate: { [ns + 'overdrive']: 1 }, model: path(active) }]
+    held(active, { ...model, textures: { skin: path(active), particle: '#skin' } }, poses)
+    overrides = [{ predicate: { [ns + 'overdrive']: 1 }, model: path(active) }]
   }
-  saveModel('models/item/' + name, model)
+  held(name, model, poses, overrides)
 }

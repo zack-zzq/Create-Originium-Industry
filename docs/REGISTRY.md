@@ -100,7 +100,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_cooling_chamber` | 雪傀儡冷却室 | Snow Golem Cooler | Feed under a Basin or Fluid Tank |
 | `originium_condenser` | 源石冷凝器 | Originium Condenser | Roof outlet (BlockItem) |
 | `originium_power_core` | 源石动力核心 | Originium Power Core | M3 tank-mounted engine (BlockItem) |
-| `originium_debug_wand` | 源石调试器 | Originium Debug Wand | Debug-only; do not add survival recipes |
+| `originium_debug_wand` | 源石调试棒 | Originium Debug Wand | Debug-only; do not add survival recipes |
 | `originium_respirator` | 源石防护面罩 | Originium Respirator | Head or Curios head slot, grants Create goggles. Tagged `originium_protection` |
 | `originium_filter_canister` | 源石滤毒罐 | Originium Filter Canister | Chest-slot Equipable; tagged `originium_protection` |
 | `originium_sealed_canister` | 源石密封滤毒罐 | Originium Sealed Canister | Alloy chest upgrade; also tagged `originium_reinforced_protection` |
@@ -379,6 +379,8 @@ The persistent, synchronized item component `create_originium_industry:overdrive
 unit marker. Absence means standard gear. Sneak-use sets or removes it on the held
 stack. The client item predicate has the same id. The saw is in `minecraft:swords`
 and the drill in `minecraft:pickaxes`. Both repair with `originium_alloy_ingot`.
+
+Hand views use separate body, spindle and vent models. Standard gear rests at zero speed. Overdrive keeps a low idle, accelerates under load and returns to idle after the stroke. The drill shaft travels up to 1.2 model pixels. The saw blade rotates around its axle at (8, 15, 8). Switching slots resets the hand state. Changing durability or toggling the drive leaves it intact. The models in inventory, frames and dropped stacks retain the same assembled geometry. Only gameplay events generate block debris, hit sparks and dust.
 
 Overdrive uses `DustSubmission` with `DustReason.TOOL_USE` at the operator's feet.
 The saw vents 20 on a melee hit. The drill vents 10 for a positive-hardness block

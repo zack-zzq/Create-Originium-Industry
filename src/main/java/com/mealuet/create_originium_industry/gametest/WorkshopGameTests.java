@@ -145,10 +145,28 @@ public final class WorkshopGameTests {
         String ns = CreateOriginiumIndustry.MODID + ":item/";
         for (String name : List.of("originium_debug_wand", "originium_flywheel_saw", "originium_impact_drill")) {
             var model = readJson(ASSETS + "models/item/" + name + ".json");
-            var parts = model.getAsJsonArray("elements");
+            var base = model.getAsJsonObject("base");
+            var parts = base.getAsJsonArray("elements");
+            helper.assertValueEqual(model.get("loader").getAsString(), "neoforge:separate_transforms", "held only");
+            var hands = model.getAsJsonObject("perspectives");
+            helper.assertValueEqual(hands.size(), 4, "both hands and views");
+            for (var entry : hands.entrySet()) {
+                var hand = entry.getValue().getAsJsonObject();
+                helper.assertValueEqual(hand.get("parent").getAsString(), "minecraft:builtin/entity", entry.getKey());
+                helper.assertTrue(hand.getAsJsonObject("display").has(entry.getKey()), "grip " + entry.getKey());
+            }
+            String kind = name.substring("originium_".length());
+            var assembled = new com.google.gson.JsonArray();
+            for (String part : List.of(kind + "_body", kind + "_head", "vents")) {
+                if (part.equals("vents") && kind.equals("debug_wand")) continue;
+                var elements = readJson(ASSETS + "models/item/motion/" + part + ".json").getAsJsonArray("elements");
+                helper.assertTrue(!elements.isEmpty(), "animated " + part);
+                assembled.addAll(elements);
+            }
+            helper.assertValueEqual(assembled, parts, "same geometry assembled on the hand and in inventory");
             helper.assertTrue(parts.size() >= 12, name + " grip, housing and head");
-            helper.assertValueEqual(model.get("parent").getAsString(), ns + "powered_tool", "pose parent");
-            helper.assertValueEqual(model.getAsJsonObject("textures").get("skin").getAsString(), ns + name, name);
+            helper.assertValueEqual(base.get("parent").getAsString(), ns + "powered_tool", "pose parent");
+            helper.assertValueEqual(base.getAsJsonObject("textures").get("skin").getAsString(), ns + name, name);
             helper.assertValueEqual(TestResources.pngSize(ASSETS + "textures/item/" + name + ".png"),
                     new TestResources.PngSize(16, 16), name);
             if ("originium_debug_wand".equals(name)) continue;
@@ -156,7 +174,7 @@ public final class WorkshopGameTests {
             helper.assertValueEqual(override.getAsJsonObject("predicate")
                     .get(CreateOriginiumIndustry.MODID + ":overdrive").getAsInt(), 1, "overdrive");
             helper.assertValueEqual(override.get("model").getAsString(), ns + name + "_overdrive", "active model");
-            var active = readJson(ASSETS + "models/item/" + name + "_overdrive.json");
+            var active = readJson(ASSETS + "models/item/" + name + "_overdrive.json").getAsJsonObject("base");
             helper.assertValueEqual(active.getAsJsonArray("elements"), parts, "no model shift on activation");
             helper.assertValueEqual(active.getAsJsonObject("textures").get("skin").getAsString(),
                     ns + name + "_overdrive", "active skin");

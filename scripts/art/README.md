@@ -34,7 +34,8 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `pixel.mjs` | Seeded noise and pixel drawing primitives |
 | `swatches.mjs` | The shared ore, metals, leather and glass palette and 16-pixel sprite grid |
 | `workshop.mjs` | Shared casing materials, board grain and cuboid helpers |
-| `machines.mjs` | Casings, vents, five dial readings and sieves |
+| `machines.mjs` | Casings, vents, sampling tubes and sieves |
+| `meter.mjs` | Dust dial, stepped bezel, five lamp states and pivoted needle |
 | `cooler.mjs` | Snow golem head and body, empty cage, cooler item and three ice levels |
 | `reactor.mjs` | Saddle, piston gland, crystal indicators, stability gauge, connecting rod and crank weights |
 | `vessel.mjs` | Side and cap texture sheets. Each 64×64 sheet contains sixteen 16×16 connected panels |

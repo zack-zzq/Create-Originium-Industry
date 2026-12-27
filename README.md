@@ -101,13 +101,14 @@ Look for a copper body and grille on the standard canister. The sealed upgrade h
 
 ### Reading the machines
 
-![Alloy casing, copper-banded housing, filter and meter beside a Create andesite casing](docs/images/workshop.png)
+![Dust meter in the middle, flanked by Create’s stress and speed gauges](docs/images/dust-meter.png)
 
 Compare the two [sieves and the nozzle](docs/images/machines.png) on their machines. The alloy sieve has a finer weave and brass rails. The copper frame on the nozzle leaves the moving fan visible through the mesh.
 
-The meter's needle moves through five dust bands. Count the lit segments to read the
-risk without relying on colour. One exclamation mark means high dust, two mean critical.
-Right-click for the exact reading. Comparators still use the measured amount.
+The dust meter divides the scale into five risk bands. Its hand moves within each band.
+Count the lit windows to read risk without relying on colour. Look through
+Engineer's Goggles or a Respirator for the exact reading. Sneak to see your
+own exposure reduction. Comparators still use the measured amount.
 
 | Front panel | What to check |
 |---|---|
@@ -448,7 +449,7 @@ hold **W** on supported items to play the Ponder scenes.
 | Phase | Name | Status |
 |---|---|---|
 | **M0** | Tech cleanup: freeze ids, docs, metadata, config skeleton | Done |
-| **M1** | Dust loop: data-driven emission, filters, dust meter, survival ore | Shipped. Dust Java API stabilized (`#59`) |
+| **M1** | Dust loop, data-driven emission, filters, dust meter and geodes | Shipped. Dust Java API stabilized (`#59`) |
 | **M2** | Purest / alloy: filter + 培养液 + supercooling, housing / sieve / sealed canister | Shipped |
 | **M3** | Reactor: heat, cooling, instability / meltdown | Shipped with Fluid Tanks, fed coolers, a crank and independent shaft |
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |

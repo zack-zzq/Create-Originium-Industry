@@ -239,6 +239,20 @@ public final class WorkshopGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "workshop")
+    public static void dustGaugeHasASeparateHandAndInventoryPose(GameTestHelper helper) {
+        checkModel(helper, "create_originium_industry:block/meter/needle", 16);
+        var needle = readJson(ASSETS + "models/block/meter/needle.json").getAsJsonArray("elements");
+        var block = readJson(ASSETS + "models/block/originium_dust_meter.json").getAsJsonArray("elements");
+        var item = readJson(ASSETS + "models/item/originium_dust_meter.json").getAsJsonArray("elements");
+        helper.assertTrue(needle.size() >= 2, "hand and counterweight");
+        helper.assertValueEqual(item.size(), block.size() + needle.size(), "hand is baked only into the item");
+        var pivot = item.get(block.size()).getAsJsonObject().getAsJsonObject("rotation").getAsJsonArray("origin");
+        helper.assertValueEqual(pivot.get(0).getAsFloat(), 8f, "axle x");
+        helper.assertValueEqual(pivot.get(1).getAsFloat(), 6f, "axle y");
+        helper.succeed();
+    }
+
     private static void checkModel(GameTestHelper helper, String model, int pixels) {
         String prefix = CreateOriginiumIndustry.MODID + ":";
         var parents = new HashSet<String>();
@@ -249,7 +263,8 @@ public final class WorkshopGameTests {
                 String name = texture.getValue().getAsString();
                 if (name.startsWith(prefix)) {
                     var size = TestResources.pngSize(ASSETS + "textures/" + name.substring(prefix.length()) + ".png");
-                    helper.assertValueEqual(size, new TestResources.PngSize(pixels, pixels), name);
+                    int expected = name.endsWith(":block/meter/scale") ? 32 : pixels;
+                    helper.assertValueEqual(size, new TestResources.PngSize(expected, expected), name);
                 }
             }
             model = json.get("parent").getAsString();

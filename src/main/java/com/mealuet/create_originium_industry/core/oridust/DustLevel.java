@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
 import com.mealuet.create_originium_industry.config.COIConfig;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -43,6 +44,24 @@ public enum DustLevel implements StringRepresentable {
         if (dust < high) return MEDIUM;
         if (dust < critical) return HIGH;
         return CRITICAL;
+    }
+
+    /** The five equal arcs on the scale each span one configured risk band. */
+    public static float deflection(int dust) {
+        int low = threshold(COIConfig.DUST_LEVEL_LOW, LOW.minDust);
+        int medium = Math.max(low, threshold(COIConfig.DUST_LEVEL_MEDIUM, MEDIUM.minDust));
+        int high = Math.max(medium, threshold(COIConfig.DUST_LEVEL_HIGH, HIGH.minDust));
+        int critical = Math.max(high, threshold(COIConfig.DUST_LEVEL_CRITICAL, CRITICAL.minDust));
+        if (dust < low) return band(dust, 0, low, 0);
+        if (dust < medium) return band(dust, low, medium, 1);
+        if (dust < high) return band(dust, medium, high, 2);
+        if (dust < critical) return band(dust, high, critical, 3);
+        return band(dust, critical, threshold(COIConfig.MAX_DUST_LEVEL, 10_000), 4);
+    }
+
+    private static float band(int value, int start, int end, int index) {
+        float fraction = end <= start ? 1 : Mth.clamp((value - start) / (float) (end - start), 0, 1);
+        return (index + fraction) / 5;
     }
 
     private static int threshold(ModConfigSpec.IntValue value, int fallback) {

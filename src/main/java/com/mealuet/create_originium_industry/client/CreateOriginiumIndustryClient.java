@@ -1,12 +1,14 @@
 package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.DustMeterBlockEntity;
 import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
 import com.mealuet.create_originium_industry.compat.curios.RespiratorCurioRenderer;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.ToolDrive;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +42,7 @@ public class CreateOriginiumIndustryClient {
                 event.register((stack, index) -> GrassColor.getDefaultColor(), COIBlocks.CONTAMINATED_GRASS.asItem()));
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CanisterLayer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, CoolingChamberRenderer::registerModels);
+        modEventBus.addListener(ModelEvent.RegisterAdditional.class, DustMeterRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, PowerCoreRenderer::registerModels);
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, ReactorTankModel::registerModels);
         modEventBus.addListener(ModelEvent.BakingCompleted.class, ReactorTankModel::bake);
@@ -50,6 +53,7 @@ public class CreateOriginiumIndustryClient {
 
     private void registerToolModels(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            DustMeterBlockEntity.setLocalViewer(() -> Minecraft.getInstance().player);
             ReactorTankModel.register();
             if (ModList.get().isLoaded("curios")) RespiratorCurioRenderer.register();
             ResourceLocation property = ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "overdrive");

@@ -269,9 +269,8 @@
   "block.create_originium_industry.originium_dust_nozzle.goggle.no_airflow": "No airflow",
   "block.create_originium_industry.originium_dust_nozzle.goggle.flow": "Redirecting %s dust/cycle",
 
-  "block.create_originium_industry.originium_dust_meter.goggle.dust": "Concentration: %s",
-  "block.create_originium_industry.originium_dust_meter.goggle.protection": "Protection: -%s%% exposure",
-  "block.create_originium_industry.originium_dust_meter.goggle.no_protection": "No protection (full exposure)",
+  "block.create_originium_industry.originium_dust_meter.goggle.dust": "Dust  %s",
+  "block.create_originium_industry.originium_dust_meter.goggle.protection": "Exposure reduction  %s",
 
   "dust_level.create_originium_industry.safe": "§a[Safe]",
   "dust_level.create_originium_industry.low": "§e[Low Risk]",

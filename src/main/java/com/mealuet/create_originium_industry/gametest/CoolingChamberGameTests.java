@@ -12,6 +12,8 @@ import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlock;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -81,11 +83,45 @@ public final class CoolingChamberGameTests {
     }
 
     @GameTest(template = "empty", batch = "snow_golem")
+    public static void thresholdSwitchReadsActiveColdInSeconds(GameTestHelper helper) {
+        helper.setBlock(POS, COIBlocks.COOLING_CHAMBER.getDefaultState());
+        var target = helper.absolutePos(POS);
+        CoolingChamberBlockEntity chamber = helper.getBlockEntity(POS);
+        var side = POS.east();
+        helper.setBlock(side, AllBlocks.THRESHOLD_SWITCH.getDefaultState()
+                .setValue(ThresholdSwitchBlock.FACING, Direction.WEST));
+        ThresholdSwitchBlockEntity sensor = helper.getBlockEntity(side);
+        sensor.updateCurrentLevel();
+        helper.assertValueEqual(sensor.getTypeOfCurrentTarget(), ThresholdSwitchBlockEntity.ThresholdType.CUSTOM,
+                "use cold units instead of the intake slot");
+        helper.assertValueEqual(sensor.getStockLevel(), 0, "no cold on placement");
+        helper.assertValueEqual(sensor.getMaxLevel(), 600, "standard chamber in seconds");
+        helper.assertTrue(sensor.format(300, false).equals(chamber.format(300)), "label the GUI in seconds");
+        var feeder = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, target, null);
+        helper.assertTrue(feeder != null && feeder.insertItem(0, Items.ICE.getDefaultInstance(), false).isEmpty(),
+                "unsided automation still feeds the chamber");
+        chamber.tick();
+        sensor.updateCurrentLevel();
+        helper.assertValueEqual(sensor.getStockLevel(), 60, "round fractional seconds up");
+        chamber.feed(Items.BLUE_ICE.getDefaultInstance(), false);
+        sensor.updateCurrentLevel();
+        helper.assertValueEqual(sensor.getStockLevel(), 300, "do not count the paused normal charge");
+        helper.assertTrue(sensor.getState(), "release when charged");
+
+        helper.setBlock(POS, Blocks.BARREL);
+        sensor.updateCurrentLevel();
+        helper.assertValueEqual(sensor.getTypeOfCurrentTarget(), ThresholdSwitchBlockEntity.ThresholdType.ITEM,
+                "ordinary item targets still report items");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "snow_golem")
     public static void reinforcementChangesStorageOnly(GameTestHelper helper) {
         for (var block : List.of(COIBlocks.COOLING_CHAMBER, COIBlocks.SUPER_COOLING_CHAMBER)) {
             helper.setBlock(POS, block.getDefaultState());
             CoolingChamberBlockEntity chamber = helper.getBlockEntity(POS);
             helper.assertValueEqual(chamber.limit(), block == COIBlocks.COOLING_CHAMBER ? 12000 : 24000, "storage");
+            helper.assertValueEqual(chamber.getMaxValue(), chamber.limit() / 20, "threshold range");
             stage(helper, chamber, CoolingKind.IDLE, 0);
             chamber.feed(Items.PACKED_ICE.getDefaultInstance(), false);
             chamber.feed(Items.SNOWBALL.getDefaultInstance(), false);

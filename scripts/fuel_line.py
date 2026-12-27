@@ -113,8 +113,8 @@ class FuelLine:
             for z in (-2, -1):
                 for y in (1, 2, 3):
                     self.tank(x, y, z, y == 1, y == 3)
-        self.put(12, 0, -1, COOLER)
-        self.hopper(11, 0, -1, "east", True)
+        self.put(13, 0, -1, COOLER)
+        self.hopper(14, 0, -1, "west", True)
         self.put(12, 2, 0, coi("power_core", facing="south", indicator="industrial"))
         for x in (12, 13, 15):
             self.put(x, 2, 2, create("shaft", axis="x"))
@@ -216,7 +216,7 @@ class FuelLine:
             intake(6 + i, 10 - i, 4, "south", fuel)
         intake(9, 8, 5, "south", "create_originium_industry:originium_dust_sieve")
         intake(11, 5, 2, "south", "minecraft:blue_ice")
-        intake(11, 1, -2, "north", "minecraft:blue_ice")
+        intake(14, 1, -2, "north", "minecraft:blue_ice")
 
     def console(self):
         """Console reads remaining cold, fuel and trip status. The lever only holds the next charge."""
@@ -228,9 +228,13 @@ class FuelLine:
         for pos, face, source, label, row in [
                 ((11, 2, 0), "west", "reactor_alarm", "ALARM", 1),
                 ((13, 2, 0), "east", "reactor_fuel", "FUEL", 2),
-                ((13, 0, -1), "east", "cooling_seconds", "ICE", 3)]:
+                ((13, 0, -2), "north", "cooling_seconds", "ICE", 3)]:
             self.put(*pos, create("display_link", facing=face, powered="false"))
             self.settings[at(*pos)] = DisplayLink(source, label, at(9, row, 2))
+        # Stock Threshold Switch settings: on at 128 seconds, off at 64.
+        # A wall torch inverts the signal and strongly powers the core's plinth from below.
+        self.put(13, 0, 0, create("stockpile_switch", facing="north", target="wall", level="0"))
+        self.put(12, 0, 0, palette_entry("minecraft:redstone_wall_torch", {"facing": "west", "lit": "true"}))
         self.put(12, 1, 0, create("brass_casing"))
         self.put(12, 1, 1, palette_entry("minecraft:lever", {"face": "wall", "facing": "south", "powered": "false"}))
 
@@ -254,5 +258,3 @@ class FuelLine:
         post(6, 3, 8)
         post(11, 1, 3)
         post(13, 2, 1)
-        for x, z in ((12, -2), (13, -2)):
-            post(x, z, 0)

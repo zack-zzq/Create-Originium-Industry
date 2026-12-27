@@ -155,6 +155,8 @@ Run `/coi blueprint dispatch` to build a factory that can supply a second reacto
 
 Run `/coi blueprint station` to export a **7 × 6 × 7** power station. Hold Shift over a Power Core for the shortcut. The [63-part schematic](src/main/resources/data/create_originium_industry/structure/example/originium_station.nbt?raw=1) uses one gunpowder. The press, Depot and room in the picture are examples of how to use it.
 
+Hold **W** over a Mechanical Press and choose **Restarting a workshop between deliveries**. Follow the water and ice supplies, then watch what the two Threshold Switches do when the workshop runs out of fuel. [See the workshop during a restart](docs/images/station-lesson.png).
+
 [![An independent workshop press powered by the station](docs/images/station.png)](docs/images/station.png)
 
 1. Face the square [spring](docs/images/station-spring.png) from the glass side with the pump at the back left. Pour water into the back right and front left corners. The water must renew. Fill the tank bank with three buckets of Originium Coolant. Leave the lever off.
@@ -453,7 +455,7 @@ hold **W** on supported items to play the Ponder scenes.
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
 | **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
 
-The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds a thirteenth lesson on sharing fuel between workshops.
+The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds two lessons, one on sharing surplus fuel and one on restarting a workshop between deliveries.
 
 ## Documentation for contributors
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from factory import factory
 from fuel_line import fuel_line
-from station import station
+from station import station, station_layout
 from structure_nbt import (ArmRoute, DisplayLink, Pos, RecipeFilter, Setting, StockThreshold,
                            coi, create, encode_structure, palette_entry)
 from twin import twin
@@ -100,6 +100,20 @@ def geode_slice():
     yield (2, 3, 3), coi("crystal_cluster", facing="north", waterlogged="false")
     yield (3, 2, 2), palette_entry("create_originium_industry:small_originium_bud",
                                     {"facing": "up", "waterlogged": "false"})
+
+
+def workshop_restart() -> tuple[str, bytes]:
+    # The station fits on the Ponder plate with room for a working press.
+    parts, settings = station_layout()
+
+    def on_plate(pos: Pos) -> Pos:
+        x, y, z = pos
+        return x - 1, y + 1, z
+
+    blocks = [(on_plate(pos), state) for pos, state in parts]
+    blocks.append((on_plate((7, 2, 0)), create("mechanical_press", facing="east")))
+    blocks.append((on_plate((7, 0, 0)), create("depot")))
+    return stage("workshop_restart", blocks, {on_plate(pos): data for pos, data in settings.items()})
 
 
 def scenes():
@@ -241,6 +255,7 @@ def scenes():
     ])
 
     # Face both funnels north. Route the cog train on the opposite side so the torch stays in view.
+    yield workshop_restart()
     yield stage("surplus_fuel", [
         ((3, 1, 4), coi("cooling_chamber", cooling="idle")),
         *[((x, 2, z), create("fluid_tank", top="true", bottom="true"))

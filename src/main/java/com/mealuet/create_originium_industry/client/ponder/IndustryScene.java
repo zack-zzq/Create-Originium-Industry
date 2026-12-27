@@ -40,8 +40,12 @@ final class IndustryScene extends CreateSceneBuilder {
     }
 
     void finish(int elapsed) {
+        finishAfter(85 - elapsed);
+    }
+
+    void finishAfter(int ticks) {
         assert step == keys.captions() : "Check caption count for " + keys.id();
-        idle(85 - elapsed);
+        idle(ticks);
         markAsFinished();
         idle(10);
     }

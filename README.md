@@ -136,7 +136,9 @@ This panel uses three links and three rows of four Nixie Tubes. The labels are *
 
 Drive a Dust Filter from either end of its shaft. Point a hopper of ordinary or alloy sieves into the filter and put a barrel underneath. A comparator reads 15 with a fresh sieve, drops to 1 for the last few uses, and reads 0 when the slot is empty. The hopper fits one replacement when the old sieve breaks.
 
-A sieve on the side of a Basin can also feed a barrel directly below it. Excess dust drops if the container fills up. When moving a filter, collect both the machine and its insert. The machine keeps the partial batch. A sieve keeps its remaining uses even when moved between a Basin and a filter.
+For automatic replacement, place **Basin → sieve → air → Deployer** in a straight line. Point the Deployer at the Basin and feed it spare sieves of the same grade through a hopper. It fits the next sieve after the old one breaks. The Basin holds any waiting molten Originium until then.
+
+A sieve on the side of a Basin can feed a barrel directly below it. Excess dust drops if the container fills up. When moving a filter, collect both the machine and its insert. The machine keeps the partial batch. A sieve keeps its remaining uses even when moved between a Basin and a filter.
 
 ### Snow Golem Cooler
 

@@ -1,12 +1,15 @@
 package com.mealuet.create_originium_industry.core.oridust;
 
 import com.mealuet.create_originium_industry.advancement.COIAdvancements;
+import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlock;
+import com.simibubi.create.content.processing.basin.BasinOperatingBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -17,9 +20,8 @@ import java.util.Set;
  * ambient chunk absorption.
  * <p>
  * Nearby search is the emission block plus its six neighbours so a kinetic
- * filter can sit beside a mill or crushing wheel. If a neighbour is a Basin,
- * purifiers attached to that basin (its six faces) are included too — a mixer
- * one block above the basin then sees a process sieve on the basin's side.
+ * filter can sit beside a mill or crushing wheel. Include the faces of an
+ * adjacent Basin and of the Basin operated by a mixer or press two blocks up.
  */
 public final class DustPurification {
 
@@ -27,7 +29,7 @@ public final class DustPurification {
 
     /**
      * Apply {@code purifiers} in list order. Each active purifier captures
-     * {@code floor(remaining * factor)} of what is left (factor clamped to
+     * {@code round(remaining * factor)} of what is left (factor clamped to
      * {@code [0, 1]}). Remainder is what {@link IOridustProducer} should
      * deposit into the world.
      */
@@ -64,7 +66,7 @@ public final class DustPurification {
     }
 
     /**
-     * Reduce emission using purifiers at {@code pos} and its six neighbours.
+     * Reduce emission using the devices found by {@link #findNearby}.
      */
     public static PurificationResult reduceNearby(ServerLevel level, BlockPos pos, int incoming) {
         if (level == null || pos == null) {
@@ -80,7 +82,7 @@ public final class DustPurification {
     /**
      * Block entities implementing {@link IDustPurifier} at {@code pos} and
      * adjacent faces. Order is self, then {@link Direction} declaration order,
-     * then (one hop) neighbours of any adjacent Basin.
+     * then neighbours of the operator's Basin. Visit each device only once.
      */
     public static List<IDustPurifier> findNearby(ServerLevel level, BlockPos pos) {
         List<IDustPurifier> list = new ArrayList<>(16);
@@ -88,25 +90,35 @@ public final class DustPurification {
             return list;
         }
         Set<BlockPos> seen = new HashSet<>();
-        addIfPurifier(level, pos, list, seen);
+        if (!level.hasChunkAt(pos)) return list;
+        addIfPurifier(level, pos, null, list, seen);
         for (Direction direction : Direction.values()) {
             BlockPos neighbour = pos.relative(direction);
-            addIfPurifier(level, neighbour, list, seen);
-            if (BasinBlock.isBasin(level, neighbour)) {
-                for (Direction aroundBasin : Direction.values()) {
-                    addIfPurifier(level, neighbour.relative(aroundBasin), list, seen);
-                }
-            }
+            if (!level.hasChunkAt(neighbour)) continue;
+            addIfPurifier(level, neighbour, null, list, seen);
+            if (BasinBlock.isBasin(level, neighbour)) addBasinFaces(level, neighbour, list, seen);
+        }
+        if (level.getBlockEntity(pos) instanceof BasinOperatingBlockEntity && BasinBlock.isBasin(level, pos.below(2))) {
+            addBasinFaces(level, pos.below(2), list, seen);
         }
         return list;
     }
 
-    private static void addIfPurifier(ServerLevel level, BlockPos pos, List<IDustPurifier> list, Set<BlockPos> seen) {
-        if (!seen.add(pos)) {
-            return;
+    private static void addBasinFaces(ServerLevel level, BlockPos basin, List<IDustPurifier> list, Set<BlockPos> seen) {
+        for (Direction face : Direction.values()) {
+            addIfPurifier(level, basin.relative(face), basin, list, seen);
         }
+    }
+
+    private static void addIfPurifier(ServerLevel level, BlockPos pos, @Nullable BlockPos basin,
+                                      List<IDustPurifier> list, Set<BlockPos> seen) {
+        if (seen.contains(pos) || !level.hasChunkAt(pos)) return;
         BlockEntity be = level.getBlockEntity(pos);
+        // Direct neighbours can scrub the air. Extending the search through a Basin
+        // must never spend a mesh mounted on the far side of a different machine.
+        if (basin != null && be instanceof ProcessSieveBlockEntity sieve && !sieve.mountedOn(basin)) return;
         if (be instanceof IDustPurifier purifier) {
+            seen.add(pos);
             list.add(purifier);
         }
     }

@@ -2,9 +2,7 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.config.COIConfig;
-import com.mealuet.create_originium_industry.core.oridust.internal.CrystalClusterGrowth;
 import com.mealuet.create_originium_industry.index.COIBlocks;
-import com.mealuet.create_originium_industry.index.COITags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -31,10 +29,9 @@ public final class ContaminatedGrassGameTests {
     private ContaminatedGrassGameTests() {}
 
     @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void grassContaminatesAndRegrowsOneStagePerHit(GameTestHelper helper) {
+    public static void grassContaminatesWithoutProducingCrystals(GameTestHelper helper) {
         try (var plot = new CrystalPlot(helper)) {
             int high = COIConfig.DUST_LEVEL_HIGH.get();
-            int cost = COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get();
             var soil = plot.site.below();
             plot.level.setBlockAndUpdate(soil, Blocks.GRASS_BLOCK.defaultBlockState());
             plot.dust(high - 1);
@@ -43,26 +40,11 @@ public final class ContaminatedGrassGameTests {
             plot.dust(high);
             helper.assertValueEqual(plot.grow(), 1, "contamination at the threshold");
             helper.assertTrue(COIBlocks.CONTAMINATED_GRASS.has(plot.level.getBlockState(soil)), "soil changes first");
-            helper.assertTrue(plot.state().isAir(), "no instant deposit on turf");
-            helper.assertValueEqual(plot.dust(), high, "no harvest yet");
-            for (int harvest = 0; harvest < 2; harvest++) {
-                for (var stage : List.of(COIBlocks.SMALL_ORIGINIUM_BUD, COIBlocks.MEDIUM_ORIGINIUM_BUD,
-                        COIBlocks.LARGE_ORIGINIUM_BUD, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER)) {
-                    var current = plot.state();
-                    plot.dust(high - 1);
-                    helper.assertValueEqual(plot.grow(), 0, "air cleanup pauses each stage");
-                    helper.assertValueEqual(plot.state(), current, "paused stage retained");
-                    plot.dust(high);
-                    helper.assertValueEqual(plot.grow(), 1, "one step");
-                    helper.assertValueEqual(plot.state(), stage.getDefaultState(), "upright " + stage.getId());
-                    int expected = COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(plot.state()) ? high - cost : high;
-                    helper.assertValueEqual(plot.dust(), expected, "only the mature stage costs dust");
-                }
-                plot.dust(high);
-                helper.assertValueEqual(plot.grow(), 0, "mature cluster blocks further growth");
-                helper.assertValueEqual(plot.dust(), high, "no double charge");
-                plot.level.removeBlock(plot.site, false);
+            for (int i = 0; i < 12; i++) {
+                helper.assertValueEqual(plot.grow(), 0, "no further change to stained turf");
+                helper.assertTrue(plot.state().isAir(), "no wild buds");
             }
+            helper.assertValueEqual(plot.dust(), high, "stains do not consume dust");
         }
         helper.succeed();
     }
@@ -95,7 +77,7 @@ public final class ContaminatedGrassGameTests {
     }
 
     @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void turfOnlyAdvancesItsOwnDryBuds(GameTestHelper helper) {
+    public static void turfCannotAdvancePreviouslyGeneratedBuds(GameTestHelper helper) {
         try (var plot = new CrystalPlot(helper)) {
             plot.dust(8000);
             plot.level.setBlockAndUpdate(plot.site.below(), COIBlocks.CONTAMINATED_GRASS.getDefaultState());
@@ -108,21 +90,20 @@ public final class ContaminatedGrassGameTests {
                 helper.assertValueEqual(plot.grow(), 0, "unrelated block");
                 helper.assertValueEqual(plot.state(), other, "preserve " + other);
             }
-            plot.level.setBlockAndUpdate(plot.site, bud);
-            int interval = COIConfig.CLUSTER_GROWTH_INTERVAL.get();
-            int missed = CrystalClusterGrowth.growNearPlayers(plot.level, List.of(plot.player), interval,
-                    new CrystalPlot.FixedRoll(COIConfig.CLUSTER_GROWTH_CHANCE.get()));
-            helper.assertValueEqual(missed, 0, "growth chance applies to existing buds");
-            helper.assertValueEqual(plot.state(), bud, "unchanged");
+            for (var stage : List.of(COIBlocks.SMALL_ORIGINIUM_BUD, COIBlocks.MEDIUM_ORIGINIUM_BUD,
+                    COIBlocks.LARGE_ORIGINIUM_BUD)) {
+                plot.level.setBlockAndUpdate(plot.site, stage.getDefaultState());
+                helper.assertValueEqual(plot.grow(), 0, "no growth on old turf");
+                helper.assertValueEqual(plot.state(), stage.getDefaultState(), "unchanged");
+            }
             helper.assertValueEqual(plot.dust(), 8000, "no charge");
         }
         helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void turfAndBudsRespectTheLiveServerControls(GameTestHelper helper) {
+    public static void turfRespectsTheLiveServerControls(GameTestHelper helper) {
         boolean enabled = COIConfig.ENABLE_CRYSTAL_CLUSTERS.get();
-        int cost = COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get();
         int min = COIConfig.CLUSTER_MIN_DUST.get();
         try (var plot = new CrystalPlot(helper)) {
             var soil = plot.site.below();
@@ -136,21 +117,9 @@ public final class ContaminatedGrassGameTests {
             helper.assertTrue(plot.level.getBlockState(soil).is(Blocks.GRASS_BLOCK), "still clean");
             COIConfig.CLUSTER_MIN_DUST.set(7800);
             helper.assertValueEqual(plot.grow(), 1, "contaminate");
-            COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.set(0);
-            helper.assertValueEqual(plot.grow(), 0, "no growth if byproducts are off");
-            helper.assertTrue(plot.state().isAir(), "no free buds");
-            COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.set(777);
-            for (int stage = 0; stage < 3; stage++) plot.grow();
-            helper.assertTrue(COIBlocks.LARGE_ORIGINIUM_BUD.has(plot.state()), "large bud");
-            COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(false);
-            helper.assertValueEqual(plot.grow(), 0, "disabled before maturity");
-            helper.assertValueEqual(plot.dust(), 7800, "no charge yet");
-            COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(true);
-            helper.assertValueEqual(plot.grow(), 1, "mature");
-            helper.assertValueEqual(plot.dust(), 7800 - 777, "custom yield cost");
+            helper.assertValueEqual(plot.dust(), 7800, "no conversion");
         } finally {
             COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(enabled);
-            COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.set(cost);
             COIConfig.CLUSTER_MIN_DUST.set(min);
         }
         helper.succeed();
@@ -161,7 +130,6 @@ public final class ContaminatedGrassGameTests {
         var level = helper.getLevel();
         var soil = COIBlocks.CONTAMINATED_GRASS.getDefaultState();
         helper.assertTrue(soil.is(BlockTags.MINEABLE_WITH_SHOVEL), "shovel");
-        helper.assertTrue(soil.is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES), "valid site");
         helper.assertFalse(soil.isRandomlyTicking() || soil.hasBlockEntity(), "only the bounded dust checks advance turf");
         var shovel = new ItemStack(Items.IRON_SHOVEL);
         var silk = shovel.copy();

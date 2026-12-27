@@ -30,8 +30,7 @@ public class COIPonderPlugin implements PonderPlugin {
 
     public static final List<Lesson> LESSONS = List.of(
             lesson(COIPonderKeys.DUST_GENERATION, DustScenes::generation,
-                    COIBlocks.DUST_METER, COIItems.RAW_ORIGINIUM, COIItems.ORIGINIUM_DUST,
-                    COIBlocks.RAW_ORIGINIUM_ORE, COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE, AllBlocks.MILLSTONE),
+                    COIBlocks.DUST_METER, COIItems.RAW_ORIGINIUM, COIItems.ORIGINIUM_DUST, AllBlocks.MILLSTONE),
             lesson(COIPonderKeys.DUST_FILTER, DustScenes::filterRecovery,
                     COIBlocks.DUST_FILTER, COIBlocks.DUST_SIEVE, COIBlocks.ALLOY_SIEVE, COIBlocks.DUST_NOZZLE),
             lesson(COIPonderKeys.PUREST_SUPERCOOLING, PurestScenes::supercooling,
@@ -41,10 +40,10 @@ public class COIPonderPlugin implements PonderPlugin {
                     COIBlocks.POWER_CORE, COIBlocks.SUPER_COOLING_CHAMBER, COIBlocks.CORE_HOUSING,
                     COIBlocks.COOLING_CHAMBER, AllBlocks.FLUID_TANK, AllBlocks.SHAFT),
             lesson(COIPonderKeys.ORIGINIUM_GEODE, FieldScenes::geode,
-                    COIBlocks.BUDDING_ORIGINIUM, COIBlocks.ORIGINIUM_MATRIX, COIBlocks.SMALL_ORIGINIUM_BUD,
+                    COIItems.RAW_ORIGINIUM, COIBlocks.BUDDING_ORIGINIUM, COIBlocks.ORIGINIUM_MATRIX, COIBlocks.SMALL_ORIGINIUM_BUD,
                     COIBlocks.MEDIUM_ORIGINIUM_BUD, COIBlocks.LARGE_ORIGINIUM_BUD, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER),
             lesson(COIPonderKeys.CRYSTAL_CLUSTERS, FieldScenes::clusters,
-                    COIBlocks.CONTAMINATED_GRASS, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER,
+                    COIBlocks.CRYSTAL_BED, COIBlocks.CONTAMINATED_GRASS, COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER,
                     COIBlocks.DUST_METER, COIItems.ORIGINIUM_DUST,
                     COIItems.ORIGINIUM_SHARD, COIItems.ORIGINIUM_RESPIRATOR, COIItems.ORIGINIUM_FILTER_CANISTER,
                     COIItems.ORIGINIUM_SEALED_CANISTER),

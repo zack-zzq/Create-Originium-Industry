@@ -9,10 +9,8 @@ import com.mealuet.create_originium_industry.core.oridust.internal.PlayerExposur
 import com.mealuet.create_originium_industry.gametest.CrystalPlot.FixedRoll;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
-import com.mealuet.create_originium_industry.index.COITags;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -26,7 +24,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,42 +44,26 @@ public final class CrystalClusterGameTests {
     private CrystalClusterGameTests() {}
 
     @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void hotChunkCondensesOneItemOnlyOnce(GameTestHelper helper) {
-        try (CrystalPlot plot = new CrystalPlot(helper)) {
-            int high = COIConfig.DUST_LEVEL_HIGH.get();
-            int cost = COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get();
-            plot.dust(high - 1);
-            helper.assertValueEqual(plot.grow(), 0, "below HIGH");
-            plot.dust(high);
-            helper.assertValueEqual(plot.grow(), 1, "at HIGH");
-            helper.assertTrue(plot.state().is(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.get()), "placed cluster");
-            helper.assertValueEqual(plot.state().getValue(AmethystClusterBlock.FACING), Direction.UP, "upright");
-            helper.assertValueEqual(plot.dust(), high - cost, "paid for one dust item");
-
-            plot.dust(high + cost);
-            helper.assertValueEqual(plot.grow(), 0, "occupied site");
-            helper.assertValueEqual(plot.dust(), high + cost, "no charge for a failed placement");
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void sustainedPollutionCannotCoverAFlatFloor(GameTestHelper helper) {
+    public static void hotChunksNeverGrowWildCrystalsOnTerrain(GameTestHelper helper) {
         try (CrystalPlot plot = new CrystalPlot(helper)) {
             plot.dust(8000);
             FixedRoll hits = new FixedRoll(0);
             int interval = COIConfig.CLUSTER_GROWTH_INTERVAL.get();
-            for (int i = 0; i < 8; i++) {
-                int count = CrystalClusterGrowth.growNearPlayers(plot.level, List.of(plot.player),
-                        (i + 1L) * interval, hits);
-                helper.assertValueEqual(count, i < 4 ? 1 : 0, "first visit only, attempt " + i);
+            for (Block ground : List.of(Blocks.STONE, Blocks.DEEPSLATE, Blocks.DIRT, Blocks.SAND, Blocks.GRAVEL,
+                    COIBlocks.CONTAMINATED_GRASS.get())) {
+                for (BlockPos site : plot.sites) {
+                    plot.level.setBlockAndUpdate(site.below(), ground.defaultBlockState());
+                }
+                for (int i = 0; i < 20; i++) {
+                    int count = CrystalClusterGrowth.growNearPlayers(plot.level, List.of(plot.player),
+                            (i + 1L) * interval, hits);
+                    helper.assertValueEqual(count, 0, "no natural growth on " + ground);
+                }
+                for (BlockPos site : plot.sites) {
+                    helper.assertTrue(plot.level.isEmptyBlock(site), "no wild deposits in any quadrant");
+                }
+                helper.assertValueEqual(plot.dust(), 8000, "no conversion to items");
             }
-            for (BlockPos site : plot.sites) {
-                helper.assertTrue(plot.level.getBlockState(site).is(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.get()),
-                        "one deposit in each quadrant");
-            }
-            helper.assertValueEqual(plot.dust(), 8000 - 4 * COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.get(),
-                    "four deposits paid exactly once");
         }
         helper.succeed();
     }
@@ -123,31 +104,33 @@ public final class CrystalClusterGameTests {
         boolean enabled = COIConfig.ENABLE_CRYSTAL_CLUSTERS.get();
         try (CrystalPlot plot = new CrystalPlot(helper)) {
             helper.assertValueEqual(dimensions, List.of("minecraft:overworld"), "Overworld only by default");
+            plot.level.setBlockAndUpdate(plot.site.below(), COIBlocks.CRYSTAL_BED.getDefaultState());
+            plot.level.setBlockAndUpdate(plot.site, COIBlocks.LARGE_ORIGINIUM_BUD.getDefaultState());
             plot.dust(5000);
             COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(false);
-            helper.assertValueEqual(plot.grow(), 0, "master switch");
+            helper.assertFalse(plot.growOnBed(), "master switch");
             COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(true);
             COIConfig.CLUSTER_GROWTH_CHANCE.set(0.0);
-            helper.assertValueEqual(plot.grow(), 0, "zero chance even for a roll of zero");
+            helper.assertFalse(plot.growOnBed(), "zero chance even for a roll of zero");
             COIConfig.CLUSTER_GROWTH_CHANCE.set(1.0);
             COIConfig.CLUSTER_DIMENSIONS.set(List.of("minecraft:the_nether"));
-            helper.assertValueEqual(plot.grow(), 0, "excluded dimension");
+            helper.assertFalse(plot.growOnBed(), "excluded dimension");
             COIConfig.CLUSTER_DIMENSIONS.set(List.of());
-            helper.assertValueEqual(plot.grow(), 0, "empty allow-list");
+            helper.assertFalse(plot.growOnBed(), "empty allow-list");
             COIConfig.CLUSTER_DIMENSIONS.set(dimensions);
             COIConfig.DUST_LEVEL_HIGH.set(5001);
-            helper.assertValueEqual(plot.grow(), 0, "default threshold follows live HIGH");
+            helper.assertFalse(plot.growOnBed(), "default threshold follows live HIGH");
             COIConfig.DUST_LEVEL_HIGH.set(high);
             COIConfig.CLUSTER_MIN_DUST.set(5001);
-            helper.assertValueEqual(plot.grow(), 0, "custom threshold");
+            helper.assertFalse(plot.growOnBed(), "custom threshold");
             COIConfig.CLUSTER_MIN_DUST.set(1);
             COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.set(0);
-            helper.assertValueEqual(plot.grow(), 0, "no free deposits when byproducts are off");
+            helper.assertFalse(plot.growOnBed(), "no free deposits when byproducts are off");
             COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.set(5001);
-            helper.assertValueEqual(plot.grow(), 0, "cannot spend more dust than available");
+            helper.assertFalse(plot.growOnBed(), "cannot spend more dust than available");
             helper.assertValueEqual(plot.dust(), 5000, "all failed checks left dust intact");
             COIConfig.FILTER_BYPRODUCT_DUST_PER_ITEM.set(5000);
-            helper.assertValueEqual(plot.grow(), 1, "exactly enough dust");
+            helper.assertTrue(plot.growOnBed(), "exactly enough dust");
             helper.assertValueEqual(plot.dust(), 0, "custom item cost");
         } finally {
             COIConfig.ENABLE_CRYSTAL_CLUSTERS.set(enabled);
@@ -161,38 +144,20 @@ public final class CrystalClusterGameTests {
     }
 
     @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void depositsRespectTerrainAndFluids(GameTestHelper helper) {
-        try (CrystalPlot plot = new CrystalPlot(helper)) {
-            plot.dust(8000);
-            plot.level.setBlockAndUpdate(plot.site, Blocks.WATER.defaultBlockState());
-            helper.assertValueEqual(plot.grow(), 0, "no underwater growth");
-            helper.assertTrue(plot.state().is(Blocks.WATER), "water remains");
-            plot.level.setBlockAndUpdate(plot.site, Blocks.TORCH.defaultBlockState());
-            helper.assertValueEqual(plot.grow(), 0, "no replacement of a torch");
-            helper.assertTrue(plot.state().is(Blocks.TORCH), "torch remains");
-            plot.level.removeBlock(plot.site, false);
-            plot.level.setBlockAndUpdate(plot.site.below(), COIBlocks.ALLOY_CASING.getDefaultState());
-            helper.assertValueEqual(plot.grow(), 0, "no deposits on factory casing");
-            helper.assertValueEqual(plot.dust(), 8000, "invalid ground costs nothing");
-            plot.level.setBlockAndUpdate(plot.site.below(), Blocks.DEEPSLATE.defaultBlockState());
-            helper.assertValueEqual(plot.grow(), 1, "grows on deepslate below an open air block");
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void caveFloorHasPriorityOverRoof(GameTestHelper helper) {
+    public static void onlyExposedGrassNearestToPlayerHeightIsStained(GameTestHelper helper) {
         try (CrystalPlot plot = new CrystalPlot(helper)) {
             BlockPos roof = plot.site.above(4);
             helper.assertTrue(plot.level.isEmptyBlock(roof) && plot.level.isEmptyBlock(roof.above()), "empty roof");
             try {
-                plot.level.setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
+                plot.level.setBlockAndUpdate(roof, Blocks.GRASS_BLOCK.defaultBlockState());
+                plot.level.setBlockAndUpdate(plot.site.below(), Blocks.GRASS_BLOCK.defaultBlockState());
                 plot.dust(8000);
-                helper.assertValueEqual(plot.grow(), 1, "one deposit");
-                helper.assertTrue(plot.state().is(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.get()), "nearest floor");
-                helper.assertTrue(plot.level.isEmptyBlock(roof.above()), "roof stays clear");
+                helper.assertValueEqual(plot.grow(), 1, "one change");
+                helper.assertTrue(COIBlocks.CONTAMINATED_GRASS.has(plot.level.getBlockState(plot.site.below())),
+                        "nearest floor");
+                helper.assertTrue(plot.level.getBlockState(roof).is(Blocks.GRASS_BLOCK), "roof untouched");
+                helper.assertTrue(plot.state().isAir(), "no crystal");
             } finally {
-                plot.level.removeBlock(roof.above(), false);
                 plot.level.removeBlock(roof, false);
             }
         }
@@ -200,9 +165,10 @@ public final class CrystalClusterGameTests {
     }
 
     @GameTest(template = "empty", batch = "crystal_clusters")
-    public static void depositsAvoidEntitiesAndRespectVerticalRange(GameTestHelper helper) {
+    public static void stainsAvoidEntitiesAndRespectVerticalRange(GameTestHelper helper) {
         try (CrystalPlot plot = new CrystalPlot(helper)) {
             plot.dust(8000);
+            plot.level.setBlockAndUpdate(plot.site.below(), Blocks.GRASS_BLOCK.defaultBlockState());
             Vec3 center = Vec3.atBottomCenterOf(plot.site);
             ArmorStand obstacle = new ArmorStand(plot.level, center.x, center.y, center.z);
             helper.assertTrue(plot.level.addFreshEntity(obstacle), "added obstacle");
@@ -324,7 +290,6 @@ public final class CrystalClusterGameTests {
         helper.assertTrue(cluster.is(BlockTags.MINEABLE_WITH_PICKAXE), "mineable with pickaxe");
         helper.assertTrue(pickaxe.isCorrectToolForDrops(cluster), "pickaxe harvests");
         helper.assertFalse(new ItemStack(Items.IRON_AXE).isCorrectToolForDrops(cluster), "wrong tool");
-        helper.assertTrue(Blocks.STONE.defaultBlockState().is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES), "stone");
         helper.assertFalse(cluster.hasBlockEntity(), "deposits have no ticker");
         var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         ItemStack fortune = pickaxe.copy();

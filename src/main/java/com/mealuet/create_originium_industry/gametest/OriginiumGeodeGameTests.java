@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
 import com.mealuet.create_originium_industry.index.COIBlocks;
+import com.mealuet.create_originium_industry.index.COIItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -176,6 +177,36 @@ public final class OriginiumGeodeGameTests {
             helper.assertTrue(light > previousLight, "brighter with each stage");
             previousLight = light;
             previousHeight = height;
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_workshop", batch = "geode_growth")
+    public static void onlyTheAttachedMotherYieldsRawOriginium(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var source = helper.absolutePos(WALL);
+        var pick = new ItemStack(Items.IRON_PICKAXE);
+        var silk = pick.copy();
+        silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        level.setBlockAndUpdate(source, COIBlocks.BUDDING_ORIGINIUM.getDefaultState());
+        for (Direction face : Direction.values()) {
+            BlockPos pos = source.relative(face);
+            for (boolean wet : List.of(true, false)) {
+                var cluster = COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState()
+                        .setValue(AmethystClusterBlock.FACING, face)
+                        .setValue(AmethystClusterBlock.WATERLOGGED, wet);
+                level.setBlockAndUpdate(pos, cluster);
+                var raw = Block.getDrops(cluster, level, pos, null, null, pick);
+                helper.assertTrue(raw.size() == 1 && raw.getFirst().getCount() == 1
+                        && COIItems.RAW_ORIGINIUM.isIn(raw.getFirst()), "one milling input on " + face);
+                var intact = Block.getDrops(cluster, level, pos, null, null, silk);
+                helper.assertTrue(intact.size() == 1 && COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.isIn(intact.getFirst()),
+                        "silk wins on " + face);
+                var otherRoot = cluster.setValue(AmethystClusterBlock.FACING, face.getOpposite());
+                var dust = Block.getDrops(otherRoot, level, pos, null, null, pick);
+                helper.assertTrue(dust.size() == 1 && COIItems.ORIGINIUM_DUST.isIn(dust.getFirst()),
+                        "an adjacent non-root mother cannot upgrade a deposit");
+            }
         }
         helper.succeed();
     }

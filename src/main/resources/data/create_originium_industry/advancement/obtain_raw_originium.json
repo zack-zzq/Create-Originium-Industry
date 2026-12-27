@@ -25,33 +25,11 @@
           }
         ]
       }
-    },
-    "has_stone_ore": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_originium_industry:raw_originium_ore"
-          }
-        ]
-      }
-    },
-    "has_deepslate_ore": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "create_originium_industry:deepslate_raw_originium_ore"
-          }
-        ]
-      }
     }
   },
   "requirements": [
     [
-      "has_raw_originium",
-      "has_stone_ore",
-      "has_deepslate_ore"
+      "has_raw_originium"
     ]
   ],
   "sends_telemetry_event": false

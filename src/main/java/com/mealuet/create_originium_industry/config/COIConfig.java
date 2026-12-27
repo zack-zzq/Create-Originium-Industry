@@ -13,7 +13,7 @@ import java.util.List;
  * {@code dust_production}, {@code player_exposure}, {@code feature_toggles},
  * {@code dust_filter}, {@code debug}. Additive sections: {@code protection},
  * {@code infection}, {@code reactor}, {@code multiplayer}, {@code dust_nozzle},
- * {@code dust_meter}, {@code worldgen}, {@code crystal_clusters},
+ * {@code dust_meter}, {@code crystal_clusters},
  * {@code purest_line}, {@code alloy_parts}.
  * New keys are additive only. Frozen {@code reactor} keys keep their names;
  * M3 adds coolant/chamber/RPM knobs beside them.
@@ -100,15 +100,7 @@ public class COIConfig {
     public static final ModConfigSpec.IntValue METER_COMPARATOR_FULL_DUST;
     public static final ModConfigSpec.IntValue METER_SYNC_INTERVAL;
 
-    // --- Worldgen (raw originium ore) ---
-    public static final ModConfigSpec.BooleanValue ENABLE_RAW_ORIGINIUM_ORE;
-    public static final ModConfigSpec.IntValue RAW_ORIGINIUM_VEIN_SIZE;
-    public static final ModConfigSpec.IntValue RAW_ORIGINIUM_VEINS_PER_CHUNK;
-    public static final ModConfigSpec.IntValue RAW_ORIGINIUM_MIN_Y;
-    public static final ModConfigSpec.IntValue RAW_ORIGINIUM_MAX_Y;
-    public static final ModConfigSpec.DoubleValue RAW_ORIGINIUM_DISCARD_CHANCE;
-
-    // --- Crystal clusters (runtime dust deposits) ---
+    // --- Contamination and cultivation ---
     public static final ModConfigSpec.BooleanValue ENABLE_CRYSTAL_CLUSTERS;
     public static final ModConfigSpec.IntValue CLUSTER_MIN_DUST;
     public static final ModConfigSpec.IntValue CLUSTER_GROWTH_INTERVAL;
@@ -430,45 +422,15 @@ public class COIConfig {
 
         builder.pop();
 
-        // ==================== Worldgen ====================
-        builder.comment(
-                "Overworld raw originium ore. Uncommon on purpose (dangerous industrial mineral).",
-                "Additive section; missing keys use the defaults below and do not rewrite old saves.",
-                "Datapack authors can replace worldgen/placed_feature/raw_originium_ore.json or set",
-                "neoforge/biome_modifier/add_raw_originium_ore.json to type neoforge:none.",
-                "Config knobs apply only while the shipped placed feature (config_count / config_height) is used."
-        ).push("worldgen");
-
-        ENABLE_RAW_ORIGINIUM_ORE = builder
-                .comment("Master switch for Overworld raw originium ore generation")
-                .define("enableRawOriginiumOre", true);
-        RAW_ORIGINIUM_VEIN_SIZE = builder
-                .comment("Blocks attempted per vein (vanilla diamond small = 4). Keep small for rarity.")
-                .defineInRange("veinSize", 4, 1, 16);
-        RAW_ORIGINIUM_VEINS_PER_CHUNK = builder
-                .comment("Vein attempts per chunk (vanilla diamond small = 7). Default 4 is intentionally scarcer.")
-                .defineInRange("veinsPerChunk", 4, 0, 32);
-        RAW_ORIGINIUM_MIN_Y = builder
-                .comment("Inclusive min Y for the triangle height band (swapped with maxY if inverted)")
-                .defineInRange("minY", -64, -64, 320);
-        RAW_ORIGINIUM_MAX_Y = builder
-                .comment("Inclusive max Y for the triangle height band. Default 16 keeps most veins in deepslate")
-                .defineInRange("maxY", 16, -64, 320);
-        RAW_ORIGINIUM_DISCARD_CHANCE = builder
-                .comment("Chance to skip a vein block exposed to air (0 = cave walls keep ore, 1 = fully buried)")
-                .defineInRange("discardChanceOnAirExposure", 0.7, 0.0, 1.0);
-
-        builder.pop();
-
         // ==================== Crystal clusters ====================
         builder.comment(
-                "Originium crystal clusters condense near players in dusty chunks.",
-                "Grass is contaminated first, then grows buds while dust stays high.",
-                "A mature deposit costs filterByproductDustPerItem dust. Setting that value to 0 stops growth."
+                "High dust stains exposed grass near players and feeds placed crystal beds.",
+                "Wild buds only sprout on Budding Originium in geodes.",
+                "A mature dry-bed crop costs filterByproductDustPerItem dust. Setting that value to 0 stops growth."
         ).push("crystal_clusters");
 
         ENABLE_CRYSTAL_CLUSTERS = builder
-                .comment("Allow dust-driven growth and placed crystal beds. Geodes grow independently. Existing clusters remain mineable.")
+                .comment("Allow grass contamination and placed crystal beds. Geodes grow independently. Existing clusters remain mineable.")
                 .define("enabled", true);
         CLUSTER_MIN_DUST = builder
                 .comment("Minimum chunk dust for growth, inclusive. 0 follows dust_diffusion.dustLevelHigh.")
@@ -477,14 +439,14 @@ public class COIConfig {
                 .comment("Ticks between growth checks (200 = 10 seconds). Independent of diffusion.")
                 .defineInRange("growthIntervalTicks", 200, 20, 72000);
         CLUSTER_GROWTH_CHANCE = builder
-                .comment("Chance per interval for natural sites and dry beds. 0 disables all bed growth.")
+                .comment("Chance per interval for grass contamination and dry beds. 0 disables all bed growth.")
                 .defineInRange("growthChance", 0.2, 0.0, 1.0);
         CRYSTAL_BED_CATALYST_MB = builder
                 .comment("mB of Originium Catalyst per cluster from a Fluid Tank directly below a bed.",
                         "One full dose enables one stage per interval. Only maturity spends it. 0 disables tank feeding.")
                 .defineInRange("bedCatalystMb", 25, 0, 8000);
         CLUSTER_DIMENSIONS = builder
-                .comment("Dimension IDs allowed to grow clusters. Empty disables growth. All share the Overworld dust store.")
+                .comment("Dimensions allowing grass contamination and cultivation. Empty disables both. All share the Overworld dust store.")
                 .defineListAllowEmpty("allowedDimensions", List.of("minecraft:overworld"), () -> "minecraft:overworld",
                         value -> value instanceof String id && ResourceLocation.tryParse(id) != null);
         CLUSTER_CONTACT_EXPOSURE = builder
@@ -939,36 +901,6 @@ public class COIConfig {
 
     public static int meterSyncInterval() {
         return COMMON_SPEC.isLoaded() ? METER_SYNC_INTERVAL.get() : 10;
-    }
-
-    public static boolean rawOriginiumOreEnabled() {
-        return !COMMON_SPEC.isLoaded() || ENABLE_RAW_ORIGINIUM_ORE.get();
-    }
-
-    public static int rawOriginiumVeinSize() {
-        return COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_VEIN_SIZE.get() : 4;
-    }
-
-    public static int rawOriginiumVeinsPerChunk() {
-        return COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_VEINS_PER_CHUNK.get() : 4;
-    }
-
-    public static int rawOriginiumMinY() {
-        int min = COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_MIN_Y.get() : -64;
-        int max = COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_MAX_Y.get() : 16;
-        return Math.min(min, max);
-    }
-
-    public static int rawOriginiumMaxY() {
-        int min = COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_MIN_Y.get() : -64;
-        int max = COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_MAX_Y.get() : 16;
-        int hi = Math.max(min, max);
-        int lo = Math.min(min, max);
-        return hi == lo ? lo + 1 : hi;
-    }
-
-    public static float rawOriginiumDiscardChance() {
-        return COMMON_SPEC.isLoaded() ? RAW_ORIGINIUM_DISCARD_CHANCE.get().floatValue() : 0.7f;
     }
 
     /**

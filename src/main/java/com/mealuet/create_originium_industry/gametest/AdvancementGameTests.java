@@ -97,8 +97,7 @@ public final class AdvancementGameTests {
     public static void obtainRawOriginiumUsesInventoryChanged(GameTestHelper helper) {
         AdvancementHolder holder = advancement(helper, "obtain_raw_originium");
         helper.assertTrue(holder.value().criteria().containsKey("has_raw_originium"), "item criterion");
-        helper.assertTrue(holder.value().criteria().containsKey("has_stone_ore"), "stone ore criterion");
-        helper.assertTrue(holder.value().criteria().containsKey("has_deepslate_ore"), "deepslate ore criterion");
+        helper.assertValueEqual(holder.value().criteria().size(), 1, "only raw originium");
         for (Criterion<?> criterion : holder.value().criteria().values()) {
             helper.assertTrue(criterion.trigger() == CriteriaTriggers.INVENTORY_CHANGED, "vanilla pickup");
         }
@@ -113,8 +112,7 @@ public final class AdvancementGameTests {
     @GameTest(template = "empty", batch = "advancements")
     public static void pickupBranchesMatchOnlyTheirIntendedItems(GameTestHelper helper) {
         Map<String, List<Item>> choices = Map.of(
-                "obtain_raw_originium", List.of(COIItems.RAW_ORIGINIUM.get(), COIBlocks.RAW_ORIGINIUM_ORE.asItem(),
-                        COIBlocks.DEEPSLATE_RAW_ORIGINIUM_ORE.asItem()),
+                "obtain_raw_originium", List.of(COIItems.RAW_ORIGINIUM.get()),
                 "obtain_crystal_cluster", List.of(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asItem()),
                 "obtain_protection", List.of(COIItems.ORIGINIUM_RESPIRATOR.get(), COIItems.ORIGINIUM_FILTER_CANISTER.get(),
                         COIItems.ORIGINIUM_SEALED_CANISTER.get()),

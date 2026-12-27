@@ -156,14 +156,14 @@ public final class CrystalFarmGameTests {
                 helper.assertValueEqual(plot.state(), state, "decorative cluster");
             }
             plot.level.setBlockAndUpdate(pos.below(), COIBlocks.CONTAMINATED_GRASS.getDefaultState());
-            helper.assertTrue(cutter.isValidOther(plot.level, pos, cluster), "contaminated turf");
+            helper.assertFalse(cutter.isValidOther(plot.level, pos, cluster), "stained grass is not a farm");
             plot.level.setBlockAndUpdate(pos.below(), COIBlocks.BUDDING_ORIGINIUM.getDefaultState());
             plot.level.setBlockAndUpdate(pos, cluster.setValue(AmethystClusterBlock.WATERLOGGED, true));
             cutter.visitNewPosition(actor, pos);
             helper.assertTrue(plot.state().is(Blocks.WATER) && plot.state().getFluidState().isSource(), "source restored");
             helper.assertTrue(COIBlocks.BUDDING_ORIGINIUM.has(plot.level.getBlockState(pos.below())), "wall survives");
             var drops = plot.level.getEntitiesOfClass(ItemEntity.class, new AABB(pos),
-                    entity -> entity.getItem().is(COIItems.ORIGINIUM_DUST.get()));
+                    entity -> entity.getItem().is(COIItems.RAW_ORIGINIUM.get()));
             helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1, "overflow drop");
             drops.forEach(ItemEntity::discard);
         }

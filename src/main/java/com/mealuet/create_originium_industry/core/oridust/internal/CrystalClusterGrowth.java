@@ -7,7 +7,6 @@ import com.mealuet.create_originium_industry.config.COIConfig;
 import com.mealuet.create_originium_industry.core.oridust.DustReason;
 import com.mealuet.create_originium_industry.core.oridust.OriginiumDustManager;
 import com.mealuet.create_originium_industry.index.COIBlocks;
-import com.mealuet.create_originium_industry.index.COITags;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.bearing.BearingContraption;
@@ -33,10 +32,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import javax.annotation.Nullable;
 
-/**
- * Condenses airborne dust into deposits near players. No chunk tickets, block
- * entities, persistent growth counters or iteration over the SavedData map.
- */
+/** Surface pollution stains grass. Only a placed bed can turn chunk dust into an item. */
 public final class CrystalClusterGrowth {
 
     private static final int VERTICAL_RANGE = 8;
@@ -52,7 +48,7 @@ public final class CrystalClusterGrowth {
 
     /**
      * One roll per distinct hot chunk in the 3×3 windows, even in a crowded factory.
-     * Returns the number of changed sites, including turf and immature buds.
+     * Returns the number of grass blocks newly contaminated.
      */
     public static int growNearPlayers(ServerLevel level, Iterable<? extends Player> players,
                                       long gameTime, RandomSource random) {
@@ -102,7 +98,7 @@ public final class CrystalClusterGrowth {
 
     /**
      * Four repeatable sites, one per quadrant. Keeps long-running factories
-     * from carpeting a floor and leaves a margin for neighbour updates.
+     * from staining the entire surface and leaves a margin for neighbour updates.
      */
     public static BlockPos growthColumn(long seed, ChunkPos chunk, int y, int site) {
         // Each site takes four different bits of the world/chunk hash.
@@ -120,47 +116,34 @@ public final class CrystalClusterGrowth {
         ChunkPos chunk = WorldSpace.toDustChunk(level, bed);
         var tank = CrystalBedBlock.catalystTank(level, bed);
         if (tank != null && tank.getFluidAmount() >= COIConfig.CRYSTAL_BED_CATALYST_MB.get())
-            return advanceSite(level, chunk, bed, COIBlocks.CRYSTAL_BED.getDefaultState(), tank);
+            return advanceBed(level, chunk, bed, tank);
         return random.nextDouble() < COIConfig.CLUSTER_GROWTH_CHANCE.get()
                 && OriginiumDustManager.getDust(level, chunk) >= minimumDust()
-                && advanceSite(level, chunk, bed, COIBlocks.CRYSTAL_BED.getDefaultState(), null);
+                && advanceBed(level, chunk, bed, null);
     }
 
-    /** Search nearest first so a cave floor takes priority over the top of its roof. */
     private static boolean advanceColumn(ServerLevel level, LevelChunk chunk, BlockPos column) {
         if (!level.getWorldBorder().isWithinBounds(column)) return false;
         for (BlockPos support : BlockPos.withinManhattan(column.below(), 0, VERTICAL_RANGE, 0)) {
-            if (support.getY() < level.getMinBuildHeight() || support.getY() >= level.getMaxBuildHeight() - 1) {
-                continue;
-            }
-            BlockState floor = chunk.getBlockState(support);
-            // Placed beds have their own clock, even if a pack tags them as natural substrates.
-            if (COIBlocks.CRYSTAL_BED.has(floor) || floor.hasBlockEntity()
-                    || !floor.is(COITags.Blocks.CRYSTAL_CLUSTER_SUBSTRATES)) continue;
-            if (advanceSite(level, chunk.getPos(), support, floor, null)) return true;
+            if (support.getY() < level.getMinBuildHeight() || support.getY() >= level.getMaxBuildHeight() - 1) continue;
+            if (!chunk.getBlockState(support).is(Blocks.GRASS_BLOCK)) continue;
+            BlockPos pos = support.above();
+            if (!chunk.getBlockState(pos).isAir() || !WorldSpace.toDustChunk(level, support).equals(chunk.getPos())
+                    || !level.getEntities((Entity) null, new AABB(pos), e -> !e.isSpectator()).isEmpty()) continue;
+            return level.setBlock(support, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), Block.UPDATE_ALL);
         }
         return false;
     }
 
-    private static boolean advanceSite(ServerLevel level, ChunkPos chunk, BlockPos support, BlockState floor,
-                                       @Nullable FluidTank catalyst) {
-        BlockPos pos = support.above();
+    private static boolean advanceBed(ServerLevel level, ChunkPos chunk, BlockPos bed, @Nullable FluidTank catalyst) {
+        BlockPos pos = bed.above();
         BlockState current = level.getBlockState(pos);
         if (!current.getFluidState().isEmpty() || current.hasBlockEntity()) return false;
-
-        boolean bed = COIBlocks.CRYSTAL_BED.has(floor);
-        boolean staged = bed || COIBlocks.CONTAMINATED_GRASS.has(floor);
-        if (!staged && !current.isAir()) return false;
-        BlockState next = staged ? BuddingOriginiumBlock.nextStage(current, Direction.UP)
-                : COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.getDefaultState();
+        BlockState next = BuddingOriginiumBlock.nextStage(current, Direction.UP);
         if (next == null || !next.canSurvive(level, pos) || !WorldSpace.toDustChunk(level, pos).equals(chunk)
                 || !level.getEntities((Entity) null, new AABB(pos),
-                        e -> !e.isSpectator() && !(bed && isRotaryHarvester(e))).isEmpty()) return false;
+                        e -> !e.isSpectator() && !isRotaryHarvester(e)).isEmpty()) return false;
 
-        if (floor.is(Blocks.GRASS_BLOCK)) {
-            return WorldSpace.toDustChunk(level, support).equals(chunk)
-                    && level.setBlock(support, COIBlocks.CONTAMINATED_GRASS.getDefaultState(), Block.UPDATE_ALL);
-        }
         if (catalyst != null && COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.has(next)) {
             // Reserve the entire dose before notifying neighbours. Two beds may share the last dose.
             int cost = COIConfig.CRYSTAL_BED_CATALYST_MB.get();

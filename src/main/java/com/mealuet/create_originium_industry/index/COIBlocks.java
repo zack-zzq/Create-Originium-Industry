@@ -235,7 +235,7 @@ public class COIBlocks {
     }
 
     /**
-     * Overworld stone ore. New id — does not replace the frozen {@code raw_originium} item.
+     * Legacy ore kept for older saves. New terrain generates geodes.
      * Drops {@code raw_originium} (silk touch keeps the block).
      */
     public static final BlockEntry<Block> RAW_ORIGINIUM_ORE = CreateOriginiumIndustry.REGISTRATE

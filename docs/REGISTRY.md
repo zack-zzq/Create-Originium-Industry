@@ -88,7 +88,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 
 | Registry id | zh_cn | en_us | Notes |
 |---|---|---|---|
-| `raw_originium` | 粗制源石 | Raw Originium | Mined from Overworld ore |
+| `raw_originium` | 粗制源石 | Raw Originium | Harvested from clusters attached to Budding Originium |
 | `originium_shard` | 源石碎片 | Originium Shard | |
 | `originium` | 源石 | Originium | |
 | `originium_dust` | 源石尘 | Originium Dust | Item form; chunk pollution is separate |
@@ -143,14 +143,14 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium_condenser` | Tank roof outlet. A non-ticking block entity exposes a drain-only top face and stores no fluid. |
 | `originium_power_core` | Mounted core, six facing directions. BE NBT `version` 2, `FuelCount`, `FuelTicks`, `Burning`, `Reversed`, `Instability`, `Shutdown`, `Heat`/`Capacity`/`Cooling`/`Stability`, `Coolant`/`Water`/`HotWater` product buffers. Optional `Condensate` (mB) and `CondensationProgress` (batch numerator) default to zero. The client receives `VesselOrigin`, `VesselWidth` and `TankSize` for the claimed tank only. The jacket and dials are transient. The tank retains its fluid, window settings and Create block ID. |
 | `originium_reactor_shaft` | Internal kinetic generator. BE and block only. Keeps `axis`, `waterlogged`, `to_core`. Loot and pick block return `create:shaft`. |
-| `raw_originium_ore` | Overworld stone ore. Drops frozen item `raw_originium` (silk touch keeps the block). Iron pickaxe. |
-| `deepslate_raw_originium_ore` | Deepslate variant of the same ore / drops |
+| `raw_originium_ore` | Legacy stone ore in previously generated chunks. Drops `raw_originium` (silk touch keeps the block). Iron pickaxe. |
+| `deepslate_raw_originium_ore` | Legacy deepslate variant with the same drops |
 | `originium_matrix` | Solid inner lining of geodes. Mineable with a pickaxe. |
 | `originium_crystal_bed` | Scheduled crystal growth on its upper face. Drops itself with a pickaxe. |
 | `budding_originium` | Random-ticking geode lining. No loot, even with Silk Touch. Pistons break it. |
 | `small_originium_bud`, `medium_originium_bud`, `large_originium_bud` | Directional, waterloggable growth stages. Heights 5, 8 and 11 pixels. Silk Touch preserves each stage. |
 | `originium_contaminated_grass_block` | Dust-contaminated soil. A shovel recovers dirt, Silk Touch recovers ordinary grass. No block entity or random tick. |
-| `originium_crystal_cluster` | Mature crystal. Pickaxe recovers one `originium_dust` or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
+| `originium_crystal_cluster` | Mature crystal. Harvest for one `raw_originium` on Budding Originium, one `originium_dust` elsewhere, or the intact cluster with Silk Touch. Supports `facing` and `waterlogged`. No block entity. |
 
 ### Machine display states
 
@@ -264,7 +264,6 @@ Common config spec is `COIConfig.COMMON_SPEC`. Top-level keys:
 - `dust_filter`
 - `dust_nozzle` *(additive)*
 - `dust_meter` *(additive)*
-- `worldgen` *(additive; raw originium ore frequency / height)*
 - `crystal_clusters` *(additive, runtime growth and contact exposure)*
 - `protection` *(additive; respirator + canister)*
 - `infection` *(additive; stage thresholds)*
@@ -282,24 +281,11 @@ Client spec is `COIConfig.CLIENT_SPEC` (`ModConfig.Type.CLIENT`). Top-level key:
 
 Read client values through `COIClientOptions` so a dedicated server (where the client spec is not loaded) never calls `.get()` on an unloaded spec.
 
-### Worldgen (raw originium ore)
-
-Shipped datapack ids (overridable):
-
-| Path | Role |
-|---|---|
-| `worldgen/configured_feature/raw_originium_ore` | Feature type `create_originium_industry:raw_originium_ore` (vein size / air-discard from config) |
-| `worldgen/placed_feature/raw_originium_ore` | Count + triangle height from config (`raw_originium_count` / `raw_originium_height`) |
-| `neoforge/biome_modifier/add_raw_originium_ore` | `neoforge:add_features` into `#minecraft:is_overworld`, step `underground_ores` |
-
-`worldgen` config keys: `enableRawOriginiumOre`, `veinSize` (4), `veinsPerChunk` (4), `minY` (-64), `maxY` (16), `discardChanceOnAirExposure` (0.7). Scarcer than vanilla diamond small (7 veins). Existing chunks are not rewritten; only new generation is affected.
-
-To disable via datapack without touching config, replace the biome modifier with `{ "type": "neoforge:none" }`. Replacing the placed feature JSON drops the config knobs unless you keep the `raw_originium_count` / `raw_originium_height` placement types.
-
 ### Originium geodes
 
-The geode and the ore veins use independent placed features in the Overworld.
-Only fresh terrain receives geodes. No changes to existing chunks are required.
+Geodes are the only source of naturally generated Originium. Existing chunks retain
+their ore blocks and loot. The old ore placement types, biome modifier and
+`worldgen` configuration section have been retired.
 
 | Path under `data/create_originium_industry` | Purpose |
 |---|---|
@@ -316,43 +302,28 @@ path independently of `[crystal_clusters]` dust and dimension settings.
 
 ### Crystal cluster growth
 
-These deposits can grow in existing chunks. The server checks a 3×3 chunk
+For grass contamination, the server checks a 3×3 chunk
 window around each living, non-spectating player. Overlapping windows share
 one roll per chunk. Growth uses logical positions and never requests a chunk
 load. It runs independently of dust diffusion.
 
 | COMMON key in `[crystal_clusters]` | Default | Meaning |
 |---|---|---|
-| `enabled` | `true` | Controls new growth. Existing deposits stay in the world. |
+| `enabled` | `true` | Controls grass contamination and crystal beds. Geodes grow independently. |
 | `minDust` | `0` | Follow `dust_diffusion.dustLevelHigh` (4,000 by default). A positive value sets an independent inclusive threshold. |
 | `growthIntervalTicks` | `200` | Ticks between checks, from 20 to 72,000. |
-| `growthChance` | `0.2` | Probability of an attempt per eligible natural chunk and per dry bed. Zero also disables supplied beds. |
+| `growthChance` | `0.2` | Probability of an attempt per eligible chunk for turf and per dry bed for crystals. Zero also disables supplied beds. |
 | `bedCatalystMb` | `25` | mB of Originium Catalyst per ripe cluster on a supplied bed. Set to 0 to disable tank feeding. |
 | `allowedDimensions` | `["minecraft:overworld"]` | Dimension IDs where growth is allowed. An empty list disables growth. All dimensions use the same Overworld dust store. |
 | `contactExposure` | `4` | Extra exposure when the player's feet occupy a cluster at the usual exposure check. Set to 0 to disable contact exposure. |
 
 Each attempt picks one of four seed-based columns per chunk and searches
-within eight blocks of the player's elevation, nearest floor first. A single
-flat floor can hold at most four naturally grown clusters per chunk.
-The space above the support must be dry, inside the world border and clear
-of entities. Growth needs a sturdy top face in `#create_originium_industry:crystal_cluster_substrates`.
-Pack authors can override that tag without changing the rules for placing
-a harvested cluster. Keep both grass and contaminated turf in the tag to
-allow the whole surface cycle.
+within eight blocks of the player's elevation, nearest floor first. Only
+exposed grass with air above it and no intersecting entity can be stained.
+No natural terrain outside a geode sprouts crystals. Existing deposits remain
+mineable, including crystals above previously contaminated turf.
 
-| Surface | Effect of one successful visit |
-|---|---|
-| Exposed `minecraft:grass_block` | Convert the soil to contaminated grass. Leave the space above it empty. |
-| Contaminated grass with air above it | Grow an upward-facing small bud. |
-| Contaminated grass with a dry upward bud | Advance one stage. A large bud matures into a cluster. |
-| Other substrates with air above them | Deposit a mature cluster. |
-
-Only the geode path accepts source water. Nothing replaces a plant, a
-waterlogged bud, an unrelated crystal or a block entity. Low dust and
-disabled growth leave the turf, buds and mature clusters in place. Harvesting
-a cluster exposes the contaminated turf for another cycle at that site.
-
-A newly matured cluster spends exactly `dust_filter.filterByproductDustPerItem`
+A newly matured cluster on an unsupplied crystal bed spends exactly `dust_filter.filterByproductDustPerItem`
 (default 100). Contamination and intermediate stages spend nothing. A cost
 of 0, insufficient dust or a failed placement leaves the chunk unchanged. The default loot table gives no Fortune bonus. Four
 recovered dust feed the existing `mixing/originium_dust_recycling` recipe.
@@ -380,8 +351,7 @@ Without a full dose the original dust threshold, chance and cost apply.
 A bearing with a Mechanical Harvester can sweep over a growing bed. Players,
 dropped items and obstructions still block growth.
 
-Create's Mechanical Harvester accepts mature clusters on beds, contaminated
-grass or any face of Budding Originium. Create checks `#create:non_harvestable`,
+Create's Mechanical Harvester accepts mature clusters on beds and on any face of Budding Originium. Create checks `#create:non_harvestable`,
 applies the loot table, restores source water and routes drops through its
 normal contraption inventory. If collection is enabled and the attached storage
 has no room for one dust, the blade leaves the ripe bed for a later pass.
@@ -536,7 +506,7 @@ Protection gear (`originium_respirator` head, `originium_filter_canister` chest)
 is tagged `originium_protection`. A full set is **2** pieces (`protection.protectionFullSetPieces`;
 older configs that still have `4` from the M0 skeleton should retune). Broken gear
 drops `originium_dust` back into the factory loop. Filters, process sieves
-and mined crystal clusters also yield dust. Recycle it with `mixing/originium_dust_recycling` (heated
+and harvested crystal beds also yield dust. Recycle it with `mixing/originium_dust_recycling` (heated
 mix, 4 dust → 1 shard). Emission is datapack `80` only — not a
 `dust_production.*` override — and stays below `FILTER_BYPRODUCT_DUST_PER_ITEM`
 (100) so one recycle cannot mint a dust item even at full capture.
@@ -868,7 +838,6 @@ Housing runs in `DustSubmission` on `MACHINE_PROCESSING` **before** purifiers.
 | `block/reactor_housing` | Legacy casing group | present (same as pollution_resistant) |
 | `block/reactor_cooling` | Cooling chambers beneath the tanks | present (cooling chamber + super chamber) |
 | `block/raw_originium_ores` | stone + deepslate raw originium ore | present |
-| `block/crystal_cluster_substrates` | Natural cluster growth surfaces | present (Overworld and Nether base stone, dirt, contaminated grass, sand, gravel, end stone) |
 | `fluid/originium_fluids` | all originium fluids | present (includes filtered + cultured + coolant; not hot water) |
 
 Do not put `originium_debug_wand` in material tags. Alloy ingot is an ingot,
@@ -980,12 +949,12 @@ Ponder scene ids (additive; do not rename once shipped):
 
 | Scene id | Schematic | Attached to |
 |---|---|---|
-| `dust_generation` | `ponder/dust_generation.nbt` | dust meter, both raw ores, raw originium, originium dust, millstone |
+| `dust_generation` | `ponder/dust_generation.nbt` | dust meter, raw originium, originium dust, millstone |
 | `dust_filter` | `ponder/dust_filter.nbt` | kinetic filter, sieves, nozzle |
 | `purest_supercooling` | `ponder/purest_supercooling.nbt` | empty cage, either cooler, either sieve, purest originium |
 | `power_core` | `ponder/power_core.nbt` | power core, either cooler, core housing, Fluid Tank and Shaft |
-| `originium_geode` | `ponder/originium_geode.nbt` | matrix, budding originium, all three buds and the mature cluster |
-| `crystal_clusters` | `ponder/crystal_clusters.nbt` | contaminated grass, crystal cluster, dust meter, dust, shard, respirator, either canister |
+| `originium_geode` | `ponder/originium_geode.nbt` | raw originium, matrix, budding originium, all three buds and the mature cluster |
+| `crystal_clusters` | `ponder/crystal_clusters.nbt` | crystal bed, contaminated grass, crystal cluster, dust meter, dust, shard, respirator, either canister |
 | `crystal_farming` | `ponder/crystal_farming.nbt` | crystal bed, alloy casing, matrix, mechanical harvester |
 | `catalyst_supply` | `ponder/catalyst_supply.nbt` | crystal bed, originium dust, mechanical pump |
 | `sieve_feeding` | `ponder/sieve_feeding.nbt` | either sieve, purest originium, deployer |

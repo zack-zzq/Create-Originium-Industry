@@ -34,7 +34,7 @@ public final class StationGameTests {
 
     private StationGameTests() {}
 
-    @GameTest(template = "test_geode", batch = "station", timeoutTicks = 18000)
+    @GameTest(template = "test_geode", batch = "station", timeoutTicks = 30000)
     public static void rotatedPrintMakesItsNextIceOnOneCharge(GameTestHelper helper) throws IOException {
         var line = new WorkshopLine(helper, new BlockPos(15, 2, 6), Rotation.CLOCKWISE_90);
         ExamplePrinter.print(line, WorkshopBlueprint.STATION, parts(), 1, PRINT - 1);
@@ -44,9 +44,9 @@ public final class StationGameTests {
             station.addWater();
             station.addIce();
         });
-        // Two long waits between single charges. Neither the first ice nor an
-        // active chamber can carry the station across a gap.
-        for (int arrival : new int[]{PRINT + 120, PRINT + 7200, PRINT + 14200}) {
+        // Create 6.0.4 can finish an in-flight mix after the shaft stops. Allow the
+        // cooler's full two-ice capacity (12,000 ticks) to expire between deliveries.
+        for (int arrival : new int[]{PRINT + 120, PRINT + 13120, PRINT + 26120}) {
             helper.runAfterDelay(arrival, () -> {
                 station.assertColdStart();
                 station.deliver(1);
@@ -57,13 +57,17 @@ public final class StationGameTests {
                 helper.assertTrue(AllItems.COPPER_SHEET.isIn(station.depot().getHeldItem()), "press ran under load");
                 station.depot().setHeldItem(ItemStack.EMPTY);
             });
+            helper.runAfterDelay(arrival + 1170, () -> {
+                station.assertRunning();
+                helper.assertTrue(station.ice().countItem(Items.BLUE_ICE) > 0, "ice ready before power cuts out");
+            });
             helper.runAfterDelay(arrival + 1500, () -> {
                 helper.assertValueEqual(station.core().fuelCount(), 0, "delivery consumed");
                 helper.assertTrue(station.ice().countItem(Items.BLUE_ICE) > 0, "next blue ice in reserve");
                 helper.assertFalse(station.core().isGenerating(), "idle between deliveries");
             });
         }
-        helper.runAfterDelay(PRINT + 15800, helper::succeed);
+        helper.runAfterDelay(PRINT + 27700, helper::succeed);
     }
 
     @GameTest(template = "test_geode", batch = "station", timeoutTicks = 15000)

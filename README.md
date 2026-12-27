@@ -156,7 +156,7 @@ Run `/coi blueprint station` to export a **7 × 6 × 7** power station. Hold Shi
 3. Send one Purest Originium to the [upper hopper above the Brass Casing](docs/images/station-feed.png). Attach a load to the 32 RPM shaft at the same end of the station. With default settings the two pumps and the 256 RPM mixer use 1,664 of 8,192 SU. That leaves 6,528 SU for the workshop.
 4. The last burning charge locks the ice hopper. The next delivery unlocks it, so the little reactor can start even after the cooler has gone completely cold. If the spring dries up, restore water and replace the missing ice before restarting.
 
-Allow one fresh charge per minute for continuous operation. Expect pauses when relying on surplus from a single factory. Power the delivery belt from the main plant so it keeps moving between charges. [中文开机指南、接口坐标和材料表](docs/STATION.zh-CN.md)
+A regular cooler holds up to ten minutes of cold. On Create 6.0.4 the mixer can finish a pending batch after the shaft stops, so the next start can take two ice blocks. Allow one fresh charge per minute for continuous operation. Expect pauses when relying on surplus from a single factory. Power the delivery belt from the main plant so it keeps moving between charges. [中文开机指南、接口坐标和材料表](docs/STATION.zh-CN.md)
 
 ### Self-powered Originium factory
 

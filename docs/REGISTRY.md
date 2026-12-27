@@ -759,7 +759,7 @@ print. The 2 × 2 spring and the rooftop condenser feed a filtered Blue Ice Basi
 Three 2:1 speed increases give the mixer 256 RPM on the standard 32 RPM crank.
 
 `StationGameTests` prints a rotated station, primes it once and processes copper on
-three isolated deliveries. A dry-spring test verifies that ignition stops while fuel
+three isolated deliveries. It checks for new ice before each charge runs out and waits 13,000 ticks between arrivals to outlast a fully charged cooler. A dry-spring test verifies that ignition stops while fuel
 remains, then restores water and ice and uses the remaining charges.
 
 #### Automated fuel line

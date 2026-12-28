@@ -42,7 +42,9 @@ public final class GuardianRelicGameTests {
         return List.of(new Trophy(COIEntityTypes.RIVET_PINCER.get(), COIItems.AEGIR_PRESSURE_SCUTE.get()),
                 new Trophy(COIEntityTypes.BELL_MEDUSA.get(), COIItems.AEGIR_RESONANT_MARROW.get()),
                 new Trophy(COIEntityTypes.WINCH_HOUND.get(), COIItems.IBERIAN_WINCH_SPRING.get()),
-                new Trophy(COIEntityTypes.FOG_LANTERN.get(), COIItems.IBERIAN_EVERBURNING_WICK.get()));
+                new Trophy(COIEntityTypes.FOG_LANTERN.get(), COIItems.IBERIAN_EVERBURNING_WICK.get()),
+                new Trophy(COIEntityTypes.TIDE_SKIMMER.get(), COIItems.AEGIR_TRIM_FIN.get()),
+                new Trophy(COIEntityTypes.BELL_WARDEN.get(), COIItems.IBERIAN_ECHO_REED.get()));
     }
 
     private static RuinSentinel spawn(GameTestHelper h, Trophy trophy, MobSpawnType reason) {
@@ -57,7 +59,7 @@ public final class GuardianRelicGameTests {
 
     @GameTest(template = "test_workshop", batch = "coastal_sentries")
     public static void playerCombatRecoversTheMatchingPartAfterReload(GameTestHelper h) {
-        recoverDrops(h, h.makeMockPlayer(GameType.SURVIVAL));
+        h.assertValueEqual(recoverDrops(h, h.makeMockPlayer(GameType.SURVIVAL)).size(), 6, "six distinct parts");
         h.succeed();
     }
 

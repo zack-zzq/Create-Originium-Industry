@@ -37,6 +37,39 @@
           "name": "minecraft:prismarine_crystals"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "nbt": "{\"neoforge:spawn_type\":\"STRUCTURE\"}"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_originium_industry:aegir_trim_fin",
+          "functions": [
+            {
+              "function": "minecraft:enchanted_count_increase",
+              "enchantment": "minecraft:looting",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "limit": 2
+            }
+          ]
+        }
+      ]
     }
   ],
   "random_sequence": "create_originium_industry:entities/aegir_tide_skimmer"

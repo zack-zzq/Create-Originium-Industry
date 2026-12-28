@@ -35,6 +35,8 @@ public final class COIItems {
     public static final ItemEntry<Item> RAW_ORIGINIUM = material("raw_originium");
     public static final ItemEntry<Item> ORIGINIUM_DUST = material("originium_dust");
 
+    public static final ItemEntry<Item> AEGIR_TRIM_FIN = relic("aegir_trim_fin");
+    public static final ItemEntry<Item> IBERIAN_ECHO_REED = relic("iberian_echo_reed");
     public static final ItemEntry<Item> AEGIR_PRESSURE_SCUTE = relic("aegir_pressure_scute");
     public static final ItemEntry<Item> AEGIR_RESONANT_MARROW = relic("aegir_resonant_marrow");
     public static final ItemEntry<Item> IBERIAN_WINCH_SPRING = relic("iberian_winch_spring");

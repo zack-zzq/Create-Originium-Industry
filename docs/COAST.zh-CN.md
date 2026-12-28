@@ -167,12 +167,13 @@
 
 每座大型岸上遗迹都有两名缄钟卫士、一只绞盘猎犬和一名雾港引灯人。大型海底遗迹里有两只巡潮鳐、一只铆壳钳卫和一只鸣潮水母。小型遗迹只会出现缄钟卫士或巡潮鳐。
 
-击败大型遗迹独有的守卫可以回收一件稀有零件。**击杀归属玩家**才会掉落，使用抢夺有机会获得第二件。刷怪蛋和刷怪笼生成的守卫只掉落普通战利品。
+击败遗迹中的守卫可以回收一件稀有零件。导流鳍和余响簧片在小型遗迹就能找到，另外四种零件需要探索大型遗迹。**击杀归属玩家**才会掉落，使用抢夺有机会获得第二件。刷怪蛋和刷怪笼生成的守卫只掉落普通战利品。
 
-在潮线试武开发版里，每一列零件都可以带回工厂，装进一套 5 × 5 的动力合成器。查看[重锚和镜杖的格位、招式与冷却](FIELDWORK.zh-CN.md#把守卫零件装进武器)。
+两种遗迹武器各需要两件大型遗迹的零件，带回工厂在 5 × 5 动力合成器里锻造。查看[重锚和镜杖的格位、招式与冷却](FIELDWORK.zh-CN.md#把守卫零件装进武器)。
 
 | 阿戈尔 | 稀有零件 | 伊比利亚 | 稀有零件 |
 | --- | --- | --- | --- |
+| 巡潮鳐 | ![导流鳍](../src/main/resources/assets/create_originium_industry/textures/item/aegir_trim_fin.png) 导流鳍 | 缄钟卫士 | ![余响簧片](../src/main/resources/assets/create_originium_industry/textures/item/iberian_echo_reed.png) 余响簧片 |
 | 铆壳钳卫 | ![深潜甲片](../src/main/resources/assets/create_originium_industry/textures/item/aegir_pressure_scute.png) 深潜甲片 | 绞盘猎犬 | ![绞盘主簧](../src/main/resources/assets/create_originium_industry/textures/item/iberian_winch_spring.png) 绞盘主簧 |
 | 鸣潮水母 | ![鸣潮髓](../src/main/resources/assets/create_originium_industry/textures/item/aegir_resonant_marrow.png) 鸣潮髓 | 雾港引灯人 | ![长明灯芯](../src/main/resources/assets/create_originium_industry/textures/item/iberian_everburning_wick.png) 长明灯芯 |
 

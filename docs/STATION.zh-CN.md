@@ -1,6 +1,6 @@
 # 让另一间车间收到燃料就开机
 
-**适用于 1.1 开发版**　[下载分厂供能站蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_station.nbt?raw=1) · [从主厂分出燃料](DISPATCH.zh-CN.md) · [反应炉原理](REACTOR.zh-CN.md)
+**适用于 1.1.0**　[下载分厂供能站蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_station.nbt?raw=1) · [从主厂分出燃料](DISPATCH.zh-CN.md) · [反应炉原理](REACTOR.zh-CN.md)
 
 这座小站适合带动间歇工作的动力冲压机、粉碎轮等设备。先加水、冷却液和一块蓝冰，再从侧面送入至纯源石。默认设置下，每枚燃料提供约 **60 秒**的动力。等不到下一批时，转轴会停，漏斗会留住制好的蓝冰。即使雪傀儡的冷量已经耗尽，再送来一枚燃料也能重新启动。
 

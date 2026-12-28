@@ -10,15 +10,23 @@
     <a href="https://modrinth.com/mod/create-originium-industry"><img src="https://img.shields.io/modrinth/dt/create-originium-industry?logo=modrinth&label=&suffix=%20&style=flat&color=242629&labelColor=5ca424&logoColor=1c1c1c" alt="Modrinth"></a>
 </div>
 
-**[Version 1.0.1](docs/releases/1.0.1.md)** · [Modrinth](https://modrinth.com/mod/create-originium-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-originium-industry) · [中文建厂指南](docs/FACTORY.zh-CN.md)
+**[1.1.0 release notes](docs/releases/1.1.0.md)** · [Modrinth](https://modrinth.com/mod/create-originium-industry) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-originium-industry) · [中文指南与六套蓝图](docs/README.md)
 
-Grow Originium crystals, harvest them with [Create](https://github.com/Creators-of-Create/Create) machines and power your workshop with a reactor cooled by snow golems. Collect dust before it spreads and pump the reactor's exhaust back into the factory to make fresh supplies.
+Grow Originium in geodes, harvest it with [Create](https://github.com/Creators-of-Create/Create) contraptions and refine it into fuel. Mount a Power Core on Fluid Tanks, feed Blue Ice to the Snow Golem Coolers below and use the turning shaft to power the next harvest.
 
-Start with an [externally driven fuel line](#automated-originium-fuel-line). Once you have 16 Purest Originium, build the [self-powered factory](#self-powered-originium-factory). Run `/coi blueprint factory` to save the revised schematic. Hold **W** over an Originium Condenser to see how the ice returns to the reactor.
+[![The main factory sends surplus fuel along a belt to a second workshop](docs/images/twin.png)](docs/TWIN.zh-CN.md)
+
+### Where to start in 1.1.0
+
+- **Build your first reactor.** Run `/coi blueprint` to browse six schematics. Use the [fuel line](#automated-originium-fuel-line) to make the first 16 Purest Originium for a [self-powered factory](#self-powered-originium-factory).
+- **Supply another workshop.** Run `/coi blueprint twin` to export [two plants and their belt](#both-plants-on-one-schematic). The main plant keeps a fuel reserve. The second runs its press when a delivery arrives.
+- **Head into the field.** The [respirator](#reading-the-machines) doubles as Engineer’s Goggles. Read the dust dial, spot [infected mobs](#infected-mobs) by their crystal growths and forge [four pieces of field equipment](#field-weapons) from workshop products.
+
+**Upgrading from 1.0.x?** Back up the world, then replace the JAR on both sides. Old ore remains mineable. New terrain generates Originium only in [geodes](#originium-geodes). Older upgraded coolers load as standard Snow Golem Coolers. Feed them Blue Ice for supercooling. The 608-part factory from 1.0.1 can keep running. See the [surplus retrofit](docs/DISPATCH.zh-CN.md) to add a second plant.
 
 ## Requirements
 
-- Minecraft **1.21.1**
+- Minecraft **1.21.1** with **Java 21**
 - NeoForge **21.1.147 or later in 21.1.x**
 - Create **6.0.4 or later in 6.0.x**
 
@@ -30,24 +38,24 @@ Optional (the game loads without them):
 
 - **Curios** 9.x — wear the Originium Respirator in the head accessory slot alongside a helmet
 - **JEI** 19.8+ or **EMI** 1.1.13+ — extra pages for basin attachments, dust emission, and the power core
-- **Create: Aeronautics / Sable** — remaps originium dust to logical overworld chunks on moving ships; identity coordinates if absent
+- **Create Aeronautics and Sable** — shipboard machines release and measure dust in the Overworld chunks beneath the moving ship
 
 ## Building an Originium workshop
 
-Players mine and process Originium with Create machines. Processing pollutes the surrounding chunks with originium dust. Dust spreads, makes players sick, and can become lasting infection. Filters, sieves, and protection gear make factories livable. A cleaner, more expensive **purest** line feeds a late-game **reactor** that is powerful and unstable.
+Crushing and refining release dust into nearby chunks. Capture it at the machine with sieves, filter the air and wear protective gear before servicing a busy line. Prolonged exposure can lead to [Oripathy](#living-with-oripathy).
 
-Two industrial routes:
+Choose what to make from your harvest.
 
 1. **Alloy route** — molten originium + iron → originium alloy ingot (safer structural material).
 2. **Purest route** — filter molten originium in a Basin with a sieve, then mix in Originium Catalyst (培养液) over heat. Replace the burner with a Snow Golem Cooler and feed it blue ice. Mix 100 mB of Cultured Originium into one Purest Originium. Superheating the culture produces Purest Molten Originium, which the same cooler can recover.
 
-### Choosing a schematic in the 1.1 development build
+### Choosing a schematic
 
 Run `/coi blueprint` and reopen chat. Hover over a [plan in the list](docs/images/blueprints.png) to check the space, materials, gunpowder and startup supplies. Click a row to fill in the command, then press **Enter** to save that one schematic. At a Schematic Table, choose the filename shown in chat.
 
 For a first build, try the [single reactor](#originium-reactor). If you already have a factory, the [workshop station](docs/STATION.zh-CN.md) accepts individual fuel deliveries. Choose [linked workshops](docs/TWIN.zh-CN.md) to print both plants and their connecting belt together.
 
-## Contents of the 1.1 development build
+## Machines, materials and field equipment
 
 [中文野外指南 · 晶洞采集、防护、感染生物和武器用法](docs/FIELDWORK.zh-CN.md)
 
@@ -135,15 +143,15 @@ Right-click a sign, a row of Nixie Tubes or a powered Display Board with a Displ
 
 | Link placement | Reading |
 |---|---|
-| Power Core | Signed output RPM, total fuel including the current charge, spare fuel (1.1), seconds left on that charge, or alarm (1 for a red warning or shutdown, 0 otherwise) |
-| Originium Condenser (1.1) | Spare fuel in the core attached to the same tank group |
+| Power Core | Signed output RPM, total fuel including the current charge, spare fuel, seconds left on that charge, or alarm (1 for a red warning or shutdown, 0 otherwise) |
+| Originium Condenser | Spare fuel in the core attached to the same tank group |
 | Snow Golem Cooler | Seconds left on the active tier. Supercooling pauses ordinary cooling. |
 | Dust Meter | Dust in the measured chunk |
 | Dust Filter or a sieve mounted on a Basin | Remaining uses, down to 0 with an empty filter |
 
 This panel uses three links and three rows of four Nixie Tubes. The labels are **RPM**, **BURN** and **ALARM**. A stopped shaft can still have a hot charge. Check the remaining burn time before disconnecting the coolers. Readings refresh every 20 game ticks while both ends are loaded and the link is unpowered. A disconnected display can retain the last value.
 
-### Keeping a fuel reserve (1.1 development builds)
+### Keeping a fuel reserve
 
 Run `/coi blueprint dispatch` to build a factory that can supply a second reactor. Use the same [startup supplies and water sources](#self-powered-originium-factory) as the standard factory. The new design needs 615 parts, two gunpowder and a 22 × 14 × 18 space. At 32 RPM the plant uses 4,096 of the available 8,192 SU before external loads. The 608-part `factory` design is still available.
 
@@ -157,7 +165,7 @@ Run `/coi blueprint dispatch` to build a factory that can supply a second reacto
 - **Watch the two funnels.** At first, the lit torch locks the export funnel. Every batch returns through the starter hopper. At 24 spares the torch goes out. The arm alternates between the hopper and the export barrel. At 16 spares the torch lights again. Between these values the switch keeps its previous state.
 - **Collect from the barrel** beside the starter hopper. Its east face is free. A full barrel still lets the arm refuel the reactor in normal round-robin mode. Leave the separate low-ice lockout connected. Keep power and conveyors away from the connecting rod.
 
-### A second workshop on intermittent deliveries (1.1 development builds)
+### A second workshop on intermittent deliveries
 
 Run `/coi blueprint station` to export a **7 × 6 × 7** power station. Hold Shift over a Power Core for the shortcut. The [63-part schematic](src/main/resources/data/create_originium_industry/structure/example/originium_station.nbt?raw=1) uses one gunpowder. The press, Depot and room in the picture are examples of how to use it.
 
@@ -172,7 +180,7 @@ Hold **W** over a Mechanical Press and choose **Restarting a workshop between de
 
 A regular cooler holds up to ten minutes of cold. On Create 6.0.4 the mixer can finish a pending batch after the shaft stops, so the next start can take two ice blocks. Allow one fresh charge per minute for continuous operation. Expect pauses when relying on surplus from a single factory. Power the delivery belt from the main plant so it keeps moving between charges. [中文开机指南、接口坐标和材料表](docs/STATION.zh-CN.md)
 
-### Both plants on one schematic (1.1 development builds)
+### Both plants on one schematic
 
 Run `/coi blueprint twin` or hold Shift over an Originium Crystal Bed to see the command. The [33 × 14 × 18 schematic](src/main/resources/data/create_originium_industry/structure/example/originium_twin.nbt?raw=1) includes the dispatch plant, the smaller workshop, a delivery belt, a Mechanical Press and a Depot. Supply 689 parts and two gunpowder. [中文开机指南、改造步骤和材料表](docs/TWIN.zh-CN.md)
 
@@ -499,7 +507,8 @@ Compare the [supercooled, cooled, idle and empty cages](docs/images/coolers.png)
 | [Purest Originium, Power Core or Threshold Switch](docs/images/ponder-fuel.png) | Connect the fuel and ice hoppers and stop ignition when cold runs low. |
 | Alloy Ingot, Impact Drill or Flywheel Saw | Switch into overdrive, compare the wear and dust costs, then repair a worn tool at an anvil. |
 | [Originium Condenser or Mechanical Pump](docs/images/ponder-recovery.png) | Power a mixer from the core and return Blue Ice to its cooler. |
-| [Mechanical Arm, Andesite Funnel or Threshold Switch](docs/images/ponder-dispatch.png) | Watch the arm refuel the reactor, share new batches at 24 spare charges and stop exports at 16. Available in 1.1 development builds. |
+| [Mechanical Arm, Andesite Funnel or Threshold Switch](docs/images/ponder-dispatch.png) | Watch the arm refuel the reactor, share new batches at 24 spare charges and stop exports at 16. |
+| [Mechanical Press](docs/images/station-lesson.png) | Follow one fuel delivery, save Blue Ice and restart the workshop when the next charge arrives. |
 | [Power Core](docs/images/ponder-reactor.png) | Fit the core to a Fluid Tank group. Set the cross-shaft, feed a cooler, add three buckets of coolant and start the drive. Try reversing the drive, loading fuel with a hopper and stopping at a fuel boundary with redstone. |
 
 ### Reading JEI and EMI pages
@@ -528,11 +537,11 @@ hold **W** on supported items to play the Ponder scenes.
 | **M4** | Ponder, GameTests, optional compat | Shipped for this pillar: Ponder, JEI and EMI pages, Aeronautics/Sable soft-dep, advancement tree, industrial SFX, dust/reactor perf baseline |
 | **1.0.0** | [Self-powered production](#self-powered-originium-factory) | Shipped with a printable factory, two automatic cooling lines, sieve replacement and a spare shaft for other machines |
 | **1.0.1** | [Balanced factory intake](docs/releases/1.0.1.md) | The built-in schematic shares the first Basin between harvested and recovered dust |
-| **1.1 (in development)** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
-| **1.1 (in development)** | [Field weapons](#field-weapons) | Forge an Aegir greatsword or pair an Iberian lantern with a rapier or six-shot hand cannon. |
-| **1.1 (in development)** | [Surplus fuel](#keeping-a-fuel-reserve-11-development-builds) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries-11-development-builds) or [print both together](#both-plants-on-one-schematic-11-development-builds) |
+| **1.1.0** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
+| **1.1.0** | [Field weapons](#field-weapons) | Forge an Aegir greatsword or pair an Iberian lantern with a rapier or six-shot hand cannon. |
+| **1.1.0** | [Surplus fuel](#keeping-a-fuel-reserve) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries) or [print both together](#both-plants-on-one-schematic) |
 
-The reactor depends on the dust APIs and the purest fuel chain. Version 1.0.1 includes twelve Ponder lessons. The 1.1 development build adds two lessons, one on sharing surplus fuel and one on restarting a workshop between deliveries.
+Version [1.1.0](docs/releases/1.1.0.md) includes 14 Ponder lessons. The two newest show how to share surplus fuel and how to restart a workshop after a gap between deliveries.
 
 ## Documentation for contributors
 
@@ -551,7 +560,7 @@ We do **not** distribute:
 - Long passages of official story text
 - Official audio, models, or other copyrighted assets
 
-Item names such as Originium are used as original gameplay terms in a Create industrial setting. Code and original textures in this repository are MIT; that license does **not** grant rights to third-party IP.
+Item names such as Originium are used as original gameplay terms in a Create industrial setting. The MIT license covers this project’s code and original textures. The [sound credits](src/main/resources/COI-SOUND-CREDITS.txt) list public-domain and CC0 recordings. Third-party rights remain with their owners.
 
 If you contribute art or text, keep it original.
 

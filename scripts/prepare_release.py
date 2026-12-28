@@ -34,6 +34,9 @@ def main() -> None:
             raise SystemExit("Unexpected mod ID or version inside the JAR")
         package.getinfo(mod["logoFile"])
         package.getinfo("LICENSE")
+        credits = Path("src/main/resources/COI-SOUND-CREDITS.txt")
+        if package.read(credits.name) != credits.read_bytes():
+            raise SystemExit("Packaged recording credits differ from the release source")
         for plan in ("factory", "fuel_line", "reactor", "dispatch", "station", "twin"):
             resource = f"data/create_originium_industry/structure/example/originium_{plan}.nbt"
             if package.read(resource) != (Path("src/main/resources") / resource).read_bytes():

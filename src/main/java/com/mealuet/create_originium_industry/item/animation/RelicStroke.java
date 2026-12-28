@@ -140,6 +140,11 @@ public record RelicStroke(boolean heavy, float draw, float ready, float load, fl
         return heavy && both ? WeaponGrip.firstPerson(center, rotation) : WeaponGrip.single(center, rotation);
     }
 
+    /** A transverse towing eye clears the torso during a throw. */
+    public float fold() {
+        return heavy ? ease((73 - Math.abs(pose.yaw)) / 32) : 0;
+    }
+
     public WeaponGrip body(int side, Vector3f shoulder, float yaw, float pitch, boolean both) {
         float aim = .42f + .58f * Math.max(load, motion);
         // A charged plunge lands on the deck even while looking down.
@@ -153,7 +158,8 @@ public record RelicStroke(boolean heavy, float draw, float ready, float load, fl
         float y = (pose.y + 2.3f - 2.15f * focus) * .19f;
         var reach = view.transform(new Vector3f(x * side, y, Math.min(-.62f, (pose.z + 6) / 8.2f)));
         float rotation = heavy ? pose.roll * (.32f + .68f * motion) : pose.roll * .22f;
-        var angle = view.mul(WeaponGrip.along(side, pose.yaw - 9 * focus, pose.elevation + 24 * focus, rotation));
+        float carry = heavy ? 9 * (1 - motion) * (1 - load) : 0;
+        var angle = view.mul(WeaponGrip.along(side, pose.yaw + carry - 9 * focus, pose.elevation + 24 * focus, rotation));
         if (heavy && both) return WeaponGrip.thirdPerson(shoulder, reach, angle);
         return WeaponGrip.single(reach.normalize(WeaponGrip.REACH).add(shoulder), angle);
     }

@@ -182,7 +182,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     charge, art, art == null ? 0 : cast.elapsed() + t, COIClientOptions.reduceFlicker());
             var grip = model == null ? stroke.camera(side, both)
                     : stroke.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, both);
-            return new Held(arm, motion.stack(), mesh, grip, (parts, blade) -> RelicRenderer.draw(parts, blade, stroke));
+            return new Held(arm, motion.stack(), mesh, grip, (parts, blade) -> RelicRenderer.draw(parts, blade, stroke, model != null));
         }
         var stroke = TideStroke.at(player.tickCount + t, player.walkAnimation.position(t), player.walkAnimation.speed(t),
                 motion.draw(), motion.recovery(), motion.swing(), COIClientOptions.reduceFlicker());

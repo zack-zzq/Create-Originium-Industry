@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-/** Twin articulated flukes. Haul a single target into range or drive the head through the water. */
+/** Four articulated flukes. Haul a single target into range or drive the head through the water. */
 public final class WhalefallItem extends RelicWeaponItem {
     public static final double PLUNGE_RADIUS = 2.8;
     public static final double SWEEP_RADIUS = 4.25;

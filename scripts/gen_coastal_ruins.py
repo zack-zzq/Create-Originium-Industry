@@ -7,8 +7,8 @@ import gzip
 import math
 from pathlib import Path
 
-from coast.aegir import circuit
-from coast.iberia import cathedral
+from coast.aegir import circuit, dock, observatory, turbines
+from coast.iberia import cathedral, citadel, harbor, viaduct
 from coast.landmark import Landmark
 from coast.routes import audit
 from coast.site import (BASE, BRONZE, DARK, FACES, GREEN, IRON, LIGHT, MOD, OAK, PRISM, RIB,
@@ -572,7 +572,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare the decoded NBT without rewriting")
     args = parser.parse_args()
-    for build in (tide_court, aqueduct, beacon, chapel, circuit, cathedral):
+    for build in (tide_court, aqueduct, beacon, chapel, circuit, cathedral, viaduct, dock, harbor,
+                  turbines, citadel, observatory):
         site = build()
         if isinstance(site, Landmark):
             audit(site)

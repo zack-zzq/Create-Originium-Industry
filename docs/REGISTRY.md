@@ -360,6 +360,12 @@ The archive barrel rolls `chests/coast/<structure id>` once. This includes the r
 | `iberian_ebb_chapel` | `chests/iberian_watch_cache` | `iberian_salt_rose` |
 | `iberian_afterglow_cathedral` | `chests/iberian_watch_cache` | `iberian_vespers` |
 | `aegir_sunken_circuit` | `chests/aegir_service_locker` | `aegir_oculus` |
+| `iberian_tidal_viaduct` | `chests/iberian_watch_cache` | `iberian_high_span` |
+| `aegir_leviathan_dock` | `chests/aegir_service_locker` | `aegir_sounding_whale` |
+| `iberian_grand_harbor` | `chests/iberian_watch_cache` | `iberian_last_sail` |
+| `aegir_turbine_hall` | `chests/aegir_service_locker` | `aegir_impeller` |
+| `iberian_solar_citadel` | `chests/iberian_watch_cache` | `iberian_corona` |
+| `aegir_prism_observatory` | `chests/aegir_service_locker` | `aegir_pole_star` |
 
 For a pattern `<id>`, the matching `<id>_banner_pattern` item unlocks `#create_originium_industry:pattern_item/<id>` in the vanilla loom. Each pattern has its own banner and shield sprites. All 16 dyes and the vanilla shield decoration recipe work without custom menus.
 
@@ -1128,9 +1134,10 @@ block bounds expanded by 16 blocks on each axis in the same level.
 | Advancement id | Trigger | Notes |
 |---|---|---|
 | `root` | `minecraft:tick` | Tab root |
-| `find_iberia` | `minecraft:location` | Enter either shore ruin |
-| `find_aegir` | `minecraft:location` | Enter either underwater ruin |
+| `find_iberia` | `minecraft:location` | Enter any Iberian ruin |
+| `find_aegir` | `minecraft:location` | Enter any Aegir ruin |
 | `coastal_survey` | `minecraft:location` | Visit all four outposts in any order for 100 XP |
+| `meridian_voyage` | `minecraft:location` | Visit all eight landmarks in any order for 200 XP |
 | `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
 | `obtain_crystal_cluster` | `minecraft:inventory_changed` | Intact mature cluster from either growth path |
 | `obtain_cooling_chamber` | `minecraft:inventory_changed` | Snow Golem Cooler. Empty cages do not count. |

@@ -1,0 +1,7 @@
+{
+  "type": "create_originium_industry:maritime_landmark",
+  "site": "aegir_turbine_hall",
+  "biomes": "#create_originium_industry:has_structure/aegir_ruins",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

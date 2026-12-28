@@ -7,6 +7,30 @@
     {
       "structure": "create_originium_industry:iberian_afterglow_cathedral",
       "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:iberian_tidal_viaduct",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:aegir_leviathan_dock",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:iberian_grand_harbor",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:aegir_turbine_hall",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:iberian_solar_citadel",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:aegir_prism_observatory",
+      "weight": 1
     }
   ],
   "placement": {

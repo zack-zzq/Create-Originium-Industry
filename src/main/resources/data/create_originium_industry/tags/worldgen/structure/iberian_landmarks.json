@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "create_originium_industry:iberian_afterglow_cathedral"
+    "create_originium_industry:iberian_afterglow_cathedral",
+    "create_originium_industry:iberian_tidal_viaduct",
+    "create_originium_industry:iberian_grand_harbor",
+    "create_originium_industry:iberian_solar_citadel"
   ]
 }

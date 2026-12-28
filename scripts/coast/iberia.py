@@ -414,3 +414,589 @@ def cathedral():
     s.guard(-3, 12)
     s.guard(23, 5)
     return s
+
+
+def quay(s, x, z, rx, rz):
+    """Timber decking on thin rows of stone piles, edged with dark oak."""
+    for i in span(rx):
+        for j in span(rz):
+            edge = abs(i) == rx or abs(j) == rz
+            footing = (abs(i) == rx or i%7 == 0) and (abs(j) == rz or j%7 == 0)
+            if (x+i, z+j) in s.paving:
+                continue
+            s.pad(x+i, z+j, OAK if edge else "spruce_planks", pier=footing)
+            if not footing:
+                s.put(x+i, -1, z+j, "stripped_spruce_log", axis="z" if rx > rz else "x")
+            elif edge and i*j:
+                s.put(x+i, 1, z+j, "dark_oak_log", axis="y")
+
+
+def hanging_chain(s, a, b, sag):
+    """A slack cable with suspension rods represented by axis-aligned chain links."""
+    x, y, z = a
+    u, v, w = b
+    previous = a
+    n = max(abs(x-u), abs(z-w))
+    for i in range(1, n+1):
+        t = i/n
+        point = round(x+(u-x)*t), round(y+(v-y)*t-4*t*(1-t)*sag), round(z+(w-z)*t)
+        s.beam(previous, point, RIDGE)
+        previous = point
+        yield point
+
+
+def viaduct():
+    """A road spanning a shipping channel. Walk the opposing stairways through the customs houses."""
+    s = Landmark("iberian_tidal_viaduct", 62)
+    # The road starts on the sea stair. It turns left behind the jetty and ends on the far bank.
+    s.plaza(0, -34, 10, 6, 2, 6, CUT)
+    shore_stairs(s, 0, -40, 6)
+    quay(s, -16, -34, 13, 3)
+    quay(s, 15, 34, 16, 3)
+    s.plaza(1, 36, 10, 7, 2, 6, BASE)
+    for side in (-1, 1):
+        x = side*25
+        s.plaza(x, side*31, 9, 8, 3, 8, BASE)
+        s.plaza(x, 0, 8, 10, 3, 7, BASE)
+        s.plaza(side*40, 0, 5, 7, 2, 7, CUT)
+        # Mooring points on either side of the channel. Some are now isolated stumps.
+        for z in (-32, 32):
+            u = side*40
+            s.plaza(u, z, 4, 5, 3, 6, BASE)
+            h = 15 if z*side > 0 else 8
+            s.column(u, z, 1, h, 2, z*side<0)
+            if z*side>0:
+                s.lamp(u, h+1, z)
+                s.post(u, z, h+2, h+6, "dark_oak_log", axis="y")
+                s.put(u, h+7, z, "lightning_rod", facing="up", powered="false")
+        # Stepped arcade under each flight. The side apertures are open to the sea.
+        for i in range(25):
+            z = side*(30-i)
+            h = min(i, 20)
+            for u in span(5):
+                a = x+u
+                if i == 0:
+                    s.pad(a, z, CUT)
+                if i % 6 == 0 or i > 20:
+                    s.pad(a, z, BASE, headroom=5)
+                    if abs(u) >= 3 or i > 20:
+                        s.post(a, z, 1, h, BASE if abs(u) != 4 else SALT)
+                if i>0:
+                    s.post(a, z, max(0,h-2), h, SALT)
+                s.clear(a, z, h+1, h+4)
+                if abs(u) == 5:
+                    s.put(a, h, z, WINE)
+                    s.put(a, h+1, z, STONE)
+                    if i%4 == 0:
+                        s.put(a, h+2, z, SUN)
+                        s.lamp(a, h+3, z)
+                elif 0 < i <= 20:
+                    s.stair(a, h, z, "south" if side < 0 else "north", "sandstone" if abs(u)<4 else "stone_brick")
+            if i%6 == 3 and 6 <= i <= 18:
+                for a in (-4, 4):
+                    s.arch(x+a, z, i-6, 3, 4, CUT, RED, True, depth=2)
+        # A tall gate just nicked by the ships' rigging. The central passage is open in two directions.
+        for dx, dz in corners(6):
+            h = 45 if dx*dz*side > 0 else 39
+            s.column(x+dx, dz, 1, h, 2)
+            for k in range(3):
+                r=2-k
+                s.box(x+dx-r, x+dx+r, h+1+k*2, h+2+k*2, dz-r, dz+r, ROOF if k else GOLD)
+            cross(s, x+dx, h+7, dz, 1)
+        for u in span(6):
+            for v in span(6):
+                a, b=x+u, v
+                s.put(a, 19, b, BASE)
+                s.put(a, 20, b, CUT if abs(u)+abs(v)>4 else RED)
+                if abs(u)<4 or abs(v)<4:
+                    s.clear(a, b, 21, 32)
+        for offset in (-6, 6):
+            for k in (8, 28):
+                s.arch(x, offset, k, 6, 7, SALT, SUN, depth=2, pointed=True)
+                s.arch(x+offset, 0, k, 6, 7, SALT, SUN, True, 2, pointed=True)
+            for k in (17, 37, 38):
+                s.box(x-6, x+6, k, k, offset-1, offset+1, RIDGE if k != 37 else RED)
+                s.box(x+offset-1, x+offset+1, k, k, -6, 6, RIDGE if k != 37 else RED)
+        for a, b in disk(6):
+            if a*a+b*b<16:
+                continue
+            s.put(x+a, 38, b, WINE)
+            s.put(x+a, 39, b, GREEN)
+        for d in (-1, 1):
+            u = x+d*6
+            s.pennant(u, 26, -10, "iberian_high_span", "white")
+            s.post(u, -9, 24, 27, CUT)
+            s.lamp(u, 28, -9)
+        # One ruined side bay over navigable water, with a tall cutwater.
+        s.column(41*side, 0, 1, 18, 2)
+        for d in (-4, 4):
+            s.arch(side*36, d, 8, 5, 9, SALT, RED, depth=2,
+                   broken=3*side if side>0 and d>0 else 0)
+            s.column(side*41, d, 1, 16, 1)
+        for u in range(30, 44):
+            for v in span(5):
+                if side > 0 and (u>37 and v>0 or u>40):
+                    continue
+                s.post(side*u, v, 19, 20, STONE)
+                s.clear(side*u, v, 21, 24)
+        for a, h, b in hanging_chain(s, (x, 38, side*6), (side*40, 19, side*32), 6):
+            if abs(b)%6 == 0:
+                s.put(a, h-1, b, IRON)
+                s.lamp(a, h-2, b)
+    # Centre span. Two arch ribs enclose an open spandrel, allowing a boat to pass underneath.
+    for z in (-4, 4):
+        s.arch(0, z, 2, 20, 14, SALT, SUN, depth=2, thickness=3)
+        for x in span(20):
+            h=round_top(x, 20, 14)+2
+            s.put(x, h+2, z, RED)
+            if x%4==0:
+                s.post(x, z, h+3, 18, STONE)
+                s.lamp(x, 18, z)
+        for x,y,b in hanging_chain(s, (-19, 43, z), (19, 43, z), 13):
+            if x%4==0:
+                s.post(x, b, 22, y-1, "chain", axis="y")
+                s.put(x, y-1, b, IRON)
+        for side in (-1,1):
+            s.beam((side*19, 43, z), (side*19, 38, z), RIDGE)
+    for x in span(19):
+        for z in span(5):
+            s.put(x, 19, z, BASE if abs(z)<5 else WINE)
+            s.put(x, 20, z, STONE if abs(z)>1 else RED)
+            s.clear(x, z, 21, 21)
+            if abs(z)<4:
+                s.clear(x, z, 22, 26)
+            if abs(z)==5:
+                s.put(x, 21, z, SUN if x%4 == 0 else CUT)
+                if abs(x)%6 == 2:
+                    s.put(x, 22, z, RIDGE)
+                    s.lamp(x, 23, z)
+    # The salvaged arch keystone. A small gallery on the lee side houses the city register.
+    for z in (-6,6):
+        rose(s, 0, 16, z, 4)
+    belfry(s, 0, -34)
+    belfry(s, -24, -3, 20)
+    belfry(s, 1, 35)
+    s.chest(-39, -2, "archive", 21)
+    s.chest(0, 38, "survey")
+    s.chest(-29, -33, "cache")
+    s.chest(29, 32, "cache")
+    s.guard(-20, -34)
+    s.guard(0, 0, 21)
+    s.guard(26, 35)
+    return s
+
+
+def warehouse(s, x, z, r, length, ruined=False):
+    """Open fish market with a storm-damaged roof. The wide doors face the slipway."""
+    s.plaza(x,z,r+1,length+1,1,10,CUT)
+    for i in span(r):
+        for j in span(length):
+            a,b=x+i,z+j
+            if abs(i)==r and abs(j)>2 or abs(j)==length:
+                if ruined and j>3 and i>0:
+                    s.post(a,b,1,2+noise(a,b)%3,RUBBLE)
+                    continue
+                corner=abs(i)==r and abs(j)==length
+                s.post(a,b,1,8,"stripped_dark_oak_log" if corner else SALT)
+                if not corner:
+                    s.put(a,2,b,RED)
+                    s.put(a,7,b,WINE)
+                    if (abs(j)==5 or abs(i)==3) and abs(i)+abs(j)<r+length:
+                        s.post(a,b,4,6,ROSE)
+            s.put(a,0,b,"spruce_planks" if j%4 else OAK)
+    for j in range(-length-1,length+2):
+        for i in span(r+1):
+            a,b=x+i,z+j
+            h=9+r-abs(i)
+            if ruined and i+j>6 and j>1:
+                continue
+            s.put(a,h,b,RED_TILE if i else RIDGE)
+            s.put(a,h-1,b,WINE)
+            if abs(j)==length:
+                s.post(a,b,8,h-2,CUT if i%3 else OAK)
+            if not j%4:
+                s.put(a,8,b,"stripped_dark_oak_log",axis="x")
+                if i==0:
+                    s.post(a,b,7,h-1,"chain",axis="y")
+                    s.lamp(a,6,b)
+    for side in (-1,1):
+        s.arch(x+side*r,z,5,3,3,STONE,SUN,along_z=True)
+        s.pennant(x+side*(r-2),5,z-length-1,"iberian_last_sail","yellow")
+    for i,j in ((-3,4),(2,-4),(3,-4),(3,-3),(2,-3),(-4,-6)):
+        s.post(x+i,z+j,1,1+noise(i,j)%3,"stripped_spruce_log",axis="y")
+        s.put(x+i,1,z+j,"waxed_cut_copper" if i!=-3 else "bookshelf")
+
+
+def crane(s,x,z,sign,h):
+    """A fixed dockside jib, diagonal braces, counterweight and iron cargo hook."""
+    s.plaza(x,z,4,4,1,5,BASE)
+    s.column(x,z,1,6,2)
+    for side in (-1,1):
+        for i in (-1,1):
+            s.beam((x+i*2,5,z+side*2),(x+i, h-1,z+side),OAK)
+        for y in range(7,h,4):
+            s.beam((x-1,y,z+side),(x+1,min(h,y+3),z+side),GOLD)
+            s.beam((x+1,y,z+side),(x-1,min(h,y+3),z+side),BRONZE)
+        s.beam((x-sign*6,h-1,z+side),(x+sign*16,h+3,z+side),OAK)
+        s.beam((x,h-8,z+side),(x+sign*12,h+2,z+side),RIDGE)
+    s.post(x,z,6,h+5,IRON)
+    s.lamp(x,h+6,z)
+    for i in range(-7,17):
+        y=h+round(i*.18)
+        a=x+sign*i
+        s.put(a,y,z,IRON if i%3==0 else GOLD)
+        if i%4 == 0:
+            s.box(a,a,y,y,z-1,z+1,RIDGE)
+    s.box(x-sign*6-1,x-sign*6+1,h-5,h-2,z-2,z+2,IRON)
+    s.box(x-sign*6-1,x-sign*6+1,h-4,h-4,z-2,z+2,GOLD)
+    s.beam((x-sign*6,h,z),(x,h+4,z),RIDGE)
+    s.beam((x,h+4,z),(x+sign*16,h+3,z),RIDGE)
+    end=x+sign*16
+    s.post(end,z,9,h+3,"chain",axis="y")
+    s.post(end,z,7,9,IRON)
+    s.put(end+sign,7,z,IRON)
+    s.put(end+sign*2,7,z,IRON)
+    s.put(end+sign*2,8,z,GOLD)
+    s.put(end,10,z,"lantern",hanging="true")
+
+
+def frigate(s):
+    """Wreck in a dry dock, bowsprit north. A broken mizzen and torn square sails keep their rigging."""
+    # Ribs, oak hull and the white gun stripe. Cut a continuous hold clear of the ballast bed.
+    for z in range(-32,30):
+        r = max(1, min(10,11-max(0,-z-10)//2, 10-max(0,z-15)//4))
+        for x in span(r):
+            a = abs(x)
+            deck = 7+max(0,-z-22)//3+max(0,z-20)//3
+            low = round(3*(a/r)**3)
+            s.pad(x,z,OAK if a>0 else RIDGE,deck+4,False)
+            if a<=1 or (a==r and z%6==0):
+                s.marker(x,-2,z,"pier")
+            for k in range(1,deck):
+                if k>=low and (a>=r-1 or abs(z)>=29 or k<=low+1):
+                    mat = OAK if k in (1,2,6) or z%6==0 else "spruce_planks"
+                    if k==4:
+                        mat = BONE if z%4 else RIDGE
+                    if k==5 and z%4==0:
+                        mat = IRON
+                    s.put(x,k,z,mat)
+            if -4<=z<=3 and a<=2:
+                continue
+            s.put(x,deck,z,"spruce_planks" if a<r else OAK)
+            if a==r and not (4 <= abs(z) <= 9 or x>0 and z < -7):
+                s.put(x,deck+1,z,"dark_oak_fence")
+                if z%4==0:
+                    s.put(x,deck+1,z,OAK)
+                    s.lamp(x,deck+2,z)
+            if a>=r-1 and abs(z)>=15 and z%3==0:
+                s.post(x,z,low,deck,GOLD if z>=22 else "stripped_dark_oak_log")
+    s.beam((0,9,-28),(0,16,-44),"dark_oak_log")
+    for side in (-1,1):
+        s.beam((side*4,8,-24),(0,11,-32),GOLD)
+    # Stern gallery, captain's berth and projecting glazed bay.
+    for z in range(17,29):
+        for x in span(6):
+            if abs(x)==6 or z in (17,28):
+                if z!=17 or abs(x)>1:
+                    s.post(x,z,8,13,OAK)
+                    if z>20 or abs(x)>2:
+                        s.post(x,z,10,12,ROSE if x%3 else BONE)
+                else:
+                    s.clear(x,z,8,12)
+            s.put(x,14,z,RIDGE if abs(x)==6 else OAK)
+            if abs(x)==6 or z in (17,28):
+                s.put(x,15,z,"dark_oak_fence")
+            if abs(x)<6 and 17<z<28:
+                s.put(x,7,z,"spruce_planks")
+                s.clear(x,z,8,13)
+    for x in span(5):
+        s.put(x,13,29,GOLD)
+        s.put(x,9,29,RIDGE)
+        if not x%2:
+            s.post(x,29,10,12,SUN)
+    # A broad ramp into the broken cargo hatch. Chest lies beyond the mainmast.
+    for k in range(6):
+        for x in (-1,0,1):
+            s.stair(x,7-k,3-k,"south","dark_oak")
+            s.put(x,6-k,3-k,OAK)
+            s.clear(x,3-k,8-k,11-k)
+    for k in range(-9,-2):
+        for x in (-1,0,1):
+            s.put(x,1,k,"spruce_planks")
+            s.clear(x,k,2,6)
+    # Sail cloth is bowed by three blocks at its belly. The strips along the leeches have torn away.
+    for z,h,w in ((-16,35,13),(10,47,16),(24,22,8)):
+        base=8 if z<20 else 15
+        s.post(0,z,base,h,"stripped_dark_oak_log")
+        s.post(-1,z,base,h-8,"dark_oak_log")
+        s.post(1,z,base,h-8,"dark_oak_log")
+        for k in range(base+5,h,7):
+            s.box(-1,1,k,k,z,z,GOLD)
+        s.lamp(0,h+1,z)
+        if z==24:
+            s.beam((0,h,z),(6,h+3,z+4),OAK)
+            continue
+        for side in (-1,1):
+            s.beam((side*8,8,z+6),(side,h-8,z),RIDGE)
+            s.beam((side, h-8,z),(side*8,8,z-4),RIDGE)
+        for i in span(2):
+            for j in span(2):
+                if i*j and abs(i)+abs(j)>3:
+                    continue
+                s.put(i,h-5,z+j,OAK)
+                if max(abs(i),abs(j))==2:
+                    s.put(i,h-4,z+j,"dark_oak_fence")
+        # Signal pennant, two courses of canvas and the mark of the setting sun.
+        for i in range(1,9):
+            for k in range(4):
+                if k>0 and i>8-k:
+                    continue
+                s.put(i,h-k,z,WINE if k in (0,3) else "red_wool")
+        for y0,width,drop in ((h-7,w-3,9),(h-18,w,11)):
+            if y0-6<=9:
+                continue
+            s.box(-width,width,y0,y0,z-1,z,"dark_oak_log",axis="x")
+            for x in span(width-1):
+                end=drop-(abs(x)*3//width)
+                if x>width//2 and z<0 or z>0 and x<-width//2:
+                    end-=noise(x,z,y0)%6
+                if z<0 and x in (5,6) and y0==h-7:
+                    end-=4
+                for k in range(1,max(2,end)+1):
+                    if y0-k<10:
+                        continue
+                    depth=1+round(2.4*math.sin(k*math.pi/drop)*(1-.5*(x/width)**2))
+                    col="white_wool" if noise(x,k,y0)>17 else "white_terracotta"
+                    if k==1 or abs(x)==width-1:
+                        col=WINE
+                    elif abs(x)==1 and k in range(3,9) or k in (4,5) and abs(x)<=4:
+                        col="red_wool"
+                    if k>1:
+                        s.put(x,y0-k+1,z-depth,col)
+                    s.put(x,y0-k,z-depth,col)
+    s.beam((0,16,-44),(0,34,-16),RIDGE)
+    s.beam((0,34,-16),(0,46,10),RIDGE)
+    s.beam((0,46,10),(0,22,24),RIDGE)
+
+
+def harbor():
+    """A vessel under repair dominates a terraced port enclosed by cranes, the market and harbour chains."""
+    s = Landmark("iberian_grand_harbor", 50)
+    s.plaza(-25,-31,12,9,3,8,BASE)
+    shore_stairs(s,-25,-40,6)
+    for side in (-1,1):
+        s.plaza(side*29,0,15,32,4,6,BASE)
+        quay(s,side*19,33,4,7)
+        for z in range(-28,30,6):
+            for i in span(2):
+                s.put(side*18+i,0,z,SUN if i==0 else "cracked_stone_bricks")
+        for z in (-19,22):
+            s.plaza(15*side,z,3,3,1,6,OAK)
+            s.column(14*side,z,1,4,1)
+            s.lamp(14*side,5,z)
+    s.plaza(0,36,35,6,4,7,RUBBLE)
+    warehouse(s,-34,4,7,11)
+    warehouse(s,34,-17,7,9,True)
+    warehouse(s,34,17,7,9)
+    crane(s,-25,-20,1,23)
+    crane(s,24,20,-1,26)
+    crane(s,23,-6,-1,19)
+    belfry(s,-28,23)
+    belfry(s,21,-24)
+    frigate(s)
+    for side in (-1,1):
+        for z in range(side*7-2,side*7+3):
+            for i in range(11):
+                x=side*(20-i)
+                h=min(i,7)
+                s.pad(x,z,OAK)
+                s.post(x,z,1,h,OAK if i%3==0 else "spruce_planks")
+                if 0<i<=7:
+                    s.stair(x,h,z,"west" if side>0 else "east","dark_oak")
+                s.clear(x,z,h+1,h+4)
+    s.chest(0,-8,"archive",2)
+    s.chest(3,26,"survey",8)
+    s.chest(-31,7,"cache")
+    s.chest(30,16,"cache")
+    s.guard(-21,-28)
+    s.guard(24,9)
+    s.guard(-5,13,8)
+    return s
+
+
+def sunwheel(s, y, z, radius):
+    """A giant dial in the north face of the keep. Open rays and a damaged copper ring."""
+    for i,j in disk(radius+5):
+        d=math.hypot(i,j)
+        t=math.atan2(j,i)
+        spoke=abs(math.sin(6*t))*d
+        if d<6:
+            s.box(i,i,y+j,y+j,z-2,z+2,SUN if d>=4.5 else GOLD)
+            if d<4.5:
+                s.put(i,y+j,z-3,ROSE if i*j else "ochre_froglight")
+        if d>5 and d<radius-1:
+            if spoke<3:
+                s.box(i,i,y+j,y+j,z-1,z,BRONZE if spoke>=1.3 else GOLD)
+                if spoke<1.25:
+                    s.put(i,y+j,z-2,SUN)
+            if abs(d-radius*.65)<.78:
+                s.put(i,y+j,z,RIDGE)
+        if d>=radius-2.1 and d<=radius+.5:
+            if i>4 and j>1 and i+j>radius+3 and j<i:
+                continue
+            s.box(i,i,y+j,y+j,z-1,z+1,RED)
+            s.put(i,y+j,z-2,SUN if d>=radius-1.1 else WINE)
+            if abs(math.sin(12*t))<.39:
+                s.put(i,y+j,z-3,"ochre_froglight" if spoke<2 else GOLD)
+        if d>radius and spoke<3.25-(d-radius)*.54:
+            s.box(i,i,y+j,y+j,z-1,z,GOLD)
+            if spoke<1:
+                s.put(i,y+j,z-2,SUN)
+    for n in range(12):
+        theta=n*math.pi/6
+        s.beam((round((radius-3)*math.cos(theta)), y+round((radius-3)*math.sin(theta)), z),
+               (round((radius+4)*math.cos(theta)), y+round((radius+4)*math.sin(theta)), z), GOLD)
+    for side in (-1,1):
+        for b in (-1,1):
+            s.beam((0,y,z+1),(side*21,y+b*13,z+2),RIDGE)
+            s.beam((0,y+1,z+1),(side*21,y+b*13+1,z+2),GOLD)
+
+
+def citadel():
+    """Concentric sea defences with a breached east bastion and a noon dial above the open keep."""
+    s=Landmark("iberian_solar_citadel",66)
+    # Zigzag curtain walls of the old artillery fort.
+    for x in span(44):
+        for z in span(39):
+            d=max(abs(x),abs(z)+4,(abs(x)+abs(z))*.71)
+            t=math.atan2(x,z)
+            wall=36+round(6*abs(math.cos(t*4))**4)
+            if d>wall+.6:
+                continue
+            edge=wall-d
+            s.pad(x,z,RIDGE if edge<3 else CUT if edge<7 else SALT,6)
+            if 5<edge<6.5:
+                s.put(x,0,z,GOLD)
+            if edge>5 or abs(x)<=6 and z<0:
+                continue
+            low=2+(abs(x+z)//2)%3
+            height=low if x>24 and -19<z<-5 else 10
+            for h in range(1,height+1):
+                col = BASE if edge>2 else SALT
+                if h in (2,8):
+                    col=RED
+                if h==height:
+                    col=CUT
+                if 4<=h<=6 and (x if abs(z)>abs(x) else z)%7 in (0,1):
+                    col="air"
+                s.put(x,h,z,col)
+            if edge<1.8 and height>=10 and round(t*24/math.pi)%2==0:
+                s.post(x,z,11,12,STONE)
+                s.put(x,13,z,CAP)
+    for side in (-1,1):
+        # Outward-pointing coastal bastions and collapsed earthworks.
+        for d in (-1,1):
+            x,z=32*side,28*d
+            s.plaza(x,z,10,10,5,7,BASE)
+            harm=side==1 and d==-1
+            for a in span(9):
+                for b in span(9):
+                    if abs(a)+abs(b)>13:
+                        continue
+                    dist=max(abs(a),abs(b),abs(a)+abs(b)-4)
+                    h=14 if not harm else max(3,9-(a-b)//3)
+                    u,v=x+a,z+b
+                    s.post(u,v,1,h,BASE)
+                    if dist>=8:
+                        s.post(u,v,4,h-2,SALT)
+                        s.put(u,h-1,v,RED)
+                        if not harm and (a+b)%4!=0:
+                            s.post(u,v,h+1,h+2,CUT)
+                    s.put(u,h,v,CUT if dist<8 else WINE)
+            if not harm:
+                spire(s,x,z,22,4,ROOF,False,14)
+        # Outer gate with a cutwater and lamp, and the second gate with its narrow bridge.
+        s.plaza(12*side,-30,6,8,2,5,BASE)
+        spire(s,12*side,-30,24,5,ROOF,side<0)
+        s.pennant(side*8,10,-36,"iberian_corona","yellow")
+        s.post(side*8,-35,8,13,STONE)
+        s.lamp(side*8,14,-35)
+        s.column(side*7,-32,1,16,1)
+        s.column(side*7,-28,1,16,1)
+    for z in (-32,-28):
+        s.arch(0,z,7,7,8,CUT,SUN,depth=2,pointed=True)
+    for x in span(7):
+        for z in range(-33,-26):
+            s.put(x,17,z,CUT)
+            if z==-33 and x%3:
+                s.put(x,18,z,WINE)
+    cross(s,0,18,-33)
+    s.plaza(0,-38,8,2,1,6,SUN)
+    shore_stairs(s,0,-40,6)
+    # The parade amphitheatre. Four aisles cut through the steep banks.
+    for x,z in disk(28,12):
+        if z>6 or abs(x)<6 or z<-23 or abs(x)>25:
+            continue
+        d=math.hypot(x,z)
+        h=1+(int(d)-12)//2
+        if z in (-5,-4,-3) or abs(abs(x)+z)<2:
+            continue
+        s.post(x,z,1,h,CUT if int(d)%2 else STONE)
+        s.clear(x,z,h+1,h+3)
+        if int(d) in (16,22):
+            s.put(x,h,z,RED)
+    # The tall tribunal above the battery; two exposed flights go all the way to the clock deck.
+    s.plaza(0,19,23,12,3,7,BASE)
+    for z in range(7,32):
+        for x in span(22):
+            s.post(x,z,1,18,BASE)
+            if z in (7,31) or abs(x)==22:
+                for h in range(2,19):
+                    col=SALT if h%8 else RED
+                    if h in (4,17):col=SUN
+                    if 6<=h<=14 and x%6 in (2,3) and z==7:col=ROSE
+                    s.put(x,h,z,col)
+            s.put(x,18,z,CUT)
+            s.clear(x,z,19,25)
+            if abs(x)<7 and z<27:
+                s.clear(x,z,1,11)
+                if z in (9,17,25) and abs(x)>4:
+                    s.post(x,z,1,10,STONE)
+    for z in (7,15,23):
+        s.arch(0,z,6,6,5,STONE,WINE,depth=2,pointed=True)
+        s.post(0,z,8,10,"chain",axis="y")
+        s.lamp(0,7,z)
+    for side in (-1,1):
+        for k in range(19):
+            z=-10+k
+            for i in span(2):
+                x=side*10+i
+                s.post(x,z,1,k,BASE)
+                if k:
+                    s.stair(x,k,z,"south")
+                s.clear(x,z,k+1,k+4)
+            for i in (-3,3):
+                s.post(side*10+i,z,1,k+1,RED if k%4 else STONE)
+                s.put(side*10+i,k+2,z,SUN)
+                if not k%4:s.lamp(side*10+i,k+3,z)
+        spire(s,20*side,20,31 if side<0 else 28,5,SHINGLE,side>0,18)
+        s.column(side*20,13,19,34,2)
+        s.lamp(side*20,53,13)
+        s.beacon(side*7,20,26)
+        s.put(side*7,19,26,SUN)
+    for h in (22,51):
+        s.arch(0,13,h,20,5,CUT,GOLD,depth=2,thickness=3)
+    sunwheel(s,38,11,15)
+    # The treasury under the clock is accessible even when the machinery is at rest.
+    for z in range(23,27):
+        s.box(-3,3,1,1,z,z,WINE)
+        s.box(-3,3,19,19,z,z,WINE)
+    belfry(s,0,-21)
+    belfry(s,-10,25,18)
+    s.chest(0,25,"survey",2)
+    s.chest(0,25,"archive",20)
+    s.chest(13,-12,"cache")
+    s.guard(-2,-29)
+    s.guard(3,15)
+    s.guard(8,19,19)
+    return s

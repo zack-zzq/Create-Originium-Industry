@@ -1,0 +1,177 @@
+{
+  "parent": "create_originium_industry:find_aegir",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:aegir_pole_star_banner_pattern"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.meridian_voyage.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.meridian_voyage.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "aegir_sunken_circuit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_sunken_circuit"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_afterglow_cathedral": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_afterglow_cathedral"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_tidal_viaduct": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_tidal_viaduct"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_leviathan_dock": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_leviathan_dock"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_grand_harbor": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_grand_harbor"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_turbine_hall": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_turbine_hall"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_solar_citadel": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_solar_citadel"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_prism_observatory": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_prism_observatory"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "aegir_sunken_circuit"
+    ],
+    [
+      "iberian_afterglow_cathedral"
+    ],
+    [
+      "iberian_tidal_viaduct"
+    ],
+    [
+      "aegir_leviathan_dock"
+    ],
+    [
+      "iberian_grand_harbor"
+    ],
+    [
+      "aegir_turbine_hall"
+    ],
+    [
+      "iberian_solar_citadel"
+    ],
+    [
+      "aegir_prism_observatory"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

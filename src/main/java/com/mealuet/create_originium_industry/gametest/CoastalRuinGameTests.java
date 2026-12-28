@@ -212,6 +212,12 @@ public final class CoastalRuinGameTests {
             archives.put(site.district(1, 1), id(switch (site) {
                 case CIRCUIT -> "aegir_oculus";
                 case CATHEDRAL -> "iberian_vespers";
+                case VIADUCT -> "iberian_high_span";
+                case DOCK -> "aegir_sounding_whale";
+                case HARBOR -> "iberian_last_sail";
+                case TURBINES -> "aegir_impeller";
+                case CITADEL -> "iberian_corona";
+                case OBSERVATORY -> "aegir_pole_star";
             }));
         }
         return archives;
@@ -276,8 +282,7 @@ public final class CoastalRuinGameTests {
     @GameTest(template = "empty", batch = "coast_data")
     public static void insigniaSpritesAndDyeNamesAreAvailableInBothLanguages(GameTestHelper h) {
         var patterns = h.getLevel().registryAccess().registryOrThrow(Registries.BANNER_PATTERN);
-        for (var site : CoastalRuin.Site.values()) {
-            var id = insignia(site);
+        for (var id : archives().values()) {
             var crest = patterns.get(id);
             h.assertValueEqual(crest.assetId(), id, "namespaced insignia");
             String item = id.getPath() + "_banner_pattern";

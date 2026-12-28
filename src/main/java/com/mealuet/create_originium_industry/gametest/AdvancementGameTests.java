@@ -58,7 +58,8 @@ public final class AdvancementGameTests {
             "power_core_meltdown",
             "find_aegir",
             "find_iberia",
-            "coastal_survey"
+            "coastal_survey",
+            "meridian_voyage"
     );
 
     private AdvancementGameTests() {}

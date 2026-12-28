@@ -167,6 +167,9 @@ def circuit():
             for u in span(3):
                 x, z = r*c+u*f, r*f-u*c
                 if i == 0 and 13 <= r <= 16 and u > -3:
+                    # The deck has collapsed here. Keep the swim lane behind the sluice
+                    # open even where the seabed rises through the missing span.
+                    s.clear(x, z, 1, 6)
                     continue
                 s.pad(x, z, WAVE if u == 0 else RIB if abs(u) == 3 else DARK)
                 if r in (11, 15, 28) and abs(u) == 3:

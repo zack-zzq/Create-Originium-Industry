@@ -44,6 +44,10 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
     public static final ResourceKey<LootTable> CHART = loot("iberian_chart_case");
     public static final ResourceKey<LootTable> CACHE = loot("iberian_watch_cache");
 
+    public static ResourceKey<LootTable> archive(ResourceLocation template) {
+        return ResourceKey.create(Registries.LOOT_TABLE, template.withPrefix("chests/"));
+    }
+
     private static ResourceKey<LootTable> loot(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE,
                 ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "chests/" + name));
@@ -122,10 +126,11 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
                 level.setBlock(tread, step, Block.UPDATE_CLIENTS);
                 shoreUp(level, tread.below(), Blocks.STONE_BRICKS.defaultBlockState());
             }
-            case "locker", "cache", "chart" -> {
+            case "locker", "cache", "chart", "archive" -> {
                 level.setBlock(pos, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP),
                         Block.UPDATE_CLIENTS);
                 RandomizableContainer.setBlockEntityLootTable(level, random, pos, switch (name) {
+                    case "archive" -> archive(makeTemplateLocation());
                     case "locker" -> LOCKER;
                     case "chart" -> CHART;
                     default -> CACHE;

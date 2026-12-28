@@ -32,6 +32,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | File | Artwork |
 |---|---|
 | `coast.mjs` | Aegir pressure tiles, hull ribs, current inlays and air grates. Iberian saltstone, sun carvings, rose windows and redstone signal lamps |
+| `heraldry.mjs` | Four coastal motifs with separate masks for banners and shields, plus the rolled pattern items |
 | `sentinels.mjs` | Articulated Tide Skimmer and Bell Warden skins and emissive masks |
 | `pixel.mjs` | Seeded noise and pixel drawing primitives |
 | `swatches.mjs` | The shared ore, metals, leather and glass palette and 16-pixel sprite grid |

@@ -335,9 +335,22 @@ filenames under `structure/coast/`. New chunks with structures enabled use
 
 - Each set picks two equally weighted variants. Ocean spacing/separation is 20/9 chunks. Shore spacing/separation is 10/4. The placement exclusion zones check ocean monument and village candidates respectively.
 - The biome tags are `has_structure/aegir_ruins` and `has_structure/iberian_ruins`. Shore pieces check for ocean water at 20 or 36 blocks and rotate the entrance towards it. The saved `Facing` stores the rotation. Both site checks sample the relief below the main supports.
-- The combined structure tag is `#create_originium_industry:coastal_ruins`. Ocean markers place two skimmers and two barrels from `chests/aegir_service_locker`. Shore markers place one warden, one `chests/iberian_watch_cache` and one `chests/iberian_chart_case`. Peaceful generation skips the guards. There are no extra spawn lists.
+- The combined structure tag is `#create_originium_industry:coastal_ruins`. Ocean markers place two skimmers, a service locker and an archive. Shore markers place one warden, one archive and one `chests/iberian_chart_case`. Peaceful generation skips the guards. There are no extra spawn lists.
 - Opening a chart case uses vanilla `exploration_map` with a six-region search radius, including known sites. It looks for `#create_originium_industry:aegir_ruins`. Only a filled map gets the localized chart name. The target and `/locate` use the chunk center.
 - Regenerate with `python3 scripts/gen_coastal_ruins.py`. CI uses `--check` to compare decompressed NBT. Verify the final result in a generated world, since `/place template` alone does not process foundation, loot or sentry markers.
+
+#### Ruin heraldry
+
+The archive barrel rolls `chests/coast/<structure id>` once. This includes the regional supply table and one reusable banner pattern. The other barrel keeps the usual service locker or chart case. On shore, two red banners at the entrance carry the local motif.
+
+| Structure | Included supply table | Banner pattern ID |
+| --- | --- | --- |
+| `aegir_tide_court` | `chests/aegir_service_locker` | `aegir_tide_dial` |
+| `aegir_broken_aqueduct` | `chests/aegir_service_locker` | `aegir_split_arch` |
+| `iberian_ruined_beacon` | `chests/iberian_watch_cache` | `iberian_last_light` |
+| `iberian_ebb_chapel` | `chests/iberian_watch_cache` | `iberian_salt_rose` |
+
+For a pattern `<id>`, the matching `<id>_banner_pattern` item unlocks `#create_originium_industry:pattern_item/<id>` in the vanilla loom. Each pattern has its own banner and shield sprites. All 16 dyes and the vanilla shield decoration recipe work without custom menus.
 
 ### Originium geodes
 

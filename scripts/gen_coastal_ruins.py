@@ -7,7 +7,7 @@ import gzip
 import math
 from pathlib import Path
 
-from structure_nbt import DataMarker, encode_structure, palette_entry
+from structure_nbt import DataMarker, WallBanner, encode_structure, palette_entry
 
 MOD = "create_originium_industry"
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/data" / MOD / "structure/coast"
@@ -41,11 +41,12 @@ class Site:
         self.sea = name.startswith("aegir_")
         self.blocks = {}
         self.markers = {}
+        self.banners = {}
 
     def put(self, x, y, z, block, **props):
         pos = x + self.rx, y + 2, z + self.rz
-        if pos in self.markers:
-            raise ValueError(f"{self.name}: overwriting {self.markers[pos]} at {pos}")
+        if pos in self.markers or pos in self.banners:
+            raise ValueError(f"{self.name}: overwriting block entity at {pos}")
         if block.startswith(("aegir_", "iberian_")):
             block = MOD + ":" + block
         if ":" not in block:
@@ -93,6 +94,10 @@ class Site:
     def bell(self, x, y, z):
         self.put(x, y, z, "bell", attachment="floor", facing="north", powered="false")
 
+    def pennant(self, x, y, z, pattern, dye):
+        self.put(x, y, z, "red_wall_banner", facing="north")
+        self.banners[x + self.rx, y + 2, z + self.rz] = WallBanner(MOD + ":" + pattern, dye)
+
     def check_support(self):
         # A surviving section of vault must connect to a pier by faces. Diagonal contact alone
         # reads as suspended rubble. Count the support course below the visible deck as ground.
@@ -115,8 +120,11 @@ class Site:
         self.check_support()
         size = self.rx * 2 + 1, self.height + 3, self.rz * 2 + 1
         allowed = {"foot", "skimmer", "locker"} if self.sea else {
-            "foot", "cache", "chart", "warden", *(f"step_{d}" for d in range(2, 7))
+            "foot", "chart", "warden", *(f"step_{d}" for d in range(2, 7))
         }
+        allowed.add("archive")
+        if sum(marker.kind == "archive" for marker in self.markers.values()) != 1:
+            raise ValueError(f"{self.name}: expected one pattern archive")
         for (x, y, z), (kind,) in self.markers.items():
             if kind not in allowed:
                 raise ValueError(f"Invalid marker {kind} in {self.name}")
@@ -132,7 +140,7 @@ class Site:
                             cell = self.blocks.get((x + dx, y + dy, z + dz), {})
                             if cell.get("Name") != ("minecraft:water" if self.sea else "minecraft:air"):
                                 raise ValueError(f"{self.name}: obstructed {kind} at {x, y, z}: {cell}")
-        return encode_structure(self.name, size, list(self.blocks.items()), self.markers)
+        return encode_structure(self.name, size, list(self.blocks.items()), self.markers | self.banners)
 
 
 def tide_court():
@@ -236,7 +244,7 @@ def tide_court():
     for x, z in [(0, 0), (-5, -2), (4, 4)]:
         s.put(x, 0, z, VENT)
         s.post(x, z, 1, 3, "water")
-    s.marker(-5, 1, 5, "locker")
+    s.marker(-5, 1, 5, "archive")
     s.marker(4, 2, -4, "locker")
     s.put(4, 1, -4, DARK)
     s.marker(0, 3, -4, "skimmer")
@@ -333,7 +341,7 @@ def aqueduct():
     for z in (-11, -6, 6, 11):
         for x in (-1, 1):
             s.put(x, 9, z, SHINGLE)
-    s.marker(-7, 2, 1, "locker")
+    s.marker(-7, 2, 1, "archive")
     s.marker(2, 2, 10, "locker")
     s.put(2, 1, 10, TILE)
     s.marker(0, 3, 4, "skimmer")
@@ -526,7 +534,9 @@ def beacon():
     s.bell(8, 2, -3)
     s.put(-4, 1, -5, SALT)
     s.beacon(-4, 2, -5)
-    s.marker(7, 1, 2, "cache")
+    for side in (-2, 2):
+        s.pennant(side, 8, -5, "iberian_last_light", "yellow")
+    s.marker(7, 1, 2, "archive")
     s.marker(2, 14, -1, "chart")
     s.marker(0, 1, -6, "warden")
     return s
@@ -677,7 +687,9 @@ def chapel():
     s.put(-5, 1, 7, "bookshelf")
     s.put(-5, 2, 7, "bookshelf")
     s.marker(-4, 1, 7, "chart")
-    s.marker(4, 1, -7, "cache")
+    for side in (-3, 3):
+        s.pennant(side, 5, -10, "iberian_salt_rose", "white")
+    s.marker(4, 1, -7, "archive")
     s.marker(0, 1, 2, "warden")
     return s
 

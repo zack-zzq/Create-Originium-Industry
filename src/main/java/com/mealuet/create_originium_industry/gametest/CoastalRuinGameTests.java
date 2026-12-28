@@ -9,6 +9,8 @@ import com.mealuet.create_originium_industry.worldgen.CoastalRuin;
 import com.mealuet.create_originium_industry.worldgen.CoastalRuinPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,11 +19,23 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.item.BannerPatternItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -97,6 +111,99 @@ public final class CoastalRuinGameTests {
                 for (var stack : stacks)
                     h.assertFalse(stack.getItemHolder().unwrapKey().orElseThrow().location().getNamespace()
                             .equals(CreateOriginiumIndustry.MODID), "salvage still needs workshop processing");
+            }
+        }
+        h.succeed();
+    }
+
+    private static ResourceLocation insignia(CoastalRuin.Site site) {
+        return id(switch (site) {
+            case TIDE_COURT -> "aegir_tide_dial";
+            case AQUEDUCT -> "aegir_split_arch";
+            case BEACON -> "iberian_last_light";
+            case CHAPEL -> "iberian_salt_rose";
+        });
+    }
+
+    @GameTest(template = "empty", batch = "coast_data")
+    public static void eachRuinAddsOneReusablePatternToTheUsualSalvage(GameTestHelper h) {
+        var level = h.getLevel();
+        var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(LootContextParamSets.CHEST);
+        for (var site : CoastalRuin.Site.values()) {
+            var key = CoastalRuinPiece.archive(site.template);
+            var table = level.getServer().reloadableRegistries().getLootTable(key);
+            var item = BuiltInRegistries.ITEM.get(insignia(site).withSuffix("_banner_pattern"));
+            h.assertTrue(item instanceof BannerPatternItem && item.getDefaultMaxStackSize() == 1, "pattern " + site);
+            for (long seed = 1; seed <= 16; seed++) {
+                var stacks = table.getRandomItems(params, seed);
+                h.assertValueEqual(stacks.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum(),
+                        1, "one scroll " + key);
+                h.assertTrue(stacks.stream().anyMatch(stack -> !(stack.getItem() instanceof BannerPatternItem)),
+                        "regular salvage " + key);
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "coast_data")
+    public static void loomKeepsTheScrollAndShieldInheritsTheDyedLayer(GameTestHelper h) {
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var recipe = new ShieldDecorationRecipe(CraftingBookCategory.MISC);
+        for (var site : CoastalRuin.Site.values()) {
+            var crest = insignia(site);
+            var scroll = BuiltInRegistries.ITEM.get(crest.withSuffix("_banner_pattern"));
+            var menu = new LoomMenu(0, player.getInventory());
+            menu.getBannerSlot().set(new ItemStack(Items.RED_BANNER));
+            menu.getDyeSlot().set(new ItemStack(Items.YELLOW_DYE));
+            h.assertFalse(menu.getSelectablePatterns().stream().anyMatch(p -> p.value().assetId().equals(crest)),
+                    "requires a recovered scroll");
+            menu.getPatternSlot().set(new ItemStack(scroll));
+            for (var dye : DyeColor.values()) {
+                menu.getBannerSlot().set(new ItemStack(Items.RED_BANNER));
+                menu.getDyeSlot().set(new ItemStack(DyeItem.byColor(dye)));
+                h.assertValueEqual(menu.getSelectablePatterns().size(), 1, "only the requested crest");
+                var flag = menu.getResultSlot().remove(1);
+                menu.getResultSlot().onTake(player, flag);
+                h.assertTrue(menu.getPatternSlot().getItem().is(scroll), "reuse " + crest);
+                h.assertTrue(menu.getDyeSlot().getItem().isEmpty(), "consume dye");
+                var layers = flag.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+                h.assertValueEqual(layers.layers().size(), 1, "dyed layer");
+                var layer = layers.layers().getFirst();
+                h.assertValueEqual(layer.pattern().value().assetId(), crest, "loom asset");
+                h.assertValueEqual(layer.color(), dye, "loom colour");
+                var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.SHIELD), flag));
+                h.assertTrue(recipe.matches(input, h.getLevel()), "survival recipe for " + crest);
+                var shield = recipe.assemble(input, h.getLevel().registryAccess());
+                h.assertValueEqual(shield.get(DataComponents.BANNER_PATTERNS), layers, "shield layers");
+                h.assertValueEqual(shield.get(DataComponents.BASE_COLOR), DyeColor.RED, "shield background");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "coast_data")
+    public static void insigniaSpritesAndDyeNamesAreAvailableInBothLanguages(GameTestHelper h) {
+        var patterns = h.getLevel().registryAccess().registryOrThrow(Registries.BANNER_PATTERN);
+        for (var site : CoastalRuin.Site.values()) {
+            var id = insignia(site);
+            var crest = patterns.get(id);
+            h.assertValueEqual(crest.assetId(), id, "namespaced insignia");
+            String item = id.getPath() + "_banner_pattern";
+            for (String atlas : List.of("banner", "shield"))
+                h.assertValueEqual(TestResources.pngSize(TestResources.ASSETS + "textures/entity/" + atlas + "/"
+                        + id.getPath() + ".png"), new TestResources.PngSize(64, 64), "atlas layout");
+            h.assertValueEqual(TestResources.pngSize(TestResources.ASSETS + "textures/item/" + item + ".png"),
+                    new TestResources.PngSize(16, 16), "scroll icon");
+            String model = TestResources.ASSETS + "models/item/" + item + ".json";
+            h.assertValueEqual(TestResources.readJson(model).getAsJsonObject("textures").get("layer0").getAsString(),
+                    id("item/" + item).toString(), "scroll texture");
+            for (String lang : List.of("en_us", "zh_cn")) {
+                var text = TestResources.readJson(TestResources.ASSETS + "lang/" + lang + ".json");
+                var title = "item." + CreateOriginiumIndustry.MODID + "." + item;
+                h.assertTrue(text.has(title) && text.has(title + ".desc"), "scroll name");
+                for (var dye : DyeColor.values())
+                    h.assertTrue(text.has(crest.translationKey() + "." + dye.getName()), "layer name " + dye);
             }
         }
         h.succeed();
@@ -195,7 +302,7 @@ public final class CoastalRuinGameTests {
         }
         if (site == CoastalRuin.Site.BEACON) checkTower(h, center, rotation);
         if (!site.submerged()) checkBellPath(h, center, rotation, site);
-        int barrels = 0, charts = 0, vents = 0, bells = 0, lights = 0;
+        int barrels = 0, charts = 0, archives = 0, banners = 0, vents = 0, bells = 0, lights = 0;
         for (var pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var state = level.getBlockState(pos);
             if (state.is(Blocks.STRUCTURE_BLOCK)) h.fail("unconsumed template marker");
@@ -203,16 +310,27 @@ public final class CoastalRuinGameTests {
                 var barrel = (BarrelBlockEntity) level.getBlockEntity(pos);
                 var loot = barrel.getLootTable();
                 if (CoastalRuinPiece.CHART.equals(loot)) ++charts;
-                else h.assertValueEqual(loot, site.submerged() ? CoastalRuinPiece.LOCKER : CoastalRuinPiece.CACHE, "loot");
+                else if (CoastalRuinPiece.archive(site.template).equals(loot)) ++archives;
+                else h.assertTrue(site.submerged() && CoastalRuinPiece.LOCKER.equals(loot), "ordinary locker");
                 ++barrels;
             }
             if (state.is(COIBlocks.AEGIR_AIR_GRATE.get())) {
                 h.assertTrue(AegirAirGrateBlock.aboveGrate(level, pos.above(2)), "clear vent");
                 ++vents;
             }
+            if (state.is(Blocks.RED_WALL_BANNER)) {
+                var banner = (BannerBlockEntity) level.getBlockEntity(pos);
+                var layers = banner.getPatterns().layers();
+                h.assertTrue(state.canSurvive(level, pos), "wall mounting");
+                h.assertValueEqual(layers.size(), 1, "one woven layer");
+                h.assertValueEqual(layers.getFirst().pattern().value().assetId(), insignia(site), "local crest");
+                ++banners;
+            }
             if (state.is(Blocks.BELL)) ++bells;
             if (state.is(COIBlocks.IBERIAN_SIGNAL_LAMP.get())) ++lights;
         }
+        h.assertValueEqual(archives, 1, "one scroll per site");
+        h.assertValueEqual(banners, site.submerged() ? 0 : 2, "shore pennants");
         h.assertValueEqual(barrels, 2, "no duplicate loot on chunk edges");
         h.assertValueEqual(charts, site.submerged() ? 0 : 1, "one chart case on shore");
         h.assertTrue(site.submerged() ? vents >= 2 : bells == 1 && lights > 1, "working fixtures");

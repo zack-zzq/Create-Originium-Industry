@@ -27,7 +27,9 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @GameTestHolder(CreateOriginiumIndustry.MODID)
 @PrefixGameTestTemplate(false)
@@ -55,8 +57,13 @@ public final class GuardianRelicGameTests {
 
     @GameTest(template = "test_workshop", batch = "coastal_sentries")
     public static void playerCombatRecoversTheMatchingPartAfterReload(GameTestHelper h) {
+        recoverDrops(h, h.makeMockPlayer(GameType.SURVIVAL));
+        h.succeed();
+    }
+
+    static Map<Item, ItemStack> recoverDrops(GameTestHelper h, Player player) {
         var level = h.getLevel();
-        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        var drops = new HashMap<Item, ItemStack>();
         for (Trophy trophy : trophies()) {
             var tag = spawn(h, trophy, MobSpawnType.STRUCTURE).saveWithoutId(new CompoundTag());
             var mob = trophy.type().create(level);
@@ -69,10 +76,11 @@ public final class GuardianRelicGameTests {
                     .filter(stack -> trophies().stream().anyMatch(t -> stack.is(t.part()))).toList();
             h.assertTrue(parts.size() == 1 && parts.getFirst().is(trophy.part())
                     && parts.getFirst().getCount() == 1, "one matching relic for " + trophy.type());
+            drops.put(trophy.part(), parts.getFirst().copy());
             found.forEach(ItemEntity::discard);
             mob.discard();
         }
-        h.succeed();
+        return drops;
     }
 
     @GameTest(template = "test_workshop", batch = "coastal_sentries")

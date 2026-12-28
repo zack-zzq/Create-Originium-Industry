@@ -64,6 +64,8 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, PlayerCrystalLayer::register);
         NeoForge.EVENT_BUS.addListener(PlayerCrystalLayer::arm);
         NeoForge.EVENT_BUS.addListener(ToolAnimations::tick);
+        NeoForge.EVENT_BUS.addListener(RelicEffects::tick);
+        NeoForge.EVENT_BUS.addListener(RelicEffects::render);
         NeoForge.EVENT_BUS.addListener(WeaponActor::tick);
         NeoForge.EVENT_BUS.addListener(WeaponLayer::firstPerson);
         NeoForge.EVENT_BUS.register(WatchlightControls.class);

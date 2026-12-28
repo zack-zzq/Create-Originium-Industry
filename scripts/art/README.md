@@ -57,6 +57,8 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `watchlight.mjs` | Steel jacket, yoke, six-shot cylinder, moving hammer, cartridges and bolt |
 | `rapier.mjs` | A needle point, long hinged knuckle bow, short counterguard and rose bearing |
 | `lantern.mjs` | Pivoted carrying handle, wrought cage, glowing rose glass and flickering wick |
+| `whalefall.mjs` | Double-ended stock, separate flukes, geared drum, pressure piston and paired glass indicators |
+| `daybreak.mjs` | Brass lighthouse optics, linked shutters, revolving iris, rack carriage and amber wick |
 | `liquids.mjs` | Seven 32-texel liquid overlays on the vanilla bucket, seven world fluids and pipe-only reactor condensate |
 | `assets.mjs` | Shared PNG and model writers, duplicate path checks |
 
@@ -110,7 +112,7 @@ the mod. The [take list](../foley_sources.json) identifies the original
 recordings, licenses, page URLs, file names and SHA-256 hashes.
 
 * Run `python3 scripts/equipment_sounds.py --check` offline to decode all
-  54 takes and verify levels, timing, channel layout, event lists and credits.
+  74 takes and verify levels, timing, channel layout, event lists and credits.
 * To remix, download the individual audio files and archives from the listed
   pages and unpack them in a separate directory. Keep only sound effects in
   that directory. Matching uses the original bytes, so the directory layout

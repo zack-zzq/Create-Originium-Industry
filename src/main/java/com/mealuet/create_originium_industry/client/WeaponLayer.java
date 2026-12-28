@@ -3,8 +3,11 @@ package com.mealuet.create_originium_industry.client;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
+import com.mealuet.create_originium_industry.item.RelicCast;
+import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.animation.LanternStroke;
 import com.mealuet.create_originium_industry.item.animation.RapierStroke;
+import com.mealuet.create_originium_industry.item.animation.RelicStroke;
 import com.mealuet.create_originium_industry.item.animation.TideStroke;
 import com.mealuet.create_originium_industry.item.animation.WatchlightReload;
 import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
@@ -169,6 +172,19 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         // Two hands at rest. A shield or food temporarily borrows the supporting arm.
         boolean both = arm == player.getMainArm() ? !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.OFF_HAND
                 : player.getMainHandItem().isEmpty();
+        if (motion.stack().getItem() instanceof RelicWeaponItem item) {
+            boolean main = arm == player.getMainArm() && player.getMainHandItem().is(item);
+            var cast = main ? RelicCast.active(player) : null;
+            var art = cast != null && item.owns(cast.art()) ? cast.art() : null;
+            float charge = main && player.getUseItem().is(item) && player.getUsedItemHand() == InteractionHand.MAIN_HAND
+                    ? (player.getTicksUsingItem() + t) / item.windup : 0;
+            var stroke = RelicStroke.at(item.twoHanded, player.tickCount + t, player.walkAnimation.position(t),
+                    player.walkAnimation.speed(t), motion.draw(), motion.recovery(), motion.swing(), motion.backhand(),
+                    charge, art, art == null ? 0 : cast.elapsed() + t, COIClientOptions.reduceFlicker());
+            var grip = model == null ? stroke.camera(side, both)
+                    : stroke.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, both);
+            return new Held(arm, motion.stack(), mesh, grip, (parts, blade) -> RelicRenderer.draw(parts, blade, stroke));
+        }
         var stroke = TideStroke.at(player.tickCount + t, player.walkAnimation.position(t), player.walkAnimation.speed(t),
                 motion.draw(), motion.recovery(), motion.swing(), COIClientOptions.reduceFlicker());
         var grip = model == null ? stroke.camera(side, both)

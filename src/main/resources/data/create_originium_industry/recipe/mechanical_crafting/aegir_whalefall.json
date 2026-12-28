@@ -1,0 +1,39 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  A  ",
+    "S M S",
+    "A C A",
+    " GAP ",
+    "  L  "
+  ],
+  "key": {
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "M": {
+      "item": "create_originium_industry:aegir_resonant_marrow"
+    },
+    "C": {
+      "item": "create_originium_industry:aegir_pressure_scute"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "L": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_whalefall",
+    "count": 1
+  }
+}

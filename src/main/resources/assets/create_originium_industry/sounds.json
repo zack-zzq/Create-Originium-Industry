@@ -575,5 +575,85 @@
         "name": "minecraft:entity.iron_golem.death"
       }
     ]
+  },
+  "anchor_draw": {
+    "subtitle": "subtitles.create_originium_industry.anchor_draw",
+    "sounds": [
+      "create_originium_industry:anchor_draw"
+    ]
+  },
+  "anchor_latch": {
+    "subtitle": "subtitles.create_originium_industry.anchor_latch",
+    "sounds": [
+      "create_originium_industry:anchor_latch"
+    ]
+  },
+  "anchor_swing": {
+    "subtitle": "subtitles.create_originium_industry.anchor_swing",
+    "sounds": [
+      "create_originium_industry:anchor_swing",
+      "create_originium_industry:anchor_swing_2",
+      "create_originium_industry:anchor_swing_3"
+    ]
+  },
+  "anchor_haul": {
+    "subtitle": "subtitles.create_originium_industry.anchor_haul",
+    "sounds": [
+      "create_originium_industry:anchor_haul",
+      "create_originium_industry:anchor_haul_2",
+      "create_originium_industry:anchor_haul_3"
+    ]
+  },
+  "anchor_plunge": {
+    "subtitle": "subtitles.create_originium_industry.anchor_plunge",
+    "sounds": [
+      "create_originium_industry:anchor_plunge"
+    ]
+  },
+  "anchor_sweep": {
+    "subtitle": "subtitles.create_originium_industry.anchor_sweep",
+    "sounds": [
+      "create_originium_industry:anchor_sweep"
+    ]
+  },
+  "prism_draw": {
+    "subtitle": "subtitles.create_originium_industry.prism_draw",
+    "sounds": [
+      "create_originium_industry:prism_draw"
+    ]
+  },
+  "prism_latch": {
+    "subtitle": "subtitles.create_originium_industry.prism_latch",
+    "sounds": [
+      "create_originium_industry:prism_latch"
+    ]
+  },
+  "prism_swing": {
+    "subtitle": "subtitles.create_originium_industry.prism_swing",
+    "sounds": [
+      "create_originium_industry:prism_swing",
+      "create_originium_industry:prism_swing_2",
+      "create_originium_industry:prism_swing_3"
+    ]
+  },
+  "prism_ray": {
+    "subtitle": "subtitles.create_originium_industry.prism_ray",
+    "sounds": [
+      "create_originium_industry:prism_ray",
+      "create_originium_industry:prism_ray_2",
+      "create_originium_industry:prism_ray_3"
+    ]
+  },
+  "prism_beam": {
+    "subtitle": "subtitles.create_originium_industry.prism_beam",
+    "sounds": [
+      "create_originium_industry:prism_beam"
+    ]
+  },
+  "prism_vigil": {
+    "subtitle": "subtitles.create_originium_industry.prism_vigil",
+    "sounds": [
+      "create_originium_industry:prism_vigil"
+    ]
   }
 }

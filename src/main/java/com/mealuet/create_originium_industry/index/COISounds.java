@@ -64,6 +64,19 @@ public final class COISounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_FIRE = register("watchlight_fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_IMPACT = register("watchlight_impact");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANCHOR_DRAW = register("anchor_draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANCHOR_SWING = register("anchor_swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANCHOR_LATCH = register("anchor_latch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANCHOR_HAUL = register("anchor_haul");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANCHOR_PLUNGE = register("anchor_plunge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANCHOR_SWEEP = register("anchor_sweep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISM_DRAW = register("prism_draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISM_SWING = register("prism_swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISM_LATCH = register("prism_latch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISM_RAY = register("prism_ray");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISM_BEAM = register("prism_beam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRISM_VIGIL = register("prism_vigil");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_CHIRP = register("skimmer_chirp");
     public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_FOLD = register("skimmer_fold");
     public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_DIVE = register("skimmer_dive");

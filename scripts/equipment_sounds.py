@@ -298,6 +298,98 @@ def revolver():
         yield hit
 
 
+def relics():
+    # The steel anchor releases from its case, opens two jaws, then hits water.
+    draw = Cue('anchor_draw', 753)
+    draw.add('leather', -7, 0, 39, 257, 65, 110, 3900)
+    draw.add('lock_insert_02', -3, 44, 223, 533, 81, 106, 6600)
+    draw.add('ratchet1', -7, 89, 1107, 1272, 45, 485, 7500, 2, 132)
+    draw.add('dull_hammering', 0, 283, 645, 911, 64, 57, 940, 2, 106)
+    yield draw
+
+    latch = Cue('anchor_latch', 551, -15)
+    latch.add('lock_turn_03', -2, 0, 283, 565, 103, 181, 8340)
+    latch.add('lightclunk2', 0, 87, 23, 267, 74, 93, 3400)
+    latch.add('dull_ping', -13, 117, 218, 393, 49, 332, 6580, 2, 184)
+    yield latch
+
+    for i, (wind, start, water) in enumerate(((2380, 376, 474), (1320, 1030, 930), (3400, 944, 656))):
+        wave = ('wave_02', 'wave_03', 'wave_04')[i]
+        swing = Cue(variant('anchor_swing', i), 654, -14)
+        swing.add('whoosh', 0, 0, wind - 175, wind + 283, 77 + i * 4, 50, 3500, 91, 271)
+        swing.add(wave, -10, 91, water, water + 724, 138, 223, 5940, 45, 211)
+        swing.add('ratchet1', -11, 25, start, start + 198, 59 + i * 5, 295, 8700, 3, 118)
+        yield swing
+
+        haul = Cue(variant('anchor_haul', i), 707, -14)
+        haul.add('dull_hammering', 0, 0, 645, 881, 89 + i * 5, 64, 1780)
+        haul.add('multiwind1', -4, 8, 64, 399, 84 + i * 3, 186, 9050, 3, 100)
+        haul.add('ratchet1', -10, 35, start, start + 236, 53 + 4 * i, 240, 5950, 4, 153)
+        haul.add(wave, -7, 56, water, water + 674, 106, 186, 7180, 28, 308)
+        haul.add('metal_drop', -5, 276, 167, 299, 57 + i * 4, 127, 5530, 2, 147)
+        yield haul
+
+    plunge = Cue('anchor_plunge', 1316, -12)
+    plunge.add('impact_3', -1, 0, 331, 586, 52, 57, 5200, 2, 176)
+    plunge.add('low_hammering', 0, 5, 631, 881, 56, 46, 780, 2, 217)
+    plunge.add('clash_07', -6, 2, 61, 479, 39, 180, 5510, 4, 547)
+    plunge.add('wave_02', -5, 24, 474, 1394, 72, 105, 7410, 37, 461)
+    plunge.add('wave_04', -9, 186, 656, 1576, 93, 255, 6960, 106, 402)
+    yield plunge
+
+    sweep = Cue('anchor_sweep', 1107, -13.5)
+    sweep.add('whoosh', 0, 0, 2340, 2690, 72, 48, 4590, 16, 176)
+    sweep.add('wave_03', -4, 9, 930, 1850, 91, 135, 6800, 12, 540)
+    sweep.add('blade_scrape_03', -12, 21, 68, 745, 76, 217, 5880, 48, 472)
+    sweep.add('whoosh', -4, 188, 3199, 3660, 85, 98, 6320, 100, 242)
+    yield sweep
+
+    # A shutter hinge and small glass lenses. Separate the release from the after-ring.
+    draw = Cue('prism_draw', 531, -16)
+    draw.add('leather', -3, 0, 34, 272, 113, 94, 5490)
+    draw.add('vials_02', -4, 39, 41, 302, 78, 262, 8260, 2, 142)
+    draw.add('lock_unlock_05', 0, 21, 14, 367, 88, 155, 6720, 2, 97)
+    yield draw
+
+    latch = Cue('prism_latch', 762, -16.5)
+    latch.add('singlewind2', -4, 0, 9, 143, 81, 116, 7570)
+    latch.add('vials_01', -3, 19, 214, 458, 85, 361, 7800, 2, 76)
+    latch.add('ping2', -10, 99, 284, 570, 44, 410, 5240, 5, 400)
+    latch.add('lock_turn_03', -1, 23, 283, 669, 151, 119, 7800)
+    yield latch
+
+    for i, (wind, bell, start, chink) in enumerate((
+            (1320, 'ping', 180, 'vials_04'), (2380, 'ping2', 284, 'vials_05'), (3400, 'ping', 188, 'vials_03'))):
+        swing = Cue(variant('prism_swing', i), 365, -16)
+        swing.add('whoosh', 0, 0, wind - 116, wind + 244, 142 + i * 5, 123, 5800, 46, 131)
+        swing.add('jingle4', -11, 17, 176, 418, 71 + i * 4, 458, 6800, 20, 140)
+        swing.add(('swish_3', 'swish_1', 'swish_6')[i], -6, 18, 4, 124, 103, 86, 4100, 6, 66)
+        yield swing
+
+        ray = Cue(variant('prism_ray', i), 722, -16)
+        ray.add('whoosh', -2, 0, wind - 66, wind + 216, 124, 89, 6610, 6, 125)
+        ray.add(chink, 0, 0, (15, 24, 238)[i], (271, 262, 452)[i], 85 + i * 4, 118, 7490, 3, 115)
+        ray.add(bell, -10, 24, start, start + 286, 49 + i * 2, 452, 5100, 8, 400)
+        ray.add('dull_hammering', -6, 2, 645, 881, 146, 86, 1280, 4, 48)
+        yield ray
+
+    beam = Cue('prism_beam', 1154, -14)
+    beam.add('impact_7', -3, 0, 259, 514, 67, 79, 4060, 2, 155)
+    beam.add('steel_hit_01', -8, 4, 75, 701, 66, 507, 6800, 2, 491)
+    beam.add('whoosh', 0, 0, 1270, 1627, 64, 71, 5400, 9, 333)
+    beam.add('ping', -8, 78, 180, 466, 32, 310, 5020, 24, 675)
+    beam.add('glass_breaking', -14, 44, 0, 360, 49, 370, 6480, 53, 337)
+    yield beam
+
+    ward = Cue('prism_vigil', 1402, -16)
+    ward.add('low_hammering', 0, 0, 631, 881, 59, 70, 1330, 3, 280)
+    ward.add('vials_01', -5, 0, 214, 458, 51, 208, 5230, 3, 283)
+    ward.add('whoosh', -5, 0, 3182, 3681, 47, 121, 5100, 202, 624)
+    ward.add('steel_hit_01', -7, 13, 75, 701, 48, 346, 5640, 12, 861)
+    ward.add('ping2', -10, 146, 284, 570, 25, 215, 4010, 132, 792)
+    yield ward
+
+
 def credits(script):
     by_pack = defaultdict(set)
     for cue in script:
@@ -338,7 +430,7 @@ def check(cue, ogg, expected=None):
 
 
 def run(verify):
-    script = [*tools(), *blades(), *lantern(), *revolver()]
+    script = [*tools(), *blades(), *lantern(), *revolver(), *relics()]
     by_event = defaultdict(list)
     files = {}
     seen = set()

@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.client;
 import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
+import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
@@ -25,13 +26,14 @@ final class WeaponActor {
     private final Hand main = new Hand();
     private final Hand off = new Hand();
 
-    record Motion(ItemStack stack, float draw, float recovery, float swing, WatchlightClock gun) {}
+    record Motion(ItemStack stack, float draw, float recovery, float swing, boolean backhand, WatchlightClock gun) {}
 
     private static final class Hand {
         ItemStack held = ItemStack.EMPTY;
         ItemStack stowing = ItemStack.EMPTY;
         int changed, deploy, swingStart = -100;
         float lastRecovery, recovery;
+        boolean backhand;
         WatchlightClock gun, holster;
         WatchlightCyclePayload pending;
         int pendingAt;
@@ -63,6 +65,7 @@ final class WeaponActor {
             if (held.isEmpty()) return;
             // The observer gets the vanilla swing packet, but no local attack clock reset.
             if (player.swinging && hand == player.swingingArm && player.swingTime <= 1 && tick - swingStart > 7) {
+                backhand = tick - swingStart < 36 && !backhand;
                 swingStart = tick;
                 if (hand == InteractionHand.MAIN_HAND) recovery = 0;
             }
@@ -77,8 +80,13 @@ final class WeaponActor {
         // a durability update can replay it. Impacts and ammunition changes are server cues.
         private void sound(AbstractClientPlayer player, InteractionHand hand, boolean swing) {
             if (player.isSilent() || player.isInvisible() || player.isSpectator() || player.isSleeping()) return;
-            if (hand == InteractionHand.OFF_HAND && player.getMainHandItem().getItem() instanceof TidesplitterItem)
+            if (hand == InteractionHand.OFF_HAND && RelicWeaponItem.occupiesBothHands(player.getMainHandItem()))
                 return;
+            if (held.getItem() instanceof RelicWeaponItem relic) {
+                player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
+                        swing ? relic.swingSound() : relic.drawSound(), SoundSource.PLAYERS, swing ? .46f : .34f, 1, false);
+                return;
+            }
             var cue = switch (held.getItem()) {
                 case TidesplitterItem ignored -> swing ? COISounds.TIDE_SWING : COISounds.TIDE_DRAW;
                 case RapierItem ignored -> swing ? COISounds.RAPIER_THRUST : COISounds.RAPIER_DRAW;
@@ -95,10 +103,10 @@ final class WeaponActor {
         Motion sample(int tick, float t) {
             float elapsed = tick - changed + t;
             if (!stowing.isEmpty() && elapsed < STOW_TICKS) {
-                return new Motion(stowing, 1 - WeaponGrip.ease(elapsed / STOW_TICKS), lastRecovery, 100, holster);
+                return new Motion(stowing, 1 - WeaponGrip.ease(elapsed / STOW_TICKS), lastRecovery, 100, false, holster);
             }
             if (held.isEmpty()) return null;
-            return new Motion(held, WeaponGrip.ease((tick - deploy + t) / 6), Mth.lerp(t, lastRecovery, recovery), tick - swingStart + t, gun);
+            return new Motion(held, WeaponGrip.ease((tick - deploy + t) / 6), Mth.lerp(t, lastRecovery, recovery), tick - swingStart + t, backhand, gun);
         }
 
         boolean idle() {
@@ -108,7 +116,8 @@ final class WeaponActor {
 
     static boolean weapon(ItemStack stack) {
         return stack.getItem() instanceof TidesplitterItem || stack.getItem() instanceof WatchlightItem
-                || stack.getItem() instanceof RapierItem || stack.getItem() instanceof InquisitionLanternItem;
+                || stack.getItem() instanceof RapierItem || stack.getItem() instanceof InquisitionLanternItem
+                || stack.getItem() instanceof RelicWeaponItem;
     }
 
     static void tick(PlayerTickEvent.Post event) {

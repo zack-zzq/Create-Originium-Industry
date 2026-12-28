@@ -2,6 +2,8 @@
   "values": [
     "create_originium_industry:originium_flywheel_saw",
     "create_originium_industry:aegir_tidesplitter",
-    "create_originium_industry:inquisition_rapier"
+    "create_originium_industry:inquisition_rapier",
+    "create_originium_industry:aegir_whalefall",
+    "create_originium_industry:iberian_daybreak"
   ]
 }

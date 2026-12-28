@@ -16,6 +16,10 @@ Grow Originium in geodes, harvest it with [Create](https://github.com/Creators-o
 
 [![The main factory sends surplus fuel along a belt to a second workshop](docs/images/twin.png)](docs/TWIN.zh-CN.md)
 
+[**Watch the gameplay demo on Bilibili**](https://www.bilibili.com/video/BV1Mg2Wz2EoL/) · [Chapter guide / 章节索引](docs/README.md#gameplay-demo) · 18:16 · Chinese captions
+
+Follow the first harvest into the reactor, explore surplus fuel delivery at 10:13, or jump to the twin-propeller airship at 17:18. The footage uses the 1.1 development build. Some waits are shortened.
+
 ### Where to start in 1.1.0
 
 - **Build your first reactor.** Run `/coi blueprint` to browse six schematics. Use the [fuel line](#automated-originium-fuel-line) to make the first 16 Purest Originium for a [self-powered factory](#self-powered-originium-factory).

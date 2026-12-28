@@ -32,9 +32,11 @@ Follow the shafts to [working machinery](docs/COAST.zh-CN.md#还在运转的机�
 
 Each landmark has four [sentries](docs/COAST.zh-CN.md#遗迹守卫) on patrol. On shore, dodge the Winch Hound’s leap and leave the Fog Lamplighter’s ring before it ignites. Ring a bell to interrupt both attacks. Underwater, wait for the Rivet Pincer to open its armored claws. A working air grate shields divers from the Bell Medusa’s electric pulse.
 
-| [On the Iberian coast](docs/COAST.zh-CN.md#伊比利亚的海岸) | [Beneath the waves](docs/COAST.zh-CN.md#阿戈尔的海底) |
+| [Afterglow Cathedral](docs/COAST.zh-CN.md#余晖大圣堂) | [Sunken Circuit](docs/COAST.zh-CN.md#沉降环城) |
 | --- | --- |
-| ![A ruined beacon and its bell warden on a stony shore](docs/images/coast/beacon.jpg) | ![Two skimmers in the aqueduct, viewed with Night Vision](docs/images/coast/aqueduct.jpg) |
+| ![The cathedral’s rose clock and twin towers on the shore](docs/images/coast/cathedral.jpg) | ![The outer ring and pressure well seen with Night Vision and extended underwater visibility](docs/images/coast/circuit.jpg) |
+
+Try the [twelve entrances in seed `615863`](docs/COAST.zh-CN.md#查找遗迹). Recover a rare component from each of the [four specialist guards](docs/COAST.zh-CN.md#遗迹守卫) or collect [all twelve patterns](docs/COAST.zh-CN.md#把纹样带回去) for your banners and shields.
 
 ### Where to start in 1.1.0
 

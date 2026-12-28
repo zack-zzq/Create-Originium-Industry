@@ -127,6 +127,15 @@
   "block.create_originium_industry.originium_crystal_bed.tooltip.summary": "Apply _Originium Matrix_ to an _Originium Alloy Casing_. Set over a tank of _Originium Catalyst_ or in high dust. Leave the top open for a _Mechanical Harvester_.",
   "block.create_originium_industry.originium_crystal_cluster": "Originium Crystal Cluster",
   "block.create_originium_industry.originium_crystal_cluster.tooltip.summary": "Yields _Raw Originium_ on budding rock or _Originium Dust_ on a crystal bed. _Silk Touch_ preserves the cluster.",
+  "item.create_originium_industry.aegir_pressure_scute": "Pressure Scute",
+  "item.create_originium_industry.aegir_pressure_scute.tooltip.summary": "Defeat a _Rivet Pincer_ guarding a landmark in the _Aegir depths_. Looting can yield a second piece.",
+  "item.create_originium_industry.aegir_resonant_marrow": "Resonant Marrow",
+  "item.create_originium_industry.aegir_resonant_marrow.tooltip.summary": "Defeat a _Bell Medusa_ guarding a landmark in the _Aegir depths_. Looting can yield a second piece.",
+  "item.create_originium_industry.iberian_winch_spring": "Winch Mainspring",
+  "item.create_originium_industry.iberian_winch_spring.tooltip.summary": "Defeat a _Winch Hound_ guarding a landmark on the _Iberian coast_. Looting can yield a second piece.",
+  "item.create_originium_industry.iberian_everburning_wick": "Everlasting Wick",
+  "item.create_originium_industry.iberian_everburning_wick.tooltip.summary": "Defeat a _Fog Lamplighter_ guarding a landmark on the _Iberian coast_. Looting can yield a second piece.",
+
   "item.create_originium_industry.originium_debug_wand": "Originium Debug Wand",
 
   "item.create_originium_industry.molten_originium_bucket": "Molten Originium Bucket",

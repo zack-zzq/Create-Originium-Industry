@@ -114,6 +114,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `iberian_watchlight` | 破寂钟声 | The First Toll | Six-shot hand cannon |
 | `inquisition_rapier` | 黄金遗律 | Law of the Golden Age | Single-target thrust, +2 against glowing enemies |
 | `inquisition_lantern` | 归航余火 | Ember of Homecoming | Reveals infected and crystallizing monsters and ruin sentinels |
+| `aegir_whalefall` | 鲸落无声 | Whalefall | Two-handed grappling anchor |
+| `iberian_daybreak` | 长夜将明 | First Light of Dawn | One-handed focusing mirror |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -280,6 +282,7 @@ Exposure-layer effect. Long-term infection uses vanilla effects via `InfectionSt
 
 | Attachment id | Holder | Current NBT keys | Schema version |
 |---|---|---|---|
+| `relic_cast` | player | None. Tracks a stroke or a remote hold seen partway through. | transient |
 | `chunk_oridust_data` | chunk (legacy; lazy-migrated into SavedData) | `version` (1), `DustLevel` (int) | **1** (missing `version` = 0, identity migrate of `DustLevel`) |
 | `player_exposure_data` | player (`copyOnDeath`) | `version` (1), `Exposure`, `Infection` (ints) | **1** (missing `version` = 0, identity migrate of `Exposure`/`Infection`) |
 
@@ -490,6 +493,23 @@ The `watchlight_bolt` projectile expires after 60 ticks. It skips its owner and 
 
 `inquisition_lantern` checks a 10-block sphere every 40 ticks when held by a living non-spectator. Monsters in `#create_originium_industry:originium_infected` or `#create_originium_industry:ruin_sentinels` and hosts with active crystal growth gain 60 ticks of Glowing. Allies are excluded. Carrying two lights gives a single pulse. A two-handed sword stows an offhand lantern.
 
+### Relic weapons
+
+`aegir_whalefall` and `iberian_daybreak` use the 900-durability alloy tier, the sword tag and alloy repairs. Both disable vanilla sweeps and Sweeping Edge. Full-strength melee with the mirror marks a hostile mob for five seconds, which also sets up the rapier. The anchor borrows the supporting arm like Tide’s Lament.
+
+Hold Use in the main hand until the detent sounds, then release. A quick tap and a crouching release after the detent select the other two techniques. The server derives the elapsed time from its active use. Switching, death or changing dimensions before contact cancels the hit. One cast incurs a single cooldown and one wear cost, including on a miss. The server never grants resistance for an empty ward.
+
+| Weapon | Input | Contact / duration / cooldown in ticks | Wear | Effect before modifiers |
+|---|---|---|---|---|
+| Whalefall | Tap | 4 / 15 / 26 | 1 | Pull the first hostile within 8 blocks, 5 physical |
+| Whalefall | Hold 18 ticks | 7 / 21 / 52 | 3 | Forward plunge, 14 physical at centre, 9 in the outer wave, Slowness II for 2 s |
+| Whalefall | Hold 18 ticks, crouch | 6 / 23 / 64 | 3 | Repel nearby enemies within 4.25 blocks, 8 physical |
+| First Light of Dawn | Tap | 3 / 12 / 20 | 1 | Mark the first hostile within 14 blocks, 4 magic |
+| First Light of Dawn | Hold 15 ticks | 6 / 19 / 48 | 2 | Pierce up to four enemies along a 22-block ray, 8 magic or 11 against glowing foes |
+| First Light of Dawn | Hold 15 ticks, crouch | 7 / 22 / 74 | 3 | Mark and weaken within 5 blocks, 5 magic. A successful hit grants Resistance I for 2 s |
+
+The server sends `relic_cast` v2 with actor id, UUID, technique, phase and elapsed ticks. A new observer joins the current hold or stroke without replaying the draw. A hold supplies visual progress only. The server selects the technique on release and sends a cancellation if the stroke ends early, even for an identical replacement stack. `relic_impact` carries the technique and two world positions at contact. The tracer starts at the weapon, while aim and collision start at the eye. Neither payload accepts client input. Guard drops must come from the same faction as the weapon. Use a powered 5 × 5 array with covers on empty cells, or start the grid with a redstone pulse.
+
 ## Frozen recipe ids
 
 Datapack path is the recipe id (`create_originium_industry:<path>`).
@@ -519,6 +539,8 @@ Datapack path is the recipe id (`create_originium_industry:<path>`).
 | `crafting/originium_power_core` | `minecraft:crafting_shaped` | 3 core housing + purest originium + shaft |
 | `crafting/originium_flywheel_saw` | `minecraft:crafting_shaped` | mechanical saw, 2 alloy, purest originium, shaft, cogwheel |
 | `crafting/originium_impact_drill` | `minecraft:crafting_shaped` | mechanical drill, 2 alloy, purest originium, shaft, cogwheel |
+| `mechanical_crafting/aegir_whalefall` | `create:mechanical_crafting` | 4 alloy, 2 iron sheets, pressure scute, resonant marrow, cogwheel, purest originium, chain |
+| `mechanical_crafting/iberian_daybreak` | `create:mechanical_crafting` | Tinted glass, 2 brass sheets, everlasting wick, 2 golden sheets, purest originium, winch mainspring, alloy |
 | `mechanical_crafting/aegir_tidesplitter` | `create:mechanical_crafting` | 3 alloy, prismarine crystals, diamond sword, 2 brass, purest originium, leather |
 | `mechanical_crafting/iberian_watchlight` | `create:mechanical_crafting` | sea lantern, precision mechanism, purest originium, 2 alloy, 2 brass, dark oak planks |
 | `mechanical_crafting/inquisition_rapier` | `create:mechanical_crafting` | purest originium, 2 alloy, 2 iron sheets, precision mechanism, leather |
@@ -1110,6 +1132,8 @@ Ponder scene ids (additive; do not rename once shipped):
 | `surplus_fuel` | `ponder/surplus_fuel.nbt` | purest originium, power core, condenser, threshold switch, mechanical arm, andesite funnel |
 | `workshop_restart` | `ponder/workshop_restart.nbt` | power core, snow golem cooler, condenser, threshold switch, mechanical press |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
+| `whalefall_forge` | `ponder/whalefall_forge.nbt` | Whalefall, Resonant Marrow, Pressure Scute |
+| `daybreak_forge` | `ponder/daybreak_forge.nbt` | First Light of Dawn, Everlasting Wick, Winch Mainspring |
 
 Tag id: `originium_industry`.
 
@@ -1119,6 +1143,13 @@ Schematics are gzip vanilla structure NBTs at
 uncompressed structures against the generator without modifying any files.
 All scenes use a 7 × 7 plate. Keep the indicator faces visible from the
 northwest and put each sieve and nozzle support opposite its facing. A cooler stands directly below the Basin.
+
+In both forge lessons the player faces south toward a north-facing 5 × 5
+crafter wall. Ingredients come from the active mechanical recipe. Its first
+column is at x = 5 and its top row is at y = 6. Both wings feed the middle
+column and the bottom cell feeds the depot below. Ponder's virtual crafters
+need an explicit result, so the server tests independently verify that real
+walls accept the combat drops and craft each weapon.
 
 The workshop lesson uses the station layout at (x − 1, y + 1, z) with a press and
 a depot at the output. The camera turns to expose the ice hopper and the mixer.
@@ -1185,7 +1216,7 @@ High-dust volume follows `simplifyParticles` / `particleDensity`. `reduceFlicker
 
 ### Field equipment sounds
 
-These 25 positional events use 54 mono Vorbis files at 48 kHz. They share
+These 37 positional events use 74 mono Vorbis files at 48 kHz. They share
 the Players sound category and the subtitle key `subtitles.create_originium_industry.<event>`. An observer
 plays draw and swing cues from the hand animation. The server sends the
 impact, overdrive switch, reload, focus, shot and reveal cues.
@@ -1196,6 +1227,8 @@ impact, overdrive switch, reload, focus, shot and reveal cues.
 | Flywheel saw | `saw_work`, `saw_overdrive` |
 | Probe and overdrive switch | `probe_tick`, `clutch_in`, `clutch_out` |
 | Tide’s Lament | `tide_draw`, `tide_swing`, `tide_impact` |
+| Whalefall | `anchor_draw`, `anchor_swing`, `anchor_latch`, `anchor_haul`, `anchor_plunge`, `anchor_sweep` |
+| First Light of Dawn | `prism_draw`, `prism_swing`, `prism_latch`, `prism_ray`, `prism_beam`, `prism_vigil` |
 | Law of the Golden Age | `rapier_draw`, `rapier_thrust`, `rapier_strike`, `rapier_mark` |
 | Ember of Homecoming | `lantern_chain`, `lantern_reveal` |
 | The First Toll | `watchlight_draw`, `watchlight_open`, `watchlight_eject`, `watchlight_eject_one`, `watchlight_seat`, `watchlight_close`, `watchlight_focus`, `watchlight_fire`, `watchlight_impact` |

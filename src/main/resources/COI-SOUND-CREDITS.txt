@@ -10,7 +10,7 @@ scripts/foley_sources.json and scripts/equipment_sounds.py in the source tree.
 10 Impact/Shield Blocks
 StarNinjas (CC0-1.0)
 https://opengameart.org/content/10-impactshield-blocks
-Used in rapier_mark, rapier_strike, tide_impact, watchlight_impact
+Used in anchor_plunge, prism_beam, rapier_mark, rapier_strike, tide_impact, watchlight_impact
 
 35 wooden cracks/hits/destructions
 Independent.nu (CC0-1.0)
@@ -20,12 +20,12 @@ Used in saw_overdrive, saw_work
 68 Workshop Sounds
 bart (CC0-1.0)
 https://opengameart.org/content/68-workshop-sounds
-Used in clutch_in, clutch_out, drill_overdrive, drill_work, lantern_chain, lantern_reveal, probe_tick, tide_draw, tide_impact, watchlight_eject, watchlight_eject_one, watchlight_impact, watchlight_seat
+Used in anchor_draw, anchor_haul, anchor_latch, anchor_plunge, anchor_swing, clutch_in, clutch_out, drill_overdrive, drill_work, lantern_chain, lantern_reveal, prism_beam, prism_latch, prism_ray, prism_swing, prism_vigil, probe_tick, tide_draw, tide_impact, watchlight_eject, watchlight_eject_one, watchlight_impact, watchlight_seat
 
 Air whoosh
 pyranostudios (CC0-1.0)
 https://opengameart.org/content/air-whoosh
-Used in lantern_reveal, rapier_thrust, tide_swing
+Used in anchor_sweep, anchor_swing, lantern_reveal, prism_beam, prism_ray, prism_swing, prism_vigil, rapier_thrust, tide_swing
 
 Chainsaw 3.ogg
 ezwa (Public domain)
@@ -35,22 +35,22 @@ Used in saw_overdrive, saw_work
 Clock Wind Sounds
 BMacZero (CC0-1.0)
 https://opengameart.org/content/clock-wind-sounds
-Used in clutch_in, clutch_out, probe_tick, watchlight_draw
+Used in anchor_haul, clutch_in, clutch_out, prism_latch, probe_tick, watchlight_draw
 
 Fantasy Accessory SFX Library
 Jan Schupke (Vehicle) (CC0-1.0)
 https://opengameart.org/content/fantasy-accessory-sfx-library
-Used in clutch_in, clutch_out, lantern_chain, lantern_reveal, watchlight_close, watchlight_focus, watchlight_open
+Used in anchor_draw, anchor_latch, clutch_in, clutch_out, lantern_chain, lantern_reveal, prism_draw, prism_latch, prism_ray, prism_vigil, watchlight_close, watchlight_focus, watchlight_open
 
 Fantasy Weapons and Apparel SFX Library
 Jan Schupke (Vehicle) (CC0-1.0)
 https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
-Used in lantern_chain, lantern_reveal, rapier_draw, rapier_mark, rapier_strike, rapier_thrust, tide_draw, tide_impact, tide_swing, watchlight_draw
+Used in anchor_draw, anchor_plunge, anchor_sweep, lantern_chain, lantern_reveal, prism_beam, prism_draw, prism_vigil, rapier_draw, rapier_mark, rapier_strike, rapier_thrust, tide_draw, tide_impact, tide_swing, watchlight_draw
 
 Glass Break
 Till Behrend (CC0-1.0)
 https://opengameart.org/content/glass-break
-Used in watchlight_impact
+Used in prism_beam, watchlight_impact
 
 Gun Reload Sound Effects
 BMacZero (CC0-1.0)
@@ -60,7 +60,7 @@ Used in watchlight_eject, watchlight_eject_one, watchlight_fire, watchlight_focu
 Mechanical Sounds
 BMacZero (CC0-1.0)
 https://opengameart.org/content/mechanical-sounds
-Used in watchlight_close, watchlight_eject, watchlight_eject_one, watchlight_open
+Used in anchor_latch, watchlight_close, watchlight_eject, watchlight_eject_one, watchlight_open
 
 Pneumatic drill - The Cleveland Pneumatic Tool Company.ogg
 ldezem (CC0-1.0)
@@ -75,7 +75,7 @@ Used in saw_overdrive, saw_work
 Swishes Sound Pack
 artisticdude (CC0-1.0)
 https://opengameart.org/content/swishes-sound-pack
-Used in rapier_thrust, tide_swing
+Used in prism_swing, rapier_thrust, tide_swing
 
 The Free Firearm Sound Library
 Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney (CC0-1.0)
@@ -85,4 +85,4 @@ Used in watchlight_fire
 Water Waves
 transitking (CC0-1.0)
 https://opengameart.org/content/water-waves
-Used in tide_impact
+Used in anchor_haul, anchor_plunge, anchor_sweep, anchor_swing, tide_impact

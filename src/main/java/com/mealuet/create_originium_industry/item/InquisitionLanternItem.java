@@ -33,7 +33,7 @@ public final class InquisitionLanternItem extends Item {
                 || player.isSpectator() || !player.isAlive() || player.tickCount % INTERVAL != 0) return;
         var main = player.getMainHandItem();
         if (stack != main && (stack != player.getOffhandItem() || main.is(this)
-                || main.getItem() instanceof TidesplitterItem)) return;
+                || RelicWeaponItem.occupiesBothHands(main))) return;
         int revealed = 0;
         for (var monster : level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(RADIUS))) {
             if (!monster.isAlive() || player.distanceToSqr(monster) > RADIUS * RADIUS || player.isAlliedTo(monster))

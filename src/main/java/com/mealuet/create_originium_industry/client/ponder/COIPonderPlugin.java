@@ -65,7 +65,11 @@ public class COIPonderPlugin implements PonderPlugin {
                     COIBlocks.POWER_CORE, COIBlocks.COOLING_CHAMBER, COIBlocks.CONDENSER,
                     AllBlocks.THRESHOLD_SWITCH, AllBlocks.MECHANICAL_PRESS),
             lesson(COIPonderKeys.POWERED_TOOLS, FieldScenes::tools,
-                    COIItems.FLYWHEEL_SAW, COIItems.IMPACT_DRILL, COIItems.ORIGINIUM_ALLOY_INGOT));
+                    COIItems.FLYWHEEL_SAW, COIItems.IMPACT_DRILL, COIItems.ORIGINIUM_ALLOY_INGOT),
+            lesson(COIPonderKeys.WHALEFALL_FORGE, RelicScenes::whalefall,
+                    COIItems.WHALEFALL, COIItems.AEGIR_RESONANT_MARROW, COIItems.AEGIR_PRESSURE_SCUTE),
+            lesson(COIPonderKeys.DAYBREAK_FORGE, RelicScenes::daybreak,
+                    COIItems.DAYBREAK, COIItems.IBERIAN_EVERBURNING_WICK, COIItems.IBERIAN_WINCH_SPRING));
 
     @Override
     public String getModId() {

@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.DaybreakItem;
 import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
@@ -9,6 +10,7 @@ import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
+import com.mealuet.create_originium_industry.item.WhalefallItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -73,6 +75,14 @@ public final class COIItems {
 
     public static final ItemEntry<InquisitionLanternItem> LANTERN = REGISTRATE
             .item("inquisition_lantern", InquisitionLanternItem::new)
+            .register();
+
+    public static final ItemEntry<WhalefallItem> WHALEFALL = REGISTRATE
+            .item("aegir_whalefall", WhalefallItem::new)
+            .register();
+
+    public static final ItemEntry<DaybreakItem> DAYBREAK = REGISTRATE
+            .item("iberian_daybreak", DaybreakItem::new)
             .register();
 
     private COIItems() {}

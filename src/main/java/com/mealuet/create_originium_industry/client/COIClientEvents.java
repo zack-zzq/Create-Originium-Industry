@@ -231,6 +231,7 @@ public final class COIClientEvents {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientViewerData.clear();
+        RelicEffects.clear();
         VisibleDust.clearClientCaches();
         COIIndustrialSounds.stopAll();
     }

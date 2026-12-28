@@ -6,6 +6,7 @@ import com.mealuet.create_originium_industry.core.oridust.CrystalCoverage;
 import com.mealuet.create_originium_industry.core.oridust.OriDustData;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposureData;
 import com.mealuet.create_originium_industry.core.oridust.internal.MobCrystallization;
+import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.WatchlightLoading;
 import com.mojang.serialization.Codec;
 import net.neoforged.bus.api.IEventBus;
@@ -51,6 +52,11 @@ public class COIAttachments {
     public static final Supplier<AttachmentType<Integer>> CRYSTAL_GROWTH = ATTACHMENT_TYPES.register(
             "crystal_growth", () -> AttachmentType.builder(() -> 0).serialize(
                     Codec.intRange(-MobCrystallization.DURATION, MobCrystallization.DURATION), value -> value != 0).build()
+    );
+
+    /** Relic casts last less than two seconds and must not survive logout or death. */
+    public static final Supplier<AttachmentType<RelicCast>> RELIC_CAST = ATTACHMENT_TYPES.register(
+            "relic_cast", () -> AttachmentType.builder(RelicCast::new).build()
     );
 
     /** Server-only recovery and reload. Never serialize a reference to the player's current gun. */

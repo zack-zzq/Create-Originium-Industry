@@ -14,6 +14,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlock;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -107,6 +108,14 @@ public final class PonderGameTests {
                 COIBlocks.CONDENSER.getId(), AllBlocks.THRESHOLD_SWITCH.getId(), AllBlocks.MECHANICAL_PRESS.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("workshop_restart"), "station from " + item);
         }
+        for (var item : Set.of(COIItems.WHALEFALL.getId(), COIItems.AEGIR_PRESSURE_SCUTE.getId(),
+                COIItems.AEGIR_RESONANT_MARROW.getId())) {
+            helper.assertValueEqual(bindings.get(item), Set.of(COIPonderKeys.WHALEFALL_FORGE.id()), "anchor from " + item);
+        }
+        for (var item : Set.of(COIItems.DAYBREAK.getId(), COIItems.IBERIAN_WINCH_SPRING.getId(),
+                COIItems.IBERIAN_EVERBURNING_WICK.getId())) {
+            helper.assertValueEqual(bindings.get(item), Set.of(COIPonderKeys.DAYBREAK_FORGE.id()), "mirror from " + item);
+        }
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
@@ -171,6 +180,36 @@ public final class PonderGameTests {
                 helper.assertTrue(pos.getX() >= 0 && pos.getX() < size.getX()
                         && pos.getY() >= 0 && pos.getY() < size.getY()
                         && pos.getZ() >= 0 && pos.getZ() < size.getZ(), scene.id() + " bounds " + pos);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void everyShownCrafterFeedsTheDepot(GameTestHelper helper) throws IOException {
+        for (var keys : Set.of(COIPonderKeys.WHALEFALL_FORGE, COIPonderKeys.DAYBREAK_FORGE)) {
+            var design = blocks(schematic(keys));
+            var trim = keys == COIPonderKeys.WHALEFALL_FORGE ? COIBlocks.AEGIR_CURRENT_INLAY : COIBlocks.IBERIAN_SUNSTONE;
+            for (int x : new int[]{2, 4})
+                helper.assertTrue(trim.has(design.get(new BlockPos(x, 1, 2))), "sentry plinth at " + x);
+            var depot = new BlockPos(3, 1, 4);
+            helper.assertTrue(AllBlocks.DEPOT.has(design.get(depot)), "return path for " + keys.id());
+            var gear = depot.west(3).above();
+            var cog = design.get(gear);
+            helper.assertTrue(AllBlocks.COGWHEEL.has(cog) && cog.getValue(BlockStateProperties.AXIS) == Direction.Axis.Z,
+                    "gear meshes with bottom row");
+            var drive = design.get(gear.south());
+            helper.assertTrue(AllBlocks.CREATIVE_MOTOR.has(drive) && drive.getValue(BlockStateProperties.FACING) == Direction.NORTH,
+                    "drive enters from behind");
+            for (int row = 1; row <= 5; row++) {
+                for (int x = -2; x <= 2; x++) {
+                    var pos = depot.above(row).east(x);
+                    var block = design.get(pos);
+                    helper.assertTrue(AllBlocks.MECHANICAL_CRAFTER.has(block)
+                            && block.getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.NORTH, "face at " + pos);
+                    helper.assertValueEqual(MechanicalCrafterBlock.getTargetDirection(block),
+                            x == 0 ? Direction.DOWN : x < 0 ? Direction.EAST : Direction.WEST, "arrow at " + pos);
+                }
             }
         }
         helper.succeed();

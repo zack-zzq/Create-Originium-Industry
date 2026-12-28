@@ -39,6 +39,8 @@ public final class AudioGameTests {
             "filter_work", "high_dust", "reactor_steady", "reactor_alarm", "cooler_snow", "cooler_frost",
             "drill_work", "drill_overdrive", "saw_work", "saw_overdrive",
             "probe_tick", "clutch_in", "clutch_out",
+            "anchor_draw", "anchor_swing", "anchor_latch", "anchor_haul", "anchor_plunge", "anchor_sweep",
+            "prism_draw", "prism_swing", "prism_latch", "prism_ray", "prism_beam", "prism_vigil",
             "tide_draw", "tide_swing", "tide_impact",
             "rapier_draw", "rapier_thrust", "rapier_strike", "rapier_mark",
             "lantern_chain", "lantern_reveal",
@@ -62,6 +64,7 @@ public final class AudioGameTests {
     private static final Set<String> DOUBLE = Set.of("tide_draw", "rapier_draw", "lantern_chain");
     private static final Set<String> TRIPLE = Set.of(
             "drill_work", "drill_overdrive", "saw_work", "saw_overdrive", "probe_tick",
+            "anchor_swing", "anchor_haul", "prism_ray", "prism_swing",
             "tide_swing", "tide_impact", "rapier_thrust", "rapier_strike", "rapier_mark",
             "lantern_reveal", "watchlight_fire", "watchlight_impact"
     );

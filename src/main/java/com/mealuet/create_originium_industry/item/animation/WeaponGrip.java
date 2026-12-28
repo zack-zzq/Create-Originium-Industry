@@ -12,6 +12,11 @@ public record WeaponGrip(Vector3f center, Quaternionf attitude, Vector3f leading
     public static final float SPACING = 5.52f;
     public static final float REACH = 8.41f;
 
+    /** Shared aim point behind the wrist for the first-person sleeve. */
+    public static Vector3f cameraElbow(int side) {
+        return new Vector3f(side * 10.5f, -11.25f, .1f);
+    }
+
     public static float ease(float value) {
         float x = Mth.clamp(value, 0, 1);
         return x * x * (3 - 2 * x);

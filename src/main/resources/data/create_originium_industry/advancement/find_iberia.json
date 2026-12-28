@@ -47,12 +47,80 @@
           }
         ]
       }
+    },
+    "iberian_afterglow_cathedral": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_afterglow_cathedral"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_tidal_viaduct": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_tidal_viaduct"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_grand_harbor": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_grand_harbor"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_solar_citadel": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_solar_citadel"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "iberian_ruined_beacon",
-      "iberian_ebb_chapel"
+      "iberian_ebb_chapel",
+      "iberian_afterglow_cathedral",
+      "iberian_tidal_viaduct",
+      "iberian_grand_harbor",
+      "iberian_solar_citadel"
     ]
   ]
 }

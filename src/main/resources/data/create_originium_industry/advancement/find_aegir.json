@@ -47,12 +47,80 @@
           }
         ]
       }
+    },
+    "aegir_sunken_circuit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_sunken_circuit"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_leviathan_dock": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_leviathan_dock"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_turbine_hall": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_turbine_hall"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_prism_observatory": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_prism_observatory"
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "aegir_tide_court",
-      "aegir_broken_aqueduct"
+      "aegir_broken_aqueduct",
+      "aegir_sunken_circuit",
+      "aegir_leviathan_dock",
+      "aegir_turbine_hall",
+      "aegir_prism_observatory"
     ]
   ]
 }

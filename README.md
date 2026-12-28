@@ -24,7 +24,7 @@ Follow the first harvest into the reactor, explore surplus fuel delivery at 10:1
 
 Find an Iberian beacon or a chapel on the shore. Ring the bell to interrupt the warden’s hammer, then search for a tide chart. Dive at the red X to explore a broken aqueduct or an Aegir tide court. Sidestep charging skimmers and breathe above the grates. Recover a [distinctive pattern](docs/COAST.zh-CN.md#把纹样带回去) at each site to decorate your banners and shields. All ruins generate in new chunks with structures enabled.
 
-Follow the sea stairs into the [Afterglow Cathedral](docs/COAST.zh-CN.md#大型遗迹) and climb the surviving tower. Look for a Deep Sea Survey in the choir. The upper and lower streets of the Sunken Circuit have separate caches, with air grates lighting a route into the pressure well.
+Eight [large landmarks](docs/COAST.zh-CN.md#大型遗迹) join the four outposts. Climb the Afterglow Cathedral, cross the Tidespan Viaduct, board the wreck in Brokenspar Harbor or ascend the Solar Citadel. Their Deep Sea Surveys lead to the Sunken Circuit, Leviathan Dock, Turbine Hall or Prism Observatory. Each site has its own reusable banner pattern.
 
 | [On the Iberian coast](docs/COAST.zh-CN.md#伊比利亚的海岸) | [Beneath the waves](docs/COAST.zh-CN.md#阿戈尔的海底) |
 | --- | --- |
@@ -490,7 +490,7 @@ caches live in `core.oridust.internal` and are not a compatibility contract.
 
 ### Advancements
 
-Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). The 1.1 release has 13 milestones. The 1.2 preview adds three for finding the two regions and visiting all four ruins. Work on them in any order.
+Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). The 1.1 release has 13 milestones. The 1.2 preview adds four for finding both regions, visiting the four outposts and exploring all eight landmarks. Work on them in any order.
 
 - Collect an intact crystal cluster with Silk Touch. Leave budding rock in place for a second harvest.
 - After harvesting Raw Originium, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.

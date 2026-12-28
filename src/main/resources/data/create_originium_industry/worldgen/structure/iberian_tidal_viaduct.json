@@ -1,0 +1,7 @@
+{
+  "type": "create_originium_industry:maritime_landmark",
+  "site": "iberian_tidal_viaduct",
+  "biomes": "#create_originium_industry:has_structure/iberian_landmarks",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

@@ -27,7 +27,13 @@ import static com.mealuet.create_originium_industry.worldgen.CoastalRuin.water;
 public final class MaritimeLandmark extends Structure {
     public enum Site implements StringRepresentable {
         CIRCUIT("aegir_sunken_circuit", 24),
-        CATHEDRAL("iberian_afterglow_cathedral", 0);
+        CATHEDRAL("iberian_afterglow_cathedral", 0),
+        VIADUCT("iberian_tidal_viaduct", 0),
+        DOCK("aegir_leviathan_dock", 24),
+        HARBOR("iberian_grand_harbor", 0),
+        TURBINES("aegir_turbine_hall", 25),
+        CITADEL("iberian_solar_citadel", 0),
+        OBSERVATORY("aegir_prism_observatory", 26);
 
         public static final int WIDTH = 31;
         private final String name;

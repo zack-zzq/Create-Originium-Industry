@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "create_originium_industry:chests/iberian_watch_cache"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_originium_industry:iberian_corona_banner_pattern"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_originium_industry:chests/coast/iberian_solar_citadel"
+}

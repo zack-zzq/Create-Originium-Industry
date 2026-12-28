@@ -14,17 +14,20 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
 
-/** Only a server can start a stroke. Elapsed time lets late observers join in progress. */
-public record RelicCastPayload(int id, UUID uuid, RelicArt art, int elapsed) implements CustomPacketPayload {
+/** A late observer may need the time held before release. A hold cannot start a stroke. */
+public record RelicCastPayload(int id, UUID uuid, RelicArt art, Phase phase, int elapsed) implements CustomPacketPayload {
+    public enum Phase { HOLD, STROKE, CANCEL }
+
     public static final Type<RelicCastPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
             CreateOriginiumIndustry.MODID, "relic_cast"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RelicCastPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, RelicCastPayload::id, UUIDUtil.STREAM_CODEC, RelicCastPayload::uuid,
             ByteBufCodecs.idMapper(i -> RelicArt.values()[i], RelicArt::ordinal), RelicCastPayload::art,
+            ByteBufCodecs.idMapper(i -> Phase.values()[i], Phase::ordinal), RelicCastPayload::phase,
             ByteBufCodecs.VAR_INT, RelicCastPayload::elapsed, RelicCastPayload::new);
 
-    public RelicCastPayload(Player player, RelicArt art, int elapsed) {
-        this(player.getId(), player.getUUID(), art, elapsed);
+    public RelicCastPayload(Player player, RelicArt art, Phase phase, int elapsed) {
+        this(player.getId(), player.getUUID(), art, phase, elapsed);
     }
 
     @Override
@@ -35,7 +38,7 @@ public record RelicCastPayload(int id, UUID uuid, RelicArt art, int elapsed) imp
     public static void handle(RelicCastPayload packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player().level().getEntity(packet.id) instanceof Player player
-                    && player.getUUID().equals(packet.uuid)) RelicCast.observe(player, packet.art, packet.elapsed);
+                    && player.getUUID().equals(packet.uuid)) RelicCast.observe(player, packet);
         });
     }
 }

@@ -176,8 +176,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             boolean main = arm == player.getMainArm() && player.getMainHandItem().is(item);
             var cast = main ? RelicCast.active(player) : null;
             var art = cast != null && item.owns(cast.art()) ? cast.art() : null;
-            float charge = main && player.getUseItem().is(item) && player.getUsedItemHand() == InteractionHand.MAIN_HAND
-                    ? (player.getTicksUsingItem() + t) / item.windup : 0;
+            float charge = main ? RelicCast.charge(player, item, t) : 0;
             var stroke = RelicStroke.at(item.twoHanded, player.tickCount + t, player.walkAnimation.position(t),
                     player.walkAnimation.speed(t), motion.draw(), motion.recovery(), motion.swing(), motion.backhand(),
                     charge, art, art == null ? 0 : cast.elapsed() + t, COIClientOptions.reduceFlicker());

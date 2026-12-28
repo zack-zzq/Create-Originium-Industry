@@ -18,7 +18,8 @@ public final class COINetwork {
         registrar.playToClient(CrystalGrowthPayload.TYPE, CrystalGrowthPayload.STREAM_CODEC, CrystalGrowthPayload::handle);
         registrar.playToClient(ExposureSyncPayload.TYPE, ExposureSyncPayload.STREAM_CODEC, ExposureSyncPayload::handle);
         registrar.playToClient(RelicImpactPayload.TYPE, RelicImpactPayload.STREAM_CODEC, RelicImpactPayload::handle);
-        registrar.playToClient(RelicCastPayload.TYPE, RelicCastPayload.STREAM_CODEC, RelicCastPayload::handle);
+        registrar.versioned("2").playToClient(RelicCastPayload.TYPE, RelicCastPayload.STREAM_CODEC,
+                RelicCastPayload::handle);
         registrar.versioned("2").playToServer(WatchlightInputPayload.TYPE, WatchlightInputPayload.STREAM_CODEC,
                 WatchlightInputPayload::handle);
         registrar.versioned("2").playToClient(WatchlightCyclePayload.TYPE, WatchlightCyclePayload.STREAM_CODEC,

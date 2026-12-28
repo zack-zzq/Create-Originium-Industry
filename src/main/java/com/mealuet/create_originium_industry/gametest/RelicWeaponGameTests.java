@@ -9,6 +9,7 @@ import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.animation.RelicStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mealuet.create_originium_industry.network.RelicCastPayload;
+import com.mealuet.create_originium_industry.network.RelicCastPayload.Phase;
 import com.mealuet.create_originium_industry.network.RelicImpactPayload;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingInput;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
@@ -352,6 +353,34 @@ public final class RelicWeaponGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void lateObserversSeeHoldsStrokesAndInterruptions(GameTestHelper h) {
+        for (var item : List.of(COIItems.WHALEFALL.get(), COIItems.DAYBREAK.get())) {
+            var stack = item.getDefaultInstance();
+            var p = equip(h, stack);
+            h.assertTrue(RelicCast.snapshot(p) == null, "idle tracking is silent");
+            stack.use(p.level(), p, MAIN);
+            ticks(p, 8);
+            var hold = RelicCast.snapshot(p);
+            h.assertValueEqual(hold.phase(), Phase.HOLD, "no early cast");
+            h.assertValueEqual(hold.elapsed(), 8, "held ticks at join");
+            h.assertTrue(RelicCast.active(p) == null, "observing does not release");
+            ticks(p, 32);
+            h.assertValueEqual(RelicCast.snapshot(p).elapsed(), item.windup, "long hold stops at the detent");
+            p.setShiftKeyDown(true);
+            p.releaseUsingItem();
+            ticks(p, 2);
+            var swing = RelicCast.snapshot(p);
+            h.assertValueEqual(swing.phase(), Phase.STROKE, "release updates pose");
+            h.assertValueEqual(swing.art(), item.select(item.windup, true), "actual crouching release");
+            h.assertValueEqual(swing.elapsed(), 2, "do not restart the stroke");
+            p.setItemInHand(MAIN, stack.copy());
+            ticks(p, 1);
+            h.assertTrue(RelicCast.snapshot(p) == null, "interruption clears late join state");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "relic_arms")
     public static void sixArtsAndImpactEndpointsRoundTrip(GameTestHelper h) {
         var bytes = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
@@ -360,15 +389,17 @@ public final class RelicWeaponGameTests {
             var a = new Vec3(-3.15, 86.625, 26.75);
             var b = new Vec3(2.25, 73.5, 44.125);
             for (var art : RelicArt.values()) {
-                var cue = new RelicCastPayload(caster, art, art.contact - 1);
+                for (var phase : Phase.values()) {
+                    var cue = new RelicCastPayload(caster, art, phase, art.contact - 1);
+                    RelicCastPayload.STREAM_CODEC.encode(bytes, cue);
+                    h.assertValueEqual(RelicCastPayload.STREAM_CODEC.decode(bytes), cue, "hand time");
+                    RelicCast.observe(caster, cue);
+                    h.assertTrue(RelicCast.active(caster) == null, "client clock cannot arm a server player");
+                }
                 var hit = new RelicImpactPayload(art, a, b);
-                RelicCastPayload.STREAM_CODEC.encode(bytes, cue);
                 RelicImpactPayload.STREAM_CODEC.encode(bytes, hit);
-                h.assertValueEqual(RelicCastPayload.STREAM_CODEC.decode(bytes), cue, "hand time");
                 h.assertValueEqual(RelicImpactPayload.STREAM_CODEC.decode(bytes), hit, "confirmed endpoints");
                 h.assertFalse(bytes.isReadable(), "no trailing data");
-                RelicCast.observe(caster, art, 0);
-                h.assertTrue(RelicCast.active(caster) == null, "client clock cannot arm a server player");
             }
         } finally {
             bytes.release();

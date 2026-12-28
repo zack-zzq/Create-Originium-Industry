@@ -282,7 +282,7 @@ Exposure-layer effect. Long-term infection uses vanilla effects via `InfectionSt
 
 | Attachment id | Holder | Current NBT keys | Schema version |
 |---|---|---|---|
-| `relic_cast` | player | None. Lives only while a weapon technique plays. | transient |
+| `relic_cast` | player | None. Tracks a stroke or a remote hold seen partway through. | transient |
 | `chunk_oridust_data` | chunk (legacy; lazy-migrated into SavedData) | `version` (1), `DustLevel` (int) | **1** (missing `version` = 0, identity migrate of `DustLevel`) |
 | `player_exposure_data` | player (`copyOnDeath`) | `version` (1), `Exposure`, `Infection` (ints) | **1** (missing `version` = 0, identity migrate of `Exposure`/`Infection`) |
 
@@ -508,7 +508,7 @@ Hold Use in the main hand until the detent sounds, then release. A quick tap and
 | First Light of Dawn | Hold 15 ticks | 6 / 19 / 48 | 2 | Pierce up to four enemies along a 22-block ray, 8 magic or 11 against glowing foes |
 | First Light of Dawn | Hold 15 ticks, crouch | 7 / 22 / 74 | 3 | Mark and weaken within 5 blocks, 5 magic. A successful hit grants Resistance I for 2 s |
 
-The server sends `relic_cast` with actor id, UUID, technique and elapsed ticks to the user, observers and late trackers. `relic_impact` carries the technique and two world positions at contact. The tracer starts at the weapon, while aim and collision start at the eye. Neither payload accepts client input. Guard drops must come from the same faction as the weapon. Use a powered 5 × 5 array with covers on empty cells, or start the grid with a redstone pulse.
+The server sends `relic_cast` v2 with actor id, UUID, technique, phase and elapsed ticks. A new observer joins the current hold or stroke without replaying the draw. A hold supplies visual progress only. The server selects the technique on release and sends a cancellation if the stroke ends early, even for an identical replacement stack. `relic_impact` carries the technique and two world positions at contact. The tracer starts at the weapon, while aim and collision start at the eye. Neither payload accepts client input. Guard drops must come from the same faction as the weapon. Use a powered 5 × 5 array with covers on empty cells, or start the grid with a redstone pulse.
 
 ## Frozen recipe ids
 

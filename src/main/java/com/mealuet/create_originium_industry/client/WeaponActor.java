@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.client;
 import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
+import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
@@ -52,6 +53,17 @@ final class WeaponActor {
                 recovery = 0;
             }
             held = next;
+            // A tracked player is already wielding this weapon. Don't replay the draw
+            // or its sound over a strike that started outside our view.
+            if (hand == InteractionHand.MAIN_HAND && held.getItem() instanceof RelicWeaponItem relic
+                    && player != Minecraft.getInstance().player && tick - deploy < 6) {
+                var cast = RelicCast.active(player);
+                if ((cast != null && relic.owns(cast.art())) || RelicCast.charge(player, relic, 0) > 0) {
+                    deploy = tick - 6;
+                    changed = tick - STOW_TICKS;
+                    recovery = 1;
+                }
+            }
             if (tick - changed >= STOW_TICKS) {
                 stowing = ItemStack.EMPTY;
                 holster = null;

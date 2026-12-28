@@ -1,4 +1,4 @@
-"""Small deterministic structure writer shared by the Ponder and survival examples."""
+"""Deterministic structure writer for Ponder, survival examples and coastal ruins."""
 from __future__ import annotations
 
 import io
@@ -322,7 +322,18 @@ def matches_deposit(state: dict, kind: str) -> bool:
     return kind == "basin" and state["Name"] == "create:basin"
 
 
-Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive
+class DataMarker(NamedTuple):
+    kind: str
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        w.compound_start("nbt")
+        w.string_named("id", "minecraft:structure_block")
+        w.string_named("mode", "DATA")
+        w.string_named("metadata", self.kind)
+        w.end()
+
+
+Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive | DataMarker
 
 
 def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
@@ -344,7 +355,9 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
         if pos not in blocks:
             raise ValueError(f"{name}: settings without a block at {pos}")
         block = palette[blocks[pos]]["Name"]
-        if isinstance(data, DisplayLink):
+        if isinstance(data, DataMarker):
+            valid = block == "minecraft:structure_block" and bool(data.kind)
+        elif isinstance(data, DisplayLink):
             valid = block == "create:display_link" and data.target in blocks
         elif isinstance(data, StockThreshold):
             valid = block == "create:stockpile_switch" and 0 <= data.low < data.high

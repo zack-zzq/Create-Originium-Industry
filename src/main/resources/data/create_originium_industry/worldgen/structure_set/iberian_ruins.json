@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "create_originium_industry:iberian_ruined_beacon",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:iberian_ebb_chapel",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "locate_offset": [
+      8,
+      0,
+      8
+    ],
+    "spacing": 10,
+    "separation": 4,
+    "salt": 5749124,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 3
+    }
+  }
+}

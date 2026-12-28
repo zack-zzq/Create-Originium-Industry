@@ -1,0 +1,7 @@
+{
+  "type": "create_originium_industry:coastal_ruin",
+  "site": "iberian_ebb_chapel",
+  "biomes": "#create_originium_industry:has_structure/iberian_ruins",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

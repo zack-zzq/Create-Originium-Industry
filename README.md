@@ -20,7 +20,13 @@ Grow Originium in geodes, harvest it with [Create](https://github.com/Creators-o
 
 Follow the first harvest into the reactor, explore surplus fuel delivery at 10:13, or jump to the twin-propeller airship at 17:18. The footage uses the 1.1 development build. Some waits are shortened.
 
-**[1.2 development preview · 海岸手册](docs/COAST.zh-CN.md)** — Follow glowing current inlays to an Aegir air grate. Keep your eyes in clear water one or two blocks above it to breathe. On shore, a button toggles an Iberian signal lamp. A comparator reads 15 while it is lit.
+**[1.2 development preview · 海岸手册](docs/COAST.zh-CN.md)**
+
+Find an Iberian beacon or a chapel on the shore. Ring the bell to interrupt the warden’s hammer, then search for a tide chart. Dive at the red X to explore a broken aqueduct or an Aegir tide court. Sidestep charging skimmers and breathe above the grates. The four ruins generate in new chunks with structures enabled.
+
+| [On the Iberian coast](docs/COAST.zh-CN.md#伊比利亚的海岸) | [Beneath the waves](docs/COAST.zh-CN.md#阿戈尔的海底) |
+| --- | --- |
+| ![A ruined beacon and its bell warden on a stony shore](docs/images/coast/beacon.jpg) | ![Two skimmers in the aqueduct, viewed with Night Vision](docs/images/coast/aqueduct.jpg) |
 
 ### Where to start in 1.1.0
 
@@ -482,7 +488,7 @@ caches live in `core.oridust.internal` and are not a compatibility contract.
 
 ### Advancements
 
-Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). Its 13 milestones show several routes through the mod. Work on them in any order.
+Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). The 1.1 release has 13 milestones. The 1.2 preview adds three for finding the two regions and visiting all four ruins. Work on them in any order.
 
 - Collect an intact crystal cluster with Silk Touch. Leave budding rock in place for a second harvest.
 - After harvesting Raw Originium, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.

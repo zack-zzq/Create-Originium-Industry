@@ -55,7 +55,10 @@ public final class AdvancementGameTests {
             "obtain_alloy",
             "obtain_power_tool",
             "infection_stage",
-            "power_core_meltdown"
+            "power_core_meltdown",
+            "find_aegir",
+            "find_iberia",
+            "coastal_survey"
     );
 
     private AdvancementGameTests() {}

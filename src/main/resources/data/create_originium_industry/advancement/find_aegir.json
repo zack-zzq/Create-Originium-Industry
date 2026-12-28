@@ -1,0 +1,58 @@
+{
+  "parent": "create_originium_industry:root",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:aegir_current_inlay"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.find_aegir.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.find_aegir.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "aegir_tide_court": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_tide_court"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_broken_aqueduct": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_broken_aqueduct"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "aegir_tide_court",
+      "aegir_broken_aqueduct"
+    ]
+  ]
+}

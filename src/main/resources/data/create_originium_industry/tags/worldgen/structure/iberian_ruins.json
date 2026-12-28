@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_originium_industry:iberian_ruined_beacon",
+    "create_originium_industry:iberian_ebb_chapel"
+  ]
+}

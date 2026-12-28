@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#create_originium_industry:aegir_ruins",
+    "#create_originium_industry:iberian_ruins"
+  ]
+}

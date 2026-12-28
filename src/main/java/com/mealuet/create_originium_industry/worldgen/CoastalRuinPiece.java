@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -38,8 +39,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.event.EventHooks;
 
+import java.util.List;
+
 /** All four sites share a deck two blocks above the bottom of the template. */
 public final class CoastalRuinPiece extends TemplateStructurePiece {
+    private static final BlockIgnoreProcessor SKIP_MARKERS_AND_MOUNTS = new BlockIgnoreProcessor(
+            List.of(Blocks.STRUCTURE_BLOCK, Blocks.RED_WALL_BANNER, Blocks.STONE_BUTTON));
+
     public static final ResourceKey<LootTable> LOCKER = loot("aegir_service_locker");
     public static final ResourceKey<LootTable> CHART = loot("iberian_chart_case");
     public static final ResourceKey<LootTable> CACHE = loot("iberian_watch_cache");
@@ -72,7 +78,7 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
     private static StructurePlaceSettings settings(Rotation rotation) {
         return new StructurePlaceSettings().setRotation(rotation).setIgnoreEntities(true)
                 .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING)
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+                .addProcessor(SKIP_MARKERS_AND_MOUNTS);
     }
 
     @Override
@@ -90,6 +96,24 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
         for (var marker : template.filterBlocks(templatePosition, settings, Blocks.STRUCTURE_BLOCK)) {
             if (marker.nbt() != null && "DATA".equals(marker.nbt().getString("mode")))
                 handleDataMarker(marker.nbt().getString("metadata"), marker.pos(), level, random, box);
+        }
+        placeWallMounts(level, settings, Blocks.RED_WALL_BANNER);
+        placeWallMounts(level, settings, Blocks.STONE_BUTTON);
+    }
+
+    /**
+     * A wall mount can be in the chunk that generates before its backing. The template edge pass
+     * would remove it against temporary air. Keep normal connections for stairs and fences, then
+     * place only these fixtures with their known facing, clipped to the current chunk.
+     */
+    private void placeWallMounts(WorldGenLevel level, StructurePlaceSettings settings, Block block) {
+        for (var fixture : template.filterBlocks(templatePosition, settings, block)) {
+            var pos = fixture.pos();
+            level.setBlock(pos, fixture.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (fixture.nbt() != null && level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
+                banner.loadWithComponents(fixture.nbt().copy(), level.registryAccess());
+                banner.setChanged();
+            }
         }
     }
 

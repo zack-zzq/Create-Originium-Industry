@@ -33,6 +33,11 @@ public final class COIItems {
     public static final ItemEntry<Item> RAW_ORIGINIUM = material("raw_originium");
     public static final ItemEntry<Item> ORIGINIUM_DUST = material("originium_dust");
 
+    public static final ItemEntry<Item> AEGIR_PRESSURE_SCUTE = relic("aegir_pressure_scute");
+    public static final ItemEntry<Item> AEGIR_RESONANT_MARROW = relic("aegir_resonant_marrow");
+    public static final ItemEntry<Item> IBERIAN_WINCH_SPRING = relic("iberian_winch_spring");
+    public static final ItemEntry<Item> IBERIAN_EVERBURNING_WICK = relic("iberian_everburning_wick");
+
     public static final ItemEntry<OriginiumDebugWandItem> ORIGINIUM_DEBUG_WAND = REGISTRATE
             .item("originium_debug_wand", OriginiumDebugWandItem::new)
             .register();
@@ -77,6 +82,10 @@ public final class COIItems {
                 ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "pattern_item/" + name));
         REGISTRATE.item(name + "_banner_pattern", p -> new BannerPatternItem(tag, p.stacksTo(1).rarity(Rarity.UNCOMMON)))
                 .register();
+    }
+
+    private static ItemEntry<Item> relic(String name) {
+        return REGISTRATE.item(name, p -> new Item(p.rarity(Rarity.RARE))).register();
     }
 
     private static ItemEntry<Item> material(String name) {

@@ -93,6 +93,10 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium` | 源石 | Originium | |
 | `originium_dust` | 源石尘 | Originium Dust | Item form; chunk pollution is separate |
 | `originium_alloy_ingot` | 源石合金锭 | Originium Alloy Ingot | Also tagged under `c:ingots` |
+| `aegir_pressure_scute` | 深潜甲片 | Pressure Scute | Rivet Pincer at a landmark |
+| `aegir_resonant_marrow` | 鸣潮髓 | Resonant Marrow | Bell Medusa at a landmark |
+| `iberian_winch_spring` | 绞盘主簧 | Winch Mainspring | Winch Hound at a landmark |
+| `iberian_everburning_wick` | 长明灯芯 | Everlasting Wick | Fog Lamplighter at a landmark |
 | `purest_originium` | 至纯源石 | Purest Originium | Survival: filter → 培养液 culture → supercool |
 | `originium_dust_sieve` | 源石尘滤网 | Originium Dust Sieve | Placeable Basin/process attachment; also inserted into the kinetic filter |
 | `originium_dust_nozzle` | 源石尘分散滤网 | Originium Dust Nozzle | Encased Fan attachment (block + BlockItem, same id) |
@@ -226,12 +230,21 @@ and placed fluid blocks show the missing-model texture.
 |---|---|---|
 | `aegir_tide_skimmer` | 24 / 3 | Aquatic. Winds up for 24 ticks, dives for up to 12, recovers for 40. One 5-damage hit per dive |
 | `iberian_bell_warden` | 34 / 6 | Telegraphs an 8-damage hammer strike for 28 ticks. Vanilla bells stun for 55 ticks, with a 160-tick cooldown |
+| `aegir_rivet_pincer` | 32 / 5 | Shuts its claws after 26 ticks. Its closed frontal plates reduce ordinary damage. |
+| `aegir_bell_medusa` | 18 / 1 | Charges for 38 ticks, then shocks divers within four blocks. Working air grates protect divers. |
+| `iberian_winch_hound` | 20 / 3 | Locks its heading for a pounce after 19 ticks. |
+| `iberian_fog_lantern` | 22 / 2 | Marks a position for 36 ticks, then ignites the exposed area. |
 
-Each has a creative item with the suffix `_spawn_egg`. Neither uses biome spawn lists.
+Each has a creative item with the suffix `_spawn_egg`. They spawn with the structure.
 Structure sentinels store `Station` as a block position and patrol within 15 blocks.
-The warden also saves `ChimeCooldown` in ticks. Reloading starts a fresh wind-up.
-The two types belong to `#create_originium_industry:ruin_sentinels`, separate from infected mobs.
+Shore guards also save `ChimeCooldown` in ticks. Reloading clears any pending attack.
+All six belong to `#create_originium_industry:ruin_sentinels`, separate from infected mobs.
 The skimmer uses the vanilla aquatic, underwater breathing and Impaling tags.
+
+The four landmark specialists each drop one matching part on a player-credited kill.
+Looting can increase the yield to two. Their entity tables check the saved NeoForge
+`STRUCTURE` spawn type, so spawners and spawn eggs still give ordinary loot.
+The part stays available after a chunk reload. No chest or crafting recipe supplies it.
 
 ### Infected monsters
 

@@ -15,6 +15,13 @@
     "create_originium_industry:originium_cooling_chamber",
     "create_originium_industry:originium_reactor_shaft",
     "create_originium_industry:originium_condenser",
-    "create_originium_industry:originium_power_core"
+    "create_originium_industry:originium_power_core",
+    "create_originium_industry:aegir_pressure_tiles",
+    "create_originium_industry:aegir_rib",
+    "create_originium_industry:aegir_current_inlay",
+    "create_originium_industry:aegir_air_grate",
+    "create_originium_industry:iberian_salt_bricks",
+    "create_originium_industry:iberian_sunstone",
+    "create_originium_industry:iberian_signal_lamp"
   ]
 }

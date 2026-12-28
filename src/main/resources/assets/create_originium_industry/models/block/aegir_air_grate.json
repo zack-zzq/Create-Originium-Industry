@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "create_originium_industry:block/aegir_air_grate",
+    "end": "create_originium_industry:block/aegir_air_grate_end"
+  }
+}

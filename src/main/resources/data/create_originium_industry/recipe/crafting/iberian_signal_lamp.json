@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " B ",
+    "WCW",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_rose_window"
+    },
+    "C": {
+      "item": "minecraft:copper_bulb"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_signal_lamp",
+    "count": 1
+  }
+}

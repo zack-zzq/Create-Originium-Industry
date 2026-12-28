@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CTC",
+    "T T",
+    "CTC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "T": {
+      "item": "create_originium_industry:aegir_pressure_tiles"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_rib",
+    "count": 4
+  }
+}

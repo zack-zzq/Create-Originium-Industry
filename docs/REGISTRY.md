@@ -133,6 +133,12 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 
 | Registry id | Notes |
 |---|---|
+| `aegir_pressure_tiles`, `aegir_rib` | Ceramic walls and copper-banded trim |
+| `aegir_current_inlay` | Animated side texture, light 10 |
+| `aegir_air_grate` | Light 8. Restores 60 air ticks per 10 ticks with submerged eyes 1–2 blocks above in unobstructed water |
+| `iberian_salt_bricks`, `iberian_sunstone` | Masonry and carved trim |
+| `iberian_rose_window` | Cutout glass. Drops itself without Silk Touch |
+| `iberian_signal_lamp` | Copper bulb states `lit` and `powered`. Outputs 15 light and comparator signal while lit |
 | `originium_dust_filter` | Kinetic dust absorber (block + block entity share this path). BE NBT: `HasSieve`, `SieveDurability`, additive `CapturedDust`, additive `SieveKind` (`standard` / `alloy`; missing = standard) |
 | `originium_dust_sieve` | Process sieve attachment (block + BE share this path with the item). BE NBT: `SieveDurability`, additive `CapturedDust` |
 | `originium_alloy_sieve` | Alloy process sieve. Shares the `originium_dust_sieve` block entity type. New id. |

@@ -26,6 +26,8 @@ Find an Iberian beacon or a chapel on the shore. Ring the bell to interrupt the 
 
 Eight [large landmarks](docs/COAST.zh-CN.md#大型遗迹) join the four outposts. Climb the Afterglow Cathedral, cross the Tidespan Viaduct, board the wreck in Brokenspar Harbor or ascend the Solar Citadel. Their Deep Sea Surveys lead to the Sunken Circuit, Leviathan Dock, Turbine Hall or Prism Observatory. Each site has its own reusable banner pattern.
 
+Try the hand cranks at the smaller ruins. Switch the chart-room lamp, ring the chapel bell from behind its frame or reverse the impeller at the aqueduct. A submerged water wheel keeps the Tide Court’s two clock hands moving.
+
 Follow the shafts to [working machinery](docs/COAST.zh-CN.md#还在运转的机器). Read the cathedral’s rose clock, lower supply barrels from the harbor cranes and crank open a submerged sluice. Aegir sealed switches disengage the clutches behind the great rotors.
 
 Each landmark has four [sentries](docs/COAST.zh-CN.md#遗迹守卫) on patrol. On shore, dodge the Winch Hound’s leap and leave the Fog Lamplighter’s ring before it ignites. Ring a bell to interrupt both attacks. Underwater, wait for the Rivet Pincer to open its armored claws. A working air grate shields divers from the Bell Medusa’s electric pulse.

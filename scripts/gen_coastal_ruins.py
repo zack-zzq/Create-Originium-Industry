@@ -10,6 +10,7 @@ from pathlib import Path
 from coast.aegir import circuit, dock, observatory, turbines
 from coast.iberia import cathedral, citadel, harbor, viaduct
 from coast.landmark import Landmark
+from coast.machinery import CREATE, axle, crank, signal_drive, source
 from coast.routes import audit
 from coast.site import (BASE, BRONZE, DARK, FACES, GREEN, IRON, LIGHT, MOD, OAK, PRISM, RIB,
                         ROOF, ROSE, SALT, SHINGLE, SUN, TILE, TUFF, VENT, WAVE, Site, noise, ring, span)
@@ -122,7 +123,22 @@ def tide_court():
     s.marker(4, 2, -4, "locker")
     s.put(4, 1, -4, DARK)
     s.marker(0, 3, -4, "skimmer")
-    s.marker(-2, 4, 4, "skimmer")
+    s.marker(-2, 4, 3, "skimmer")
+
+    # The surviving arch carries a two-hand tide clock. A service channel feeds its wheel.
+    for side in (-2, 2):
+        if (side + s.rx, 2, 9 + s.rz) not in s.blocks:
+            s.base(side, 9, DARK, 2)
+        s.post(side, 9, 1, 2, RIB)
+    source(s, 0, 5, 10)
+    for k in (8, 9):
+        axle(s, 0, 5, k, wet=True)
+    s.put(0, 5, 7, CREATE + "clockwork_bearing", facing="north")
+    for k in (5, 6):
+        s.box(-2, 2, 3, 7, k, k, "water")
+        s.put(0, 5, k, WAVE if k == 5 else BRONZE)
+        s.put(0, 6, k, CREATE + ("cyan_sail" if k == 5 else "orange_sail"), facing="north")
+    s.put(0, 7, 5, CREATE + "white_sail", facing="north")
     return s
 
 
@@ -177,7 +193,7 @@ def aqueduct():
         if z != 2:
             s.put(0, 8, z, "sea_lantern")
             s.put(0, 9, z, "waxed_oxidized_cut_copper_slab")
-    # A second inspection platform with a four-blade radial wheel and missing upper crank.
+    # A second inspection platform with a hand-cranked impeller in a broken stone collar.
     for x in range(-8, -4):
         for z in range(-3, 4):
             if (x + 9, 2, z + 14) not in s.blocks:
@@ -187,14 +203,23 @@ def aqueduct():
         for dy in range(-4, 5):
             if ring(z, dy, 4) and not (z < -1 and dy >= 2):
                 s.put(-6, 5 + dy, z, RIB if z % 3 else DARK)
+    # Clear the sweep, including terrain left outside the conduit proper.
+    for dy in span(3):
+        for z in span(3):
+            if not ring(z, dy, 4):
+                s.put(-6, 5 + dy, z, "water")
     for i in range(4):
         for a, b in [(0, 1), (1, 2), (1, 1), (2, 2)]:
             u, v = a, b
             for _ in range(i):
                 u, v = -v, u
-            s.put(-6, 5 + v, u, GREEN if b == 1 else BRONZE)
-    for x in range(-8, -4):
-        s.put(x, 5, 0, WAVE if x in (-8, -5) else RIB)
+            cloth = "cyan" if b == 1 else "light_blue"
+            s.put(-6, 5 + v, u, CREATE + cloth + "_sail", facing="east")
+    s.put(-6, 5, 0, WAVE)
+    s.put(-7, 5, 0, CREATE + "mechanical_bearing", facing="east")
+    s.post(-7, 0, 2, 4, IRON)
+    crank(s, -8, 5, 0, "west")
+    s.box(-9, -9, 4, 6, -1, 1, "water")
     for z in (-3, 3):
         s.post(-7, z, 2, 4, DARK)
         s.put(-7, 5, z, BRONZE)
@@ -404,6 +429,8 @@ def beacon():
             if not (z < 1 and x >= 7):
                 s.stair(x, 5 + (7 - x) // 2, z, "west", "deepslate_tile")
     s.put(6, 1, 2, "cartography_table")
+    s.lamp(6, 2, 2, on=False)
+    signal_drive(s, 6, 2, 2, -1)
     s.put(8, 1, -3, SUN)
     s.bell(8, 2, -3)
     s.put(-4, 1, -5, SALT)
@@ -550,6 +577,7 @@ def chapel():
         s.stair(x, 5, -8, "east" if x < -8 else "west", "deepslate_tile")
     s.put(-8, 1, -8, SALT)
     s.bell(-8, 2, -8)
+    signal_drive(s, -8, 2, -8, 1)
     s.put(-8, 4, -8, "dark_oak_log", axis="x")
     s.put(-8, 5, -8, ROOF)
     s.put(-8, 6, -8, "lightning_rod", facing="up", powered="false")

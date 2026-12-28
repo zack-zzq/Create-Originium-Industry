@@ -25,6 +25,16 @@ def crank(s, x, y, z, facing):
     s.put(x, y, z, CREATE + "hand_crank", facing=facing, waterlogged=str(s.sea).lower())
 
 
+def signal_drive(s, x, y, z, step):
+    """Read the cranked speedometer from the opposite end of its spindle."""
+    facing = "south" if step > 0 else "north"
+    s.put(x, y - 1, z + step, IRON)
+    s.put(x, y - 1, z + 2 * step, SALT)
+    s.put(x, y, z + step, "comparator", facing=facing, powered="false", mode="compare")
+    s.put(x, y, z + 2 * step, CREATE + "speedometer", facing="up", axis_along_first="false")
+    crank(s, x, y, z + 3 * step, facing)
+
+
 def source(s, x, y, z, sign=1):
     """A short enclosed upwelling. Accessible from the front and rear of the wheel."""
     for dx in span(2):

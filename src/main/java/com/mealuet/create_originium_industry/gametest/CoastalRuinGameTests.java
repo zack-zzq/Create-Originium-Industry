@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -66,6 +67,26 @@ public final class CoastalRuinGameTests {
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, path);
+    }
+
+    @GameTest(template = "empty", batch = "coast_data")
+    public static void allCoastalStructuresHaveLocalizedNames(GameTestHelper h) {
+        var structures = h.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var coast = TagKey.create(Registries.STRUCTURE, id("coastal_ruins"));
+        var sites = new HashSet<ResourceLocation>();
+        for (var site : CoastalRuin.Site.values()) sites.add(id(site.getSerializedName()));
+        for (var site : MaritimeLandmark.Site.values()) sites.add(id(site.getSerializedName()));
+        for (var site : sites)
+            h.assertTrue(structures.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, site)).is(coast),
+                    "coastal structure tag missing " + site);
+        for (String lang : List.of("en_us", "zh_cn")) {
+            var text = TestResources.readJson(TestResources.ASSETS + "lang/" + lang + ".json");
+            for (var site : sites) {
+                var key = site.toLanguageKey("structure");
+                h.assertTrue(text.has(key) && !text.get(key).getAsString().isBlank(), lang + " " + key);
+            }
+        }
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "coast_data")

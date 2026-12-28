@@ -368,5 +368,212 @@
         "name": "minecraft:block.copper_bulb.turn_on"
       }
     ]
+  },
+  "medusa_breath": {
+    "subtitle": "subtitles.create_originium_industry.medusa_breath",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.glow_squid.ambient"
+      }
+    ]
+  },
+  "medusa_charge": {
+    "subtitle": "subtitles.create_originium_industry.medusa_charge",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.respawn_anchor.charge"
+      }
+    ]
+  },
+  "medusa_pulse": {
+    "subtitle": "subtitles.create_originium_industry.medusa_pulse",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.conduit.attack.target"
+      }
+    ]
+  },
+  "medusa_hurt": {
+    "subtitle": "subtitles.create_originium_industry.medusa_hurt",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.glow_squid.hurt"
+      }
+    ]
+  },
+  "medusa_death": {
+    "subtitle": "subtitles.create_originium_industry.medusa_death",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.conduit.deactivate"
+      }
+    ]
+  },
+  "pincer_tick": {
+    "subtitle": "subtitles.create_originium_industry.pincer_tick",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.copper_grate.step"
+      }
+    ]
+  },
+  "pincer_open": {
+    "subtitle": "subtitles.create_originium_industry.pincer_open",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.open"
+      }
+    ]
+  },
+  "pincer_snap": {
+    "subtitle": "subtitles.create_originium_industry.pincer_snap",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.iron_trapdoor.close"
+      }
+    ]
+  },
+  "pincer_guard": {
+    "subtitle": "subtitles.create_originium_industry.pincer_guard",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.shield.block"
+      }
+    ]
+  },
+  "pincer_hurt": {
+    "subtitle": "subtitles.create_originium_industry.pincer_hurt",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.hurt"
+      }
+    ]
+  },
+  "pincer_death": {
+    "subtitle": "subtitles.create_originium_industry.pincer_death",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.damage"
+      }
+    ]
+  },
+  "lantern_tinkle": {
+    "subtitle": "subtitles.create_originium_industry.lantern_tinkle",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.lantern.step"
+      }
+    ]
+  },
+  "lantern_focus": {
+    "subtitle": "subtitles.create_originium_industry.lantern_focus",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.beacon.power_select"
+      }
+    ]
+  },
+  "lantern_flare": {
+    "subtitle": "subtitles.create_originium_industry.lantern_flare",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.firecharge.use"
+      }
+    ]
+  },
+  "lantern_hurt": {
+    "subtitle": "subtitles.create_originium_industry.lantern_hurt",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.illusioner.hurt"
+      }
+    ]
+  },
+  "lantern_death": {
+    "subtitle": "subtitles.create_originium_industry.lantern_death",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.decorated_pot.shatter"
+      }
+    ]
+  },
+  "hound_growl": {
+    "subtitle": "subtitles.create_originium_industry.hound_growl",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.wolf.growl"
+      }
+    ]
+  },
+  "hound_wind": {
+    "subtitle": "subtitles.create_originium_industry.hound_wind",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:item.crossbow.loading_middle"
+      }
+    ]
+  },
+  "hound_leap": {
+    "subtitle": "subtitles.create_originium_industry.hound_leap",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.breeze.jump"
+      }
+    ]
+  },
+  "hound_bite": {
+    "subtitle": "subtitles.create_originium_industry.hound_bite",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.fox.bite"
+      }
+    ]
+  },
+  "hound_step": {
+    "subtitle": "subtitles.create_originium_industry.hound_step",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.chain.step"
+      }
+    ]
+  },
+  "hound_hurt": {
+    "subtitle": "subtitles.create_originium_industry.hound_hurt",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.wolf.hurt"
+      }
+    ]
+  },
+  "hound_death": {
+    "subtitle": "subtitles.create_originium_industry.hound_death",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.death"
+      }
+    ]
   }
 }

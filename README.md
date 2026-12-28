@@ -28,6 +28,8 @@ Eight [large landmarks](docs/COAST.zh-CN.md#大型遗迹) join the four outposts
 
 Follow the shafts to [working machinery](docs/COAST.zh-CN.md#还在运转的机器). Read the cathedral’s rose clock, lower supply barrels from the harbor cranes and crank open a submerged sluice. Aegir sealed switches disengage the clutches behind the great rotors.
 
+Each landmark has four [sentries](docs/COAST.zh-CN.md#遗迹守卫) on patrol. On shore, dodge the Winch Hound’s leap and leave the Fog Lamplighter’s ring before it ignites. Ring a bell to interrupt both attacks. Underwater, wait for the Rivet Pincer to open its armored claws. A working air grate shields divers from the Bell Medusa’s electric pulse.
+
 | [On the Iberian coast](docs/COAST.zh-CN.md#伊比利亚的海岸) | [Beneath the waves](docs/COAST.zh-CN.md#阿戈尔的海底) |
 | --- | --- |
 | ![A ruined beacon and its bell warden on a stony shore](docs/images/coast/beacon.jpg) | ![Two skimmers in the aqueduct, viewed with Night Vision](docs/images/coast/aqueduct.jpg) |

@@ -217,8 +217,10 @@ def circuit():
     s.chest(-19, -8, "locker")
     s.chest(19, 8, "locker")
     s.chest(-2, 36, "locker", 12)
-    for x, z, y in ((-4, -24, 4), (0, 5, 7), (18, 0, 4), (-35, 0, 4)):
-        s.guard(x, z, y)
+    s.guard(-4, -24, kind="pincer")
+    s.guard(0, 5, 7, kind="medusa")
+    s.guard(18, 0)
+    s.guard(-35, 0)
     return s
 
 
@@ -374,8 +376,8 @@ def dock():
     s.chest(-35,25,"locker")
     s.chest(-24,6,"locker",12)
     s.guard(-2,-21,7)
-    s.guard(1,12,7)
-    s.guard(25,-16,5)
+    s.guard(1, 12, 7, kind="pincer")
+    s.guard(25, -16, 5, kind="medusa")
     s.guard(-25,18,5)
     return s
 
@@ -532,9 +534,9 @@ def turbines():
     s.chest(-29,-32,"locker")
     s.chest(3,-9,"locker")
     s.guard(-18,-13,4)
-    s.guard(0,6,6)
+    s.guard(0, 6, 6, kind="pincer")
     s.guard(21,24,6)
-    s.guard(-2,32,5)
+    s.guard(-2, 32, 5, kind="medusa")
     return s
 
 
@@ -663,7 +665,7 @@ def observatory():
     s.chest(-24,-25,"locker")
     s.chest(4,34,"locker")
     s.guard(0,-17,4)
-    s.guard(-7,2,3)
-    s.guard(20,17,4)
+    s.guard(-7, 2, 3, kind="pincer")
+    s.guard(20, 17, 4, kind="medusa")
     s.guard(-12,-11,10)
     return s

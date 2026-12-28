@@ -79,6 +79,29 @@ public final class COISounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_DEATH = register("warden_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_STUN = register("warden_stun");
     public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_WAKE = register("warden_wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDUSA_BREATH = register("medusa_breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDUSA_CHARGE = register("medusa_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDUSA_PULSE = register("medusa_pulse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDUSA_HURT = register("medusa_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDUSA_DEATH = register("medusa_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PINCER_TICK = register("pincer_tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PINCER_OPEN = register("pincer_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PINCER_SNAP = register("pincer_snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PINCER_GUARD = register("pincer_guard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PINCER_HURT = register("pincer_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PINCER_DEATH = register("pincer_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_TINKLE = register("lantern_tinkle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_FOCUS = register("lantern_focus");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_FLARE = register("lantern_flare");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_HURT = register("lantern_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LANTERN_DEATH = register("lantern_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_GROWL = register("hound_growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_WIND = register("hound_wind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_LEAP = register("hound_leap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_BITE = register("hound_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_STEP = register("hound_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_HURT = register("hound_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_DEATH = register("hound_death");
 
     // Random display ticks only run near the listener. A bank of coolers shares one breath.
     private static final WeakHashMap<Level, Long> NEXT_BREATH = new WeakHashMap<>();

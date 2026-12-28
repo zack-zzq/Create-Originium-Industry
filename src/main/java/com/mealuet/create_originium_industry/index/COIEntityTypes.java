@@ -3,6 +3,10 @@ package com.mealuet.create_originium_industry.index;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.entity.BellWarden;
 import com.mealuet.create_originium_industry.entity.TideSkimmer;
+import com.mealuet.create_originium_industry.entity.BellMedusa;
+import com.mealuet.create_originium_industry.entity.RivetPincer;
+import com.mealuet.create_originium_industry.entity.FogLantern;
+import com.mealuet.create_originium_industry.entity.WinchHound;
 import com.mealuet.create_originium_industry.entity.WatchlightBolt;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
@@ -50,6 +54,19 @@ public final class COIEntityTypes {
             TYPES.register("iberian_bell_warden", id -> EntityType.Builder.of(BellWarden::new, MobCategory.MONSTER)
                     .sized(.9f, 2.35f).eyeHeight(1.93f).clientTrackingRange(8).build(id.toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BellMedusa>> BELL_MEDUSA =
+            TYPES.register("aegir_bell_medusa", id -> EntityType.Builder.of(BellMedusa::new, MobCategory.MONSTER)
+                    .sized(1.1f, 1.28f).eyeHeight(0.87f).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<RivetPincer>> RIVET_PINCER =
+            TYPES.register("aegir_rivet_pincer", id -> EntityType.Builder.of(RivetPincer::new, MobCategory.MONSTER)
+                    .sized(1.56f, 1.04f).eyeHeight(0.73f).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<FogLantern>> FOG_LANTERN =
+            TYPES.register("iberian_fog_lantern", id -> EntityType.Builder.of(FogLantern::new, MobCategory.MONSTER)
+                    .sized(0.77f, 2.15f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<WinchHound>> WINCH_HOUND =
+            TYPES.register("iberian_winch_hound", id -> EntityType.Builder.of(WinchHound::new, MobCategory.MONSTER)
+                    .sized(0.92f, 1.04f).eyeHeight(0.8f).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<WatchlightBolt>> WATCHLIGHT_BOLT =
             TYPES.register("watchlight_bolt", id -> EntityType.Builder.<WatchlightBolt>of(WatchlightBolt::new, MobCategory.MISC)
                     .sized(.21f, .21f).clientTrackingRange(7).updateInterval(1).noSave().build(id.toString()));
@@ -75,6 +92,10 @@ public final class COIEntityTypes {
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(TIDE_SKIMMER.get(), TideSkimmer.attributes().build());
         event.put(BELL_WARDEN.get(), BellWarden.attributes().build());
+        event.put(BELL_MEDUSA.get(), BellMedusa.attributes().build());
+        event.put(RIVET_PINCER.get(), RivetPincer.attributes().build());
+        event.put(FOG_LANTERN.get(), FogLantern.attributes().build());
+        event.put(WINCH_HOUND.get(), WinchHound.attributes().build());
         event.put(INFECTED_ZOMBIE.get(), Zombie.createAttributes().add(Attributes.MAX_HEALTH, 28).build());
         event.put(INFECTED_SKELETON.get(), AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26).build());
         event.put(INFECTED_STRAY.get(), AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26).build());

@@ -3,7 +3,7 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.entity.BellWarden;
 import com.mealuet.create_originium_industry.entity.RuinSentinel;
-import com.mealuet.create_originium_industry.entity.TideSkimmer;
+import com.mealuet.create_originium_industry.entity.AegirSentinel;
 import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COITags;
 import net.minecraft.core.BlockPos;
@@ -30,7 +30,9 @@ public final class RuinSentinelGameTests {
     @GameTest(template = "test_workshop", batch = "coastal_sentries")
     public static void guardPostsPersistButAttackPhasesReset(GameTestHelper h) {
         var home = h.absolutePos(new BlockPos(4, 2, 4));
-        for (var type : List.of(COIEntityTypes.TIDE_SKIMMER.get(), COIEntityTypes.BELL_WARDEN.get())) {
+        for (var type : List.of(COIEntityTypes.TIDE_SKIMMER.get(), COIEntityTypes.BELL_WARDEN.get(),
+                COIEntityTypes.BELL_MEDUSA.get(), COIEntityTypes.RIVET_PINCER.get(),
+                COIEntityTypes.FOG_LANTERN.get(), COIEntityTypes.WINCH_HOUND.get())) {
             var sentry = type.create(h.getLevel());
             sentry.moveTo(home, 0, 0);
             sentry.guard(home);
@@ -46,11 +48,16 @@ public final class RuinSentinelGameTests {
             h.assertFalse(type.is(COITags.EntityTypes.INFECTED), "no infected dust");
             h.assertTrue(SpawnEggItem.byId(type) != null, "spawn egg");
         }
-        h.assertTrue(COIEntityTypes.TIDE_SKIMMER.get().is(EntityTypeTags.CAN_BREATHE_UNDER_WATER), "water breathing");
-        for (String id : List.of("aegir_tide_skimmer", "iberian_bell_warden")) {
+        for (var type : List.of(COIEntityTypes.TIDE_SKIMMER.get(), COIEntityTypes.BELL_MEDUSA.get(),
+                COIEntityTypes.RIVET_PINCER.get())) {
+            h.assertTrue(type.is(EntityTypeTags.CAN_BREATHE_UNDER_WATER), "water breathing");
+            h.assertTrue(type.is(EntityTypeTags.AQUATIC), "impaling applies");
+        }
+        for (String id : List.of("aegir_tide_skimmer", "iberian_bell_warden",
+                "aegir_bell_medusa", "aegir_rivet_pincer", "iberian_fog_lantern", "iberian_winch_hound")) {
             String prefix = TestResources.ASSETS + "textures/entity/" + id;
             var size = TestResources.pngSize(prefix + ".png");
-            h.assertValueEqual(size, new TestResources.PngSize(128, id.startsWith("aegir") ? 64 : 128), id + " mesh");
+            h.assertValueEqual(size, new TestResources.PngSize(128, id.endsWith("skimmer") ? 64 : 128), id + " mesh");
             h.assertValueEqual(TestResources.pngSize(prefix + "_lights.png"), size, id + " lights");
         }
         h.succeed();
@@ -121,7 +128,7 @@ public final class RuinSentinelGameTests {
         });
     }
 
-    private static Mob pool(GameTestHelper h, TideSkimmer ray) {
+    static Mob pool(GameTestHelper h, AegirSentinel guard) {
         for (int x = 3; x <= 10; ++x)
             for (int z = 3; z <= 14; ++z)
                 for (int y = 1; y <= 6; ++y)
@@ -131,11 +138,11 @@ public final class RuinSentinelGameTests {
         dummy.setNoAi(true);
         dummy.setNoGravity(true);
         h.runAtTickTime(3, () -> {
-            h.assertTrue(ray.isInWater() && dummy.isInWater(), "submerged");
-            ray.setTarget(dummy);
+            h.assertTrue(guard.isInWater() && dummy.isInWater(), "submerged");
+            guard.setTarget(dummy);
         });
         h.runAtTickTime(12, () -> {
-            h.assertValueEqual(ray.action(), RuinSentinel.Pose.WINDUP, "fold before diving");
+            h.assertValueEqual(guard.action(), RuinSentinel.Pose.WINDUP, "underwater telegraph");
             h.assertValueEqual(dummy.getHealth(), dummy.getMaxHealth(), "still safe");
         });
         return dummy;

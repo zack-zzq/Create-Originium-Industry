@@ -1,5 +1,8 @@
 """Check landmarks before encoding. Never assume air beyond a carved passage."""
 from collections import deque
+from .site import SEA_GUARDS, SHORE_GUARDS
+
+GUARDS = SEA_GUARDS | SHORE_GUARDS
 
 
 def audit(site):
@@ -32,7 +35,7 @@ def audit(site):
         targets.add((x, deck+1, z))
 
     def open_at(x, y, z):
-        if special.get((x, y, z)) in ("skimmer", "warden"):
+        if special.get((x, y, z)) in GUARDS:
             return True
         return site.at(x, y, z) == site.empty()
 
@@ -71,6 +74,9 @@ def audit(site):
             if q not in reached and passable(*q):
                 reached.add(q)
                 queue.append(q)
+    for pos, kind in special.items():
+        if kind in GUARDS and pos not in reached:
+            raise ValueError(f"{site.name}: {kind} patrol isolated at {pos}")
     # Require a reachable position alongside the target, even if the client could interact from farther.
     for x, y, z in sorted(targets):
         if not any((x+i, y+j, z+k) in reached for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 0))

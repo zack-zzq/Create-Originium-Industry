@@ -11,28 +11,18 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
-import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 /** A skimmer commits to a heading before diving. A missed charge leaves its fins open. */
-public final class TideSkimmer extends RuinSentinel {
+public final class TideSkimmer extends AegirSentinel {
     public static final int WINDUP = 24, DIVE = 12, RECOVERY = 40;
     private Vec3 heading = Vec3.ZERO;
 
     public TideSkimmer(EntityType<? extends TideSkimmer> type, Level level) {
         super(type, level);
-        moveControl = new SmoothSwimmingMoveControl(this, 65, 15, .22f, .02f, false);
-        lookControl = new SmoothSwimmingLookControl(this, 12);
-        setPathfindingMalus(PathType.WATER, 0);
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -42,46 +32,10 @@ public final class TideSkimmer extends RuinSentinel {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new WaterBoundPathNavigation(this, level);
-    }
-
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        goalSelector.addGoal(4, new RandomSwimmingGoal(this, .75, 65));
-    }
-
-    @Override
-    public boolean canAttack(LivingEntity target) {
-        return isInWater() && target.isInWater() && super.canAttack(target);
-    }
-
-    @Override
-    public void travel(Vec3 input) {
-        if (!isControlledByLocalInstance() || !isInWater()) {
-            super.travel(input);
-            return;
-        }
-        if (action() == Pose.IDLE) moveRelative(.1f, input);
-        move(MoverType.SELF, getDeltaMovement());
-        setDeltaMovement(getDeltaMovement().scale(action() == Pose.IDLE ? .9 : .72));
-    }
-
-    @Override
     public void aiStep() {
         if (isAlive() && !isNoAi() && !isInWater() && onGround() && !level().isClientSide && tickCount % 20 == 0) {
             push((random.nextFloat() - .5) * .24, .29, (random.nextFloat() - .5) * .24);
             playSound(COISounds.SKIMMER_FLOP.get(), .5f, 1.1f);
-        }
-        if (level().isClientSide && isInWater() && isAlive()) {
-            int count = switch (action()) {
-                case WINDUP -> 2;
-                case STRIKE -> 6;
-                default -> tickCount % 9 == 0 ? 1 : 0;
-            };
-            for (int i = 0; i < count; i++)
-                level().addParticle(ParticleTypes.BUBBLE, getRandomX(.65), getY(.5), getRandomZ(.65), 0, .05, 0);
         }
         super.aiStep();
     }

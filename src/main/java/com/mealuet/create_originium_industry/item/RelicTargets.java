@@ -32,10 +32,12 @@ final class RelicTargets {
         Vec3 right = flat(player).cross(new Vec3(0, 1, 0));
         Vec3 down = forward.cross(right);
         int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-        double reach = twoHanded ? 1.85 : 1.56;
+        // The light leaves the emitter at the end of the extended brass arms, clear
+        // of the crosshair and the wearer's wrist. Aim and damage still use the eye ray.
+        double reach = twoHanded ? 1.85 : 1.70;
         double travel = Math.min(1, eye.distanceTo(end) / (reach + .65));
-        Vec3 tip = forward.scale(reach).add(down.scale(twoHanded ? .37 : .18))
-                .add(right.scale(side * (twoHanded ? .09 : .24)));
+        Vec3 tip = forward.scale(reach).add(down.scale(twoHanded ? .37 : .30))
+                .add(right.scale(side * (twoHanded ? .09 : .58)));
         return limit(player, eye, eye.add(tip.scale(travel)));
     }
 

@@ -256,7 +256,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         var pose = event.getPoseStack();
         pose.pushPose();
         pose.translate(wrist.x / 16, wrist.y / 16, wrist.z / 16);
-        var elbow = new Vector3f(side * 10.5f, -11.25f, .1f);
+        var elbow = WeaponGrip.cameraElbow(side);
         var direction = new Vector3f(wrist).sub(elbow).normalize();
         pose.mulPose(new Quaternionf().rotationTo(0, -1, 0, direction.x, direction.y, direction.z));
         pose.mulPose(Axis.ZP.rotationDegrees(180));

@@ -67,13 +67,13 @@ public record RelicStroke(boolean heavy, float draw, float ready, float load, fl
                 }
                 case FIRST_LIGHT -> {
                     pull = new Pose(7, -5, -12, 23, 45, 54);
-                    touch = new Pose(4.7f, -3.95f, -18.5f, -7, 7, 24);
-                    follow = new Pose(5.7f, -4.1f, -14.5f, -5, 21, 65);
+                    touch = new Pose(4.65f, -5.1f, -17.8f, 22, -7, 38);
+                    follow = new Pose(5.45f, -5.3f, -14.5f, 25, 13, 68);
                 }
                 case MERIDIAN -> {
                     pull = new Pose(6.3f, -4.8f, -12.2f, 26, 42, 96);
-                    touch = new Pose(5.15f, -3.8f, -19.6f, -7, 5, 38);
-                    follow = new Pose(6.1f, -4.6f, -13.26f, -2, 28, 65);
+                    touch = new Pose(4.55f, -5.05f, -18.75f, 25, -8, 52);
+                    follow = new Pose(5.6f, -5.45f, -13.95f, 29, 16, 78);
                 }
                 case VIGIL -> {
                     pull = new Pose(5.72f, -6.52f, -12.4f, -22, 4, 71);
@@ -146,11 +146,14 @@ public record RelicStroke(boolean heavy, float draw, float ready, float load, fl
         if (art == RelicArt.SOUNDING) pitch *= 1 - recoil;
         Quaternionf view = WeaponGrip.look(Mth.clamp(yaw, -1.24f, 1.24f) * aim,
                 Mth.clamp(pitch, -1.15f, 1.15f) * aim);
+        // A prism points away from the forearm. In the body view the shoulder is below
+        // the eyes, so drop the wrist and lift the lens to meet the same outgoing ray.
+        float focus = art == RelicArt.FIRST_LIGHT || art == RelicArt.MERIDIAN ? recoil : 0;
         float x = heavy ? pose.x * .11f : (pose.x - 5.5f) * .165f;
-        float y = (pose.y + 2.3f) * .19f;
+        float y = (pose.y + 2.3f - 2.15f * focus) * .19f;
         var reach = view.transform(new Vector3f(x * side, y, Math.min(-.62f, (pose.z + 6) / 8.2f)));
         float rotation = heavy ? pose.roll * (.32f + .68f * motion) : pose.roll * .22f;
-        var angle = view.mul(WeaponGrip.along(side, pose.yaw, pose.elevation, rotation));
+        var angle = view.mul(WeaponGrip.along(side, pose.yaw - 9 * focus, pose.elevation + 24 * focus, rotation));
         if (heavy && both) return WeaponGrip.thirdPerson(shoulder, reach, angle);
         return WeaponGrip.single(reach.normalize(WeaponGrip.REACH).add(shoulder), angle);
     }

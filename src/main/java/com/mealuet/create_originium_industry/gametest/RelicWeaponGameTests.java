@@ -447,6 +447,38 @@ public final class RelicWeaponGameTests {
     }
 
     @GameTest(template = "empty", batch = "relic_arms")
+    public static void prismCastsClearTheForearmAndReticle(GameTestHelper h) {
+        for (var art : List.of(RelicArt.FIRST_LIGHT, RelicArt.MERIDIAN)) {
+            for (int side : new int[]{1, -1}) {
+                var shoulder = new Vector3f(5 * side, 0, 0);
+                for (boolean reduced : new boolean[]{false, true}) {
+                    // Sample contact and the first three ticks of kickback.
+                    for (int i = 0; i <= 12; i++) {
+                        var stroke = RelicStroke.at(false, 50, 0, 0, 1, 1, 100, false, 0,
+                                art, art.contact + i * .25f, reduced);
+                        var first = stroke.camera(side, false);
+                        checkPrismGrip(h, first, WeaponGrip.cameraElbow(side), side, true);
+                        checkPrismGrip(h, stroke.body(side, shoulder, 0, 0, false), shoulder, side, false);
+                    }
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    private static void checkPrismGrip(GameTestHelper h, WeaponGrip pose, Vector3f pivot, int side, boolean camera) {
+        // Local part centres in scripts/art/daybreak.mjs, in model pixels.
+        var shaft = pose.attitude().transform(new Vector3f(1, 0, 0));
+        var arm = new Vector3f(pose.leading()).sub(pivot).normalize();
+        var cap = new Vector3f(shaft).mul(-7.125f);
+        float clearance = cap.fma(-cap.dot(arm), arm).length();
+        h.assertTrue(clearance > 4, "mirror butt must clear the sleeve");
+        var lens = new Vector3f(pose.center()).fma(16.375f, shaft);
+        h.assertTrue(lens.x * side > 7.5f && lens.z < (camera ? -25 : -16),
+                "extended lens must leave the aim line open");
+    }
+
+    @GameTest(template = "empty", batch = "relic_arms")
     public static void craftersRequireBothDifferentLocalTrophies(GameTestHelper h) {
         verifyRecipe(h, COIItems.WHALEFALL.get(), COIItems.AEGIR_PRESSURE_SCUTE.get(),
                 COIItems.AEGIR_RESONANT_MARROW.get());

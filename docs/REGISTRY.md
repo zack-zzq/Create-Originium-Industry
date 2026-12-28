@@ -1132,6 +1132,8 @@ Ponder scene ids (additive; do not rename once shipped):
 | `surplus_fuel` | `ponder/surplus_fuel.nbt` | purest originium, power core, condenser, threshold switch, mechanical arm, andesite funnel |
 | `workshop_restart` | `ponder/workshop_restart.nbt` | power core, snow golem cooler, condenser, threshold switch, mechanical press |
 | `powered_tools` | `ponder/powered_tools.nbt` | impact drill, flywheel saw, alloy ingot |
+| `whalefall_forge` | `ponder/whalefall_forge.nbt` | Whalefall, Resonant Marrow, Pressure Scute |
+| `daybreak_forge` | `ponder/daybreak_forge.nbt` | First Light of Dawn, Everlasting Wick, Winch Mainspring |
 
 Tag id: `originium_industry`.
 
@@ -1141,6 +1143,13 @@ Schematics are gzip vanilla structure NBTs at
 uncompressed structures against the generator without modifying any files.
 All scenes use a 7 × 7 plate. Keep the indicator faces visible from the
 northwest and put each sieve and nozzle support opposite its facing. A cooler stands directly below the Basin.
+
+In both forge lessons the player faces south toward a north-facing 5 × 5
+crafter wall. Ingredients come from the active mechanical recipe. Its first
+column is at x = 5 and its top row is at y = 6. Both wings feed the middle
+column and the bottom cell feeds the depot below. Ponder's virtual crafters
+need an explicit result, so the server tests independently verify that real
+walls accept the combat drops and craft each weapon.
 
 The workshop lesson uses the station layout at (x − 1, y + 1, z) with a press and
 a depot at the output. The camera turns to expose the ice hopper and the mixer.

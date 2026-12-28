@@ -116,6 +116,27 @@ def workshop_restart() -> tuple[str, bytes]:
     return stage("workshop_restart", blocks, {on_plate(pos): data for pos, data in settings.items()})
 
 
+def relic_forge(name: str, support: str, trim: str) -> tuple[str, bytes]:
+    # Unlike the industrial blocks, ruin blocks have no "originium_" prefix.
+    stone = palette_entry("create_originium_industry:" + support)
+    accent = palette_entry("create_originium_industry:" + trim)
+    # Facing north, the left column of the recipe is the east edge of the wall.
+    parts = [((x, y, 4), create("mechanical_crafter", facing="north",
+                                pointing="right" if x > 3 else "left" if x < 3 else "down"))
+             for x in range(1, 6) for y in range(2, 7)]
+    parts.extend([
+        ((3, 1, 4), create("depot")),
+        ((0, 2, 4), create("cogwheel", axis="z")),
+        ((0, 2, 5), create("creative_motor", facing="north")),
+        *[((x, 1, 4), stone) for x in (1, 2, 4, 5)],
+        *[((x, 1, z), accent if z == 2 and x in (2, 4) else stone)
+          for x in range(1, 6) for z in range(1, 3)],
+        *[((x, y, 2), accent if y == 3 else stone)
+          for x in (0, 6) for y in range(1, 4)],
+    ])
+    return stage(name, parts)
+
+
 def scenes():
     # The camera sees the north and west faces. Leave both the dials and the shafts visible.
     yield stage("dust_generation", [
@@ -283,6 +304,9 @@ def scenes():
         (3, 4, 1): ArmRoute(((4, 5, 3),), ((3, 3, 2), (2, 3, 2)), deposit_type="funnel"),
         (4, 5, 3): RecipeFilter("create_originium_industry:purest_originium"),
     })
+
+    yield relic_forge("whalefall_forge", "aegir_pressure_tiles", "aegir_current_inlay")
+    yield relic_forge("daybreak_forge", "iberian_salt_bricks", "iberian_sunstone")
 
     yield stage("powered_tools", [
         ((4, 1, 2), create("depot")),

@@ -22,10 +22,12 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys SURPLUS_FUEL = new COIPonderKeys("surplus_fuel", 7);
     public static final COIPonderKeys WORKSHOP_RESTART = new COIPonderKeys("workshop_restart", 7);
     public static final COIPonderKeys POWERED_TOOLS = new COIPonderKeys("powered_tools", 5);
+    public static final COIPonderKeys WHALEFALL_FORGE = new COIPonderKeys("whalefall_forge", 6);
+    public static final COIPonderKeys DAYBREAK_FORGE = new COIPonderKeys("daybreak_forge", 6);
     public static final List<COIPonderKeys> SCENES = List.of(
             DUST_GENERATION, DUST_FILTER, PUREST_SUPERCOOLING, POWER_CORE, ORIGINIUM_GEODE,
             CRYSTAL_CLUSTERS, CRYSTAL_FARMING, CATALYST_SUPPLY, SIEVE_FEEDING, FUEL_SUPPLY, FACTORY_RECOVERY,
-            SURPLUS_FUEL, WORKSHOP_RESTART, POWERED_TOOLS);
+            SURPLUS_FUEL, WORKSHOP_RESTART, POWERED_TOOLS, WHALEFALL_FORGE, DAYBREAK_FORGE);
 
     public static final String TAG_ORIGINIUM_INDUSTRY = "originium_industry";
     private static final String PREFIX = CreateOriginiumIndustry.MODID + ".ponder.";

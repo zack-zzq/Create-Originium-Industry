@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.WeakHashMap;
 
-/** Positional industrial and field equipment sounds. Keep the registry paths stable. */
+/** Positional industrial, equipment and sentry sounds. Keep the registry paths stable. */
 public final class COISounds {
 
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
@@ -63,6 +63,22 @@ public final class COISounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_FOCUS = register("watchlight_focus");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_FIRE = register("watchlight_fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHLIGHT_IMPACT = register("watchlight_impact");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_CHIRP = register("skimmer_chirp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_FOLD = register("skimmer_fold");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_DIVE = register("skimmer_dive");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_HIT = register("skimmer_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_FLOP = register("skimmer_flop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_HURT = register("skimmer_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKIMMER_DEATH = register("skimmer_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_RATTLE = register("warden_rattle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_SWING = register("warden_swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_IMPACT = register("warden_impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_STEP = register("warden_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_HURT = register("warden_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_DEATH = register("warden_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_STUN = register("warden_stun");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_WAKE = register("warden_wake");
 
     // Random display ticks only run near the listener. A bank of coolers shares one breath.
     private static final WeakHashMap<Level, Long> NEXT_BREATH = new WeakHashMap<>();

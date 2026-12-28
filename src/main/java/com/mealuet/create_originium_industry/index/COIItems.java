@@ -70,11 +70,17 @@ public final class COIItems {
     }
 
     private static <T extends Monster> void egg(DeferredHolder<EntityType<?>, EntityType<T>> type, int shell) {
+        egg(type, shell, 0xE78E32);
+    }
+
+    private static <T extends Monster> void egg(DeferredHolder<EntityType<?>, EntityType<T>> type, int shell, int spots) {
         REGISTRATE.item(type.getId().getPath() + "_spawn_egg",
-                p -> new DeferredSpawnEggItem(type, shell, 0xE78E32, p)).register();
+                p -> new DeferredSpawnEggItem(type, shell, spots, p)).register();
     }
 
     public static void register() {
+        egg(COIEntityTypes.TIDE_SKIMMER, 0x143C49, 0x58EBCD);
+        egg(COIEntityTypes.BELL_WARDEN, 0x752A30, 0xE2AE58);
         egg(COIEntityTypes.INFECTED_ZOMBIE, 0x4E6953);
         egg(COIEntityTypes.INFECTED_SKELETON, 0xADA5A0);
         egg(COIEntityTypes.INFECTED_CREEPER, 0x78A343);

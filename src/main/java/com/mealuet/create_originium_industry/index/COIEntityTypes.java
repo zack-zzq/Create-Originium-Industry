@@ -1,6 +1,8 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.entity.BellWarden;
+import com.mealuet.create_originium_industry.entity.TideSkimmer;
 import com.mealuet.create_originium_industry.entity.WatchlightBolt;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
@@ -41,6 +43,13 @@ public final class COIEntityTypes {
             register("spider", EntityType.Builder.of(Spider::new, MobCategory.MONSTER)
                     .sized(1.4f, .9f).eyeHeight(.65f).passengerAttachments(.765f));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<TideSkimmer>> TIDE_SKIMMER =
+            TYPES.register("aegir_tide_skimmer", id -> EntityType.Builder.of(TideSkimmer::new, MobCategory.MONSTER)
+                    .sized(1.36f, .72f).eyeHeight(.43f).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<BellWarden>> BELL_WARDEN =
+            TYPES.register("iberian_bell_warden", id -> EntityType.Builder.of(BellWarden::new, MobCategory.MONSTER)
+                    .sized(.9f, 2.35f).eyeHeight(1.93f).clientTrackingRange(8).build(id.toString()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<WatchlightBolt>> WATCHLIGHT_BOLT =
             TYPES.register("watchlight_bolt", id -> EntityType.Builder.<WatchlightBolt>of(WatchlightBolt::new, MobCategory.MISC)
                     .sized(.21f, .21f).clientTrackingRange(7).updateInterval(1).noSave().build(id.toString()));
@@ -64,6 +73,8 @@ public final class COIEntityTypes {
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(TIDE_SKIMMER.get(), TideSkimmer.attributes().build());
+        event.put(BELL_WARDEN.get(), BellWarden.attributes().build());
         event.put(INFECTED_ZOMBIE.get(), Zombie.createAttributes().add(Attributes.MAX_HEALTH, 28).build());
         event.put(INFECTED_SKELETON.get(), AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26).build());
         event.put(INFECTED_STRAY.get(), AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26).build());

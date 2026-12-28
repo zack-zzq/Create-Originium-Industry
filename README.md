@@ -441,7 +441,7 @@ After firing, wait 0.7 seconds before starting the next shot. Each shot in survi
 
 [Assemble the rapier in a 3 × 5 array of Create Mechanical Crafters](docs/images/rapier.png). Put Purest Originium above two alloy ingots. Flank a Precision Mechanism with Iron Sheets and fit Leather below it.
 
-**Ember of Homecoming** reveals infected monsters and monsters with crystals growing on their skin. Carry the lantern in either hand. Every two seconds it outlines these targets within ten blocks, even through walls. The effect lingers for up to three seconds after a pulse. Monsters with no infection stay hidden.
+**Ember of Homecoming** reveals infected monsters and monsters with crystals growing on their skin. Carry the lantern in either hand. Every two seconds it outlines these targets within ten blocks, even through walls. The effect lingers for up to three seconds after a pulse. The 1.2 development build also reveals Tide Skimmers and Bell Wardens. Other uninfected monsters stay hidden.
 
 Carry the light opposite the rapier to see your next target and strike for the full 7 damage. The lantern stays on its own side with any one-handed weapon, even while aiming or firing. During a hand cannon reload the bail slips over your wrist to free that hand. The lamp returns to your palm when the cylinder locks. A two-handed greatsword stows the lantern.
 

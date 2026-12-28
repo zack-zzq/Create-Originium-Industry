@@ -25,6 +25,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Coverage for issue #23: industrial SFX, sounds.json, subtitles, and
@@ -45,6 +46,14 @@ public final class AudioGameTests {
             "watchlight_close", "watchlight_focus", "watchlight_fire", "watchlight_impact"
     );
 
+    // Vanilla sound-event references have their own subtitles without bundling game assets.
+    private static final Set<String> SENTINELS = Set.of(
+            "skimmer_chirp", "skimmer_fold", "skimmer_dive", "skimmer_hit",
+            "skimmer_flop", "skimmer_hurt", "skimmer_death", "warden_rattle",
+            "warden_swing", "warden_impact", "warden_step", "warden_hurt",
+            "warden_death", "warden_stun", "warden_wake"
+    );
+    private static final List<String> ALL_EVENTS = Stream.concat(EVENTS.stream(), SENTINELS.stream()).toList();
     private static final Set<String> DOUBLE = Set.of("tide_draw", "rapier_draw", "lantern_chain");
     private static final Set<String> TRIPLE = Set.of(
             "drill_work", "drill_overdrive", "saw_work", "saw_overdrive", "probe_tick",
@@ -56,7 +65,7 @@ public final class AudioGameTests {
 
     @GameTest(template = "empty", batch = "audio")
     public static void soundEventsAreRegistered(GameTestHelper helper) {
-        for (String path : EVENTS) {
+        for (String path : ALL_EVENTS) {
             helper.assertTrue(
                     BuiltInRegistries.SOUND_EVENT.containsKey(id(path)),
                     "missing sound " + path
@@ -77,8 +86,8 @@ public final class AudioGameTests {
     @GameTest(template = "empty", batch = "audio")
     public static void soundsJsonAndOggFilesLoad(GameTestHelper helper) {
         JsonObject root = TestResources.readJson("/assets/create_originium_industry/sounds.json");
-        helper.assertValueEqual(root.size(), EVENTS.size(), "sounds.json event count");
-        for (String path : EVENTS) {
+        helper.assertValueEqual(root.size(), ALL_EVENTS.size(), "sounds.json event count");
+        for (String path : ALL_EVENTS) {
             helper.assertTrue(root.has(path), "sounds.json missing " + path);
             JsonObject event = root.getAsJsonObject(path);
             helper.assertTrue(event.has("subtitle"), path + " subtitle");
@@ -95,6 +104,13 @@ public final class AudioGameTests {
                 var variant = variations.get(i);
                 String name = variant.isJsonObject()
                         ? variant.getAsJsonObject().get("name").getAsString() : variant.getAsString();
+                if (SENTINELS.contains(path)) {
+                    helper.assertValueEqual(variant.getAsJsonObject().get("type").getAsString(), "event", path);
+                    var source = ResourceLocation.parse(name);
+                    helper.assertTrue(source.getNamespace().equals("minecraft")
+                            && BuiltInRegistries.SOUND_EVENT.containsKey(source), path + " source");
+                    continue;
+                }
                 String file = i == 0 ? path : path + "_" + (i + 1);
                 helper.assertValueEqual(name, CreateOriginiumIndustry.MODID + ":" + file, "ogg name");
                 verifyMonoVorbis(helper, file);
@@ -132,7 +148,7 @@ public final class AudioGameTests {
         for (String key : zh.keySet()) {
             helper.assertTrue(en.has(key), "en_us missing " + key);
         }
-        for (String path : EVENTS) {
+        for (String path : ALL_EVENTS) {
             String key = "subtitles.create_originium_industry." + path;
             helper.assertTrue(en.has(key) && zh.has(key), key);
             helper.assertFalse(en.get(key).getAsString().isBlank(), key + " en");

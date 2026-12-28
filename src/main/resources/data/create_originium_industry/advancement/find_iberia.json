@@ -1,0 +1,58 @@
+{
+  "parent": "create_originium_industry:root",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:iberian_signal_lamp"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.find_iberia.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.find_iberia.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "iberian_ruined_beacon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_ruined_beacon"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_ebb_chapel": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_ebb_chapel"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "iberian_ruined_beacon",
+      "iberian_ebb_chapel"
+    ]
+  ]
+}

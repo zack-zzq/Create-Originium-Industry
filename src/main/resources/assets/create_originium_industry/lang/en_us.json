@@ -582,5 +582,16 @@
   "subtitles.create_originium_industry.warden_hurt": "Bell Warden hurts",
   "subtitles.create_originium_industry.warden_death": "Bell Warden collapses",
   "subtitles.create_originium_industry.warden_stun": "Bell Warden loses its balance",
-  "subtitles.create_originium_industry.warden_wake": "Bell Warden reignites"
+  "subtitles.create_originium_industry.warden_wake": "Bell Warden reignites",
+  "advancements.create_originium_industry.find_aegir.title": "Below the Tideline",
+  "advancements.create_originium_industry.find_aegir.description": "Enter an Aegir tide court or a broken aqueduct",
+  "advancements.create_originium_industry.find_iberia.title": "A Light on the Cape",
+  "advancements.create_originium_industry.find_iberia.description": "Reach an Iberian beacon or an ebb chapel",
+  "advancements.create_originium_industry.coastal_survey.title": "Soundings and Bells",
+  "advancements.create_originium_industry.coastal_survey.description": "Explore all four ruins above and below the waves",
+  "filled_map.create_originium_industry.aegir_ruins": "Aegir Tide Chart",
+  "structure.create_originium_industry.aegir_tide_court": "Aegir Tide Court",
+  "structure.create_originium_industry.aegir_broken_aqueduct": "Broken Aqueduct",
+  "structure.create_originium_industry.iberian_ruined_beacon": "Ruined Iberian Beacon",
+  "structure.create_originium_industry.iberian_ebb_chapel": "Ebb Chapel"
 }

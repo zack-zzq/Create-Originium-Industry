@@ -582,5 +582,16 @@
   "subtitles.create_originium_industry.warden_hurt": "缄钟卫士受伤",
   "subtitles.create_originium_industry.warden_death": "缄钟卫士倒下",
   "subtitles.create_originium_industry.warden_stun": "缄钟卫士失去平衡",
-  "subtitles.create_originium_industry.warden_wake": "缄钟卫士的眼灯重燃"
+  "subtitles.create_originium_industry.warden_wake": "缄钟卫士的眼灯重燃",
+  "advancements.create_originium_industry.find_aegir.title": "潜入潮线之下",
+  "advancements.create_originium_industry.find_aegir.description": "进入阿戈尔测潮庭或断裂的输水廊",
+  "advancements.create_originium_industry.find_iberia.title": "岬角余灯",
+  "advancements.create_originium_industry.find_iberia.description": "找到伊比利亚残灯塔或退潮礼拜堂",
+  "advancements.create_originium_industry.coastal_survey.title": "潮音与钟声",
+  "advancements.create_originium_industry.coastal_survey.description": "探访海底和岸边的全部四处遗迹",
+  "filled_map.create_originium_industry.aegir_ruins": "阿戈尔测潮海图",
+  "structure.create_originium_industry.aegir_tide_court": "阿戈尔测潮庭",
+  "structure.create_originium_industry.aegir_broken_aqueduct": "断裂的输水廊",
+  "structure.create_originium_industry.iberian_ruined_beacon": "伊比利亚残灯塔",
+  "structure.create_originium_industry.iberian_ebb_chapel": "退潮礼拜堂"
 }

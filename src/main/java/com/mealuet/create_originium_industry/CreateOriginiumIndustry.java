@@ -57,6 +57,7 @@ public class CreateOriginiumIndustry
         COIBlockEntityTypes.register();
         COIFluids.register();
         COIEntityTypes.register(modEventBus);
+        COIStructures.register(modEventBus);
         COIEffects.register(modEventBus);
         COIAttachments.register(modEventBus);
         COICriteria.register(modEventBus);

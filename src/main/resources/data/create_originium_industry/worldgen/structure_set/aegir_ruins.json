@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "create_originium_industry:aegir_tide_court",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:aegir_broken_aqueduct",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "locate_offset": [
+      8,
+      0,
+      8
+    ],
+    "spacing": 20,
+    "separation": 9,
+    "salt": 5749123,
+    "exclusion_zone": {
+      "other_set": "minecraft:ocean_monuments",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "create_originium_industry:coastal_ruin",
+  "site": "aegir_tide_court",
+  "biomes": "#create_originium_industry:has_structure/aegir_ruins",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

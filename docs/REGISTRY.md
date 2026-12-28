@@ -319,6 +319,26 @@ Client spec is `COIConfig.CLIENT_SPEC` (`ModConfig.Type.CLIENT`). Top-level key:
 
 Read client values through `COIClientOptions` so a dedicated server (where the client spec is not loaded) never calls `.get()` on an unloaded spec.
 
+### Coastal ruins
+
+The structure type and piece type both use `create_originium_industry:coastal_ruin`.
+Each has its own registry. Site ids below are also the `site` codec values and the
+filenames under `structure/coast/`. New chunks with structures enabled use
+`surface_structures`. Templates contain relative marker positions, never entity UUIDs.
+
+| Structure id | Structure set and structure tag | Placement | Fixtures |
+| --- | --- | --- | --- |
+| `aegir_tide_court` | `aegir_ruins` | Water depth ≥ 15 | Three breathing grates |
+| `aegir_broken_aqueduct` | `aegir_ruins` | Water depth ≥ 12 | Two breathing grates |
+| `iberian_ruined_beacon` | `iberian_ruins` | Shore | Bell and upper chart case |
+| `iberian_ebb_chapel` | `iberian_ruins` | Shore | Bell and book alcove chart case |
+
+- Each set picks two equally weighted variants. Ocean spacing/separation is 20/9 chunks. Shore spacing/separation is 10/4. The placement exclusion zones check ocean monument and village candidates respectively.
+- The biome tags are `has_structure/aegir_ruins` and `has_structure/iberian_ruins`. Shore pieces check for ocean water at 20 or 36 blocks and rotate the entrance towards it. The saved `Facing` stores the rotation. Both site checks sample the relief below the main supports.
+- The combined structure tag is `#create_originium_industry:coastal_ruins`. Ocean markers place two skimmers and two barrels from `chests/aegir_service_locker`. Shore markers place one warden, one `chests/iberian_watch_cache` and one `chests/iberian_chart_case`. Peaceful generation skips the guards. There are no extra spawn lists.
+- Opening a chart case uses vanilla `exploration_map` with a six-region search radius, including known sites. It looks for `#create_originium_industry:aegir_ruins`. Only a filled map gets the localized chart name. The target and `/locate` use the chunk center.
+- Regenerate with `python3 scripts/gen_coastal_ruins.py`. CI uses `--check` to compare decompressed NBT. Verify the final result in a generated world, since `/place template` alone does not process foundation, loot or sentry markers.
+
 ### Originium geodes
 
 Geodes are the only source of naturally generated Originium. Existing chunks retain
@@ -1076,7 +1096,7 @@ and stays in Create's index.
 ### Advancements (additive)
 
 The datapack path is the advancement id (`create_originium_industry:<path>`).
-The 13-node tree uses parent links for display. Each criterion is independent,
+The 16-node tree uses parent links for display. Each criterion is independent,
 so a player can earn milestones out of order. Retain the ids and the names of
 existing criteria to keep saved progress. The three nearby events use the
 block bounds expanded by 16 blocks on each axis in the same level.
@@ -1084,6 +1104,9 @@ block bounds expanded by 16 blocks on each axis in the same level.
 | Advancement id | Trigger | Notes |
 |---|---|---|
 | `root` | `minecraft:tick` | Tab root |
+| `find_iberia` | `minecraft:location` | Enter either shore ruin |
+| `find_aegir` | `minecraft:location` | Enter either underwater ruin |
+| `coastal_survey` | `minecraft:location` | Visit all four sites in any order for 100 XP |
 | `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
 | `obtain_crystal_cluster` | `minecraft:inventory_changed` | Intact mature cluster from either growth path |
 | `obtain_cooling_chamber` | `minecraft:inventory_changed` | Snow Golem Cooler. Empty cages do not count. |

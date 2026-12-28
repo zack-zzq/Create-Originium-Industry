@@ -1,0 +1,7 @@
+{
+  "type": "create_originium_industry:coastal_ruin",
+  "site": "iberian_ruined_beacon",
+  "biomes": "#create_originium_industry:has_structure/iberian_ruins",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

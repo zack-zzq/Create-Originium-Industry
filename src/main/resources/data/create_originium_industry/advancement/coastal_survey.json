@@ -1,0 +1,101 @@
+{
+  "parent": "create_originium_industry:find_iberia",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:iberian_rose_window"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.coastal_survey.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.coastal_survey.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "aegir_tide_court": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_tide_court"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "aegir_broken_aqueduct": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:aegir_broken_aqueduct"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_ruined_beacon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_ruined_beacon"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "iberian_ebb_chapel": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "create_originium_industry:iberian_ebb_chapel"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "aegir_tide_court"
+    ],
+    [
+      "aegir_broken_aqueduct"
+    ],
+    [
+      "iberian_ruined_beacon"
+    ],
+    [
+      "iberian_ebb_chapel"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

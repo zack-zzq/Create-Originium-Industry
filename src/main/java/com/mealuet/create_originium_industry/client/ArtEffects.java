@@ -48,7 +48,14 @@ final class ArtEffects {
             case THRENODY -> ParticleTypes.GLOW;
             case PALIMPSEST -> ParticleTypes.GLOW_SQUID_INK;
             case ASTROLABE -> ParticleTypes.BUBBLE_POP;
-            case LUCENT -> ParticleTypes.END_ROD;
+            case LUCENT, HAVEN, LODESTAR -> ParticleTypes.END_ROD;
+            case DESTREZA -> ParticleTypes.WAX_ON;
+            case PETREL -> ParticleTypes.CLOUD;
+            case UNDERTIDE -> ParticleTypes.BUBBLE_POP;
+            case EVENTIDE -> ParticleTypes.WITCH;
+            case SAFFRON -> ParticleTypes.SMALL_FLAME;
+            case WAYPOINT -> ParticleTypes.ELECTRIC_SPARK;
+            case LETHE -> ParticleTypes.FALLING_WATER;
         };
         int count = hit.art() == arm.tap || arm == Armament.PALIMPSEST ? 8 : 16;
         boolean around = hit.end().distanceToSqr(hit.origin()) < .03;
@@ -74,7 +81,8 @@ final class ArtEffects {
         if (hit.beat() == Beat.FIZZLE) {
             f.arc(f.b, X, Z, 1.25 - .85 * f.grow, .036, 0, TAU, 0xe14261);
         } else if (hit.beat() == Beat.LAUNCH) f.ray(.049);
-        else f.abyss(hit);
+        else if (arm.family() == Armament.Family.ABYSSAL) f.abyss(hit);
+        else BeaconEffects.paint(f, hit);
         return true;
     }
 

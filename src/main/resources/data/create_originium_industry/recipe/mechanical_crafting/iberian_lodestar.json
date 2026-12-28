@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  E  ",
+    " BWB ",
+    "A U A",
+    " VSP ",
+    "  T  "
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "U": {
+      "item": "create:brass_hand"
+    },
+    "V": {
+      "item": "create:electron_tube"
+    },
+    "S": {
+      "item": "create_originium_industry:iberian_winch_spring"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "T": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_lodestar",
+    "count": 1
+  }
+}

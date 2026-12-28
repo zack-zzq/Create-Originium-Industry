@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  A  ",
+    " B0B ",
+    " S A ",
+    "RGPTB",
+    "  L  "
+  ],
+  "key": {
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "0": {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    "S": {
+      "item": "create_originium_industry:iberian_winch_spring"
+    },
+    "R": {
+      "item": "create_originium_industry:iberian_echo_reed"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "T": {
+      "item": "create:precision_mechanism"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_destreza",
+    "count": 1
+  }
+}

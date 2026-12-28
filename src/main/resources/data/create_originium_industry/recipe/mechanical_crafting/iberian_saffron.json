@@ -1,0 +1,42 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  L  ",
+    " BRB ",
+    "0 W 0",
+    " APA ",
+    "  G  "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "R": {
+      "item": "create_originium_industry:iberian_echo_reed"
+    },
+    "0": {
+      "item": "create:brass_nugget"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_saffron",
+    "count": 1
+  }
+}

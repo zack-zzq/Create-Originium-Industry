@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  B  ",
+    "0 S 0",
+    " IWI ",
+    "  H  ",
+    " APG "
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "0": {
+      "item": "minecraft:blue_wool"
+    },
+    "S": {
+      "item": "create_originium_industry:iberian_winch_spring"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_haven",
+    "count": 1
+  }
+}

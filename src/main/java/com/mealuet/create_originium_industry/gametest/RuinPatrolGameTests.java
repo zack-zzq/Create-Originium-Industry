@@ -157,7 +157,8 @@ public final class RuinPatrolGameTests {
         });
     }
 
-    @GameTest(template = "test_workshop", batch = "bell_signal")
+    // Keep this pulse in a separate batch. Vanilla bells also reach adjacent test rooms.
+    @GameTest(template = "test_workshop", batch = "patrol_signal")
     public static void oneBellInterruptsBothShoreAttackers(GameTestHelper h) {
         var hound = h.spawn(COIEntityTypes.WINCH_HOUND.get(), 4, 2, 2);
         var target = yard(h, hound);

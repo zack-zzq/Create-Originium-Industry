@@ -11,7 +11,7 @@ issueTrackerURL="https://github.com/zack-zzq/Create-Originium-Industry/issues"
     #updateJSONURL="https://change.me.example.invalid/updates.json"
     displayURL="https://github.com/zack-zzq/Create-Originium-Industry"
     logoFile="logo.png"
-    credits="Depends on Create. Gameplay inspired by Arknights; original assets only."
+    credits="Built for Create. Inspired by Arknights. See COI-SOUND-CREDITS.txt for recording credits."
     authors="${mod_authors}"
     description='''${mod_description}'''
 

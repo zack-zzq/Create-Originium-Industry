@@ -1,6 +1,6 @@
 # 先给本厂留燃料，再向外供货
 
-**适用于 1.1 开发版**　[下载余量外供蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_dispatch.nbt?raw=1) · [1.0.1 自持工厂](FACTORY.zh-CN.md) · [反应炉](REACTOR.zh-CN.md)
+**适用于 1.1.0**　[下载余量外供蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_dispatch.nbt?raw=1) · [自持工厂](FACTORY.zh-CN.md) · [反应炉](REACTOR.zh-CN.md)
 
 想让一条精炼线同时给本厂和另一处车间供料，可以在最后一只工作盆前加一只动力臂。先把至纯源石送回反应炉，等炉内有 **24 枚备用燃料**，再轮流送进回炉漏斗和出货桶。只从出货桶取货，就能把下游需求和本厂的点火分开。
 

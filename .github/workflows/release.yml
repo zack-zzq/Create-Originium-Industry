@@ -48,6 +48,8 @@ jobs:
         with:
           token: ${{ secrets.MODRINTH_TOKEN }}
           project: NUmfxgJQ
+          name: "Create: Originium Industry ${{ steps.package.outputs.version }}"
+          environment: client_and_server
           version: ${{ steps.package.outputs.version }}
           channel: ${{ contains(github.ref_name, '-') && 'alpha' || 'release' }}
           changelog: ${{ steps.package.outputs.notes }}
@@ -56,10 +58,14 @@ jobs:
           game-versions: |-
             1.21.1
           dependencies: |-
-            [{
-              "project_id": "LNytGWDc",
-              "dependency_type": "required"
-            }]
+            [
+              {"project_id": "LNytGWDc", "dependency_type": "required"},
+              {"project_id": "vvuO3ImH", "dependency_type": "optional"},
+              {"project_id": "u6dRKJwZ", "dependency_type": "optional"},
+              {"project_id": "fRiHVvU7", "dependency_type": "optional"},
+              {"project_id": "oWaK0Q19", "dependency_type": "optional"},
+              {"project_id": "T9PomCSv", "dependency_type": "optional"}
+            ]
           files: ${{ steps.package.outputs.filepath }}
 
       - name: Publish to Curseforge
@@ -68,7 +74,7 @@ jobs:
           token: ${{ secrets.CF_API_TOKEN }}
           project_id: 1247319
           game_endpoint: minecraft
-          relations: "create:requiredDependency"
+          relations: "create:requiredDependency,curios:optionalDependency,jei:optionalDependency,emi:optionalDependency,create-aeronautics:optionalDependency,sable:optionalDependency"
           game_versions: "Minecraft 1.21:1.21.1,Java 21,NeoForge,Client,Server"
           release_type: ${{ contains(github.ref_name, '-') && 'alpha' || 'release' }}
           changelog_type: markdown

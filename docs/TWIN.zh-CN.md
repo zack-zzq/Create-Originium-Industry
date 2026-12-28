@@ -1,6 +1,6 @@
 # 让主厂的余料带动第二间车间
 
-**适用于 1.1 开发版**　[下载双厂联供蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_twin.nbt?raw=1) · [主厂分货](DISPATCH.zh-CN.md) · [分厂制冰](STATION.zh-CN.md)
+**适用于 1.1.0**　[下载双厂联供蓝图](../src/main/resources/data/create_originium_industry/structure/example/originium_twin.nbt?raw=1) · [主厂分货](DISPATCH.zh-CN.md) · [分厂制冰](STATION.zh-CN.md)
 
 左边的主厂从培晶开始生产至纯源石，先给自己的反应炉补料。备用燃料达到 **24 枚** 后，动力臂开始轮流给本厂和右侧木桶送料。皮带从木桶取货，送进右边分厂的漏斗。分厂冷却、点火、带动动力冲压机，还会给自己制蓝冰。主厂的备用燃料降到 **16 枚** 时，动力臂暂停外送。
 

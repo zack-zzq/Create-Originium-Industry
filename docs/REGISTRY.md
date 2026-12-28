@@ -36,12 +36,12 @@ The alternate lanes change the runtime without recompiling the mod.
 After the runtime test, the minimum lane also checks source compatibility
 with JEI 19.8.4.110 and EMI 1.1.13, the first APIs targeting Minecraft 1.21.1.
 
-| Create | NeoForge | Ponder | Flywheel | Registrate | Viewer |
+| Create | NeoForge | Ponder | Flywheel | Registrate | Optional mods |
 |---|---|---|---|---|---|
 | 6.0.4-53 | 21.1.147 | 1.0.46 | 1.0.2 | MC1.21-1.3.0+62 | None |
 | 6.0.10-281 (default) | 21.1.219 | 1.0.82 | 1.0.6 | MC1.21-1.3.0+67 | JEI |
 | 6.0.11-346 | 21.1.219 | 1.0.92 | 1.0.7 | MC1.21-1.3.0+67 | EMI |
-| 6.0.10-281 | 21.1.219 | 1.0.82 | 1.0.6 | MC1.21-1.3.0+67 | JEI + EMI |
+| 6.0.10-281 | 21.1.219 | 1.0.82 | 1.0.6 | MC1.21-1.3.0+67 | JEI + EMI + Curios |
 
 `gradle.properties` pins the development versions. The workflow overrides
 `ponder_artifact` for the older Maven coordinates and clears `create_classifier`

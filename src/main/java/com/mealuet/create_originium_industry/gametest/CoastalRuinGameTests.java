@@ -32,6 +32,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
@@ -229,6 +230,16 @@ public final class CoastalRuinGameTests {
         place(h, CoastalRuin.Site.CHAPEL, Rotation.NONE);
     }
 
+    @GameTest(template = "test_geode", batch = "coast_place")
+    public static void chapelWallMountsCanGenerateBeforeTheWall(GameTestHelper h) {
+        place(h, CoastalRuin.Site.CHAPEL, Rotation.CLOCKWISE_90, -10, 5);
+    }
+
+    @GameTest(template = "test_geode", batch = "coast_place")
+    public static void beaconWallMountsCanGenerateBeforeTheWall(GameTestHelper h) {
+        place(h, CoastalRuin.Site.BEACON, Rotation.COUNTERCLOCKWISE_90, -6, -5, -2);
+    }
+
     /** Follow the actual treads. A stone corbel or a chapel pew is also a stair, but is not part of the route. */
     private static void checkTower(GameTestHelper h, BlockPos center, Rotation rotation) {
         var world = h.getLevel();
@@ -285,24 +296,40 @@ public final class CoastalRuinGameTests {
         }
     }
 
-    private static void place(GameTestHelper h, CoastalRuin.Site site, Rotation rotation) {
+    private static void place(GameTestHelper h, CoastalRuin.Site site, Rotation rotation, int... cuts) {
         var level = h.getLevel();
         var center = h.absolutePos(new BlockPos(17, 6, 17));
         var piece = new CoastalRuinPiece(level.getServer().getStructureManager(), site, center, rotation);
         var bb = piece.getBoundingBox();
         var random = RandomSource.create(18602);
-        for (int x = bb.minX() >> 4; x <= bb.maxX() >> 4; ++x) {
-            for (int z = bb.minZ() >> 4; z <= bb.maxZ() >> 4; ++z) {
-                var chunk = new ChunkPos(x, z);
-                var box = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(),
-                        chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+        if (cuts.length == 0) {
+            for (int x = bb.minX() >> 4; x <= bb.maxX() >> 4; ++x) {
+                for (int z = bb.minZ() >> 4; z <= bb.maxZ() >> 4; ++z) {
+                    var chunk = new ChunkPos(x, z);
+                    var box = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(),
+                            chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(),
+                            random, box, chunk, center);
+                }
+            }
+        } else {
+            // Clip immediately behind each row of wall mounts. Placing the front slice first reproduces
+            // a missing neighboring chunk regardless of the random world coordinates chosen by GameTest.
+            var back = rotation.rotate(Direction.SOUTH);
+            var side = rotation.rotate(Direction.EAST);
+            int start = -17;
+            for (int i = 0; i <= cuts.length; i++) {
+                int end = i < cuts.length ? cuts[i] : 17;
+                var a = center.relative(back, start).relative(side, -17).atY(level.getMinBuildHeight());
+                var b = center.relative(back, end).relative(side, 17).atY(level.getMaxBuildHeight() - 1);
                 piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(),
-                        random, box, chunk, center);
+                        random, BoundingBox.fromCorners(a, b), new ChunkPos(a), center);
+                start = end + 1;
             }
         }
         if (site == CoastalRuin.Site.BEACON) checkTower(h, center, rotation);
         if (!site.submerged()) checkBellPath(h, center, rotation, site);
-        int barrels = 0, charts = 0, archives = 0, banners = 0, vents = 0, bells = 0, lights = 0;
+        int barrels = 0, charts = 0, archives = 0, banners = 0, switches = 0, vents = 0, bells = 0, lights = 0;
         for (var pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var state = level.getBlockState(pos);
             if (state.is(Blocks.STRUCTURE_BLOCK)) h.fail("unconsumed template marker");
@@ -318,19 +345,31 @@ public final class CoastalRuinGameTests {
                 h.assertTrue(AegirAirGrateBlock.aboveGrate(level, pos.above(2)), "clear vent");
                 ++vents;
             }
+            if (state.is(Blocks.RED_WALL_BANNER) || state.is(Blocks.STONE_BUTTON)) {
+                h.assertValueEqual(state.getValue(HorizontalDirectionalBlock.FACING),
+                        rotation.rotate(Direction.NORTH), "wall mount faces the sea");
+                h.assertTrue(state.canSurvive(level, pos), "wall mounting");
+            }
             if (state.is(Blocks.RED_WALL_BANNER)) {
                 var banner = (BannerBlockEntity) level.getBlockEntity(pos);
                 var layers = banner.getPatterns().layers();
-                h.assertTrue(state.canSurvive(level, pos), "wall mounting");
                 h.assertValueEqual(layers.size(), 1, "one woven layer");
                 h.assertValueEqual(layers.getFirst().pattern().value().assetId(), insignia(site), "local crest");
+                h.assertValueEqual(layers.getFirst().color(),
+                        site == CoastalRuin.Site.CHAPEL ? DyeColor.WHITE : DyeColor.YELLOW, "crest color");
                 ++banners;
+            }
+            if (state.is(Blocks.STONE_BUTTON)) {
+                var support = pos.relative(rotation.rotate(Direction.SOUTH));
+                h.assertTrue(level.getBlockState(support).is(COIBlocks.IBERIAN_SIGNAL_LAMP.get()), "lamp switch");
+                ++switches;
             }
             if (state.is(Blocks.BELL)) ++bells;
             if (state.is(COIBlocks.IBERIAN_SIGNAL_LAMP.get())) ++lights;
         }
         h.assertValueEqual(archives, 1, "one scroll per site");
         h.assertValueEqual(banners, site.submerged() ? 0 : 2, "shore pennants");
+        h.assertValueEqual(switches, site.submerged() ? 0 : 2, "lamp switches");
         h.assertValueEqual(barrels, 2, "no duplicate loot on chunk edges");
         h.assertValueEqual(charts, site.submerged() ? 0 : 1, "one chart case on shore");
         h.assertTrue(site.submerged() ? vents >= 2 : bells == 1 && lights > 1, "working fixtures");

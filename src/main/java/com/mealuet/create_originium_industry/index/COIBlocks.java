@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.block.AegirAirGrateBlock;
 import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
 import com.mealuet.create_originium_industry.block.CondenserBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
@@ -21,7 +22,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.AmethystBlock;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -32,6 +35,41 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * Block registrations for Create: Originium Industry.
  */
 public class COIBlocks {
+
+    public static final BlockEntry<Block> AEGIR_PRESSURE_TILES =
+            masonry("aegir_pressure_tiles", MapColor.TERRACOTTA_CYAN, SoundType.TUFF_BRICKS, 0);
+    public static final BlockEntry<Block> AEGIR_RIB =
+            masonry("aegir_rib", MapColor.COLOR_CYAN, SoundType.COPPER, 0);
+    public static final BlockEntry<Block> AEGIR_CURRENT_INLAY =
+            masonry("aegir_current_inlay", MapColor.COLOR_CYAN, SoundType.AMETHYST, 10);
+    public static final BlockEntry<AegirAirGrateBlock> AEGIR_AIR_GRATE = CreateOriginiumIndustry.REGISTRATE
+            .block("aegir_air_grate", AegirAirGrateBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_CYAN).sound(SoundType.COPPER_GRATE)
+                    .lightLevel(s -> 8).strength(3, 6).requiresCorrectToolForDrops())
+            .simpleItem().register();
+
+    public static final BlockEntry<Block> IBERIAN_SALT_BRICKS =
+            masonry("iberian_salt_bricks", MapColor.SAND, SoundType.CALCITE, 0);
+    public static final BlockEntry<Block> IBERIAN_SUNSTONE =
+            masonry("iberian_sunstone", MapColor.TERRACOTTA_WHITE, SoundType.TUFF_BRICKS, 0);
+    public static final BlockEntry<TransparentBlock> IBERIAN_ROSE_WINDOW = CreateOriginiumIndustry.REGISTRATE
+            .block("iberian_rose_window", TransparentBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_RED).sound(SoundType.GLASS)
+                    .strength(.6f).noOcclusion().isValidSpawn((s, l, pos, mob) -> false))
+            .simpleItem().register();
+    public static final BlockEntry<CopperBulbBlock> IBERIAN_SIGNAL_LAMP = CreateOriginiumIndustry.REGISTRATE
+            .block("iberian_signal_lamp", CopperBulbBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_RED).sound(SoundType.COPPER_BULB)
+                    .strength(3, 6).requiresCorrectToolForDrops().isRedstoneConductor((s, l, pos) -> false)
+                    .lightLevel(s -> s.getValue(CopperBulbBlock.LIT) ? 15 : 0))
+            .simpleItem().register();
+
+    private static BlockEntry<Block> masonry(String name, MapColor color, SoundType sound, int light) {
+        return CreateOriginiumIndustry.REGISTRATE.block(name, Block::new)
+                .properties(p -> p.mapColor(color).sound(sound).strength(2.5f, 6)
+                        .requiresCorrectToolForDrops().lightLevel(s -> light))
+                .simpleItem().register();
+    }
 
     public static final BlockEntry<CondenserBlock> CONDENSER = CreateOriginiumIndustry.REGISTRATE
             .block("originium_condenser", CondenserBlock::new)

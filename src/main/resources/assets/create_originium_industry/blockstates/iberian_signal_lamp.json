@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "create_originium_industry:block/iberian_signal_lamp"
+    },
+    "lit=true": {
+      "model": "create_originium_industry:block/iberian_signal_lamp_lit"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry;
 
+import com.mealuet.create_originium_industry.block.AegirAirGrateBlock;
 import com.mealuet.create_originium_industry.client.WorkshopItemDescription;
 import com.mealuet.create_originium_industry.command.COICommands;
 import com.mealuet.create_originium_industry.config.COIConfig;
@@ -67,6 +68,7 @@ public class CreateOriginiumIndustry
 
         // --- Game Event Handlers ---
         Oridust.registerGameEvents(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener(AegirAirGrateBlock::breathe);
         NeoForge.EVENT_BUS.register(BasinProcessIndex.class);
         NeoForge.EVENT_BUS.addListener(ViewerSyncPayload::sync);
         NeoForge.EVENT_BUS.register(COICommands.class);

@@ -20,6 +20,8 @@ Grow Originium in geodes, harvest it with [Create](https://github.com/Creators-o
 
 Follow the first harvest into the reactor, explore surplus fuel delivery at 10:13, or jump to the twin-propeller airship at 17:18. The footage uses the 1.1 development build. Some waits are shortened.
 
+**[1.2 development preview · 海岸手册](docs/COAST.zh-CN.md)** — Follow glowing current inlays to an Aegir air grate. Keep your eyes in clear water one or two blocks above it to breathe. On shore, a button toggles an Iberian signal lamp. A comparator reads 15 while it is lit.
+
 ### Where to start in 1.1.0
 
 - **Build your first reactor.** Run `/coi blueprint` to browse six schematics. Use the [fuel line](#automated-originium-fuel-line) to make the first 16 Purest Originium for a [self-powered factory](#self-powered-originium-factory).

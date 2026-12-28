@@ -31,6 +31,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 
 | File | Artwork |
 |---|---|
+| `coast.mjs` | Aegir pressure tiles, hull ribs, current inlays and air grates. Iberian saltstone, sun carvings, rose windows and redstone signal lamps |
 | `pixel.mjs` | Seeded noise and pixel drawing primitives |
 | `swatches.mjs` | The shared ore, metals, leather and glass palette and 16-pixel sprite grid |
 | `workshop.mjs` | Shared casing materials, board grain and cuboid helpers |

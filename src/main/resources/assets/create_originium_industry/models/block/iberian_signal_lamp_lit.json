@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "create_originium_industry:block/iberian_signal_lamp_lit",
+    "end": "create_originium_industry:block/iberian_signal_lamp_lit_end"
+  }
+}

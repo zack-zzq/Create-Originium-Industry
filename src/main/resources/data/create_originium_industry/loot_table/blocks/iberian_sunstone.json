@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_originium_industry:iberian_sunstone"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_originium_industry:blocks/iberian_sunstone"
+}

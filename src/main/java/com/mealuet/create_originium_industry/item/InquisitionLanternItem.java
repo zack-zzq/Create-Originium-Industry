@@ -38,7 +38,9 @@ public final class InquisitionLanternItem extends Item {
         for (var monster : level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(RADIUS))) {
             if (!monster.isAlive() || player.distanceToSqr(monster) > RADIUS * RADIUS || player.isAlliedTo(monster))
                 continue;
-            if (!monster.getType().is(COITags.EntityTypes.INFECTED) && !monster.hasData(COIAttachments.CRYSTAL_GROWTH))
+            if (!monster.getType().is(COITags.EntityTypes.INFECTED)
+                    && !monster.getType().is(COITags.EntityTypes.RUIN_SENTINELS)
+                    && !monster.hasData(COIAttachments.CRYSTAL_GROWTH))
                 continue;
             var effect = monster.getEffect(MobEffects.GLOWING);
             if (effect != null && (effect.isInfiniteDuration() || effect.getAmplifier() > 0

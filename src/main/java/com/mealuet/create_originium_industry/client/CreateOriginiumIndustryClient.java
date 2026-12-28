@@ -56,6 +56,8 @@ public class CreateOriginiumIndustryClient {
         modEventBus.addListener(ModelEvent.RegisterAdditional.class, ReactorTankModel::registerModels);
         modEventBus.addListener(ModelEvent.BakingCompleted.class, ReactorTankModel::bake);
         modEventBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class, InfectionModel::register);
+        modEventBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class, RuinSentinelRenderer::registerLayers);
+        modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, RuinSentinelRenderer::registerRenderers);
         modEventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, InfectionLayer::register);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, InfectionLayer::hosts);
         modEventBus.addListener(EntityRenderersEvent.AddLayers.class, CanisterLayer::addLayers);

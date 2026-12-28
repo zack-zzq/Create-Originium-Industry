@@ -563,20 +563,24 @@ public final class FieldWeaponGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "field_weapons")
-    public static void handLightRevealsOnlyNearbyCrystallineMonsters(GameTestHelper helper) {
+    // The out-of-range control needs a loaded cell more than ten blocks from the player.
+    @GameTest(template = "test_geode", batch = "field_weapons")
+    public static void handLightRevealsNearbyCrystalsAndSentinels(GameTestHelper helper) {
         var player = wielder(helper, COIItems.RAPIER.asStack());
+        player.setPos(helper.absoluteVec(new Vec3(16.5, 2, 16.5)));
         var lamp = COIItems.LANTERN.asStack();
         var visible = COIEntityTypes.INFECTED_SPIDER.get().create(helper.getLevel());
         var hidden = COIEntityTypes.INFECTED_STRAY.get().create(helper.getLevel());
         var growing = EntityType.ZOMBIE.create(helper.getLevel());
         var normal = EntityType.CREEPER.create(helper.getLevel());
         growing.setData(COIAttachments.CRYSTAL_GROWTH, 48);
-        var mobs = List.of(visible, hidden, growing, normal);
+        var ray = COIEntityTypes.TIDE_SKIMMER.get().create(helper.getLevel());
+        var warden = COIEntityTypes.BELL_WARDEN.get().create(helper.getLevel());
+        var mobs = List.of(visible, hidden, growing, normal, ray, warden);
         try {
             for (var mob : mobs) {
                 mob.setPos(player.position().add(0, 0, mob == hidden ? 10.25 : 2));
-                helper.getLevel().addFreshEntity(mob);
+                helper.assertTrue(helper.getLevel().addFreshEntity(mob), "lantern test entity added");
             }
             player.getInventory().setItem(2, lamp);
             player.tickCount = 40;
@@ -591,6 +595,8 @@ public final class FieldWeaponGameTests {
             player.getInventory().tick();
             helper.assertTrue(visible.hasEffect(MobEffects.GLOWING) && growing.hasEffect(MobEffects.GLOWING),
                     "the off hand outlines infected and changing hosts");
+            helper.assertTrue(ray.hasEffect(MobEffects.GLOWING) && warden.hasEffect(MobEffects.GLOWING),
+                    "both ruin sentinels respond to the lantern");
             helper.assertFalse(hidden.hasEffect(MobEffects.GLOWING) || normal.hasEffect(MobEffects.GLOWING),
                     "range and species filter");
             visible.removeEffect(MobEffects.GLOWING);

@@ -44,6 +44,8 @@ public class COITags {
     }
 
     public static class EntityTypes {
+        public static final TagKey<EntityType<?>> RUIN_SENTINELS = TagKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "ruin_sentinels"));
         public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "originium_infected"));
     }

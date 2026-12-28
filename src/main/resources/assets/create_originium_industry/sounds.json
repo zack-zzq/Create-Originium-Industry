@@ -233,5 +233,140 @@
     "sounds": [
       "create_originium_industry:watchlight_eject_one"
     ]
+  },
+  "skimmer_chirp": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_chirp",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.bubble_column.upwards_inside"
+      }
+    ]
+  },
+  "skimmer_fold": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_fold",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.conduit.ambient.short"
+      }
+    ]
+  },
+  "skimmer_dive": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_dive",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.conduit.attack.target"
+      }
+    ]
+  },
+  "skimmer_hit": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_hit",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.drowned.shoot"
+      }
+    ]
+  },
+  "skimmer_flop": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_flop",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.guardian.flop"
+      }
+    ]
+  },
+  "skimmer_hurt": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_hurt",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.guardian.hurt"
+      }
+    ]
+  },
+  "skimmer_death": {
+    "subtitle": "subtitles.create_originium_industry.skimmer_death",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.conduit.deactivate"
+      }
+    ]
+  },
+  "warden_rattle": {
+    "subtitle": "subtitles.create_originium_industry.warden_rattle",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.chain.step"
+      }
+    ]
+  },
+  "warden_swing": {
+    "subtitle": "subtitles.create_originium_industry.warden_swing",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.attack"
+      }
+    ]
+  },
+  "warden_impact": {
+    "subtitle": "subtitles.create_originium_industry.warden_impact",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.damage"
+      }
+    ]
+  },
+  "warden_step": {
+    "subtitle": "subtitles.create_originium_industry.warden_step",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.step"
+      }
+    ]
+  },
+  "warden_hurt": {
+    "subtitle": "subtitles.create_originium_industry.warden_hurt",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.hurt"
+      }
+    ]
+  },
+  "warden_death": {
+    "subtitle": "subtitles.create_originium_industry.warden_death",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:entity.iron_golem.death"
+      }
+    ]
+  },
+  "warden_stun": {
+    "subtitle": "subtitles.create_originium_industry.warden_stun",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.copper_bulb.turn_off"
+      }
+    ]
+  },
+  "warden_wake": {
+    "subtitle": "subtitles.create_originium_industry.warden_wake",
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.copper_bulb.turn_on"
+      }
+    ]
   }
 }

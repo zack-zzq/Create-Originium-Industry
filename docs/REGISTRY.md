@@ -109,7 +109,7 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `aegir_tidesplitter` | 涌潮悲歌 | Tide’s Lament | Alloy greatsword with three charge marks |
 | `iberian_watchlight` | 破寂钟声 | The First Toll | Six-shot hand cannon |
 | `inquisition_rapier` | 黄金遗律 | Law of the Golden Age | Single-target thrust, +2 against glowing enemies |
-| `inquisition_lantern` | 归航余火 | Ember of Homecoming | Reveals infected and crystallizing monsters |
+| `inquisition_lantern` | 归航余火 | Ember of Homecoming | Reveals infected and crystallizing monsters and ruin sentinels |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -219,6 +219,19 @@ both tint paths. `NO_TINT` lets the sprites supply the colour in the world and i
 
 Without those files, world leaks (including meltdown `purest_molten_originium`)
 and placed fluid blocks show the missing-model texture.
+
+### Ruin sentinels
+
+| Entity id | Health / armour | Behaviour |
+|---|---|---|
+| `aegir_tide_skimmer` | 24 / 3 | Aquatic. Winds up for 24 ticks, dives for up to 12, recovers for 40. One 5-damage hit per dive |
+| `iberian_bell_warden` | 34 / 6 | Telegraphs an 8-damage hammer strike for 28 ticks. Vanilla bells stun for 55 ticks, with a 160-tick cooldown |
+
+Each has a creative item with the suffix `_spawn_egg`. Neither uses biome spawn lists.
+Structure sentinels store `Station` as a block position and patrol within 15 blocks.
+The warden also saves `ChimeCooldown` in ticks. Reloading starts a fresh wind-up.
+The two types belong to `#create_originium_industry:ruin_sentinels`, separate from infected mobs.
+The skimmer uses the vanilla aquatic, underwater breathing and Impaling tags.
 
 ### Infected monsters
 
@@ -412,7 +425,7 @@ The `watchlight_bolt` projectile expires after 60 ticks. It skips its owner and 
 
 `inquisition_rapier` belongs to `#minecraft:swords`. It has 900 durability, 5 total attack damage and 2 attacks per second. It accepts alloy repairs and disables both the sweep ability and Sweeping Edge. At full attack strength a direct thrust deals +2 damage before critical hits to an enemy with the Glowing effect. Team outlines alone give no bonus. A hit leaves the effect duration intact.
 
-`inquisition_lantern` checks a 10-block sphere every 40 ticks when held by a living non-spectator. Monsters in `#create_originium_industry:originium_infected` and hosts with active crystal growth gain 60 ticks of Glowing. Allies are excluded. Carrying two lights gives a single pulse. A two-handed sword stows an offhand lantern.
+`inquisition_lantern` checks a 10-block sphere every 40 ticks when held by a living non-spectator. Monsters in `#create_originium_industry:originium_infected` or `#create_originium_industry:ruin_sentinels` and hosts with active crystal growth gain 60 ticks of Glowing. Allies are excluded. Carrying two lights gives a single pulse. A two-handed sword stows an offhand lantern.
 
 ## Frozen recipe ids
 

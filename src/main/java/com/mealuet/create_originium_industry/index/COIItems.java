@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.index;
 
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
@@ -9,10 +10,16 @@ import com.mealuet.create_originium_industry.item.RapierItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -65,6 +72,13 @@ public final class COIItems {
 
     private COIItems() {}
 
+    private static void pattern(String name) {
+        TagKey<BannerPattern> tag = TagKey.create(Registries.BANNER_PATTERN,
+                ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "pattern_item/" + name));
+        REGISTRATE.item(name + "_banner_pattern", p -> new BannerPatternItem(tag, p.stacksTo(1).rarity(Rarity.UNCOMMON)))
+                .register();
+    }
+
     private static ItemEntry<Item> material(String name) {
         return REGISTRATE.item(name, Item::new).register();
     }
@@ -79,6 +93,10 @@ public final class COIItems {
     }
 
     public static void register() {
+        pattern("aegir_tide_dial");
+        pattern("aegir_split_arch");
+        pattern("iberian_last_light");
+        pattern("iberian_salt_rose");
         egg(COIEntityTypes.TIDE_SKIMMER, 0x143C49, 0x58EBCD);
         egg(COIEntityTypes.BELL_WARDEN, 0x752A30, 0xE2AE58);
         egg(COIEntityTypes.INFECTED_ZOMBIE, 0x4E6953);

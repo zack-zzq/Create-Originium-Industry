@@ -322,6 +322,20 @@ def matches_deposit(state: dict, kind: str) -> bool:
     return kind == "basin" and state["Name"] == "create:basin"
 
 
+class WallBanner(NamedTuple):
+    pattern: str
+    dye: str
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        w.compound_start("nbt")
+        w.string_named("id", "minecraft:banner")
+        w.list_start("patterns", TAG_COMPOUND, 1)
+        w.string_named("pattern", self.pattern)
+        w.string_named("color", self.dye)
+        w.end()
+        w.end()
+
+
 class DataMarker(NamedTuple):
     kind: str
 
@@ -333,7 +347,7 @@ class DataMarker(NamedTuple):
         w.end()
 
 
-Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive | DataMarker
+Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive | DataMarker | WallBanner
 
 
 def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
@@ -355,7 +369,9 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
         if pos not in blocks:
             raise ValueError(f"{name}: settings without a block at {pos}")
         block = palette[blocks[pos]]["Name"]
-        if isinstance(data, DataMarker):
+        if isinstance(data, WallBanner):
+            valid = block.endswith("_wall_banner") and ":" in data.pattern and bool(data.dye)
+        elif isinstance(data, DataMarker):
             valid = block == "minecraft:structure_block" and bool(data.kind)
         elif isinstance(data, DisplayLink):
             valid = block == "create:display_link" and data.target in blocks

@@ -11,12 +11,25 @@ def audit(site):
     for (x, y, z), block in site.blocks.items():
         name = block["Name"].split(":")[1]
         pos = x-site.rx, y-2, z-site.rz
-        if name in ("bell", "aegir_air_grate"):
+        if name in ("bell", "aegir_air_grate", "aegir_pressure_switch", "hand_crank"):
             targets.add(pos)
         if name in ("red_wall_banner", "stone_button") and site.at(*pos[:2], pos[2]+1) in (None, "water", "air"):
             raise ValueError(f"{site.name}: missing backing at {pos}")
         if name == "bell" and site.at(pos[0], pos[1]-1, pos[2]) in (None, "water", "air"):
             raise ValueError(f"{site.name}: missing bell support at {pos}")
+
+    # A cargo marker starts overhead. Its destination is one block above the landing.
+    for (x, y, z), kind in special.items():
+        if kind != "cargo":
+            continue
+        if site.at(x, y+1, z) != "rope_pulley":
+            raise ValueError(f"{site.name}: no pulley above cargo")
+        deck = y-1
+        while deck > 0 and site.at(x, deck, z) == "air":
+            deck -= 1
+        if site.at(x, deck, z) != "industrial_iron_block" or y-deck < 6:
+            raise ValueError(f"{site.name}: obstructed cargo route")
+        targets.add((x, deck+1, z))
 
     def open_at(x, y, z):
         if special.get((x, y, z)) in ("skimmer", "warden"):

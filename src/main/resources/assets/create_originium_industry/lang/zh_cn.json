@@ -52,6 +52,8 @@
   "block.create_originium_industry.aegir_current_inlay.tooltip.summary": "侧面的_发光波纹_可连成一线，在暗处标出通路。",
   "block.create_originium_industry.aegir_air_grate": "阿戈尔供气栅",
   "block.create_originium_industry.aegir_air_grate.tooltip.summary": "让眼睛停在栅口上方_一至两格的水中_即可_补充氧气_。通道要保持畅通。",
+  "block.create_originium_industry.aegir_pressure_switch": "阿戈尔密封开关",
+  "block.create_originium_industry.aegir_pressure_switch.tooltip.summary": "可在_水下_使用。按下时发出_红石信号_，再次按下复位。",
   "block.create_originium_industry.iberian_salt_bricks": "伊比利亚盐蚀石砖",
   "block.create_originium_industry.iberian_salt_bricks.tooltip.summary": "浅色石砖适合砌筑栈桥。加上_黄铜锭_可制成日轮雕砖。",
   "block.create_originium_industry.iberian_sunstone": "伊比利亚日轮雕砖",

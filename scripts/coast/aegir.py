@@ -2,6 +2,7 @@
 import math
 
 from .site import BRONZE, DARK, GREEN, IRON, PRISM, RIB, SHINGLE, TILE, TUFF, WAVE, noise, span
+from .machinery import engine, sluice, workshop
 from .landmark import AQUA, GLASS, GRILL, IVORY, SEA, Landmark, disk, round_top
 
 PEARL = "pearlescent_froglight"
@@ -210,6 +211,8 @@ def circuit():
         s.put(x, 19, z, WAVE if not x*z else GREEN)
     for x, z in ((0, -36), (-19, 0), (0, 21), (36, 0), (-5, 0)):
         s.air(x, z)
+    sluice(s, -31)
+    workshop(s, 0, 4, 36)
     s.chest(4, -2, "archive")
     s.chest(-19, -8, "locker")
     s.chest(19, 8, "locker")
@@ -364,6 +367,8 @@ def dock():
     s.air(0,-37)
     s.air(0,34)
     s.air(0,0,6)
+    engine(s,0,10,33,4,reverse=True)
+    workshop(s,35,3,-2)
     s.chest(0,21,"archive",7)
     s.chest(36,-26,"locker")
     s.chest(-35,25,"locker")
@@ -519,6 +524,9 @@ def turbines():
     s.air(0,37)
     for x in span(5):
         s.post(x,40,1,2,WAVE if x%3 else RIB)
+    for x in (-28,0):
+        engine(s,x,12,-2,7,reverse=x<0)
+    workshop(s,-7,4,35)
     s.chest(0,40,"archive",3)
     s.chest(32,35,"locker")
     s.chest(-29,-32,"locker")
@@ -526,7 +534,7 @@ def turbines():
     s.guard(-18,-13,4)
     s.guard(0,6,6)
     s.guard(21,24,6)
-    s.guard(-5,35,5)
+    s.guard(-2,32,5)
     return s
 
 
@@ -648,6 +656,8 @@ def observatory():
                     s.pad(x,z,DARK,4)
                 if abs(j)>2 or d<28 or d>36:
                     s.clear(x,z,1,3)
+    workshop(s,20,4,-22)
+    engine(s,0,14,31,4)
     s.chest(-2,2,"archive")
     s.chest(22,25,"locker")
     s.chest(-24,-25,"locker")

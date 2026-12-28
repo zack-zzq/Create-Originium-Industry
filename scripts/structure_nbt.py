@@ -336,6 +336,19 @@ class WallBanner(NamedTuple):
         w.end()
 
 
+class ExtendedPiston(NamedTuple):
+    length: int
+
+    def write(self, w: NbtWriter, pos: Pos) -> None:
+        # Create clamps velocity to this offset even before its first assembly.
+        w.compound_start("nbt")
+        w.string_named("id", "create:mechanical_piston")
+        w.int_named("ExtensionLength", self.length)
+        w.named(TAG_FLOAT, "Offset")
+        w.buf.write(struct.pack(">f", self.length))
+        w.end()
+
+
 class DataMarker(NamedTuple):
     kind: str
 
@@ -347,7 +360,7 @@ class DataMarker(NamedTuple):
         w.end()
 
 
-Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive | DataMarker | WallBanner
+Setting = DisplayLink | RecipeFilter | ArmRoute | StockThreshold | EastboundBelt | CoreDrive | DataMarker | WallBanner | ExtendedPiston
 
 
 def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
@@ -371,6 +384,9 @@ def encode_structure(name: str, size: Pos, parts: list[tuple[Pos, dict]],
         block = palette[blocks[pos]]["Name"]
         if isinstance(data, WallBanner):
             valid = block.endswith("_wall_banner") and ":" in data.pattern and bool(data.dye)
+        elif isinstance(data, ExtendedPiston):
+            valid = (block == "create:sticky_mechanical_piston" and data.length > 0
+                     and palette[blocks[pos]].get("Properties", {}).get("state") == "extended")
         elif isinstance(data, DataMarker):
             valid = block == "minecraft:structure_block" and bool(data.kind)
         elif isinstance(data, DisplayLink):

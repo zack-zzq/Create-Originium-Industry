@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "create_originium_industry:block/aegir_pressure_switch"
+    },
+    "powered=true": {
+      "model": "create_originium_industry:block/aegir_pressure_switch_on"
+    }
+  }
+}

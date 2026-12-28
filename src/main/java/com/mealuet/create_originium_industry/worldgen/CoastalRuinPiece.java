@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.entity.RuinSentinel;
 import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COIStructures;
+import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
@@ -160,7 +162,18 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
                 level.setBlock(tread, step, Block.UPDATE_CLIENTS);
                 shoreUp(level, tread.below(), Blocks.STONE_BRICKS.defaultBlockState(), 10);
             }
-            case "locker", "cache", "chart", "survey", "archive" -> {
+            case "hoist_gear" -> {
+                // A rope pulley lowers on positive RPM on either axis. A hand crank changes
+                // sign when its facing is reversed. Calibrate once, using ordinary blocks.
+                Direction input = getRotation().rotate(Direction.WEST);
+                boolean invert = input.getAxisDirection() == Direction.AxisDirection.NEGATIVE;
+                if (invert && box.isInside(pos.above()))
+                    level.setBlock(pos.above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                var gear = AllBlocks.GEARSHIFT.getDefaultState().setValue(BlockStateProperties.AXIS, input.getAxis())
+                        .setValue(BlockStateProperties.POWERED, invert);
+                level.setBlock(pos, gear, Block.UPDATE_CLIENTS);
+            }
+            case "locker", "cache", "cargo", "chart", "survey", "archive" -> {
                 level.setBlock(pos, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP),
                         Block.UPDATE_CLIENTS);
                 RandomizableContainer.setBlockEntityLootTable(level, random, pos, switch (name) {

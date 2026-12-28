@@ -2,6 +2,7 @@
 import math
 
 from .site import BASE, BRONZE, GREEN, IRON, OAK, ROOF, ROSE, SALT, SHINGLE, SUN, noise, span
+from .machinery import clock_face, engine, hoist, workshop
 from .landmark import CUT, GOLD, IVORY, RED, RUBBLE, STONE, Landmark, corners, disk, round_top
 
 WINE = "red_nether_bricks"
@@ -407,6 +408,8 @@ def cathedral():
         s.beacon(x, 4, 23)
     belfry(s, -6, -30)
     belfry(s, 5, 18)
+    clock_face(s, 0, 21, -20)
+    workshop(s, -28, 3, 8, clock=True)
     s.chest(-18, -19, "archive", 38)
     s.chest(0, 25, "survey", 2)
     s.chest(30, 7, "cache")
@@ -576,6 +579,8 @@ def viaduct():
     belfry(s, 0, -34)
     belfry(s, -24, -3, 20)
     belfry(s, 1, 35)
+    hoist(s, -25, 32, 2, 10, deck=20)
+    workshop(s, 4, 3, 40, clock=True)
     s.chest(-39, -2, "archive", 21)
     s.chest(0, 38, "survey")
     s.chest(-29, -33, "cache")
@@ -814,6 +819,12 @@ def harbor():
                 if 0<i<=7:
                     s.stair(x,h,z,"west" if side>0 else "east","dark_oak")
                 s.clear(x,z,h+1,h+4)
+    # Twin stays tie the operating winch to the harbour crane.
+    for x,h in ((-26,22),(-21,24),(-15,25)):
+        s.beam((x,h,-19),(x,21,-16),OAK)
+        s.put(x,21,-17,GOLD)
+    hoist(s,-26,20,-16,13)
+    workshop(s,32,3,22,clock=True)
     s.chest(0,-8,"archive",2)
     s.chest(3,26,"survey",8)
     s.chest(-31,7,"cache")
@@ -860,6 +871,49 @@ def sunwheel(s, y, z, radius):
         for b in (-1,1):
             s.beam((0,y,z+1),(side*21,y+b*13,z+2),RIDGE)
             s.beam((0,y+1,z+1),(side*21,y+b*13+1,z+2),GOLD)
+
+
+def clock_gallery(s):
+    """Two flights behind the solar dial reach the governor without entering the sweep."""
+    for x in range(2, 9):
+        for z in (25, 26, 27):
+            s.put(x, 28, z, OAK)
+            s.clear(x, z, 29, 32)
+        s.put(x, 29, 27, RIDGE)
+    for x in (2, 8):
+        s.post(x, 26, 19, 27, OAK)
+        s.post(x, 26, 29, 30, GOLD)
+        s.lamp(x, 31, 26)
+    for x0, direction in ((7, 1), (3, -1)):
+        for k in range(10):
+            z = 15 + k if direction > 0 else 24 - k
+            h = 19 + k if direction > 0 else 29 + k
+            for x in (x0 - 1, x0):
+                s.clear(x, z, h + 1, h + 4)
+                s.put(x, h - 1, z, OAK)
+                s.stair(x, h, z, "south" if direction > 0 else "north", "dark_oak")
+            for x in (x0 - 2, x0 + 1):
+                s.post(x, z, h - 1, h, RIDGE)
+                s.put(x, h + 1, z, GOLD if k % 4 == 0 else OAK)
+                if k % 4 == 0:
+                    s.lamp(x, h + 2, z)
+    # Walk past the gauge and step down to the clutch. The front glass stays intact.
+    for x in (2, 3, 4):
+        for z in range(9, 16):
+            height = 38 if z >= 10 else 37
+            if x < 3 and z in (10, 11, 12):
+                continue
+            s.clear(x, z, height + 1, height + 3)
+            s.put(x, height, z, IRON if x == 4 else OAK)
+            if x == 4:
+                s.put(x, height + 1, z, GOLD if z % 3 == 0 else RIDGE)
+    s.put(2, 37, 9, SUN)
+    s.clear(1, 9, 38, 41)
+    s.clear(2, 9, 38, 41)
+    s.put(2, 37, 8, GOLD)
+    for x, z, y in ((4, 9, 39), (4, 14, 40), (1, 14, 39)):
+        s.put(x, y - 1, z, IRON)
+        s.lamp(x, y, z)
 
 
 def citadel():
@@ -993,6 +1047,9 @@ def citadel():
         s.box(-3,3,19,19,z,z,WINE)
     belfry(s,0,-21)
     belfry(s,-10,25,18)
+    engine(s,0,38,7,7,base=18)
+    clock_gallery(s)
+    workshop(s,-5,3,-12,clock=True)
     s.chest(0,25,"survey",2)
     s.chest(0,25,"archive",20)
     s.chest(13,-12,"cache")

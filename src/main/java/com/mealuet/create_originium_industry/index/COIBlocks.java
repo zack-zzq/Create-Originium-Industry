@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.block.AegirAirGrateBlock;
+import com.mealuet.create_originium_industry.block.AegirPressureSwitchBlock;
 import com.mealuet.create_originium_industry.block.BuddingOriginiumBlock;
 import com.mealuet.create_originium_industry.block.CondenserBlock;
 import com.mealuet.create_originium_industry.block.CoolingChamberBlock;
@@ -46,6 +47,13 @@ public class COIBlocks {
             .block("aegir_air_grate", AegirAirGrateBlock::new)
             .properties(p -> p.mapColor(MapColor.COLOR_CYAN).sound(SoundType.COPPER_GRATE)
                     .lightLevel(s -> 8).strength(3, 6).requiresCorrectToolForDrops())
+            .simpleItem().register();
+
+    public static final BlockEntry<AegirPressureSwitchBlock> AEGIR_PRESSURE_SWITCH = CreateOriginiumIndustry.REGISTRATE
+            .block("aegir_pressure_switch", AegirPressureSwitchBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_CYAN).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(s -> s.getValue(AegirPressureSwitchBlock.POWERED) ? 9 : 3)
+                    .strength(3, 6).requiresCorrectToolForDrops())
             .simpleItem().register();
 
     public static final BlockEntry<Block> IBERIAN_SALT_BRICKS =

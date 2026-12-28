@@ -20,8 +20,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import java.util.Optional;
 
 import static com.mealuet.create_originium_industry.worldgen.CoastalRuin.biome;
-import static com.mealuet.create_originium_industry.worldgen.CoastalRuin.floor;
-import static com.mealuet.create_originium_industry.worldgen.CoastalRuin.water;
+import static com.mealuet.create_originium_industry.worldgen.CoastalSoundings.floor;
+import static com.mealuet.create_originium_industry.worldgen.CoastalSoundings.water;
 
 /** Large monuments share a single placement grid. Each chunk paints only the districts it intersects. */
 public final class MaritimeLandmark extends Structure {

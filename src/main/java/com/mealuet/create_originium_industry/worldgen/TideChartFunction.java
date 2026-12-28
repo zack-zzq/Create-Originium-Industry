@@ -60,7 +60,7 @@ public final class TideChartFunction extends LootItemConditionalFunction {
         var origin = context.getParamOrNull(LootContextParams.ORIGIN);
         if (origin == null) return stack;
         var level = context.getLevel();
-        var target = level.findNearestMapStructure(destination, BlockPos.containing(origin), radius, skipExisting);
+        var target = CoastalSoundings.locate(level, destination, BlockPos.containing(origin), radius, skipExisting);
         return target == null ? stack : TideChart.create(level, target, (byte) zoom);
     }
 }

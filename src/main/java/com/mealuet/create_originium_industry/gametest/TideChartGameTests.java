@@ -38,6 +38,34 @@ public final class TideChartGameTests {
     private TideChartGameTests() {}
 
     @GameTest(template = "empty", batch = "coast_data")
+    public static void soundingsFollowVanillaForBothAegirCharts(GameTestHelper h) {
+        var level = h.getLevel();
+        var origin = h.absolutePos(BlockPos.ZERO);
+        var ctx = new LootContext.Builder(new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(origin))
+                .create(LootContextParamSets.CHEST)).create(Optional.empty());
+        for (String tag : List.of("aegir_landmarks", "aegir_ruins")) {
+            var sites = TagKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, tag));
+            var function = new TideChartFunction(List.of(), sites, 2, 0, false);
+            var blank = new ItemStack(Items.MAP);
+            var result = function.apply(blank, ctx);
+            var expected = level.findNearestMapStructure(sites, origin, 0, false);
+            if (expected == null) {
+                h.assertTrue(result == blank && !result.has(DataComponents.MAP_ID), tag + " empty sector");
+                continue;
+            }
+            h.assertTrue(result.is(Items.FILLED_MAP), tag + " has a chart");
+            var cross = result.get(DataComponents.MAP_DECORATIONS).decorations().get("+");
+            var reference = TideChart.create(level, expected, (byte) 2);
+            h.assertTrue(cross.x() == expected.getX() && cross.z() == expected.getZ()
+                    && Arrays.equals(MapItem.getSavedData(result, level).colors,
+                            MapItem.getSavedData(reference, level).colors), tag + " target and ink");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "coast_data")
     public static void chartSamplesSharedCornersAtSeaLevel(GameTestHelper h) {
         var biomes = h.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         var land = biomes.getHolderOrThrow(Biomes.PLAINS);

@@ -10,15 +10,16 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 import java.util.Optional;
+
+import static com.mealuet.create_originium_industry.worldgen.CoastalSoundings.floor;
+import static com.mealuet.create_originium_industry.worldgen.CoastalSoundings.water;
 
 /** The site check uses the same height and biome sources during generation and /locate. */
 public final class CoastalRuin extends Structure {
@@ -121,15 +122,5 @@ public final class CoastalRuin extends Structure {
     static Holder<Biome> biome(GenerationContext ctx, int x, int y, int z) {
         return ctx.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
                 QuartPos.fromBlock(z), ctx.randomState().sampler());
-    }
-
-    static int floor(GenerationContext ctx, int x, int z) {
-        return ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
-                ctx.heightAccessor(), ctx.randomState());
-    }
-
-    static boolean water(GenerationContext ctx, int x, int z, int sea) {
-        return ctx.chunkGenerator().getBaseColumn(x, z, ctx.heightAccessor(), ctx.randomState())
-                .getBlock(sea - 1).getFluidState().is(FluidTags.WATER);
     }
 }

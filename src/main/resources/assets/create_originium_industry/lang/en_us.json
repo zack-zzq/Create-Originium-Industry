@@ -52,6 +52,8 @@
   "block.create_originium_industry.aegir_current_inlay.tooltip.summary": "The _luminous wave_ runs along the sides. Line up a row to mark a route in the dark.",
   "block.create_originium_industry.aegir_air_grate": "Aegir Air Grate",
   "block.create_originium_industry.aegir_air_grate.tooltip.summary": "Keep your eyes in _open water_ one or two blocks above the grate to _refill your air_.",
+  "block.create_originium_industry.aegir_pressure_switch": "Aegir Sealed Switch",
+  "block.create_originium_industry.aegir_pressure_switch.tooltip.summary": "Works _underwater_. Press to emit a _redstone signal_. Press again to release.",
   "block.create_originium_industry.iberian_salt_bricks": "Iberian Saltstone Bricks",
   "block.create_originium_industry.iberian_salt_bricks.tooltip.summary": "Line a quay with pale stone or add _brass_ to carve a sun motif.",
   "block.create_originium_industry.iberian_sunstone": "Iberian Sun Carving",

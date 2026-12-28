@@ -81,7 +81,7 @@ public final class CoastalMaterialGameTests {
     public static void bothStylesAreCraftableSalvage(GameTestHelper h) {
         var level = h.getLevel();
         for (var block : List.of(COIBlocks.AEGIR_PRESSURE_TILES, COIBlocks.AEGIR_RIB, COIBlocks.AEGIR_CURRENT_INLAY,
-                COIBlocks.AEGIR_AIR_GRATE, COIBlocks.IBERIAN_SALT_BRICKS, COIBlocks.IBERIAN_SUNSTONE,
+                COIBlocks.AEGIR_AIR_GRATE, COIBlocks.AEGIR_PRESSURE_SWITCH, COIBlocks.IBERIAN_SALT_BRICKS, COIBlocks.IBERIAN_SUNSTONE,
                 COIBlocks.IBERIAN_ROSE_WINDOW, COIBlocks.IBERIAN_SIGNAL_LAMP)) {
             String name = block.getId().getPath();
             var recipe = level.getRecipeManager().byKey(block.getId().withPrefix("crafting/")).orElseThrow().value();

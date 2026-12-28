@@ -61,6 +61,7 @@ class Landmark(Site):
         self.width = width
         self.paving = set()
         super().__init__(name, 3*width//2, 3*width//2, height)
+        self.components = {}
 
     def key(self, x, y, z):
         return x+self.rx, y+2, z+self.rz
@@ -179,7 +180,7 @@ class Landmark(Site):
         # Clip to disjoint slices, including the local positions inside block entity records.
         n = self.width
         pieces = {(i, j): ([], {}) for i in range(3) for j in range(3)}
-        records = self.markers | self.banners
+        records = self.markers | self.banners | self.components
         for (x, y, z), state in self.blocks.items():
             i, a = divmod(x, n)
             j, b = divmod(z, n)

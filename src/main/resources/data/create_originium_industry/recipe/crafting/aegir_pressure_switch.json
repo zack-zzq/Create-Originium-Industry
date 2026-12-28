@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " B ",
+    "CRC"
+  ],
+  "key": {
+    "B": { "item": "minecraft:stone_button" },
+    "C": { "item": "minecraft:copper_ingot" },
+    "R": { "item": "create_originium_industry:aegir_rib" }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_pressure_switch",
+    "count": 1
+  }
+}

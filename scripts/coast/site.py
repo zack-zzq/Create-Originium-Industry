@@ -93,7 +93,7 @@ class Site:
         # A surviving section of vault must connect to a pier by faces. Diagonal contact alone
         # reads as suspended rubble. Count the support course below the visible deck as ground.
         solid = {p for p, block in self.blocks.items() if block["Name"] not in
-                 {"minecraft:water", "minecraft:air", "minecraft:structure_block"}}
+                 {"minecraft:water", "minecraft:air", "minecraft:bubble_column", "minecraft:structure_block"}}
         todo = [p for p in solid if p[1] == 1]
         solid.difference_update(todo)
         while todo:
@@ -112,7 +112,7 @@ class Site:
         allowed = {"foot", "skimmer", "locker"} if self.sea else {
             "foot", "chart", "warden", *(f"step_{d}" for d in range(2, 7))
         }
-        allowed.update(("archive", "cache", "survey", "pier"))
+        allowed.update(("archive", "cache", "survey", "pier", "cargo", "hoist_gear"))
         if sum(marker.kind == "archive" for marker in self.markers.values()) != 1:
             raise ValueError(f"{self.name}: expected one pattern archive")
         for (x, y, z), (kind,) in self.markers.items():

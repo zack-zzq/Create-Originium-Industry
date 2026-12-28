@@ -26,6 +26,8 @@ Find an Iberian beacon or a chapel on the shore. Ring the bell to interrupt the 
 
 Eight [large landmarks](docs/COAST.zh-CN.md#大型遗迹) join the four outposts. Climb the Afterglow Cathedral, cross the Tidespan Viaduct, board the wreck in Brokenspar Harbor or ascend the Solar Citadel. Their Deep Sea Surveys lead to the Sunken Circuit, Leviathan Dock, Turbine Hall or Prism Observatory. Each site has its own reusable banner pattern.
 
+Follow the shafts to [working machinery](docs/COAST.zh-CN.md#还在运转的机器). Read the cathedral’s rose clock, lower supply barrels from the harbor cranes and crank open a submerged sluice. Aegir sealed switches disengage the clutches behind the great rotors.
+
 | [On the Iberian coast](docs/COAST.zh-CN.md#伊比利亚的海岸) | [Beneath the waves](docs/COAST.zh-CN.md#阿戈尔的海底) |
 | --- | --- |
 | ![A ruined beacon and its bell warden on a stony shore](docs/images/coast/beacon.jpg) | ![Two skimmers in the aqueduct, viewed with Night Vision](docs/images/coast/aqueduct.jpg) |

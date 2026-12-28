@@ -2,7 +2,7 @@
 // On shore the same pair of arcs closes into a compass star in a leaded window.
 import { pal, rng, Tile } from './pixel.mjs'
 import { add, saveJSON } from './assets.mjs'
-import { block, brass, frame, item, path, write } from './workshop.mjs'
+import { block, box, brass, face, frame, item, path, write } from './workshop.mjs'
 
 const deep = pal('10202b 152e39 1d3c49 284857 315766 406d78 608991 8babaa')
 const teal = pal('17383b 205458 286961 38837a 50a18e 6cbba3 92d3b5 b9e6cc')
@@ -152,4 +152,43 @@ item(lamp, { parent: path(lamp + '_lit') })
 saveJSON('blockstates/' + lamp, { variants: {
   'lit=false': { model: path(lamp) },
   'lit=true': { model: path(lamp + '_lit') },
+} })
+
+// Sealed clutch control. The projecting aqua plunger sits flush and turns amber when latched.
+// Rings, colour and the pause glyph are visible both from the deck and through water.
+const key = 'aegir_pressure_switch'
+for (const pressed of [false, true]) {
+  const name = pressed ? key + '_on' : key
+  const p = pressed ? glass : seaLight
+  const wall = frame(new Tile(16, 16, deep[2]), teal)
+  wall.rect(0, 6, 16, 1, brass[6]).rect(0, 7, 16, 1, brass[3]).rect(0, 8, 16, 1, deep[0])
+    .rect(0, 9, 16, 1, deep[4]).rect(0, 13, 16, 1, deep[0])
+    .rect(5, 8, 6, 5, brass[1]).rect(6, 9, 4, 3, p[2]).rect(6, 9, 4, 2, p[5])
+    .rect(0, 0, 16, 4, p[3]).rect(0, 0, 16, 1, p[6]).rect(0, 2, 16, 1, p[4])
+    .rect(0, 4, 16, 1, brass[5]).rect(0, 5, 16, 1, brass[2])
+  for (const x of [1, 13]) wall.rect(x, 9, 2, 3, teal[1]).dot(x, 9, brass[6]).dot(x, 10, brass[3])
+  block(name, wall)
+  const lid = frame(new Tile(16, 16, deep[1]), teal)
+  frame(lid, brass, 2)
+  lid.rect(4, 4, 8, 8, p[2]).rect(4, 4, 8, 1, p[5]).rect(4, 5, 1, 6, p[4]).rect(5, 5, 6, 6, p[3])
+  if (pressed) lid.rect(6, 6, 1, 4, p[7]).rect(9, 6, 1, 4, p[7])
+  else lid.sprite(6, 5, ['x...', 'xx..', 'xxx.', 'xxxx', 'xx..', 'x...'], { x: p[7] })
+  block(name + '_top', lid)
+  const capHeight = pressed ? 13 : 16
+  const side = face('wall', [4, 0, 12, capHeight - 12])
+  write(name, {
+    parent: 'minecraft:block/block',
+    textures: { particle: path(name), wall: path(name), lid: path(name + '_top') },
+    elements: [
+      box([0, 0, 0], [16, 10, 16], 'wall', { up: 'lid', down: 'lid' }),
+      box([2, 10, 2], [14, 12, 14], 'wall', { up: 'lid', down: null }),
+      box([4, 12, 4], [12, capHeight, 12], 'wall',
+        { down: null, up: 'lid', north: side, east: side, south: side, west: side }),
+    ],
+  })
+}
+item(key)
+saveJSON('blockstates/' + key, { variants: {
+  'powered=false': { model: path(key) },
+  'powered=true': { model: path(key + '_on') },
 } })

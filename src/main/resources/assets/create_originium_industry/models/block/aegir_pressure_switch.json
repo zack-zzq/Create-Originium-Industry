@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_originium_industry:block/aegir_pressure_switch",
+    "wall": "create_originium_industry:block/aegir_pressure_switch",
+    "lid": "create_originium_industry:block/aegir_pressure_switch_top"
+  },
+  "elements": [
+    {
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 10, 16 ],
+      "faces": {
+        "north": { "texture": "#wall" },
+        "south": { "texture": "#wall" },
+        "east": { "texture": "#wall" },
+        "west": { "texture": "#wall" },
+        "up": { "texture": "#lid" },
+        "down": { "texture": "#lid" }
+      }
+    },
+    {
+      "from": [ 2, 10, 2 ],
+      "to": [ 14, 12, 14 ],
+      "faces": {
+        "north": { "texture": "#wall" },
+        "south": { "texture": "#wall" },
+        "east": { "texture": "#wall" },
+        "west": { "texture": "#wall" },
+        "up": { "texture": "#lid" }
+      }
+    },
+    {
+      "from": [ 4, 12, 4 ],
+      "to": [ 12, 16, 12 ],
+      "faces": {
+        "north": { "texture": "#wall", "uv": [ 4, 0, 12, 4 ] },
+        "south": { "texture": "#wall", "uv": [ 4, 0, 12, 4 ] },
+        "east": { "texture": "#wall", "uv": [ 4, 0, 12, 4 ] },
+        "west": { "texture": "#wall", "uv": [ 4, 0, 12, 4 ] },
+        "up": { "texture": "#lid" }
+      }
+    }
+  ]
+}

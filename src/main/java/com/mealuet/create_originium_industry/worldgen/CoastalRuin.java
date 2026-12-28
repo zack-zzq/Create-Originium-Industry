@@ -118,17 +118,17 @@ public final class CoastalRuin extends Structure {
         return Optional.empty();
     }
 
-    private static Holder<Biome> biome(GenerationContext ctx, int x, int y, int z) {
+    static Holder<Biome> biome(GenerationContext ctx, int x, int y, int z) {
         return ctx.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y),
                 QuartPos.fromBlock(z), ctx.randomState().sampler());
     }
 
-    private static int floor(GenerationContext ctx, int x, int z) {
+    static int floor(GenerationContext ctx, int x, int z) {
         return ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
                 ctx.heightAccessor(), ctx.randomState());
     }
 
-    private static boolean water(GenerationContext ctx, int x, int z, int sea) {
+    static boolean water(GenerationContext ctx, int x, int z, int sea) {
         return ctx.chunkGenerator().getBaseColumn(x, z, ctx.heightAccessor(), ctx.randomState())
                 .getBlock(sea - 1).getFluidState().is(FluidTags.WATER);
     }

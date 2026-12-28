@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIStructures;
 import com.mealuet.create_originium_industry.worldgen.CoastalRuin;
 import com.mealuet.create_originium_industry.worldgen.CoastalRuinPiece;
+import com.mealuet.create_originium_industry.worldgen.MaritimeLandmark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -42,6 +43,8 @@ import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -51,7 +54,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 @GameTestHolder(CreateOriginiumIndustry.MODID)
 @PrefixGameTestTemplate(false)
@@ -117,6 +123,79 @@ public final class CoastalRuinGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "coast_data")
+    public static void landmarkDistrictsMeetAcrossAllRotationsAndReloads(GameTestHelper h) {
+        var level = h.getLevel();
+        var zone = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(id("maritime_landmarks"));
+        var context = StructurePieceSerializationContext.fromLevel(level);
+        var templates = context.structureTemplateManager();
+        var origin = new BlockPos(-107, 33, 191);
+        h.assertValueEqual(zone.structures().size(), MaritimeLandmark.Site.values().length, "one entry per site");
+        for (var site : MaritimeLandmark.Site.values()) {
+            var tag = TagKey.create(Registries.STRUCTURE, id(site.submerged() ? "aegir_landmarks" : "iberian_landmarks"));
+            var key = id(site.getSerializedName());
+            h.assertTrue(zone.structures().stream().anyMatch(e -> e.structure().is(tag)
+                    && e.structure().value() instanceof MaritimeLandmark
+                    && e.structure().unwrapKey().orElseThrow().location().equals(key)), "locatable " + key);
+            for (var r : Rotation.values()) {
+                var builder = new StructurePiecesBuilder();
+                site.assemble(templates, origin, r, builder);
+                var pieces = builder.build();
+                h.assertValueEqual(pieces.pieces().size(), 9, "district count");
+                var bounds = pieces.calculateBoundingBox();
+                h.assertValueEqual(bounds.getXSpan(), 93, "width");
+                h.assertValueEqual(bounds.getZSpan(), 93, "length");
+                h.assertValueEqual(bounds.getCenter().atY(bounds.minY()+2), origin, "deck alignment");
+                var centers = new HashSet<BlockPos>();
+                int serial = 0;
+                for (var piece : pieces.pieces()) {
+                    var copy = (CoastalRuinPiece) COIStructures.COASTAL_PIECE.get().load(context, piece.createTag(context));
+                    var bb = copy.getBoundingBox();
+                    h.assertValueEqual(copy.getRotation(), r, "rotation");
+                    h.assertValueEqual(bb, piece.getBoundingBox(), "saved bounds");
+                    h.assertValueEqual(bb.getXSpan(), 31, "width");
+                    h.assertValueEqual(bb.getZSpan(), 31, "length");
+                    var center = bb.getCenter().atY(bb.minY()+2);
+                    h.assertTrue(centers.add(center), "no overlap");
+                    var expected = origin.relative(r.rotate(Direction.EAST), (serial / 3 - 1) * 31)
+                            .relative(r.rotate(Direction.SOUTH), (serial % 3 - 1) * 31);
+                    h.assertValueEqual(center, expected, "original tile order");
+                    serial++;
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "coast_data")
+    public static void largeSitesRetainOneArchiveAndSeveralEncounters(GameTestHelper h) {
+        var level = h.getLevel();
+        var manager = level.getServer().getStructureManager();
+        var settings = new StructurePlaceSettings();
+        var loot = level.getServer().reloadableRegistries();
+        h.assertTrue(loot.getLootTable(CoastalRuinPiece.SURVEY) != LootTable.EMPTY, "deep sea chart table");
+        for (var site : MaritimeLandmark.Site.values()) {
+            Map<String, Integer> counts = new HashMap<>();
+            int grates = 0, bells = 0;
+            for (int x=0; x<3; x++) for (int z=0; z<3; z++) {
+                var id = site.district(x, z);
+                var template = manager.get(id).orElseThrow();
+                var archive = CoastalRuinPiece.archive(id);
+                h.assertValueEqual(archive.location(), id("chests/coast/"+site.getSerializedName()), "shared archive");
+                for (var marker : template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK))
+                    counts.merge(marker.nbt().getString("metadata"), 1, Integer::sum);
+                grates += template.filterBlocks(BlockPos.ZERO, settings, COIBlocks.AEGIR_AIR_GRATE.get()).size();
+                bells += template.filterBlocks(BlockPos.ZERO, settings, Blocks.BELL).size();
+            }
+            h.assertValueEqual(counts.getOrDefault("archive", 0), 1, "unique scroll");
+            h.assertTrue(counts.getOrDefault(site.submerged() ? "skimmer" : "warden", 0) >= 2, "encounters");
+            h.assertTrue(counts.getOrDefault(site.submerged() ? "locker" : "cache", 0) >= 1, "supplies");
+            h.assertTrue(site.submerged() ? grates >= 3 : bells >= 1 && counts.getOrDefault("survey", 0) == 1,
+                    "breathable route or shore survey");
+        }
+        h.succeed();
+    }
+
     private static ResourceLocation insignia(CoastalRuin.Site site) {
         return id(switch (site) {
             case TIDE_COURT -> "aegir_tide_dial";
@@ -126,15 +205,27 @@ public final class CoastalRuinGameTests {
         });
     }
 
+    private static Map<ResourceLocation, ResourceLocation> archives() {
+        Map<ResourceLocation, ResourceLocation> archives = new HashMap<>();
+        for (var site : CoastalRuin.Site.values()) archives.put(site.template, insignia(site));
+        for (var site : MaritimeLandmark.Site.values()) {
+            archives.put(site.district(1, 1), id(switch (site) {
+                case CIRCUIT -> "aegir_oculus";
+                case CATHEDRAL -> "iberian_vespers";
+            }));
+        }
+        return archives;
+    }
+
     @GameTest(template = "empty", batch = "coast_data")
     public static void eachRuinAddsOneReusablePatternToTheUsualSalvage(GameTestHelper h) {
         var level = h.getLevel();
         var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .create(LootContextParamSets.CHEST);
-        for (var site : CoastalRuin.Site.values()) {
-            var key = CoastalRuinPiece.archive(site.template);
+        for (var site : archives().entrySet()) {
+            var key = CoastalRuinPiece.archive(site.getKey());
             var table = level.getServer().reloadableRegistries().getLootTable(key);
-            var item = BuiltInRegistries.ITEM.get(insignia(site).withSuffix("_banner_pattern"));
+            var item = BuiltInRegistries.ITEM.get(site.getValue().withSuffix("_banner_pattern"));
             h.assertTrue(item instanceof BannerPatternItem && item.getDefaultMaxStackSize() == 1, "pattern " + site);
             for (long seed = 1; seed <= 16; seed++) {
                 var stacks = table.getRandomItems(params, seed);
@@ -151,8 +242,7 @@ public final class CoastalRuinGameTests {
     public static void loomKeepsTheScrollAndShieldInheritsTheDyedLayer(GameTestHelper h) {
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         var recipe = new ShieldDecorationRecipe(CraftingBookCategory.MISC);
-        for (var site : CoastalRuin.Site.values()) {
-            var crest = insignia(site);
+        for (var crest : archives().values()) {
             var scroll = BuiltInRegistries.ITEM.get(crest.withSuffix("_banner_pattern"));
             var menu = new LoomMenu(0, player.getInventory());
             menu.getBannerSlot().set(new ItemStack(Items.RED_BANNER));

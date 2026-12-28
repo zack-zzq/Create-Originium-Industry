@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "create_originium_industry:aegir_sunken_circuit",
+      "weight": 1
+    },
+    {
+      "structure": "create_originium_industry:iberian_afterglow_cathedral",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "locate_offset": [
+      8,
+      0,
+      8
+    ],
+    "spacing": 16,
+    "separation": 9,
+    "salt": 5749125,
+    "exclusion_zone": {
+      "other_set": "minecraft:ocean_monuments",
+      "chunk_count": 7
+    }
+  }
+}

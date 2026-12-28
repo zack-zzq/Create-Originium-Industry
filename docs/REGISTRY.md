@@ -321,7 +321,7 @@ Read client values through `COIClientOptions` so a dedicated server (where the c
 
 ### Coastal ruins
 
-The structure type and piece type both use `create_originium_industry:coastal_ruin`.
+The four outposts use the structure and piece type `create_originium_industry:coastal_ruin`.
 Each has its own registry. Site ids below are also the `site` codec values and the
 filenames under `structure/coast/`. New chunks with structures enabled use
 `surface_structures`. Templates contain relative marker positions, never entity UUIDs.
@@ -341,9 +341,16 @@ filenames under `structure/coast/`. New chunks with structures enabled use
 - Data packs can set `destination` (required structure tag ID), `zoom` (0–4, default 2), `search_radius` (0–50, default 6) and `skip_existing_chunks` (default false). With no origin or destination in range, the input map stays blank.
 - Regenerate with `python3 scripts/gen_coastal_ruins.py`. CI uses `--check` to compare decompressed NBT. Verify the final result in a generated world, since `/place template` alone does not process foundation, loot or sentry markers.
 
+#### Maritime landmarks
+
+The `create_originium_industry:maritime_landmark` structure type uses the same saved piece type and rotation as an outpost. Each `structure/coast/<site>/<x>_<z>.nbt` covers a 31 × 31 district, with indices from 0 through 2. The deck is two blocks above the template base. All nine districts share one rotation, and the site is skipped if the templates are incomplete. A marker for a long pier reaches down at most 56 blocks. The generator checks wall fixtures, structural connections and routes to the bells, air grates and barrels before writing the NBT.
+
+- `maritime_landmarks` uses one random spread grid with spacing 16, separation 9 and a seven-chunk monument exclusion. Placement checks the relief, depth, coastal direction and nearby outpost candidates before assembling the districts. The `top_layer_modification` generation step keeps vegetation out of the carved paths.
+- `#create_originium_industry:iberian_landmarks` selects coastal complexes. Each contains a deep sea survey chest. Its map searches up to nine grid rings for `#create_originium_industry:aegir_landmarks` and stays blank on a miss. Both tags are included in `#create_originium_industry:coastal_ruins`. Existing charts keep their original targets.
+
 #### Ruin heraldry
 
-The archive barrel rolls `chests/coast/<structure id>` once. This includes the regional supply table and one reusable banner pattern. The other barrel keeps the usual service locker or chart case. On shore, two red banners at the entrance carry the local motif.
+The archive barrel rolls `chests/coast/<structure id>` once. This includes the regional supply table and one reusable banner pattern. At outposts the other barrel keeps the usual service locker or chart case. At the small shore sites, two red banners at the entrance carry the local motif.
 
 | Structure | Included supply table | Banner pattern ID |
 | --- | --- | --- |
@@ -351,6 +358,8 @@ The archive barrel rolls `chests/coast/<structure id>` once. This includes the r
 | `aegir_broken_aqueduct` | `chests/aegir_service_locker` | `aegir_split_arch` |
 | `iberian_ruined_beacon` | `chests/iberian_watch_cache` | `iberian_last_light` |
 | `iberian_ebb_chapel` | `chests/iberian_watch_cache` | `iberian_salt_rose` |
+| `iberian_afterglow_cathedral` | `chests/iberian_watch_cache` | `iberian_vespers` |
+| `aegir_sunken_circuit` | `chests/aegir_service_locker` | `aegir_oculus` |
 
 For a pattern `<id>`, the matching `<id>_banner_pattern` item unlocks `#create_originium_industry:pattern_item/<id>` in the vanilla loom. Each pattern has its own banner and shield sprites. All 16 dyes and the vanilla shield decoration recipe work without custom menus.
 
@@ -1121,7 +1130,7 @@ block bounds expanded by 16 blocks on each axis in the same level.
 | `root` | `minecraft:tick` | Tab root |
 | `find_iberia` | `minecraft:location` | Enter either shore ruin |
 | `find_aegir` | `minecraft:location` | Enter either underwater ruin |
-| `coastal_survey` | `minecraft:location` | Visit all four sites in any order for 100 XP |
+| `coastal_survey` | `minecraft:location` | Visit all four outposts in any order for 100 XP |
 | `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
 | `obtain_crystal_cluster` | `minecraft:inventory_changed` | Intact mature cluster from either growth path |
 | `obtain_cooling_chamber` | `minecraft:inventory_changed` | Snow Golem Cooler. Empty cages do not count. |

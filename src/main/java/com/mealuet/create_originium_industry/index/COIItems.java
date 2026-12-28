@@ -97,6 +97,8 @@ public final class COIItems {
         pattern("aegir_split_arch");
         pattern("iberian_last_light");
         pattern("iberian_salt_rose");
+        pattern("aegir_oculus");
+        pattern("iberian_vespers");
         egg(COIEntityTypes.TIDE_SKIMMER, 0x143C49, 0x58EBCD);
         egg(COIEntityTypes.BELL_WARDEN, 0x752A30, 0xE2AE58);
         egg(COIEntityTypes.INFECTED_ZOMBIE, 0x4E6953);

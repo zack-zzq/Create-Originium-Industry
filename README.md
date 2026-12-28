@@ -22,7 +22,9 @@ Follow the first harvest into the reactor, explore surplus fuel delivery at 10:1
 
 **[1.2 development preview · 海岸手册](docs/COAST.zh-CN.md)**
 
-Find an Iberian beacon or a chapel on the shore. Ring the bell to interrupt the warden’s hammer, then search for a tide chart. Dive at the red X to explore a broken aqueduct or an Aegir tide court. Sidestep charging skimmers and breathe above the grates. Recover a [distinctive pattern](docs/COAST.zh-CN.md#把纹样带回去) at each site to decorate your banners and shields. The four ruins generate in new chunks with structures enabled.
+Find an Iberian beacon or a chapel on the shore. Ring the bell to interrupt the warden’s hammer, then search for a tide chart. Dive at the red X to explore a broken aqueduct or an Aegir tide court. Sidestep charging skimmers and breathe above the grates. Recover a [distinctive pattern](docs/COAST.zh-CN.md#把纹样带回去) at each site to decorate your banners and shields. All ruins generate in new chunks with structures enabled.
+
+Follow the sea stairs into the [Afterglow Cathedral](docs/COAST.zh-CN.md#大型遗迹) and climb the surviving tower. Look for a Deep Sea Survey in the choir. The upper and lower streets of the Sunken Circuit have separate caches, with air grates lighting a route into the pressure well.
 
 | [On the Iberian coast](docs/COAST.zh-CN.md#伊比利亚的海岸) | [Beneath the waves](docs/COAST.zh-CN.md#阿戈尔的海底) |
 | --- | --- |

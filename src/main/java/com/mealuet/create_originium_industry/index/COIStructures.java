@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.index;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.worldgen.CoastalRuin;
 import com.mealuet.create_originium_industry.worldgen.CoastalRuinPiece;
+import com.mealuet.create_originium_industry.worldgen.MaritimeLandmark;
 import com.mealuet.create_originium_industry.worldgen.TideChartFunction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -22,6 +23,8 @@ public final class COIStructures {
 
     public static final DeferredHolder<StructureType<?>, StructureType<CoastalRuin>> COASTAL_RUIN =
             TYPES.register("coastal_ruin", () -> () -> CoastalRuin.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<MaritimeLandmark>> MARITIME_LANDMARK =
+            TYPES.register("maritime_landmark", () -> () -> MaritimeLandmark.CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType.StructureTemplateType> COASTAL_PIECE =
             PIECES.register("coastal_ruin", () -> CoastalRuinPiece::new);
     public static final DeferredHolder<LootItemFunctionType<?>, LootItemFunctionType<TideChartFunction>> TIDE_CHART =

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Four original, reproducible 1.21.1 templates. x = right, z = inland, y = above deck."""
+"""Reproducible 1.21.1 ruin templates. x = right, z = inland, y = above deck."""
 from __future__ import annotations
 
 import argparse
@@ -7,140 +7,14 @@ import gzip
 import math
 from pathlib import Path
 
-from structure_nbt import DataMarker, WallBanner, encode_structure, palette_entry
+from coast.aegir import circuit
+from coast.iberia import cathedral
+from coast.landmark import Landmark
+from coast.routes import audit
+from coast.site import (BASE, BRONZE, DARK, FACES, GREEN, IRON, LIGHT, MOD, OAK, PRISM, RIB,
+                        ROOF, ROSE, SALT, SHINGLE, SUN, TILE, TUFF, VENT, WAVE, Site, noise, ring, span)
 
-MOD = "create_originium_industry"
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/data" / MOD / "structure/coast"
-TILE, RIB, WAVE, VENT = ("aegir_" + key for key in ("pressure_tiles", "rib", "current_inlay", "air_grate"))
-SALT, SUN, ROSE, LIGHT = ("iberian_" + key for key in ("salt_bricks", "sunstone", "rose_window", "signal_lamp"))
-DARK, TUFF, PRISM = "dark_prismarine", "tuff_bricks", "prismarine_bricks"
-BASE, ROOF, OAK = "stone_bricks", "deepslate_tiles", "dark_oak_planks"
-BRONZE, GREEN = "waxed_weathered_cut_copper", "waxed_oxidized_cut_copper"
-IRON, SHINGLE = "create:industrial_iron_block", "create:waxed_oxidized_copper_shingles"
-FACES = ("north", "east", "south", "west")
-
-
-def noise(x, z, y=0):
-    """Stable variation, independent of build order."""
-    n = (x * 3241619 ^ z * 92837111 ^ y * 69069 ^ 12721) & 0xffffffff
-    return ((n ^ n >> 15) * 0x45d9f3b >> 10) % 100
-
-
-def span(radius):
-    return range(-radius, radius + 1)
-
-
-def ring(x, z, radius):
-    return (radius - .55) ** 2 < x * x + z * z <= (radius + .55) ** 2
-
-
-class Site:
-    # All deck tops are at y=0. Data markers sit above the supports they need.
-    def __init__(self, name, rx, rz, height):
-        self.name, self.rx, self.rz, self.height = name, rx, rz, height
-        self.sea = name.startswith("aegir_")
-        self.blocks = {}
-        self.markers = {}
-        self.banners = {}
-
-    def put(self, x, y, z, block, **props):
-        pos = x + self.rx, y + 2, z + self.rz
-        if pos in self.markers or pos in self.banners:
-            raise ValueError(f"{self.name}: overwriting block entity at {pos}")
-        if block.startswith(("aegir_", "iberian_")):
-            block = MOD + ":" + block
-        if ":" not in block:
-            block = "minecraft:" + block
-        if block.endswith(("_stairs", "_slab", "_wall", "_fence", "_trapdoor", ":chain", ":iron_bars",
-                           ":ladder", ":lantern", ":lightning_rod", ":copper_grate")):
-            props.setdefault("waterlogged", str(self.sea).lower())
-        if block.endswith("_stairs"):
-            props.setdefault("shape", "straight")
-            props.setdefault("half", "bottom")
-        if block.endswith("_slab"):
-            props.setdefault("type", "bottom")
-        self.blocks[pos] = palette_entry(block, props)
-
-    def box(self, x0, x1, y0, y1, z0, z1, block, **props):
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                for y in range(y0, y1 + 1):
-                    self.put(x, y, z, block, **props)
-
-    def post(self, x, z, y0, y1, block, **props):
-        self.box(x, x, y0, y1, z, z, block, **props)
-
-    def base(self, x, z, block, clear, bottom=None):
-        # The lowest course is a foundation marker. Extend it down to natural ground at placement.
-        self.put(x, -1, z, bottom or (TUFF if self.sea else BASE))
-        self.put(x, 0, z, block)
-        self.marker(x, -2, z, "foot")
-        self.post(x, z, 1, clear, "water" if self.sea else "air")
-
-    def marker(self, x, y, z, kind):
-        self.put(x, y, z, "structure_block", mode="data")
-        self.markers[x + self.rx, y + 2, z + self.rz] = DataMarker(kind)
-
-    def stair(self, x, y, z, facing, style="sandstone", half="bottom"):
-        self.put(x, y, z, style + "_stairs", facing=facing, half=half)
-
-    def lamp(self, x, y, z, on=True):
-        self.put(x, y, z, LIGHT, powered="false", lit=str(on).lower())
-
-    def beacon(self, x, y, z):
-        self.lamp(x, y, z)
-        self.put(x, y, z - 1, "stone_button", facing="north", face="wall", powered="false")
-
-    def bell(self, x, y, z):
-        self.put(x, y, z, "bell", attachment="floor", facing="north", powered="false")
-
-    def pennant(self, x, y, z, pattern, dye):
-        self.put(x, y, z, "red_wall_banner", facing="north")
-        self.banners[x + self.rx, y + 2, z + self.rz] = WallBanner(MOD + ":" + pattern, dye)
-
-    def check_support(self):
-        # A surviving section of vault must connect to a pier by faces. Diagonal contact alone
-        # reads as suspended rubble. Count the support course below the visible deck as ground.
-        solid = {p for p, block in self.blocks.items() if block["Name"] not in
-                 {"minecraft:water", "minecraft:air", "minecraft:structure_block"}}
-        todo = [p for p in solid if p[1] == 1]
-        solid.difference_update(todo)
-        while todo:
-            x, y, z = todo.pop()
-            for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z),
-                      (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
-                if q in solid:
-                    todo.append(q)
-                    solid.remove(q)
-        if solid:
-            x, y, z = min(solid)
-            raise ValueError(f"{self.name}: unsupported masonry at {x-self.rx, y-2, z-self.rz}")
-
-    def raw(self):
-        self.check_support()
-        size = self.rx * 2 + 1, self.height + 3, self.rz * 2 + 1
-        allowed = {"foot", "skimmer", "locker"} if self.sea else {
-            "foot", "chart", "warden", *(f"step_{d}" for d in range(2, 7))
-        }
-        allowed.add("archive")
-        if sum(marker.kind == "archive" for marker in self.markers.values()) != 1:
-            raise ValueError(f"{self.name}: expected one pattern archive")
-        for (x, y, z), (kind,) in self.markers.items():
-            if kind not in allowed:
-                raise ValueError(f"Invalid marker {kind} in {self.name}")
-            if kind == "foot":
-                assert y == 0 and (x, 1, z) in self.blocks
-            elif kind in ("warden", "skimmer"):
-                r = int(self.sea)
-                for dx in span(r):
-                    for dz in span(r):
-                        for dy in range(2 if self.sea else 3):
-                            if not (dx or dz or dy):
-                                continue
-                            cell = self.blocks.get((x + dx, y + dy, z + dz), {})
-                            if cell.get("Name") != ("minecraft:water" if self.sea else "minecraft:air"):
-                                raise ValueError(f"{self.name}: obstructed {kind} at {x, y, z}: {cell}")
-        return encode_structure(self.name, size, list(self.blocks.items()), self.markers | self.banners)
 
 
 def tide_court():
@@ -698,18 +572,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare the decoded NBT without rewriting")
     args = parser.parse_args()
-    for build in (tide_court, aqueduct, beacon, chapel):
+    for build in (tide_court, aqueduct, beacon, chapel, circuit, cathedral):
         site = build()
-        raw = site.raw()
-        path = ROOT / (site.name + ".nbt")
-        if args.check:
-            if not path.is_file() or gzip.decompress(path.read_bytes()) != raw:
-                raise SystemExit(f"Out of date: {path}. Run python3 scripts/gen_coastal_ruins.py")
+        if isinstance(site, Landmark):
+            audit(site)
+            templates = site.pieces()
         else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("wb") as stream, gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as f:
-                f.write(raw)
+            templates = [(site.name, site.raw())]
+        for name, raw in templates:
+            write(name, raw, args.check)
         print(f"{site.name}: {len(site.blocks)} cells, {len(site.markers)} markers")
+
+
+def write(name, raw, check):
+    path = ROOT / (name + ".nbt")
+    if check:
+        if not path.is_file() or gzip.decompress(path.read_bytes()) != raw:
+            raise SystemExit(f"Out of date: {path}. Run python3 scripts/gen_coastal_ruins.py")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("wb") as stream, gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as f:
+            f.write(raw)
 
 
 if __name__ == "__main__":

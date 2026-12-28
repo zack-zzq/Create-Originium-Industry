@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_originium_industry:item/iberian_vespers_banner_pattern"
+  }
+}

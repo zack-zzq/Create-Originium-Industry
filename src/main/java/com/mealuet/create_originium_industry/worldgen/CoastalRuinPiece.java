@@ -41,16 +41,22 @@ import net.neoforged.neoforge.event.EventHooks;
 
 import java.util.List;
 
-/** All four sites share a deck two blocks above the bottom of the template. */
+/** All sites share a deck two blocks above the bottom of the template. */
 public final class CoastalRuinPiece extends TemplateStructurePiece {
     private static final BlockIgnoreProcessor SKIP_MARKERS_AND_MOUNTS = new BlockIgnoreProcessor(
             List.of(Blocks.STRUCTURE_BLOCK, Blocks.RED_WALL_BANNER, Blocks.STONE_BUTTON));
 
     public static final ResourceKey<LootTable> LOCKER = loot("aegir_service_locker");
     public static final ResourceKey<LootTable> CHART = loot("iberian_chart_case");
+    public static final ResourceKey<LootTable> SURVEY = loot("iberian_deep_sea_survey");
     public static final ResourceKey<LootTable> CACHE = loot("iberian_watch_cache");
 
     public static ResourceKey<LootTable> archive(ResourceLocation template) {
+        // All nine districts use the same site archive, including after loading a saved piece.
+        String path = template.getPath();
+        int end = path.lastIndexOf('/');
+        if (path.startsWith("coast/") && end > "coast/".length())
+            template = template.withPath(path.substring(0, end));
         return ResourceKey.create(Registries.LOOT_TABLE, template.withPrefix("chests/"));
     }
 
@@ -60,8 +66,12 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
     }
 
     public CoastalRuinPiece(StructureTemplateManager manager, CoastalRuin.Site site, BlockPos center, Rotation rotation) {
-        super(COIStructures.COASTAL_PIECE.get(), 0, manager, site.template, site.template.toString(),
-                settings(rotation), origin(manager, site.template, center, rotation));
+        this(manager, site.template, center, rotation);
+    }
+
+    public CoastalRuinPiece(StructureTemplateManager manager, ResourceLocation id, BlockPos center, Rotation rotation) {
+        super(COIStructures.COASTAL_PIECE.get(), 0, manager, id, id.toString(),
+                settings(rotation), origin(manager, id, center, rotation));
     }
 
     public CoastalRuinPiece(StructureTemplateManager manager, CompoundTag tag) {
@@ -117,9 +127,9 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
         }
     }
 
-    private void shoreUp(ServerLevelAccessor level, BlockPos pos, BlockState foundation) {
+    private void shoreUp(ServerLevelAccessor level, BlockPos pos, BlockState foundation, int limit) {
         var cursor = pos.mutable();
-        for (int depth = 0; depth < 10 && cursor.getY() >= level.getMinBuildHeight(); depth++) {
+        for (int depth = 0; depth < limit && cursor.getY() >= level.getMinBuildHeight(); depth++) {
             var ground = level.getBlockState(cursor);
             if (!ground.canBeReplaced() && !isReplaceableByStructures(ground)
                     && !ground.is(Blocks.KELP) && !ground.is(Blocks.KELP_PLANT)) break;
@@ -133,10 +143,10 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
                                     RandomSource random, BoundingBox box) {
         if (!box.isInside(pos)) return;
         switch (name) {
-            case "foot" -> {
+            case "foot", "pier" -> {
                 BlockState above = level.getBlockState(pos.above());
                 shoreUp(level, pos, above.getBlock() instanceof StairBlock
-                        ? Blocks.STONE_BRICKS.defaultBlockState() : above);
+                        ? Blocks.STONE_BRICKS.defaultBlockState() : above, name.equals("pier") ? 56 : 10);
             }
             case "step_2", "step_3", "step_4", "step_5", "step_6" -> {
                 int descent = Integer.parseInt(name.substring("step_".length())) - 2;
@@ -148,15 +158,16 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
                         .setValue(StairBlock.FACING, getRotation().rotate(Direction.SOUTH))
                         .setValue(StairBlock.WATERLOGGED, floor.getFluidState().is(FluidTags.WATER));
                 level.setBlock(tread, step, Block.UPDATE_CLIENTS);
-                shoreUp(level, tread.below(), Blocks.STONE_BRICKS.defaultBlockState());
+                shoreUp(level, tread.below(), Blocks.STONE_BRICKS.defaultBlockState(), 10);
             }
-            case "locker", "cache", "chart", "archive" -> {
+            case "locker", "cache", "chart", "survey", "archive" -> {
                 level.setBlock(pos, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP),
                         Block.UPDATE_CLIENTS);
                 RandomizableContainer.setBlockEntityLootTable(level, random, pos, switch (name) {
                     case "archive" -> archive(makeTemplateLocation());
                     case "locker" -> LOCKER;
                     case "chart" -> CHART;
+                    case "survey" -> SURVEY;
                     default -> CACHE;
                 });
             }

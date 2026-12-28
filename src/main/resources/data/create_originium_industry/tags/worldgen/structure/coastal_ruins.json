@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "#create_originium_industry:aegir_ruins",
-    "#create_originium_industry:iberian_ruins"
+    "#create_originium_industry:iberian_ruins",
+    "#create_originium_industry:aegir_landmarks",
+    "#create_originium_industry:iberian_landmarks"
   ]
 }

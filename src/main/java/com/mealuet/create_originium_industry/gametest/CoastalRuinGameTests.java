@@ -18,10 +18,12 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -147,6 +149,35 @@ public final class CoastalRuinGameTests {
                 .is(Blocks.STONE_BUTTON), "surviving lamp switch");
     }
 
+    /** A floor bell can only be rung along its facing axis. Leave a level walk from the center stair
+     * to a clear hit on the lower half of the bell, even when the stone apron ends over open water. */
+    private static void checkBellPath(GameTestHelper h, BlockPos deck, Rotation rotation, CoastalRuin.Site site) {
+        boolean beacon = site == CoastalRuin.Site.BEACON;
+        var front = rotation.rotate(Direction.NORTH);
+        var side = beacon ? front.getClockWise() : front.getCounterClockWise();
+        var start = deck.relative(front, beacon ? 6 : 10);
+        var world = h.getLevel();
+        for (int i = 0; i <= 8; i++) {
+            var floor = start.relative(side, i);
+            h.assertTrue(world.getBlockState(floor).isFaceSturdy(world, floor, Direction.UP),
+                    "gap on path to bell at " + floor);
+            h.assertTrue(world.getBlockState(floor.above()).getCollisionShape(world, floor.above()).isEmpty()
+                    && world.getBlockState(floor.above(2)).getCollisionShape(world, floor.above(2)).isEmpty(),
+                    "obstructed path at " + floor);
+        }
+        var standing = start.relative(side, 8);
+        int distance = beacon ? 3 : 2;
+        var bell = standing.above(2).relative(front.getOpposite(), distance);
+        var state = world.getBlockState(bell);
+        h.assertTrue(state.is(Blocks.BELL) && state.getValue(BellBlock.ATTACHMENT) == BellAttachType.FLOOR
+                && state.getValue(BellBlock.FACING) == front, "bell faces the approach");
+        for (int i = 1; i < distance; i++) {
+            var obstacle = bell.relative(front, i);
+            h.assertTrue(world.getBlockState(obstacle).getCollisionShape(world, obstacle).isEmpty(),
+                    "bell face must be reachable at " + obstacle);
+        }
+    }
+
     private static void place(GameTestHelper h, CoastalRuin.Site site, Rotation rotation) {
         var level = h.getLevel();
         var center = h.absolutePos(new BlockPos(17, 6, 17));
@@ -163,6 +194,7 @@ public final class CoastalRuinGameTests {
             }
         }
         if (site == CoastalRuin.Site.BEACON) checkTower(h, center, rotation);
+        if (!site.submerged()) checkBellPath(h, center, rotation, site);
         int barrels = 0, charts = 0, vents = 0, bells = 0, lights = 0;
         for (var pos : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) {
             var state = level.getBlockState(pos);

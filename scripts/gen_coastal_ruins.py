@@ -656,6 +656,8 @@ def chapel():
             if (x > 2 and z in (-2, 1)) or (x == -2 and z == -5):
                 continue
             s.stair(x, 1, z, "north", "dark_oak")
+    # Finish the seaward path across the paving gap. The bell swings along the approach axis.
+    s.base(-7, -10, "cracked_stone_bricks", 3)
     # Low detached belfry built around a floor-mounted, reachable vanilla bell.
     for x in (-9, -7):
         s.post(x, -8, 1, 4, SALT)

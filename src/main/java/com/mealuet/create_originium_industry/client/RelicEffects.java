@@ -38,6 +38,7 @@ public final class RelicEffects {
         if (ACTIVE.size() >= 32) ACTIVE.removeFirst();
         ACTIVE.addLast(new Wake(world, hit, world.getGameTime()));
         if (COIClientOptions.reduceFlicker()) return;
+        if (ArtEffects.particles(world, hit)) return;
         Vec3 point = hit.end();
         switch (hit.art()) {
             case FIRST_LIGHT, MERIDIAN, UNDERTOW -> {
@@ -97,8 +98,9 @@ public final class RelicEffects {
         buffers.endBatch(layer);
     }
 
-    private record Ribbon(VertexConsumer out, Matrix4f matrix, Vec3 camera, boolean reduced) {
+    record Ribbon(VertexConsumer out, Matrix4f matrix, Vec3 camera, boolean reduced) {
         void paint(RelicImpactPayload hit, float ticks) {
+            if (ArtEffects.paint(this, hit, ticks)) return;
             float time = ticks / 12;
             float fade = (1 - time) * (reduced ? .42f : 1);
             double grow = 1 - Math.pow(1 - time, 3);

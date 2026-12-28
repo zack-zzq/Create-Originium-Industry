@@ -3,10 +3,12 @@ package com.mealuet.create_originium_industry.client;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
+import com.mealuet.create_originium_industry.item.ArmamentItem;
 import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.animation.LanternStroke;
 import com.mealuet.create_originium_industry.item.animation.RapierStroke;
+import com.mealuet.create_originium_industry.item.animation.ArmStroke;
 import com.mealuet.create_originium_industry.item.animation.RelicStroke;
 import com.mealuet.create_originium_industry.item.animation.TideStroke;
 import com.mealuet.create_originium_industry.item.animation.WatchlightReload;
@@ -177,6 +179,16 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             var cast = main ? RelicCast.active(player) : null;
             var art = cast != null && item.owns(cast.art()) ? cast.art() : null;
             float charge = main ? RelicCast.charge(player, item, t) : 0;
+            if (item instanceof ArmamentItem naval) {
+                float age = player.tickCount + t;
+                var action = ArmStroke.at(naval.arm, age, player.walkAnimation.position(t), player.walkAnimation.speed(t),
+                        motion.draw(), motion.recovery(), motion.swing(), motion.backhand(), charge, art,
+                        art == null ? 0 : cast.elapsed() + t, COIClientOptions.reduceFlicker());
+                var frame = model == null ? action.camera(side, both)
+                        : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, both);
+                return new Held(arm, motion.stack(), mesh, frame,
+                        (parts, blade) -> ArmRenderer.draw(parts, blade, naval.arm, action, age));
+            }
             var stroke = RelicStroke.at(item.twoHanded, player.tickCount + t, player.walkAnimation.position(t),
                     player.walkAnimation.speed(t), motion.draw(), motion.recovery(), motion.swing(), motion.backhand(),
                     charge, art, art == null ? 0 : cast.elapsed() + t, COIClientOptions.reduceFlicker());

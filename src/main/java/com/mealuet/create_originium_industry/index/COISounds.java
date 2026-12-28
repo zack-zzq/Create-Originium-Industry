@@ -1,6 +1,7 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.core.reactor.CoolingKind;
 import net.minecraft.core.BlockPos;
@@ -14,7 +15,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Arrays;
+import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /** Positional industrial, equipment and sentry sounds. Keep the registry paths stable. */
 public final class COISounds {
@@ -115,6 +120,13 @@ public final class COISounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_STEP = register("hound_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_HURT = register("hound_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_DEATH = register("hound_death");
+
+    private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> ARMS = Arrays.stream(Armament.values())
+            .flatMap(arm -> arm.cues().stream()).collect(Collectors.toUnmodifiableMap(Function.identity(), COISounds::register));
+
+    public static SoundEvent arm(String cue) {
+        return ARMS.get(cue).get();
+    }
 
     // Random display ticks only run near the listener. A bank of coolers shares one breath.
     private static final WeakHashMap<Level, Long> NEXT_BREATH = new WeakHashMap<>();

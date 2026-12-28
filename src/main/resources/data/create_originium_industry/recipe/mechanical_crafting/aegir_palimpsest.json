@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  0  ",
+    " 1P1 ",
+    "B M B",
+    " GHA ",
+    "  F  "
+  ],
+  "key": {
+    "0": {
+      "item": "minecraft:glow_ink_sac"
+    },
+    "1": {
+      "item": "minecraft:ink_sac"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "M": {
+      "item": "create_originium_industry:aegir_resonant_marrow"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "F": {
+      "item": "create_originium_industry:aegir_trim_fin"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_palimpsest",
+    "count": 1
+  }
+}

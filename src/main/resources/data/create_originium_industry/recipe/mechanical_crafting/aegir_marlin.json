@@ -1,0 +1,42 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  A  ",
+    " ICI ",
+    "A G A",
+    " FHP ",
+    "  0  "
+  ],
+  "key": {
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "C": {
+      "item": "create_originium_industry:aegir_pressure_scute"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "F": {
+      "item": "create_originium_industry:aegir_trim_fin"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "0": {
+      "item": "minecraft:red_wool"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_marlin",
+    "count": 1
+  }
+}

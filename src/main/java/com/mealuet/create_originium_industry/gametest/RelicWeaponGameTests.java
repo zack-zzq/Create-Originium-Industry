@@ -2,10 +2,13 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.core.oridust.PlayerExposure;
+import com.mealuet.create_originium_industry.index.COIAttachments;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.item.RelicArt;
 import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
+import com.mealuet.create_originium_industry.item.animation.ArmStroke;
 import com.mealuet.create_originium_industry.item.animation.RelicStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mealuet.create_originium_industry.network.RelicCastPayload;
@@ -382,7 +385,7 @@ public final class RelicWeaponGameTests {
     }
 
     @GameTest(template = "empty", batch = "relic_arms")
-    public static void sixArtsAndImpactEndpointsRoundTrip(GameTestHelper h) {
+    public static void allArtsAndImpactEndpointsRoundTrip(GameTestHelper h) {
         var bytes = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         try {
             var caster = h.makeMockPlayer(GameType.SURVIVAL);
@@ -396,10 +399,12 @@ public final class RelicWeaponGameTests {
                     RelicCast.observe(caster, cue);
                     h.assertTrue(RelicCast.active(caster) == null, "client clock cannot arm a server player");
                 }
-                var hit = new RelicImpactPayload(art, a, b);
-                RelicImpactPayload.STREAM_CODEC.encode(bytes, hit);
-                h.assertValueEqual(RelicImpactPayload.STREAM_CODEC.decode(bytes), hit, "confirmed endpoints");
-                h.assertFalse(bytes.isReadable(), "no trailing data");
+                for (var beat : RelicImpactPayload.Beat.values()) {
+                    var hit = new RelicImpactPayload(art, a, b, beat);
+                    RelicImpactPayload.STREAM_CODEC.encode(bytes, hit);
+                    h.assertValueEqual(RelicImpactPayload.STREAM_CODEC.decode(bytes), hit, "confirmed endpoints");
+                    h.assertFalse(bytes.isReadable(), "no trailing data");
+                }
             }
         } finally {
             bytes.release();
@@ -410,8 +415,12 @@ public final class RelicWeaponGameTests {
     @GameTest(template = "empty", batch = "relic_arms")
     public static void bothHandsStayOnTheHaftThroughEveryTechnique(GameTestHelper h) {
         for (RelicArt art : RelicArt.values()) {
-            boolean two = COIItems.WHALEFALL.get().owns(art);
-            h.assertTrue(two != COIItems.DAYBREAK.get().owns(art), "one mechanism per art");
+            var arm = Armament.of(art);
+            int owners = (COIItems.WHALEFALL.get().owns(art) ? 1 : 0)
+                    + (COIItems.DAYBREAK.get().owns(art) ? 1 : 0)
+                    + (int) COIItems.ARMS.values().stream().filter(item -> item.get().owns(art)).count();
+            h.assertValueEqual(owners, 1, "one mechanism for " + art);
+            boolean two = arm == null ? COIItems.WHALEFALL.get().owns(art) : arm.twoHanded;
             for (int side : new int[]{1, -1}) {
                 for (boolean slim : new boolean[]{false, true}) {
                     var shoulder = new Vector3f(side * 5, 0, .8f);
@@ -419,7 +428,8 @@ public final class RelicWeaponGameTests {
                     WeaponGrip previous = null;
                     for (int frame = 0; frame <= art.duration * 4; frame++) {
                         float t = frame * .25f;
-                        var stroke = RelicStroke.at(two, 50, 0, 0, 1, 1, 100, false, 0, art, t, slim);
+                        var stroke = arm == null ? RelicStroke.at(two, 50, 0, 0, 1, 1, 100, false, 0, art, t, slim)
+                                : ArmStroke.at(arm, 50, 0, 0, 1, 1, 100, false, 0, art, t, slim);
                         var body = stroke.body(side, shoulder, .71f, -.43f, two);
                         var camera = stroke.camera(side, two);
                         for (WeaponGrip pose : List.of(body, camera)) {
@@ -484,8 +494,163 @@ public final class RelicWeaponGameTests {
                 COIItems.AEGIR_RESONANT_MARROW.get());
         verifyRecipe(h, COIItems.DAYBREAK.get(), COIItems.IBERIAN_WINCH_SPRING.get(),
                 COIItems.IBERIAN_EVERBURNING_WICK.get());
+        for (Armament arm : Armament.values()) {
+            var first = switch (arm) {
+                case MARLIN, LUCENT, ASTROLABE -> COIItems.AEGIR_PRESSURE_SCUTE;
+                case THRENODY, PALIMPSEST -> COIItems.AEGIR_RESONANT_MARROW;
+            };
+            verifyRecipe(h, COIItems.ARMS.get(arm).get(), first.get(), COIItems.AEGIR_TRIM_FIN.get());
+        }
         h.succeed();
     }
+
+    private static Player cast(GameTestHelper h, Armament arm, RelicArt art) {
+        var held = COIItems.ARMS.get(arm).asStack();
+        var player = equip(h, held);
+        release(h, player, art == arm.tap ? 3 : 28, art == arm.alternate, art);
+        return player;
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void abyssDetentsBoundTheirCostsAndExcludeBystanders(GameTestHelper h) {
+        for (var arm : Armament.values()) {
+            for (var art : List.of(arm.tap, arm.charged, arm.alternate)) {
+                Player player = cast(h, arm, art);
+                var held = player.getMainHandItem();
+                var cow = spawn(player, EntityType.COW, 0, 2);
+                var foe = spawn(player, EntityType.CREEPER, 0, 3.5);
+                try {
+                    ticks(player, art.contact - 1);
+                    h.assertValueEqual(held.getDamageValue(), 0, "wear only on contact " + art);
+                    h.assertValueEqual(foe.getHealth(), 20f, "damage only on contact " + art);
+                    ticks(player, 1);
+                    h.assertValueEqual(held.getDamageValue(), art.wear, "contact cost " + art);
+                    h.assertTrue(player.getCooldowns().isOnCooldown(held.getItem()), "recovery " + art);
+                    ticks(player, art.duration + 55);
+                    h.assertTrue(RelicCast.active(player) == null, "no leaked pose " + art);
+                    h.assertFalse(player.hasData(COIAttachments.ART_ECHO), "no leaked aftershock " + art);
+                    h.assertValueEqual(held.getDamageValue(), art.wear, "one cost " + art);
+                    h.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "bystander " + art);
+                    h.assertTrue(cow.getActiveEffects().isEmpty(), "innocent mob " + art);
+                } finally {
+                    cow.discard();
+                    foe.discard();
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void roseHooksAndLingeringInkRespectGeometry(GameTestHelper h) {
+        Player player = cast(h, Armament.MARLIN, RelicArt.SILK_HOOK);
+        var a = spawn(player, EntityType.CREEPER, 0, 4);
+        var b = spawn(player, EntityType.CREEPER, 1.5, 4);
+        var c = spawn(player, EntityType.CREEPER, -1.5, 4);
+        var far = spawn(player, EntityType.CREEPER, 0, 6);
+        var wall = BlockPos.containing(player.position().add(0, 0, 2));
+        try {
+            ticks(player, RelicArt.SILK_HOOK.contact);
+            for (var foe : List.of(a, b, c)) {
+                h.assertValueEqual(foe.getHealth(), 16f, "cone hits three");
+                h.assertTrue(foe.getDeltaMovement().z < -.2, "hook returns");
+            }
+            h.assertValueEqual(far.getHealth(), 20f, "target limit");
+            b.discard();
+            c.discard();
+            a.invulnerableTime = 0;
+            player = cast(h, Armament.PALIMPSEST, RelicArt.KRAKEN);
+            ticks(player, RelicArt.KRAKEN.contact);
+            h.assertTrue(a.getHealth() < 16 && a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "ink arm snares");
+            for (var pos : List.of(wall, wall.above())) h.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            a.invulnerableTime = 0;
+            float health = a.getHealth();
+            ticks(player, 43);
+            h.assertValueEqual(a.getHealth(), health, "new wall stops armed ink");
+            h.assertValueEqual(far.getHealth(), 20f, "no damage behind new cover");
+        } finally {
+            for (var pos : List.of(wall, wall.above())) h.getLevel().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            for (var foe : List.of(a, b, c, far)) foe.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void chorusHealsOnlyOnContactAndEndsOnIdenticalSwap(GameTestHelper h) {
+        var p = cast(h, Armament.THRENODY, RelicArt.REFRAIN);
+        p.getFoodData().setFoodLevel(8);
+        p.setHealth(10);
+        ticks(p, RelicArt.REFRAIN.contact);
+        h.assertValueEqual(p.getHealth(), 10f, "no free healing");
+        var mob = spawn(p, EntityType.CREEPER, 1, 3);
+        try {
+            ticks(p, 16);
+            h.assertValueEqual(p.getHealth(), 11f, "moving wave heals once");
+            h.assertValueEqual(mob.getHealth(), 17.5f, "timed pulse");
+            mob.invulnerableTime = 0;
+            p.setItemInHand(MAIN, p.getMainHandItem().copy());
+            ticks(p, 35);
+            h.assertValueEqual(mob.getHealth(), 17.5f, "discarded echo");
+            h.assertFalse(p.hasData(COIAttachments.ART_ECHO), "no stack transfer");
+            var singer = cast(h, Armament.THRENODY, RelicArt.SWAN_SONG);
+            singer.setHealth(4);
+            ticks(singer, RelicArt.SWAN_SONG.contact);
+            h.assertValueEqual(singer.getHealth(), 4f, "no lethal payment");
+            h.assertFalse(singer.hasEffect(MobEffects.DAMAGE_BOOST), "no unpaid boon");
+        } finally {
+            mob.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void brokenBubbleAndCrosscutHaveSeparateDamageBeats(GameTestHelper h) {
+        var p = cast(h, Armament.ASTROLABE, RelicArt.AIRLOCK);
+        var mob = spawn(p, EntityType.CREEPER, 0, 4);
+        try {
+            ticks(p, RelicArt.AIRLOCK.contact);
+            h.assertTrue(mob.hasEffect(MobEffects.LEVITATION), "bubble lifts");
+            mob.invulnerableTime = 0;
+            ticks(p, RelicArt.AIRLOCK.cooldown);
+            release(h, p, 28, true, RelicArt.REFRACTION);
+            ticks(p, RelicArt.REFRACTION.contact);
+            h.assertValueEqual(mob.getHealth(), 5.5f, "charged bubble bursts for ten");
+            h.assertFalse(mob.hasEffect(MobEffects.LEVITATION) || mob.hasEffect(MobEffects.WEAKNESS), "seal consumed");
+            h.assertTrue(mob.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "slow spreads");
+            mob.setHealth(20);
+            mob.invulnerableTime = 0;
+            p = cast(h, Armament.LUCENT, RelicArt.STARFALL);
+            ticks(p, RelicArt.STARFALL.contact);
+            h.assertValueEqual(mob.getHealth(), 14f, "crosscut one");
+            mob.invulnerableTime = 0;
+            ticks(p, 11);
+            h.assertValueEqual(mob.getHealth(), 14f, "wait for returning edge");
+            ticks(p, 1);
+            h.assertValueEqual(mob.getHealth(), 7f, "crosscut two");
+        } finally {
+            mob.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void lucentParriesOneFrontalMeleeHit(GameTestHelper h) {
+        var p = cast(h, Armament.LUCENT, RelicArt.RIPOSTE);
+        var mob = spawn(p, EntityType.CREEPER, 0, 3);
+        try {
+            ticks(p, RelicArt.RIPOSTE.contact);
+            var attack = p.damageSources().mobAttack(mob);
+            h.assertFalse(p.hurt(attack, 4), "parry");
+            h.assertValueEqual(p.getHealth(), 20f, "blocked");
+            h.assertValueEqual(mob.getHealth(), 10f, "counter");
+            h.assertTrue(p.hurt(attack, 4), "window spent");
+            h.assertTrue(p.getHealth() < 20, "second blow lands");
+        } finally {
+            mob.discard();
+        }
+        h.succeed();
+    }
+
 
     private static void verifyRecipe(GameTestHelper h, Item weapon, Item a, Item b) {
         var level = h.getLevel();

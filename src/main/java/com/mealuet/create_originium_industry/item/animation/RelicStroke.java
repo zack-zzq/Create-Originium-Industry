@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.item.animation;
 
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.item.RelicArt;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -158,6 +159,7 @@ public record RelicStroke(boolean heavy, float draw, float ready, float load, fl
         float y = (pose.y + 2.3f - 2.15f * focus) * .19f;
         var reach = view.transform(new Vector3f(x * side, y, Math.min(-.62f, (pose.z + 6) / 8.2f)));
         float rotation = heavy ? pose.roll * (.32f + .68f * motion) : pose.roll * .22f;
+        if (Armament.of(art) != null) rotation = Mth.lerp(motion, rotation, pose.roll);
         float carry = heavy ? 9 * (1 - motion) * (1 - load) : 0;
         var angle = view.mul(WeaponGrip.along(side, pose.yaw + carry - 9 * focus, pose.elevation + 24 * focus, rotation));
         if (heavy && both) return WeaponGrip.thirdPerson(shoulder, reach, angle);

@@ -41,7 +41,7 @@ final class RelicTargets {
         return limit(player, eye, eye.add(tip.scale(travel)));
     }
 
-    private static boolean hostile(Player player, LivingEntity mob) {
+    static boolean hostile(Player player, LivingEntity mob) {
         return mob instanceof Enemy && mob.isAlive() && mob.isAttackable()
                 && !mob.isAlliedTo(player) && !player.isAlliedTo(mob) && player.canAttack(mob);
     }

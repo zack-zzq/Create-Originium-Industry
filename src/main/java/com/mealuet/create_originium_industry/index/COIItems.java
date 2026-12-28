@@ -1,6 +1,8 @@
 package com.mealuet.create_originium_industry.index;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.Armament;
+import com.mealuet.create_originium_industry.item.ArmamentItem;
 import com.mealuet.create_originium_industry.item.DaybreakItem;
 import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
@@ -24,6 +26,10 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 
 import static com.mealuet.create_originium_industry.CreateOriginiumIndustry.REGISTRATE;
 
@@ -94,6 +100,15 @@ public final class COIItems {
                 ResourceLocation.fromNamespaceAndPath(CreateOriginiumIndustry.MODID, "pattern_item/" + name));
         REGISTRATE.item(name + "_banner_pattern", p -> new BannerPatternItem(tag, p.stacksTo(1).rarity(Rarity.UNCOMMON)))
                 .register();
+    }
+
+    public static final Map<Armament, ItemEntry<ArmamentItem>> ARMS;
+
+    static {
+        var arms = new EnumMap<Armament, ItemEntry<ArmamentItem>>(Armament.class);
+        for (var arm : Armament.values())
+            arms.put(arm, REGISTRATE.item(arm.id, p -> new ArmamentItem(p, arm)).register());
+        ARMS = Collections.unmodifiableMap(arms);
     }
 
     private static ItemEntry<Item> relic(String name) {

@@ -390,6 +390,138 @@ def relics():
     yield ward
 
 
+def assembly(name, take, speed, wind, second, lock, wet=False):
+    """Keep the take's colour through draw, melee and the tactile charge click."""
+    source, start, end = take
+    draw = Cue(name + '_draw', 582, -16)
+    draw.add('leather', -3, 0, 34, 268, speed, 105, 4600)
+    draw.add(source, 0, 28, start, end, speed + 4, 140, 8200, 4, 166)
+    draw.add('lightclunk2', -4, 167, 23, 267, speed - 8, 72, 3200)
+    yield draw
+
+    swing = Cue(name + '_swing', 475, -15)
+    swing.add('whoosh', 0, 0, wind - 150, wind + 230, speed, 52, 4350, 78, 145)
+    swing.add(second, -6, 48, 9, 119, speed - 15, 85, 2080, 14, 60)
+    if wet:
+        swing.add('wave_02', -9, 68, 474, 1014, 127, 160, 5550, 27, 242)
+    else:
+        swing.add(source, -14, 18, start, end, speed - 7, 413, 7100, 58, 248)
+    yield swing
+
+    latch = Cue(name + '_latch', 496, -16)
+    latch.add(lock, -2, 0, 9, 143, speed, 125, 7000)
+    latch.add(source, -7, 13, start, end, speed + 20, 355, 6400, 9, 190)
+    latch.add('lock_turn_03', 0, 9, 283, 565, speed + 24, 120, 6140, 2, 84)
+    yield latch
+
+
+def deep_arms():
+    # Barbed steel, wet line and a clockwork winch.
+    yield from assembly('marlin', ('multiwind1', 64, 399), 101, 2380, 'swish_3', 'singlewind1')
+    hook = Cue('marlin_silk_hook', 620)
+    hook.add('singlewind2', -3, 1, 9, 143, 75)
+    hook.add('whoosh', -3, 0, 3280, 3620, 128, 85, 5260, 27, 110)
+    hook.add('ratchet1', -2, 41, 376, 687, 74, 254, 6650, 4, 142)
+    hook.add('metal_drop', -1, 278, 167, 299, 78, 116, 6200)
+    hook.add('dull_hammering', 0, 284, 645, 881, 76, 59, 1370)
+    yield hook
+    thrust = Cue('marlin_breakwater', 914, -13.5)
+    thrust.add('impact_3', 0, 0, 331, 586, 87, 63, 3800)
+    thrust.add('swish_4', -4, 8, 9, 119, 70, 70, 2400)
+    thrust.add('whoosh', -1, 14, 1270, 1543, 76, 58, 5570, 35, 153)
+    thrust.add('wave_04', -4, 54, 656, 1576, 115, 160, 6350, 45, 428)
+    thrust.add('steel_scrape_03', -9, 52, 342, 658, 74, 280, 6100, 40, 240)
+    yield thrust
+    surge = Cue('marlin_abyssal_eye', 1616)
+    surge.add('dull_hammering', 0, 0, 1525, 1838, 56, 54, 900)
+    surge.add('wave_02', -3, 0, 474, 1394, 65, 85, 6600, 54, 616)
+    surge.add('wave_03', -6, 403, 930, 1850, 84, 160, 4660, 88, 471)
+    surge.add('multiwind1', -8, 27, 64, 399, 44, 225, 5120, 1, 311)
+    surge.add('whoosh', -4, 641, 3182, 3681, 57, 52, 3290, 123, 415)
+    yield surge
+
+    # A resonant jaw, with air rushing across three different steel ribs.
+    yield from assembly('threnody', ('steel_hit_01', 75, 701), 76, 3400, 'swish_1', 'singlewind3', True)
+    hum = Cue('threnody_hum', 1081, -16)
+    hum.add('lightclunk2', -3, 0, 23, 267, 59, 79, 1740)
+    hum.add('steel_hit_01', -2, 7, 75, 701, 55, 215, 4200, 25, 608)
+    hum.add('ping', -9, 26, 180, 466, 34, 170, 3900, 18, 579)
+    hum.add('wave_02', -8, 0, 474, 1394, 89, 87, 6200, 52, 626)
+    yield hum
+    refrain = Cue('threnody_refrain', 1827, -16)
+    refrain.add('wave_04', -3, 0, 656, 1576, 55, 115, 5160, 79, 673)
+    refrain.add('dull_ping', -2, 0, 218, 393, 27, 142, 4980, 17, 361)
+    refrain.add('steel_hit_01', 0, 2, 75, 701, 35, 193, 4540, 10, 887)
+    refrain.add('whoosh', -4, 351, 3182, 3681, 43, 96, 3100, 256, 671)
+    refrain.add('ping2', -9, 796, 284, 570, 22, 168, 3600, 75, 761)
+    yield refrain
+    song = Cue('threnody_swan_song', 1764, -15)
+    song.add('clash_07', -5, 0, 61, 479, 34, 123, 4570, 12, 643)
+    song.add('low_hammering', 0, 0, 631, 881, 52, 46, 680)
+    song.add('steel_hit_01', -4, 12, 75, 701, 43, 204, 4820, 34, 705)
+    song.add('ping', -8, 98, 180, 466, 23, 239, 3900, 41, 895)
+    song.add('wave_03', -4, 153, 930, 1850, 58, 74, 5680, 181, 810)
+    yield song
+
+    yield from assembly('palimpsest', ('vials_02', 41, 302), 118, 1320, 'swish_6', 'singlewind2', True)
+    dab = Cue('palimpsest_ink_dab', 516, -16)
+    dab.add('swish_3', -2, 0, 4, 124, 117, 95, 3310)
+    dab.add('wave_03', -1, 0, 930, 1580, 151, 160, 7550, 12, 283)
+    dab.add('dull_ping', -9, 12, 218, 393, 83, 204, 5580)
+    yield dab
+    ink = Cue('palimpsest_kraken', 1352)
+    ink.add('impact_3', -1, 0, 331, 586, 64, 61, 2800)
+    ink.add('wave_04', -2, 24, 656, 1576, 74, 120, 7390, 24, 603)
+    ink.add('whoosh', -3, 135, 1270, 1627, 60, 67, 4140, 103, 253)
+    ink.add('swish_6', -3, 693, 4, 124, 41, 71, 3300)
+    ink.add('wave_02', -5, 677, 474, 1118, 115, 149, 6810, 8, 306)
+    yield ink
+    veil = Cue('palimpsest_vanish', 985, -16)
+    veil.add('whoosh', -2, 0, 2300, 2741, 114, 77, 5630, 27, 225)
+    veil.add('wave_02', 0, 0, 474, 1394, 98, 130, 4000, 5, 530)
+    veil.add('whoosh', -4, 182, 3182, 3681, 64, 64, 3120, 106, 532)
+    yield veil
+
+    yield from assembly('astrolabe', ('vials_01', 214, 458), 107, 4500, 'swish_9', 'singlewind1', True)
+    mist = Cue('astrolabe_mist', 714, -16)
+    mist.add('lock_turn_03', -3, 0, 283, 565, 152, 130, 6820)
+    mist.add('wave_02', 0, 14, 474, 1394, 139, 366, 8350, 8, 311)
+    mist.add('whoosh', -4, 18, 3255, 3660, 84, 266, 6800, 8, 285)
+    yield mist
+    lift = Cue('astrolabe_airlock', 979, -16)
+    lift.add('wave_04', 0, 0, 656, 1576, 106, 166, 6590, 9, 358)
+    lift.add('vials_02', -4, 12, 41, 302, 77, 287, 5400)
+    lift.add('vials_01', -8, 247, 214, 458, 95, 320, 6230)
+    lift.add('ping2', -13, 341, 284, 570, 56, 253, 5620, 17, 382)
+    yield lift
+    pop = Cue('astrolabe_refraction', 912)
+    pop.add('glass_breaking', -4, 12, 0, 360, 104, 338, 7930)
+    pop.add('impact_3', -2, 0, 331, 586, 98, 77, 1600)
+    pop.add('wave_03', -1, 13, 930, 1850, 107, 147, 6750, 11, 427)
+    pop.add('vials_01', -9, 78, 214, 458, 70, 199, 5250, 22, 225)
+    yield pop
+
+    yield from assembly('lucent', ('blade_scrape_01', 142, 740), 123, 3400, 'swish_8', 'singlewind3')
+    glint = Cue('lucent_glint', 555, -15)
+    glint.add('swish_8', -3, 0, 6, 119, 95, 65, 3200)
+    glint.add('steel_scrape_01', -5, 7, 244, 455, 88, 270, 7650)
+    glint.add('whoosh', 0, 0, 1250, 1581, 94, 77, 5130, 17, 194)
+    glint.add('vials_02', -10, 14, 41, 302, 105, 278, 6810)
+    yield glint
+    cross = Cue('lucent_starfall', 1164)
+    for i, pitch in enumerate((117, 84)):
+        at = i * 600
+        cross.add('whoosh', -1, at, 3280, 3681, pitch, 61, 4420, 28, 204)
+        cross.add('swish_3', 0, at + 9, 4, 124, pitch - 18, 65, 2800)
+        cross.add('steel_hit_01', -6, at + 21, 75, 701, pitch, 345, 6300, 2, 296)
+    yield cross
+    parry = Cue('lucent_riposte', 881, -16)
+    parry.add('clash_07', -4, 0, 61, 479, 76, 152, 6800, 8, 345)
+    parry.add('lightclunk2', -3, 0, 23, 267, 92, 67, 3180)
+    parry.add('steel_hit_01', -4, 5, 75, 701, 82, 301, 7500, 8, 525)
+    yield parry
+
+
 def credits(script):
     by_pack = defaultdict(set)
     for cue in script:
@@ -430,7 +562,7 @@ def check(cue, ogg, expected=None):
 
 
 def run(verify):
-    script = [*tools(), *blades(), *lantern(), *revolver(), *relics()]
+    script = [*tools(), *blades(), *lantern(), *revolver(), *relics(), *deep_arms()]
     by_event = defaultdict(list)
     files = {}
     seen = set()

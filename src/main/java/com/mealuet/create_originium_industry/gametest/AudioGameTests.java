@@ -2,6 +2,7 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.config.COIClientOptions;
@@ -23,6 +24,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -35,7 +37,8 @@ import java.util.stream.Stream;
 @PrefixGameTestTemplate(false)
 public final class AudioGameTests {
 
-    private static final List<String> EVENTS = List.of(
+    private static final List<String> EVENTS = Stream.concat(Arrays.stream(Armament.values()).flatMap(
+            arm -> arm.cues().stream()), Stream.of(
             "filter_work", "high_dust", "reactor_steady", "reactor_alarm", "cooler_snow", "cooler_frost",
             "drill_work", "drill_overdrive", "saw_work", "saw_overdrive",
             "probe_tick", "clutch_in", "clutch_out",
@@ -46,7 +49,7 @@ public final class AudioGameTests {
             "lantern_chain", "lantern_reveal",
             "watchlight_draw", "watchlight_open", "watchlight_eject", "watchlight_eject_one", "watchlight_seat",
             "watchlight_close", "watchlight_focus", "watchlight_fire", "watchlight_impact"
-    );
+    )).toList();
 
     // Vanilla sound-event references have their own subtitles without bundling game assets.
     private static final Set<String> SENTINELS = Set.of(

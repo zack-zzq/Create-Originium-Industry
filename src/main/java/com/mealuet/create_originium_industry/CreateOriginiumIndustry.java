@@ -8,6 +8,7 @@ import com.mealuet.create_originium_industry.core.oridust.Oridust;
 import com.mealuet.create_originium_industry.core.oridust.ProtectionHooks;
 import com.mealuet.create_originium_industry.core.purest.BasinProcessIndex;
 import com.mealuet.create_originium_industry.index.*;
+import com.mealuet.create_originium_industry.item.ArtEcho;
 import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.WatchlightLoading;
 import com.mealuet.create_originium_industry.network.COINetwork;
@@ -75,6 +76,7 @@ public class CreateOriginiumIndustry
         NeoForge.EVENT_BUS.addListener(ViewerSyncPayload::sync);
         NeoForge.EVENT_BUS.register(COICommands.class);
         NeoForge.EVENT_BUS.register(RelicCast.class);
+        NeoForge.EVENT_BUS.register(ArtEcho.class);
         NeoForge.EVENT_BUS.register(WatchlightLoading.class);
 
         modEventBus.addListener(this::addCreative);

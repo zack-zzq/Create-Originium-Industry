@@ -4,6 +4,11 @@
     "create_originium_industry:aegir_tidesplitter",
     "create_originium_industry:inquisition_rapier",
     "create_originium_industry:aegir_whalefall",
-    "create_originium_industry:iberian_daybreak"
+    "create_originium_industry:iberian_daybreak",
+    "create_originium_industry:aegir_marlin",
+    "create_originium_industry:aegir_threnody",
+    "create_originium_industry:aegir_palimpsest",
+    "create_originium_industry:aegir_astrolabe",
+    "create_originium_industry:aegir_lucent"
   ]
 }

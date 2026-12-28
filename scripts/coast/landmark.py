@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from .site import (BASE, BRONZE, DARK, GREEN, IRON, OAK, PRISM, RIB, ROOF, ROSE, SALT, SHINGLE,
-                   SUN, TILE, TUFF, VENT, WAVE, Site, noise, span)
+                   SEA_GUARDS, SHORE_GUARDS, SUN, TILE, TUFF, VENT, WAVE, Site, noise, span)
 from structure_nbt import encode_structure
 
 STONE = "smooth_sandstone"
@@ -159,12 +159,14 @@ class Landmark(Site):
         self.put(x, y, z, VENT)
         self.put(x, y-1, z, SEA)
 
-    def guard(self, x, z, y=None):
+    def guard(self, x, z, y=None, *, kind=None):
         y = y if y is not None else 4 if self.sea else 1
+        if not self.sea and self.at(x, y-1, z) in (None, "air", "water"):
+            raise ValueError(f"{self.name}: no patrol floor at {x, y, z}")
         for i in span(int(self.sea)):
             for j in span(int(self.sea)):
                 self.clear(x+i, z+j, y, y+(1 if self.sea else 2))
-        self.marker(x, y, z, "skimmer" if self.sea else "warden")
+        self.marker(x, y, z, kind or ("skimmer" if self.sea else "warden"))
 
     def chest(self, x, z, kind, y=1):
         if self.at(x, y-1, z) in (None, "air", "water"):
@@ -175,7 +177,8 @@ class Landmark(Site):
     def pieces(self):
         self.validate()
         markers = Counter(v.kind for v in self.markers.values())
-        if markers['archive'] != 1 or markers['skimmer' if self.sea else 'warden'] < 2:
+        required = SEA_GUARDS if self.sea else SHORE_GUARDS
+        if markers['archive'] != 1 or required.difference(markers) or markers['skimmer' if self.sea else 'warden'] < 2:
             raise ValueError(f"{self.name} missing encounters")
         # Clip to disjoint slices, including the local positions inside block entity records.
         n = self.width

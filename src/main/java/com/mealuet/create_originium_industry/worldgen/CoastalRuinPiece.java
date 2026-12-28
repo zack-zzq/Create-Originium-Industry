@@ -15,6 +15,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -184,22 +185,27 @@ public final class CoastalRuinPiece extends TemplateStructurePiece {
                     default -> CACHE;
                 });
             }
-            case "skimmer", "warden" -> {
-                boolean sea = name.equals("skimmer");
-                level.setBlock(pos, (sea ? Blocks.WATER : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (level.getDifficulty() == Difficulty.PEACEFUL) return;
-                RuinSentinel mob = sea ? COIEntityTypes.TIDE_SKIMMER.get().create(level.getLevel())
-                        : COIEntityTypes.BELL_WARDEN.get().create(level.getLevel());
-                if (mob == null) return;
-                float yaw = getRotation().rotate(Direction.NORTH).toYRot();
-                mob.moveTo(pos, yaw, 0);
-                mob.setYBodyRot(yaw);
-                mob.setYHeadRot(yaw);
-                EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
-                if (mob.isSpawnCancelled()) return;
-                mob.guard(pos);
-                level.addFreshEntityWithPassengers(mob);
-            }
+            case "skimmer" -> station(level, pos, Blocks.WATER, COIEntityTypes.TIDE_SKIMMER.get());
+            case "pincer" -> station(level, pos, Blocks.WATER, COIEntityTypes.RIVET_PINCER.get());
+            case "medusa" -> station(level, pos, Blocks.WATER, COIEntityTypes.BELL_MEDUSA.get());
+            case "warden" -> station(level, pos, Blocks.AIR, COIEntityTypes.BELL_WARDEN.get());
+            case "lantern" -> station(level, pos, Blocks.AIR, COIEntityTypes.FOG_LANTERN.get());
+            case "hound" -> station(level, pos, Blocks.AIR, COIEntityTypes.WINCH_HOUND.get());
         }
+    }
+
+    private void station(ServerLevelAccessor level, BlockPos pos, Block fill, EntityType<? extends RuinSentinel> type) {
+        level.setBlock(pos, fill.defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return;
+        var mob = type.create(level.getLevel());
+        if (mob == null) return;
+        float yaw = getRotation().rotate(Direction.NORTH).toYRot();
+        mob.moveTo(pos, yaw, 0);
+        mob.setYBodyRot(yaw);
+        mob.setYHeadRot(yaw);
+        EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+        if (mob.isSpawnCancelled()) return;
+        mob.guard(pos);
+        level.addFreshEntityWithPassengers(mob);
     }
 }

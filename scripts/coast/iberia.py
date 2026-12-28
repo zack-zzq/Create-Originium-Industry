@@ -414,8 +414,9 @@ def cathedral():
     s.chest(0, 25, "survey", 2)
     s.chest(30, 7, "cache")
     s.guard(1, -24)
-    s.guard(-3, 12)
-    s.guard(23, 5)
+    s.guard(-3, 12, kind="lantern")
+    s.guard(-20, -22, 38)
+    s.guard(23, 5, kind="hound")
     return s
 
 
@@ -585,8 +586,9 @@ def viaduct():
     s.chest(0, 38, "survey")
     s.chest(-29, -33, "cache")
     s.chest(29, 32, "cache")
-    s.guard(-20, -34)
-    s.guard(0, 0, 21)
+    s.guard(-20, -34, kind="hound")
+    s.guard(0, 0, 21, kind="lantern")
+    s.guard(-36, 1, 21)
     s.guard(26, 35)
     return s
 
@@ -829,9 +831,10 @@ def harbor():
     s.chest(3,26,"survey",8)
     s.chest(-31,7,"cache")
     s.chest(30,16,"cache")
-    s.guard(-21,-28)
-    s.guard(24,9)
-    s.guard(-5,13,8)
+    s.guard(-21, -28, kind="hound")
+    s.guard(24, 9)
+    s.guard(-5, 13, 8, kind="lantern")
+    s.guard(-33, 10)
     return s
 
 
@@ -1053,7 +1056,8 @@ def citadel():
     s.chest(0,25,"survey",2)
     s.chest(0,25,"archive",20)
     s.chest(13,-12,"cache")
-    s.guard(-2,-29)
-    s.guard(3,15)
-    s.guard(8,19,19)
+    s.guard(-2, -29)
+    s.guard(4, -12, kind="hound")
+    s.guard(3, 15, kind="lantern")
+    s.guard(8, 19, 19)
     return s

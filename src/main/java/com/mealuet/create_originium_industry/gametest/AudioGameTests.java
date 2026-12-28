@@ -51,7 +51,12 @@ public final class AudioGameTests {
             "skimmer_chirp", "skimmer_fold", "skimmer_dive", "skimmer_hit",
             "skimmer_flop", "skimmer_hurt", "skimmer_death", "warden_rattle",
             "warden_swing", "warden_impact", "warden_step", "warden_hurt",
-            "warden_death", "warden_stun", "warden_wake"
+            "warden_death", "warden_stun", "warden_wake",
+            "medusa_breath", "medusa_charge", "medusa_pulse", "medusa_hurt", "medusa_death",
+            "pincer_tick", "pincer_open", "pincer_snap", "pincer_guard", "pincer_hurt",
+            "pincer_death", "lantern_tinkle", "lantern_focus", "lantern_flare", "lantern_hurt",
+            "lantern_death", "hound_growl", "hound_wind", "hound_leap", "hound_bite", "hound_step",
+            "hound_hurt", "hound_death"
     );
     private static final List<String> ALL_EVENTS = Stream.concat(EVENTS.stream(), SENTINELS.stream()).toList();
     private static final Set<String> DOUBLE = Set.of("tide_draw", "rapier_draw", "lantern_chain");

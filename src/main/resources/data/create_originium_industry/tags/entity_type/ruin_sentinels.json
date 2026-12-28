@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "create_originium_industry:aegir_tide_skimmer",
-    "create_originium_industry:iberian_bell_warden"
+    "create_originium_industry:iberian_bell_warden",
+    "create_originium_industry:aegir_bell_medusa",
+    "create_originium_industry:aegir_rivet_pincer",
+    "create_originium_industry:iberian_fog_lantern",
+    "create_originium_industry:iberian_winch_hound"
   ]
 }

@@ -107,6 +107,10 @@ public final class COIItems {
         pattern("aegir_pole_star");
         egg(COIEntityTypes.TIDE_SKIMMER, 0x143C49, 0x58EBCD);
         egg(COIEntityTypes.BELL_WARDEN, 0x752A30, 0xE2AE58);
+        egg(COIEntityTypes.BELL_MEDUSA, 0x173B57, 0xBCF8FF);
+        egg(COIEntityTypes.RIVET_PINCER, 0x245B5A, 0xE49852);
+        egg(COIEntityTypes.FOG_LANTERN, 0x492034, 0xFFCF6D);
+        egg(COIEntityTypes.WINCH_HOUND, 0x343743, 0xB24334);
         egg(COIEntityTypes.INFECTED_ZOMBIE, 0x4E6953);
         egg(COIEntityTypes.INFECTED_SKELETON, 0xADA5A0);
         egg(COIEntityTypes.INFECTED_CREEPER, 0x78A343);

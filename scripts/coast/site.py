@@ -8,6 +8,8 @@ DARK, TUFF, PRISM = "dark_prismarine", "tuff_bricks", "prismarine_bricks"
 BASE, ROOF, OAK = "stone_bricks", "deepslate_tiles", "dark_oak_planks"
 BRONZE, GREEN = "waxed_weathered_cut_copper", "waxed_oxidized_cut_copper"
 IRON, SHINGLE = "create:industrial_iron_block", "create:waxed_oxidized_copper_shingles"
+SEA_GUARDS = frozenset(("skimmer", "pincer", "medusa"))
+SHORE_GUARDS = frozenset(("warden", "lantern", "hound"))
 FACES = ("north", "east", "south", "west")
 
 
@@ -109,8 +111,8 @@ class Site:
 
     def validate(self):
         self.check_support()
-        allowed = {"foot", "skimmer", "locker"} if self.sea else {
-            "foot", "chart", "warden", *(f"step_{d}" for d in range(2, 7))
+        allowed = {"foot", *SEA_GUARDS, "locker"} if self.sea else {
+            "foot", "chart", *SHORE_GUARDS, *(f"step_{d}" for d in range(2, 7))
         }
         allowed.update(("archive", "cache", "survey", "pier", "cargo", "hoist_gear"))
         if sum(marker.kind == "archive" for marker in self.markers.values()) != 1:
@@ -120,7 +122,7 @@ class Site:
                 raise ValueError(f"Invalid marker {kind} in {self.name}")
             if kind == "foot":
                 assert y == 0 and (x, 1, z) in self.blocks
-            elif kind in ("warden", "skimmer"):
+            elif kind in SEA_GUARDS or kind in SHORE_GUARDS:
                 r = int(self.sea)
                 for dx in span(r):
                     for dz in span(r):

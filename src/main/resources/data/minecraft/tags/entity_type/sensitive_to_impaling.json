@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "create_originium_industry:aegir_tide_skimmer"
+    "create_originium_industry:aegir_tide_skimmer",
+    "create_originium_industry:aegir_bell_medusa",
+    "create_originium_industry:aegir_rivet_pincer"
   ]
 }

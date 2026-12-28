@@ -188,7 +188,9 @@ public final class CoastalRuinGameTests {
                 bells += template.filterBlocks(BlockPos.ZERO, settings, Blocks.BELL).size();
             }
             h.assertValueEqual(counts.getOrDefault("archive", 0), 1, "unique scroll");
-            h.assertTrue(counts.getOrDefault(site.submerged() ? "skimmer" : "warden", 0) >= 2, "encounters");
+            h.assertValueEqual(counts.getOrDefault(site.submerged() ? "skimmer" : "warden", 0), 2, "traditional patrol");
+            h.assertValueEqual(counts.getOrDefault(site.submerged() ? "pincer" : "hound", 0), 1, "melee sentry");
+            h.assertValueEqual(counts.getOrDefault(site.submerged() ? "medusa" : "lantern", 0), 1, "area control");
             h.assertTrue(counts.getOrDefault(site.submerged() ? "locker" : "cache", 0) >= 1, "supplies");
             h.assertTrue(site.submerged() ? grates >= 3 : bells >= 1 && counts.getOrDefault("survey", 0) == 1,
                     "breathable route or shore survey");

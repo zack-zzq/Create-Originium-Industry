@@ -10,9 +10,8 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:exploration_map",
+              "function": "create_originium_industry:tide_chart",
               "destination": "create_originium_industry:aegir_ruins",
-              "decoration": "minecraft:red_x",
               "zoom": 2,
               "search_radius": 6,
               "skip_existing_chunks": false

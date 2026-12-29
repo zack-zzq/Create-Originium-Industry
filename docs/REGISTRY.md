@@ -93,6 +93,8 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `originium` | 源石 | Originium | |
 | `originium_dust` | 源石尘 | Originium Dust | Item form; chunk pollution is separate |
 | `originium_alloy_ingot` | 源石合金锭 | Originium Alloy Ingot | Also tagged under `c:ingots` |
+| `aegir_trim_fin` | 导流鳍 | Trim Fin | Tide Skimmer at any undersea ruin |
+| `iberian_echo_reed` | 余响簧片 | Echo Reed | Bell Warden at any coastal ruin |
 | `aegir_pressure_scute` | 深潜甲片 | Pressure Scute | Rivet Pincer at a landmark |
 | `aegir_resonant_marrow` | 鸣潮髓 | Resonant Marrow | Bell Medusa at a landmark |
 | `iberian_winch_spring` | 绞盘主簧 | Winch Mainspring | Winch Hound at a landmark |
@@ -243,7 +245,8 @@ Shore guards also save `ChimeCooldown` in ticks. Reloading clears any pending at
 All six belong to `#create_originium_industry:ruin_sentinels`, separate from infected mobs.
 The skimmer uses the vanilla aquatic, underwater breathing and Impaling tags.
 
-The four landmark specialists each drop one matching part on a player-credited kill.
+All six ruin guardians drop one matching part on a player-credited kill. The two patrol
+species also inhabit minor sites. Four specialist parts require the larger landmarks.
 Looting can increase the yield to two. Their entity tables check the saved NeoForge
 `STRUCTURE` spawn type, so spawners and spawn eggs still give ordinary loot.
 The part stays available after a chunk reload. No chest or crafting recipe supplies it.

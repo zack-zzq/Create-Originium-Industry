@@ -95,3 +95,43 @@ salvage('iberian_everburning_wick', [
   '...000..........',
   '................',
 ])
+
+// A swept hydrofoil, with two brass hinge bolts on the salvaged root.
+salvage('aegir_trim_fin', [
+  '................',
+  '.............oo.',
+  '...........oovo.',
+  '.........oovuo..',
+  '.......oovutro..',
+  '......ovutsoo...',
+  '.....ovuturo....',
+  '....ovutuqro....',
+  '...oututoqoro...',
+  '..outuroo...o...',
+  '..otsroo........',
+  '.0DGs0FE0.......',
+  '.0CDB0DB0.......',
+  '..0D00B0........',
+  '...00.0.........',
+  '................',
+])
+
+// Forked bell reed with a bob-weight. Retain a dark gap between the tines.
+salvage('iberian_echo_reed', [
+  '................',
+  '...........0a0..',
+  '..........0gfa..',
+  '.........0fea0..',
+  '........0fea.0f0',
+  '.......0fea.0gea',
+  '......0gea.0fea0',
+  '.....0gea.0fea0.',
+  '.....0gea0fea0..',
+  '......0Lgba00...',
+  '....0ea00ba.....',
+  '...0ga...0......',
+  '..0Ggc0.........',
+  '.0DMKda.........',
+  '..0BC0..........',
+  '................',
+])

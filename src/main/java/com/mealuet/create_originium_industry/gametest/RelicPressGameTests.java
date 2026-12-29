@@ -107,7 +107,8 @@ public final class RelicPressGameTests {
         h.runAfterDelay(42, () -> {
             sea.load(h, player, drops, true);
             coast.load(h, player, drops, true);
-            h.assertTrue(drops.isEmpty(), "all four parts used");
+            h.assertValueEqual(drops.keySet(), java.util.Set.of(COIItems.AEGIR_TRIM_FIN.get(),
+                    COIItems.IBERIAN_ECHO_REED.get()), "all four specialist parts used");
         });
         h.runAfterDelay(196, () -> {
             sea.verify(h);

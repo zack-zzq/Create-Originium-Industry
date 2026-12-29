@@ -1,22 +1,22 @@
 package com.mealuet.create_originium_industry.client.ponder;
 
 import com.mealuet.create_originium_industry.entity.RuinSentinel;
-import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
+import com.tterrag.registrate.util.entry.ItemProviderEntry;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.scene.SceneBuilder;
+import net.createmod.ponder.api.scene.PonderStoryBoard;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -27,23 +27,15 @@ import java.util.List;
 
 /** Follow each recovered part from its sentry into the same wall a player can build. */
 final class RelicScenes {
-    private record Drop(EntityType<? extends RuinSentinel> type, Item item) {}
-
     private RelicScenes() {}
 
-    static void whalefall(SceneBuilder builder, SceneBuildingUtil util) {
-        forge(new IndustryScene(builder, COIPonderKeys.WHALEFALL_FORGE), util, COIItems.WHALEFALL.get(),
-                new Drop(COIEntityTypes.BELL_MEDUSA.get(), COIItems.AEGIR_RESONANT_MARROW.get()),
-                new Drop(COIEntityTypes.RIVET_PINCER.get(), COIItems.AEGIR_PRESSURE_SCUTE.get()));
+    static PonderStoryBoard assemble(COIPonderKeys keys, ItemProviderEntry<?, ?> output,
+                                      ForgePlan.Part first, ForgePlan.Part second) {
+        return (builder, util) -> forge(new IndustryScene(builder, keys), util, output.asStack().getItem(), first, second);
     }
 
-    static void daybreak(SceneBuilder builder, SceneBuildingUtil util) {
-        forge(new IndustryScene(builder, COIPonderKeys.DAYBREAK_FORGE), util, COIItems.DAYBREAK.get(),
-                new Drop(COIEntityTypes.FOG_LANTERN.get(), COIItems.IBERIAN_EVERBURNING_WICK.get()),
-                new Drop(COIEntityTypes.WINCH_HOUND.get(), COIItems.IBERIAN_WINCH_SPRING.get()));
-    }
-
-    private static void forge(IndustryScene scene, SceneBuildingUtil util, Item output, Drop first, Drop second) {
+    private static void forge(IndustryScene scene, SceneBuildingUtil util, Item output,
+                              ForgePlan.Part first, ForgePlan.Part second) {
         // Reserve the title and playback strip even at the minimum 320 x 240 GUI.
         // The projected height of the wall and base is about ten blocks at 30 px/block.
         float scale = .86f * scene.getScene().getScaleFactor();
@@ -65,7 +57,7 @@ final class RelicScenes {
         var cells = ingredients(world, output);
         // The language compiler runs without a world. In a live pack a removed or
         // reshaped recipe must never result in a demonstration of a free weapon.
-        if (world != null && (cells.size() != 25 || !contains(cells, first.item) || !contains(cells, second.item))) {
+        if (world != null && (cells.size() != 25 || !contains(cells, first.trophy.get()) || !contains(cells, second.trophy.get()))) {
             scene.markAsFinished();
             return;
         }
@@ -108,7 +100,7 @@ final class RelicScenes {
             if (part.isEmpty()) {
                 scene.world().modifyBlockEntityNBT(util.select().position(cell(i)), MechanicalCrafterBlockEntity.class,
                         tag -> tag.putBoolean("Cover", true));
-            } else if (!part.test(first.item.getDefaultInstance()) && !part.test(second.item.getDefaultInstance())) {
+            } else if (!part.test(first.trophy.asStack()) && !part.test(second.trophy.asStack())) {
                 insert(scene, cell(i), part.getItems()[0]);
             }
             if (i % 5 == 4) scene.idle(8);
@@ -119,7 +111,7 @@ final class RelicScenes {
         // between cells and insertion into the depot are driven by the block entities.
         scene.world().setCraftingResult(depot.above(), output.getDefaultInstance());
         for (var drop : List.of(first, second)) {
-            var stack = drop.item.getDefaultInstance();
+            var stack = drop.trophy.asStack();
             for (int i = 0; i < cells.size(); i++) {
                 if (!cells.get(i).test(stack)) continue;
                 var pos = cell(i);
@@ -140,10 +132,10 @@ final class RelicScenes {
         scene.finish();
     }
 
-    private static void recover(IndustryScene scene, SceneBuildingUtil util, Drop drop, BlockPos plinth, float yaw) {
+    private static void recover(IndustryScene scene, SceneBuildingUtil util, ForgePlan.Part drop, BlockPos plinth, float yaw) {
         var at = util.vector().topOf(plinth);
         var guard = scene.world().createEntity(level -> {
-            var mob = drop.type.create(level);
+            var mob = drop.guard.get().create(level);
             mob.moveTo(at.x, at.y, at.z, yaw, 0);
             mob.setYBodyRot(yaw);
             mob.setYHeadRot(yaw);
@@ -161,7 +153,7 @@ final class RelicScenes {
         scene.idle(7);
         scene.world().modifyEntity(guard, Entity::discard);
         scene.effects().indicateSuccess(plinth);
-        var stack = drop.item.getDefaultInstance();
+        var stack = drop.trophy.asStack();
         var item = scene.world().createItemEntity(at.add(0, .35, 0), new Vec3(0, .13, 0), stack);
         scene.overlay().showControls(at.add(1, .6, 0), Pointing.RIGHT, 48).withItem(stack);
         scene.idle(55);

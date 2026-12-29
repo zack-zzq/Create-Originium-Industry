@@ -1,13 +1,24 @@
 package com.mealuet.create_originium_industry.ponder;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.item.Armament;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
-/** Ponder numbers text from one in registration order. Scene ids are shared with the NBT files. */
-public record COIPonderKeys(String id, int captions) {
+/** Captions are numbered from one. Lessons can share a stage without sharing a translation id. */
+public record COIPonderKeys(String id, int captions, String schematic) {
+    private COIPonderKeys(String id, int captions) {
+        this(id, captions, id);
+    }
+
+    public static COIPonderKeys forge(Armament arm) {
+        var stage = arm.id.startsWith("aegir_") ? WHALEFALL_FORGE : DAYBREAK_FORGE;
+        return new COIPonderKeys(arm.id + "_forge", stage.captions, stage.schematic);
+    }
+
     public static final COIPonderKeys DUST_GENERATION = new COIPonderKeys("dust_generation", 4);
     public static final COIPonderKeys DUST_FILTER = new COIPonderKeys("dust_filter", 5);
     public static final COIPonderKeys PUREST_SUPERCOOLING = new COIPonderKeys("purest_supercooling", 6);
@@ -24,10 +35,12 @@ public record COIPonderKeys(String id, int captions) {
     public static final COIPonderKeys POWERED_TOOLS = new COIPonderKeys("powered_tools", 5);
     public static final COIPonderKeys WHALEFALL_FORGE = new COIPonderKeys("whalefall_forge", 6);
     public static final COIPonderKeys DAYBREAK_FORGE = new COIPonderKeys("daybreak_forge", 6);
-    public static final List<COIPonderKeys> SCENES = List.of(
+    private static final List<COIPonderKeys> BASE = List.of(
             DUST_GENERATION, DUST_FILTER, PUREST_SUPERCOOLING, POWER_CORE, ORIGINIUM_GEODE,
             CRYSTAL_CLUSTERS, CRYSTAL_FARMING, CATALYST_SUPPLY, SIEVE_FEEDING, FUEL_SUPPLY, FACTORY_RECOVERY,
             SURPLUS_FUEL, WORKSHOP_RESTART, POWERED_TOOLS, WHALEFALL_FORGE, DAYBREAK_FORGE);
+    public static final List<COIPonderKeys> SCENES = Stream.concat(BASE.stream(),
+            Stream.of(Armament.values()).map(COIPonderKeys::forge)).toList();
 
     public static final String TAG_ORIGINIUM_INDUSTRY = "originium_industry";
     private static final String PREFIX = CreateOriginiumIndustry.MODID + ".ponder.";

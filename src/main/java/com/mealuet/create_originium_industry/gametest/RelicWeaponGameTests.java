@@ -13,6 +13,7 @@ import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.animation.ArmStroke;
 import com.mealuet.create_originium_industry.item.animation.RelicStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import com.mealuet.create_originium_industry.network.RelicCastPayload;
 import com.mealuet.create_originium_industry.network.RelicCastPayload.Phase;
 import com.mealuet.create_originium_industry.network.RelicImpactPayload;
@@ -502,20 +503,8 @@ public final class RelicWeaponGameTests {
         verifyRecipe(h, COIItems.DAYBREAK.get(), COIItems.IBERIAN_WINCH_SPRING.get(),
                 COIItems.IBERIAN_EVERBURNING_WICK.get());
         for (Armament arm : Armament.values()) {
-            var first = switch (arm) {
-                case MARLIN, LUCENT, ASTROLABE, INKFALL, LIONFISH -> COIItems.AEGIR_PRESSURE_SCUTE;
-                case THRENODY, PALIMPSEST -> COIItems.AEGIR_RESONANT_MARROW;
-                case DESTREZA, PETREL, WAYPOINT, DARTFROG -> COIItems.IBERIAN_WINCH_SPRING;
-                case LODESTAR, UNDERTIDE, EVENTIDE, SAFFRON, HAVEN, LETHE, FULGUR -> COIItems.IBERIAN_EVERBURNING_WICK;
-            };
-            var second = switch (arm) {
-                case MARLIN, LUCENT, ASTROLABE, THRENODY, PALIMPSEST, LIONFISH -> COIItems.AEGIR_TRIM_FIN;
-                case INKFALL -> COIItems.AEGIR_RESONANT_MARROW;
-                case LODESTAR, UNDERTIDE, HAVEN, FULGUR -> COIItems.IBERIAN_WINCH_SPRING;
-                default -> COIItems.IBERIAN_ECHO_REED;
-            };
-            verifyRecipe(h, arm.ranged() ? COIItems.ORDNANCE.get(arm).get() : COIItems.ARMS.get(arm).get(),
-                    first.get(), second.get());
+            var plan = ForgePlan.of(arm);
+            verifyRecipe(h, COIItems.armament(arm).get(), plan.first.trophy.get(), plan.second.trophy.get());
         }
         h.succeed();
     }

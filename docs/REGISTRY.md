@@ -118,6 +118,24 @@ are **not** a stability contract. Prefer `Oridust` / `VisibleDust` /
 | `inquisition_lantern` | 归航余火 | Ember of Homecoming | Reveals infected and crystallizing monsters and ruin sentinels |
 | `aegir_whalefall` | 鲸落无声 | Whalefall | Two-handed grappling anchor |
 | `iberian_daybreak` | 长夜将明 | First Light of Dawn | One-handed focusing mirror |
+| `aegir_marlin` | 霜锋裁浪 | Seamripper | Harpoon, Pressure Scute + Trim Fin |
+| `aegir_threnody` | 沉歌未央 | Drowned Refrain | Resonator, Resonant Marrow + Trim Fin |
+| `aegir_inkfall` | 落墨无痕 | Inkfall | Ink rifle, Pressure Scute + Resonant Marrow |
+| `aegir_palimpsest` | 海若有色 | The Living Canvas | Ink brush, Resonant Marrow + Trim Fin |
+| `aegir_astrolabe` | 雾海量星 | A Sea in Degrees | Astrolabe, Trim Fin + Pressure Scute |
+| `aegir_lucent` | 碧落流金 | Gilt Current | Crystal saber, Pressure Scute + Trim Fin |
+| `aegir_lionfish` | 逆鳞之誓 | Nacre Oath | Shield bow, Trim Fin + Pressure Scute |
+| `iberian_destreza` | 金棘无律 | Gilded Exception | Injector blade, Winch Mainspring + Echo Reed |
+| `iberian_lodestar` | 白昼引航 | Quicksilver North | Mercury gauntlet, Everlasting Wick + Winch Mainspring |
+| `iberian_petrel` | 海燕裁云 | Petrel’s Verdict | Sword cane, Echo Reed + Winch Mainspring |
+| `iberian_undertide` | 余生如沫 | Borrowed Tides | Tide scythe, Everlasting Wick + Winch Mainspring |
+| `iberian_dartfrog` | 靛蓝余吻 | Cobalt Kiss | Venom crossbow, Winch Mainspring + Echo Reed |
+| `iberian_fulgur` | 静海雷鸣 | Thunder at Slack Tide | Induction gun, Winch Mainspring + Everlasting Wick |
+| `iberian_eventide` | 暮光囚笼 | The Violet Hour | Hourglass, Everlasting Wick + Echo Reed |
+| `iberian_saffron` | 盐风送暖 | Saltwind Benediction | Censer, Echo Reed + Everlasting Wick |
+| `iberian_waypoint` | 失路之北 | True Bearings | Surveyor, Echo Reed + Winch Mainspring |
+| `iberian_haven` | 长明伞下 | A Light in the Rain | Lantern parasol, Winch Mainspring + Everlasting Wick |
+| `iberian_lethe` | 遗忘之雨 | Lethe’s Rain | Rain parasol, Everlasting Wick + Echo Reed |
 | `originium_alloy_casing` | 源石合金壳体 | Originium Alloy Casing | Pollution-resistant casing (BlockItem) |
 | `originium_alloy_sieve` | 源石合金滤网 | Originium Alloy Sieve | Filter upgrade attachment; also kinetic-filter insert |
 | `originium_core_housing` | 源石核心外壳 | Originium Core Housing | M3 reactor shell precursor (BlockItem) |
@@ -285,6 +303,8 @@ Exposure-layer effect. Long-term infection uses vanilla effects via `InfectionSt
 
 | Attachment id | Holder | Current NBT keys | Schema version |
 |---|---|---|---|
+| `art_echo` | player | Delayed pulses, counter windows and party rescue. | transient |
+| `sleep_until` | living entity | Expiry of Lullaby. Taking damage wakes the target. | transient |
 | `relic_cast` | player | None. Tracks a stroke or a remote hold seen partway through. | transient |
 | `chunk_oridust_data` | chunk (legacy; lazy-migrated into SavedData) | `version` (1), `DustLevel` (int) | **1** (missing `version` = 0, identity migrate of `DustLevel`) |
 | `player_exposure_data` | player (`copyOnDeath`) | `version` (1), `Exposure`, `Infection` (ints) | **1** (missing `version` = 0, identity migrate of `Exposure`/`Infection`) |
@@ -511,7 +531,12 @@ Hold Use in the main hand until the detent sounds, then release. A quick tap and
 | First Light of Dawn | Hold 15 ticks | 6 / 19 / 48 | 2 | Pierce up to four enemies along a 22-block ray, 8 magic or 11 against glowing foes |
 | First Light of Dawn | Hold 15 ticks, crouch | 7 / 22 / 74 | 3 | Mark and weaken within 5 blocks, 5 magic. A successful hit grants Resistance I for 2 s |
 
-The server sends `relic_cast` v2 with actor id, UUID, technique, phase and elapsed ticks. A new observer joins the current hold or stroke without replaying the draw. A hold supplies visual progress only. The server selects the technique on release and sends a cancellation if the stroke ends early, even for an identical replacement stack. `relic_impact` carries the technique and two world positions at contact. The tracer starts at the weapon, while aim and collision start at the eye. Neither payload accepts client input. Guard drops must come from the same faction as the weapon. Use a powered 5 × 5 array with covers on empty cells, or start the grid with a redstone pulse.
+Each of the 18 additional relics has three actions. [See the gallery, controls and cooldowns](ARSENAL.zh-CN.md).
+The 14 new melee and support items use the 900-durability alloy tier. Release Use before the latch for the quick action. Release it after the latch for the charged action. Crouch at full release to select the alternate action. Their attacks target visible hostile mobs. Support can reach the caster, teammates, other unteamed players when the caster is unteamed and the caster’s tamed animals.
+
+Inkfall, Nacre Oath, Cobalt Kiss and Thunder at Slack Tide have 720 durability, accept alloy repairs and operate in the main hand. Each shot spends one round from the six-shard `watchlight_cylinder`. Attack fires, Use aims, and Reload tops up in 36 ticks. The server checks the uninterrupted aim duration and crouching state on the trigger edge. Survival shots submit 12 dust. `watchlight_input` v2 sends input only. `watchlight_cycle` v3 includes the confirmed technique and the cylinder for observers. A reload restarts aim timing.
+
+The server sends `relic_cast` v3 with actor id, UUID, technique, phase and elapsed ticks. A new observer joins the current hold or stroke without replaying the draw. A hold supplies visual progress only. The server selects the technique on release and sends a cancellation if the stroke ends early, even for an identical replacement stack. `relic_impact` v3 carries the technique and two world positions at contact. The tracer starts at the weapon, while aim and collision start at the eye. Neither payload accepts client input. Guard drops must come from the same faction as the weapon. Use a powered 5 × 5 array with covers on empty cells, or start the grid with a redstone pulse.
 
 ## Frozen recipe ids
 
@@ -1138,16 +1163,21 @@ Ponder scene ids (additive; do not rename once shipped):
 | `whalefall_forge` | `ponder/whalefall_forge.nbt` | Whalefall, Resonant Marrow, Pressure Scute |
 | `daybreak_forge` | `ponder/daybreak_forge.nbt` | First Light of Dawn, Everlasting Wick, Winch Mainspring |
 
+The other 18 [armaments](ARSENAL.zh-CN.md) each have a separate `<item_id>_forge`
+lesson with six keyframes. They share the two regional stages above. The Trim Fin
+opens Seamripper, the Echo Reed opens Gilded Exception. The other four trophies
+keep their original shortcuts. Each finished item opens its own lesson.
+
 Tag id: `originium_industry`.
 
 Schematics are gzip vanilla structure NBTs at
-`assets/create_originium_industry/ponder/<id>.nbt`. Regenerate with
+`assets/create_originium_industry/ponder/<schematic>.nbt`. Regenerate with
 `python3 scripts/gen_ponder_schematics.py`. Pass `--check` to compare the
 uncompressed structures against the generator without modifying any files.
 All scenes use a 7 × 7 plate. Keep the indicator faces visible from the
 northwest and put each sieve and nozzle support opposite its facing. A cooler stands directly below the Basin.
 
-In both forge lessons the player faces south toward a north-facing 5 × 5
+In each forge lesson the player faces south toward a north-facing 5 × 5
 crafter wall. Ingredients come from the active mechanical recipe. Its first
 column is at x = 5 and its top row is at y = 6. Both wings feed the middle
 column and the bottom cell feeds the depot below. Ponder's virtual crafters
@@ -1219,7 +1249,8 @@ High-dust volume follows `simplifyParticles` / `particleDensity`. `reduceFlicker
 
 ### Field equipment sounds
 
-These 37 positional events use 74 mono Vorbis files at 48 kHz. They share
+The original field gear and first pair of relics use 37 positional events and 74 mono Vorbis files at 48 kHz.
+The other 18 add 112 more events. Their ids use the short item name followed by the action, for example `marlin_silk_hook`. Each melee or support weapon has draw, swing, latch and three technique cues. A ranged weapon has draw, open, seat, latch and three shot cues. All equipment together uses 186 recorded-effect files. They share
 the Players sound category and the subtitle key `subtitles.create_originium_industry.<event>`. An observer
 plays draw and swing cues from the hand animation. The server sends the
 impact, overdrive switch, reload, focus, shot and reveal cues.

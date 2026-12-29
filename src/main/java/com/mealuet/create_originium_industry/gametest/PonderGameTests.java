@@ -9,6 +9,7 @@ import com.mealuet.create_originium_industry.client.ponder.COIPonderPlugin;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -116,6 +117,17 @@ public final class PonderGameTests {
                 COIItems.IBERIAN_EVERBURNING_WICK.getId())) {
             helper.assertValueEqual(bindings.get(item), Set.of(COIPonderKeys.DAYBREAK_FORGE.id()), "mirror from " + item);
         }
+        for (var arm : Armament.values()) {
+            var item = COIItems.armament(arm).getId();
+            var keys = COIPonderKeys.forge(arm);
+            helper.assertValueEqual(bindings.get(item), Set.of(keys.id()), "personal forge from " + item);
+            helper.assertValueEqual(keys.schematic(), arm.id.startsWith("aegir_") ? "whalefall_forge" : "daybreak_forge",
+                    "regional backdrop " + arm);
+        }
+        helper.assertValueEqual(bindings.get(COIItems.AEGIR_TRIM_FIN.getId()),
+                Set.of(COIPonderKeys.forge(Armament.MARLIN).id()), "fin shortcut");
+        helper.assertValueEqual(bindings.get(COIItems.IBERIAN_ECHO_REED.getId()),
+                Set.of(COIPonderKeys.forge(Armament.DESTREZA).id()), "reed shortcut");
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
@@ -568,7 +580,7 @@ public final class PonderGameTests {
     }
 
     private static CompoundTag schematic(COIPonderKeys scene) throws IOException {
-        String path = TestResources.ASSETS + "ponder/" + scene.id() + ".nbt";
+        String path = TestResources.ASSETS + "ponder/" + scene.schematic() + ".nbt";
         try (var in = CreateOriginiumIndustry.class.getResourceAsStream(path)) {
             if (in == null) throw new IOException("Missing " + path);
             return NbtIo.readCompressed(in, NbtAccounter.create(2 * 1024 * 1024));

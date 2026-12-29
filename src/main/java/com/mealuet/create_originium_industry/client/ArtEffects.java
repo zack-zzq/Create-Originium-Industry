@@ -54,7 +54,10 @@ final class ArtEffects {
             case UNDERTIDE -> ParticleTypes.BUBBLE_POP;
             case EVENTIDE -> ParticleTypes.WITCH;
             case SAFFRON -> ParticleTypes.SMALL_FLAME;
-            case WAYPOINT -> ParticleTypes.ELECTRIC_SPARK;
+            case WAYPOINT, FULGUR -> ParticleTypes.ELECTRIC_SPARK;
+            case INKFALL -> ParticleTypes.SQUID_INK;
+            case LIONFISH -> ParticleTypes.NAUTILUS;
+            case DARTFROG -> ParticleTypes.GLOW;
             case LETHE -> ParticleTypes.FALLING_WATER;
         };
         int count = hit.art() == arm.tap || arm == Armament.PALIMPSEST ? 8 : 16;
@@ -82,6 +85,7 @@ final class ArtEffects {
             f.arc(f.b, X, Z, 1.25 - .85 * f.grow, .036, 0, TAU, 0xe14261);
         } else if (hit.beat() == Beat.LAUNCH) f.ray(.049);
         else if (arm.family() == Armament.Family.ABYSSAL) f.abyss(hit);
+        else if (arm.ranged()) OrdnanceEffects.paint(f, hit);
         else BeaconEffects.paint(f, hit);
         return true;
     }

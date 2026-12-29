@@ -1,0 +1,48 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  F  ",
+    " YIY ",
+    "ACPTA",
+    " G0G ",
+    "  L  "
+  ],
+  "key": {
+    "F": {
+      "item": "create_originium_industry:aegir_trim_fin"
+    },
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "C": {
+      "item": "create_originium_industry:aegir_pressure_scute"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "T": {
+      "item": "create:precision_mechanism"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "0": {
+      "item": "minecraft:shield"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_lionfish",
+    "count": 1
+  }
+}

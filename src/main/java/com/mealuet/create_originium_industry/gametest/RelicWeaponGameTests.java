@@ -5,6 +5,7 @@ import com.mealuet.create_originium_industry.core.oridust.PlayerExposure;
 import com.mealuet.create_originium_industry.index.COIAttachments;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.Armament;
+import com.mealuet.create_originium_industry.item.OrdnanceItem;
 import com.mealuet.create_originium_industry.item.ArtEcho;
 import com.mealuet.create_originium_industry.item.RelicArt;
 import com.mealuet.create_originium_industry.item.RelicCast;
@@ -397,7 +398,7 @@ public final class RelicWeaponGameTests {
             var b = new Vec3(2.25, 73.5, 44.125);
             for (var art : RelicArt.values()) {
                 for (var phase : Phase.values()) {
-                    var cue = new RelicCastPayload(caster, art, phase, art.contact - 1);
+                    var cue = new RelicCastPayload(caster, art, phase, Math.max(0, art.contact - 1));
                     RelicCastPayload.STREAM_CODEC.encode(bytes, cue);
                     h.assertValueEqual(RelicCastPayload.STREAM_CODEC.decode(bytes), cue, "hand time");
                     RelicCast.observe(caster, cue);
@@ -422,8 +423,10 @@ public final class RelicWeaponGameTests {
             var arm = Armament.of(art);
             int owners = (COIItems.WHALEFALL.get().owns(art) ? 1 : 0)
                     + (COIItems.DAYBREAK.get().owns(art) ? 1 : 0)
+                    + (int) COIItems.ORDNANCE.values().stream().filter(item -> item.get().arm == arm).count()
                     + (int) COIItems.ARMS.values().stream().filter(item -> item.get().owns(art)).count();
             h.assertValueEqual(owners, 1, "one mechanism for " + art);
+            if (arm != null && arm.ranged()) continue;
             boolean two = arm == null ? COIItems.WHALEFALL.get().owns(art) : arm.twoHanded;
             for (int side : new int[]{1, -1}) {
                 for (boolean slim : new boolean[]{false, true}) {
@@ -500,17 +503,19 @@ public final class RelicWeaponGameTests {
                 COIItems.IBERIAN_EVERBURNING_WICK.get());
         for (Armament arm : Armament.values()) {
             var first = switch (arm) {
-                case MARLIN, LUCENT, ASTROLABE -> COIItems.AEGIR_PRESSURE_SCUTE;
+                case MARLIN, LUCENT, ASTROLABE, INKFALL, LIONFISH -> COIItems.AEGIR_PRESSURE_SCUTE;
                 case THRENODY, PALIMPSEST -> COIItems.AEGIR_RESONANT_MARROW;
-                case DESTREZA, PETREL, WAYPOINT -> COIItems.IBERIAN_WINCH_SPRING;
-                case LODESTAR, UNDERTIDE, EVENTIDE, SAFFRON, HAVEN, LETHE -> COIItems.IBERIAN_EVERBURNING_WICK;
+                case DESTREZA, PETREL, WAYPOINT, DARTFROG -> COIItems.IBERIAN_WINCH_SPRING;
+                case LODESTAR, UNDERTIDE, EVENTIDE, SAFFRON, HAVEN, LETHE, FULGUR -> COIItems.IBERIAN_EVERBURNING_WICK;
             };
             var second = switch (arm) {
-                case MARLIN, LUCENT, ASTROLABE, THRENODY, PALIMPSEST -> COIItems.AEGIR_TRIM_FIN;
-                case LODESTAR, UNDERTIDE, HAVEN -> COIItems.IBERIAN_WINCH_SPRING;
+                case MARLIN, LUCENT, ASTROLABE, THRENODY, PALIMPSEST, LIONFISH -> COIItems.AEGIR_TRIM_FIN;
+                case INKFALL -> COIItems.AEGIR_RESONANT_MARROW;
+                case LODESTAR, UNDERTIDE, HAVEN, FULGUR -> COIItems.IBERIAN_WINCH_SPRING;
                 default -> COIItems.IBERIAN_ECHO_REED;
             };
-            verifyRecipe(h, COIItems.ARMS.get(arm).get(), first.get(), second.get());
+            verifyRecipe(h, arm.ranged() ? COIItems.ORDNANCE.get(arm).get() : COIItems.ARMS.get(arm).get(),
+                    first.get(), second.get());
         }
         h.succeed();
     }
@@ -524,7 +529,7 @@ public final class RelicWeaponGameTests {
 
     @GameTest(template = "test_geode", batch = "relic_arms")
     public static void relicDetentsBoundTheirCostsAndExcludeBystanders(GameTestHelper h) {
-        for (var arm : Armament.values()) {
+        for (var arm : COIItems.ARMS.keySet()) {
             for (var art : List.of(arm.tap, arm.charged, arm.alternate)) {
                 Player player = cast(h, arm, art);
                 var held = player.getMainHandItem();
@@ -810,7 +815,8 @@ public final class RelicWeaponGameTests {
         h.assertValueEqual(stacks.stream().filter(s -> s.is(b)).count(), 1L, "one second trophy");
         h.assertFalse(recipe.matches(CraftingInput.of(5, 5, stacks), level), "mechanical only");
         var result = RecipeGridHandler.tryToApplyRecipe(level, grid(h, stacks));
-        h.assertTrue(result.is(weapon) && result.getCount() == 1 && result.is(ItemTags.SWORDS), "crafts weapon");
+        h.assertTrue(result.is(weapon) && result.getCount() == 1 && result.is(weapon instanceof OrdnanceItem
+                ? ItemTags.DURABILITY_ENCHANTABLE : ItemTags.SWORDS), "crafts weapon");
         h.assertTrue(weapon.isValidRepairItem(result, COIItems.ORIGINIUM_ALLOY_INGOT.asStack()), "alloy repairs");
         for (int i = 0; i < stacks.size(); i++) {
             var actual = stacks.get(i);

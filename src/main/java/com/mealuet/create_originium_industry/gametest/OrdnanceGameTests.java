@@ -1,0 +1,340 @@
+package com.mealuet.create_originium_industry.gametest;
+
+import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
+import com.mealuet.create_originium_industry.index.COIAttachments;
+import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.Armament;
+import com.mealuet.create_originium_industry.item.OrdnanceItem;
+import com.mealuet.create_originium_industry.item.RelicWeaponItem;
+import com.mealuet.create_originium_industry.item.WatchlightCylinder;
+import com.mealuet.create_originium_industry.item.WatchlightItem;
+import com.mealuet.create_originium_industry.item.WatchlightLoading;
+import com.mealuet.create_originium_industry.item.animation.OrdnanceStroke;
+import com.mealuet.create_originium_industry.item.animation.WatchlightStroke;
+import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
+import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
+import com.mealuet.create_originium_industry.network.WatchlightInputPayload;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.joml.Vector3f;
+
+import java.util.List;
+
+import static com.mealuet.create_originium_industry.item.Armament.*;
+import static com.mealuet.create_originium_industry.item.WatchlightItem.RELOAD_TICKS;
+import static net.minecraft.world.InteractionHand.MAIN_HAND;
+
+@GameTestHolder(CreateOriginiumIndustry.MODID)
+@PrefixGameTestTemplate(false)
+public final class OrdnanceGameTests {
+    private OrdnanceGameTests() {}
+
+    private static void tick(Player p, int n) {
+        for (int i = 0; i < n; ++i) p.tick();
+    }
+
+    private static Player shooter(GameTestHelper h, Armament arm, int count) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        p.setPos(h.absoluteVec(new Vec3(16.5, 3, 10.5)));
+        p.setNoGravity(true);
+        p.setYRot(0);
+        p.setXRot(0);
+        var stack = COIItems.ORDNANCE.get(arm).asStack();
+        new WatchlightCylinder(count, 0).store(stack);
+        p.setItemInHand(MAIN_HAND, stack);
+        tick(p, 3);
+        return p;
+    }
+
+    private static Mob target(Player p, EntityType<? extends Mob> type, double x, double z) {
+        var mob = type.create(p.level());
+        mob.setNoAi(true);
+        mob.setNoGravity(true);
+        mob.setPos(p.position().add(x, 0, z));
+        mob.setOnGround(true);
+        if (!p.level().addFreshEntity(mob)) throw new IllegalStateException("missing target");
+        return mob;
+    }
+
+    private static void aim(Player p, boolean crouch) {
+        ItemStack stack = p.getMainHandItem();
+        p.setShiftKeyDown(crouch);
+        stack.use(p.level(), p, MAIN_HAND);
+        tick(p, ((OrdnanceItem) stack.getItem()).arm.windup);
+    }
+
+    private static void trigger(Player p) {
+        new WatchlightInputPayload(p.getInventory().selected, false, false).apply(p);
+    }
+
+    private static void reload(Player p) {
+        new WatchlightInputPayload(p.getInventory().selected, false, true).apply(p);
+    }
+
+    @GameTest(template = "test_geode", batch = "ordnance")
+    public static void twelveTriggersShareOneServerGate(GameTestHelper h) {
+        h.assertValueEqual(COIItems.ORDNANCE.size(), 4, "all receivers");
+        for (var arm : COIItems.ORDNANCE.keySet()) {
+            for (var art : List.of(arm.tap, arm.charged, arm.alternate)) {
+                var p = shooter(h, arm, 6);
+                var stack = p.getMainHandItem();
+                h.assertValueEqual(RelicWeaponItem.occupiesBothHands(stack), arm.twoHanded, "forward grip");
+                var gun = (OrdnanceItem) stack.getItem();
+                h.assertTrue(gun.select(arm.windup - 1, true) == arm.tap, "early trigger");
+                h.assertTrue(gun.select(arm.windup, false) == arm.charged, "focused trigger");
+                h.assertTrue(gun.select(arm.windup, true) == arm.alternate, "braced trigger");
+                var foe = target(p, EntityType.CREEPER, 0, 5);
+                var animal = target(p, EntityType.COW, 0, 3);
+                float before = animal.getHealth();
+                try (var air = new TestAir(h.getLevel(), p.blockPosition())) {
+                    aim(p, false);
+                    p.releaseUsingItem();
+                    h.assertTrue(foe.getHealth() == 20 && WatchlightCylinder.of(stack).remaining() == 6, "no bow release");
+                    if (art != arm.tap) aim(p, art == arm.alternate);
+                    new WatchlightInputPayload(4, false, false).apply(p);
+                    new WatchlightInputPayload(0, true, false).apply(p);
+                    h.assertValueEqual(air.dust(), 0, "invalid input cannot spend a round");
+                    trigger(p);
+                    trigger(p);
+                    h.assertTrue(foe.getHealth() < 20, "contact " + art);
+                    h.assertValueEqual(animal.getHealth(), before, "no damage to bystanders " + art);
+                    h.assertValueEqual(WatchlightCylinder.of(stack).remaining(), 5, "single payment " + art);
+                    h.assertValueEqual(stack.getDamageValue(), art.wear, "wear " + art);
+                    h.assertValueEqual(air.dust(), 12, "single exhaust " + art);
+                    tick(p, art.cooldown - 1);
+                    trigger(p);
+                    h.assertValueEqual(WatchlightCylinder.of(stack).remaining(), 5, "recovery " + art);
+                    tick(p, 1);
+                    trigger(p);
+                    h.assertValueEqual(WatchlightCylinder.of(stack).remaining(), 4, "next cycle " + art);
+                } finally {
+                    animal.discard();
+                    foe.discard();
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
+    public static void cassettesAbortCleanlyAndNeverChargeWhileOpen(GameTestHelper h) {
+        for (var arm : COIItems.ORDNANCE.keySet()) {
+            var p = shooter(h, arm, 0);
+            var stack = p.getMainHandItem();
+            var supply = COIItems.ORIGINIUM_SHARD.asStack(9);
+            p.getInventory().setItem(5, supply);
+            tick(p, RELOAD_TICKS);
+            h.assertTrue(WatchlightCylinder.of(stack).remaining() == 6 && supply.getCount() == 3, "automatic");
+            try (var air = new TestAir(h.getLevel(), p.blockPosition())) {
+                trigger(p);
+                reload(p);
+                tick(p, arm.tap.cooldown + 16);
+                trigger(p);
+                h.assertTrue(WatchlightLoading.active(p) && supply.getCount() == 3 && air.dust() == 12, "open receiver");
+                p.setItemInHand(MAIN_HAND, stack.copy());
+                tick(p, 1);
+                h.assertFalse(WatchlightLoading.active(p), "same model cannot finish old reload");
+                stack = p.getMainHandItem();
+                h.assertTrue(WatchlightCylinder.of(stack).remaining() == 5 && supply.getCount() == 3, "no early debit");
+                aim(p, true);
+                reload(p);
+                tick(p, RELOAD_TICKS - 1);
+                reload(p);
+                tick(p, 1);
+                h.assertTrue(WatchlightCylinder.of(stack).remaining() == 6 && supply.getCount() == 2, "one reserved vacancy");
+                trigger(p);
+                h.assertValueEqual(stack.getDamageValue(), 2 * arm.tap.wear, "no instant focus after reload");
+            }
+            p.stopUsingItem();
+            p.setItemInHand(MAIN_HAND, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.OFF_HAND, stack);
+            h.assertTrue(WatchlightItem.activeHand(p) == null, "no offhand receiver");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "ordnance")
+    public static void inkHasThreePiercesButNoRouteAroundAWall(GameTestHelper h) {
+        var p = shooter(h, INKFALL, 6);
+        var line = List.of(target(p, EntityType.CREEPER, 0, 3), target(p, EntityType.CREEPER, 0, 5),
+                target(p, EntityType.CREEPER, 0, 7), target(p, EntityType.CREEPER, 0, 9));
+        var wall = BlockPos.containing(p.position().add(0, 1, 2));
+        var old = h.getLevel().getBlockState(wall);
+        try {
+            aim(p, true);
+            trigger(p);
+            for (var foe : line.subList(0, 3))
+                h.assertTrue(foe.getHealth() == 11 && foe.hasEffect(MobEffects.WEAKNESS)
+                        && foe.hasEffect(MobEffects.GLOWING), "ink at contact");
+            h.assertValueEqual(line.getLast().getHealth(), 20f, "fourth out of reach");
+            h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            tick(p, INKFALL.alternate.cooldown);
+            line.getFirst().invulnerableTime = 0;
+            trigger(p);
+            h.assertValueEqual(line.getFirst().getHealth(), 11f, "cover");
+            h.getLevel().setBlockAndUpdate(wall, old);
+            line.getFirst().discard();
+            line.get(1).discard();
+            line.get(2).discard();
+            p.setShiftKeyDown(false);
+            tick(p, INKFALL.alternate.cooldown);
+            trigger(p);
+            h.assertValueEqual(line.getLast().getHealth(), 5f, "opening shot bonus");
+        } finally {
+            h.getLevel().setBlockAndUpdate(wall, old);
+            line.forEach(Mob::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "ordnance")
+    public static void nacreAnswersOnlyOneFrontalHit(GameTestHelper h) {
+        var p = shooter(h, LIONFISH, 6);
+        var front = target(p, EntityType.CREEPER, 2.1, 4);
+        var back = target(p, EntityType.CREEPER, 0, -2);
+        try {
+            aim(p, true);
+            trigger(p);
+            var hits = h.getLevel().damageSources();
+            p.hurt(hits.mobAttack(back), 2);
+            h.assertValueEqual(p.getHealth(), 18f, "back exposed");
+            p.invulnerableTime = 0;
+            p.hurt(hits.mobAttack(front), 3);
+            h.assertValueEqual(p.getHealth(), 18f, "frontal hit caught");
+            h.assertValueEqual(front.getHealth(), 13f, "riposte paid once");
+            h.assertFalse(p.hasData(COIAttachments.ART_ECHO), "guard spent");
+            p.invulnerableTime = 0;
+            p.hurt(hits.mobAttack(front), 3);
+            h.assertValueEqual(p.getHealth(), 15f, "second hit passes");
+        } finally {
+            front.discard();
+            back.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "ordnance")
+    public static void venomSpreadsButOnlyOneDartCanStrikeEachFoe(GameTestHelper h) {
+        var p = shooter(h, DARTFROG, 6);
+        var first = target(p, EntityType.CREEPER, 0, 4);
+        var second = target(p, EntityType.ZOMBIE, 2, 4);
+        var far = target(p, EntityType.CREEPER, -5, 4);
+        try {
+            aim(p, false);
+            trigger(p);
+            h.assertTrue(first.hasEffect(MobEffects.POISON), "venom");
+            h.assertTrue(second.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "undead alternative");
+            h.assertValueEqual(far.getHealth(), 20f, "no endless spread");
+            tick(p, DARTFROG.charged.cooldown);
+            p.setShiftKeyDown(true);
+            first.invulnerableTime = 0;
+            first.setPos(p.position().add(0, 0, 1.7));
+            trigger(p);
+            h.assertValueEqual(first.getHealth(), 9f, "overlapping lanes cannot triple hit");
+        } finally {
+            first.discard();
+            second.discard();
+            far.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "ordnance")
+    public static void fieldGroundsFliersAndEndsOnIdenticalSwap(GameTestHelper h) {
+        var p = shooter(h, FULGUR, 6);
+        var ground = target(p, EntityType.CREEPER, 0, 4);
+        var air = target(p, EntityType.CREEPER, 2, 4);
+        air.setOnGround(false);
+        try {
+            aim(p, true);
+            trigger(p);
+            h.assertValueEqual(ground.getHealth(), 17f, "surface");
+            h.assertTrue(air.getHealth() == 14 && air.getDeltaMovement().y <= -.45, "airborne bonus and downforce");
+            ground.invulnerableTime = 0;
+            tick(p, 11);
+            h.assertValueEqual(ground.getHealth(), 14f, "second pulse");
+            p.setItemInHand(MAIN_HAND, p.getMainHandItem().copy());
+            ground.invulnerableTime = 0;
+            tick(p, 11);
+            h.assertValueEqual(ground.getHealth(), 14f, "caster disconnected");
+        } finally {
+            ground.discard();
+            air.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
+    public static void observerKnowsWhichStrokeFired(GameTestHelper h) {
+        var bytes = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+        var p = shooter(h, FULGUR, 6);
+        try {
+            for (var arm : COIItems.ORDNANCE.keySet()) {
+                for (var art : List.of(arm.tap, arm.charged, arm.alternate)) {
+                    var cycle = new WatchlightCyclePayload(p.getId(), p.getUUID(), false, true, 0, new WatchlightCylinder(6, 2), art);
+                    for (var data : List.of(cycle, WatchlightCyclePayload.loading(p, MAIN_HAND, 6, 14),
+                            WatchlightCyclePayload.loading(p, MAIN_HAND, 0, RELOAD_TICKS))) {
+                        WatchlightCyclePayload.STREAM_CODEC.encode(bytes, data);
+                        h.assertValueEqual(WatchlightCyclePayload.STREAM_CODEC.decode(bytes), data, "observer clock");
+                        h.assertFalse(bytes.isReadable(), "end of cycle");
+                    }
+                }
+            }
+        } finally {
+            bytes.release();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
+    public static void wristsFollowTheCellInBothViews(GameTestHelper h) {
+        for (var arm : COIItems.ORDNANCE.keySet()) {
+            for (int side : new int[]{-1, 1}) {
+                for (int i = 0; i <= RELOAD_TICKS * 2; ++i) {
+                    for (boolean loading : new boolean[]{true, false}) {
+                        float t = i * .5f;
+                        var clock = WatchlightStroke.at(0, 0, 0, 1, loading ? 0 : 6,
+                                loading ? t : 0, loading ? 1 : 0, loading ? 100 : t, 100,
+                                new WatchlightCylinder(6, 3), 6, false);
+                        var motion = new OrdnanceStroke(arm, clock, loading ? null : arm.alternate, side, true);
+                        var shoulder = new Vector3f(side * 5, 0, 0).rotateY(-motion.shoulderTurn());
+                        var first = motion.camera(null);
+                        for (float yaw : new float[]{-.91f, 0, .91f}) {
+                            for (float pitch : new float[]{-.8f, 0, .8f}) {
+                                var third = motion.body(shoulder, yaw, pitch, null);
+                                h.assertTrue(Math.abs(third.leading().distance(shoulder) - WeaponGrip.REACH) < .005,
+                                        "trigger wrist reach " + arm);
+                                if (!arm.twoHanded && motion.assist() == 0) {
+                                    h.assertTrue(first.trailing() == null && third.trailing() == null, "one-handed bow");
+                                    continue;
+                                }
+                                h.assertTrue(Math.abs(third.trailing().distance(new Vector3f(shoulder).negate())
+                                        - WeaponGrip.REACH) < .005, "support wrist reach " + arm);
+                                if (!arm.twoHanded && motion.assist() < 1) continue;
+                                for (var grip : List.of(first, third)) {
+                                    var support = grip.attitude().transform(motion.palm()).mul(grip == third ? motion.scale() : 1);
+                                    h.assertTrue(support.add(grip.leading()).distance(grip.trailing()) < .002, "contact " + arm);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        h.succeed();
+    }
+}

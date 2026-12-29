@@ -50,6 +50,7 @@ public final class ArmStroke {
 
     private static Shape stance(Armament arm) {
         return switch (arm) {
+            case INKFALL, LIONFISH, DARTFROG, FULGUR -> throw new IllegalArgumentException("Use the trigger stroke");
             case MARLIN -> new Shape(p(1, -5.5f, -16, 52, 21, -30), p(1.2f, -5, -16, 36, 13, 3),
                     p(3, -5, -13, 25, 8, 0), p(1, -3, -21, -3, 3, 1), 12);
             case THRENODY -> new Shape(p(1.75f, -5.25f, -16, 57, 24, -21), p(2.25f, -5, -17, 47, 39, -7),

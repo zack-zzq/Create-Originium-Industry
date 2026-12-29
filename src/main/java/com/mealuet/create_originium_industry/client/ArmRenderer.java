@@ -2,77 +2,36 @@ package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.item.animation.RelicStroke;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.model.CompositeModel;
 
 /** One origin for all moving groups. No render pass changes combat state or accumulates time. */
-final class ArmRenderer {
-    private final HandParts parts;
-    private final CompositeModel.Baked model;
-    private final PoseStack pose;
-    private final int pivot, height;
-    final int light, glow;
+final class ArmRenderer extends ArmRig {
+    final int glow;
     final float open, hit, turn, wave, time;
     final RelicStroke stroke;
 
     private ArmRenderer(HandParts parts, CompositeModel.Baked model, Armament arm, RelicStroke stroke, float age) {
-        this.parts = parts;
-        this.model = model;
-        this.pose = parts.pose();
+        super(parts, model, arm);
         this.stroke = stroke;
-        pivot = arm.pivot;
-        height = arm.crossPivot();
         open = stroke.load();
         hit = stroke.recoil();
         time = stroke.reduced() ? 0 : age;
         wave = stroke.reduced() ? 0 : Mth.sin(age * .19f);
         turn = stroke.axle();
-        light = parts.light();
         glow = parts.lit(stroke.reduced() ? 11 : Math.round(Math.min(15, 8 + 3 * stroke.ready() + 4 * open + 2 * hit)));
     }
 
     static void draw(HandParts parts, CompositeModel.Baked model, Armament arm, RelicStroke stroke, float age) {
         var r = new ArmRenderer(parts, model, arm, stroke, age);
-        r.push();
-        r.move(arm.pivot, r.height, 0);
-        r.draw("steel", r.light);
+        r.begin();
         r.draw("light", r.glow);
         if (arm.family() == Armament.Family.ABYSSAL) r.abyss(arm);
         else TribunalRenderer.draw(r, arm);
         r.pop();
     }
 
-    void push() { pose.pushPose(); }
-    void pop() { pose.popPose(); }
-    void draw(String part, int brightness) { parts.draw(model.getPart(part), brightness); }
-    void move(float x, float y, float z) { pose.translate(x / 16, y / 16, z / 16); }
-    void rotate(Axis a, float degrees, float x, float y, float z) {
-        pose.rotateAround(a.rotationDegrees(degrees), (x - pivot) / 16, (y - height) / 16, z / 16);
-    }
-    void scaleAt(float x, float y, float z, float dx, float dy, float dz) {
-        move(x - pivot, y - height, z);
-        pose.scale(dx, dy, dz);
-        move(pivot - x, height - y, -z);
-    }
-
-    void hinge(String part, float x, float y, float angle, int brightness) {
-        push();
-        rotate(Axis.ZP, angle, x, y, 0);
-        draw(part, brightness);
-        pop();
-    }
-    void jaws(float x, float y, float angle) {
-        hinge("upper", x, y, angle, light);
-        hinge("lower", x, -y, -angle, light);
-    }
-    void slide(String part, float dx, float dy, int brightness) {
-        push();
-        move(dx, dy, 0);
-        draw(part, brightness);
-        pop();
-    }
     void wheel(float x, float y) { hinge("wheel", x, y, turn, light); }
     void pennant(float x, float y, float x2, float y2) {
         push();

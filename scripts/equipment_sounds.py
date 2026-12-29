@@ -525,6 +525,12 @@ def deep_arms():
 # Reuse source cuts, never a rendered cue. A layer is (take, dB, time, playback %).
 # Filter bands keep close gear teeth and long bell tails out of each other's way.
 CUTS = {
+    'report': ('model1917_a', 5987, 6787, 56, 9450),
+    'body': ('model1917_b', 1302, 1850, 46, 1150),
+    'crack': ('sw642_a', 665, 1235, 193, 7820),
+    'lever': ('clipload2', 42, 178, 255, 8800),
+    'case': ('singlebullet1', 40, 219, 254, 8280),
+    'release': ('mechanical2', 23, 190, 88, 5200),
     'tang': ('clash_42', 49, 479, 225, 6240),
     'clash': ('clash_07', 61, 479, 176, 6620),
     'snap': ('impact_7', 264, 511, 73, 4390),
@@ -670,6 +676,74 @@ def coast_arms():
         ('chime', -10, 29, 28), ('bell', -12, 132, 26), ('rain', -9, 446, 90)], -17)
 
 
+def ordnance():
+    # Each receiver has a characteristic material under the common leather and cassette.
+    for name, plate, speed, tooth in [
+        ('inkfall', 'tap', 86, 'switch'), ('lionfish', 'mercury', 98, 'roll'),
+        ('dartfrog', 'glass', 118, 'spring'), ('fulgur', 'shiver', 92, 'rack')
+    ]:
+        yield layer_cue(name + '_draw', 469, [
+            ('hide', -5, 0, speed), ('draw', 0, 36, speed + 4), (plate, -6, 83, speed),
+            (tooth, -11, 171, speed + 18)], -16)
+        yield layer_cue(name + '_open', 411, [
+            ('bolt', -3, 0, speed + 17), ('release', 0, 32, speed - 6),
+            (tooth, -5, 58, speed + 7), (plate, -7, 109, speed - 8)], -16)
+        yield layer_cue(name + '_seat', 407, [
+            ('lever', -1, 0, speed - 9), (plate, -4, 21, speed + 3),
+            ('tap', 0, 45, speed + 2), ('case', -7, 86, speed + 21)], -16)
+        yield layer_cue(name + '_latch', 295, [
+            (tooth, -4, 0, speed + 24), ('lever', 0, 4, speed + 7),
+            (plate, -7, 44, speed + 11), ('case', -11, 83, speed)], -17)
+
+    # A cased strike followed by the softer hiss of ink and a sliding bolt.
+    yield layer_cue('inkfall_ink_shot', 778, [
+        ('report', 0, 0, 111), ('tap', -2, 7, 63), ('surf', -6, 14, 133),
+        ('release', -8, 159, 95), ('case', -13, 251, 88)], -12)
+    yield layer_cue('inkfall_opening_shot', 1270, [
+        ('report', 0, 0, 84), ('body', -1, 4, 69), ('crack', -6, 5, 128),
+        ('wind', -4, 85, 54), ('wash', -7, 184, 96), ('bolt', -10, 498, 79)], -11)
+    yield layer_cue('inkfall_deep_blind', 1480, [
+        ('crack', -1, 0, 85), ('report', -2, 3, 67), ('body', -1, 10, 52),
+        ('valve', -7, 36, 73), ('wash', -6, 70, 67), ('tang', -10, 287, 62),
+        ('release', -7, 644, 69)], -11)
+
+    yield layer_cue('lionfish_fin_bolt', 540, [
+        ('snap', -2, 0, 123), ('whip', 0, 0, 103), ('spring', -3, 8, 89),
+        ('blade', -9, 16, 74), ('chime', -11, 68, 71)])
+    yield layer_cue('lionfish_fin_fan', 711, [
+        ('snap', -2, 0, 91), ('wing', 0, 8, 75), ('rack', -4, 14, 102),
+        ('whip', -2, 52, 103), ('whip', -3, 98, 128), ('gust', -4, 35, 65),
+        ('mercury', -7, 67, 88)], -14)
+    yield layer_cue('lionfish_nacre', 968, [
+        ('whip', 0, 0, 86), ('snap', -2, 3, 90), ('roll', -5, 51, 68),
+        ('heel', -2, 101, 91), ('clash', -6, 109, 69), ('gong', -8, 141, 62)], -14)
+
+    yield layer_cue('dartfrog_toxin', 455, [
+        ('lever', -1, 0, 123), ('spring', -3, 6, 112), ('whip', 0, 11, 129),
+        ('valve', -5, 35, 133), ('bead', -7, 81, 115)])
+    yield layer_cue('dartfrog_contagion', 887, [
+        ('spring', 0, 0, 89), ('wing', -1, 4, 106), ('glass', -7, 23, 119),
+        ('valve', -3, 16, 88), ('flask', -4, 92, 81), ('shard', -9, 188, 114),
+        ('rain', -6, 99, 117)])
+    yield layer_cue('dartfrog_cobalt_rain', 827, [
+        ('lever', 0, 0, 86), ('rack', -3, 5, 98), ('whip', -1, 9, 116),
+        ('whip', -3, 50, 96), ('wing', -4, 104, 111), ('glass', -6, 57, 130),
+        ('rain', -4, 10, 119), ('case', -10, 207, 80)])
+
+    # A short bright fracture above a band-limited report, followed by the comb ringing down.
+    yield layer_cue('fulgur_static_arc', 740, [
+        ('crack', -5, 0, 147), ('body', -2, 2, 127), ('shard', 0, 6, 146),
+        ('blade', -7, 37, 126), ('bell', -9, 38, 62), ('release', -9, 161, 84)], -13)
+    yield layer_cue('fulgur_grounding', 1045, [
+        ('body', -2, 0, 85), ('shard', -4, 0, 144), ('tang', -5, 3, 104),
+        ('crack', -6, 12, 127), ('shard', -5, 87, 113), ('rack', -7, 136, 75),
+        ('chime', -8, 41, 42), ('rush', -5, 88, 58)], -13)
+    yield layer_cue('fulgur_faraday', 1414, [
+        ('body', -1, 0, 72), ('shard', -3, 2, 112), ('shiver', -7, 8, 95),
+        ('gong', -6, 16, 57), ('crack', -6, 12, 120), ('gust', -4, 22, 53),
+        ('roll', -12, 195, 51), ('chime', -11, 210, 29)], -12)
+
+
 def credits(script):
     by_pack = defaultdict(set)
     for cue in script:
@@ -710,7 +784,7 @@ def check(cue, ogg, expected=None):
 
 
 def run(verify):
-    script = [*tools(), *blades(), *lantern(), *revolver(), *relics(), *deep_arms(), *coast_arms()]
+    script = [*tools(), *blades(), *lantern(), *revolver(), *relics(), *deep_arms(), *coast_arms(), *ordnance()]
     by_event = defaultdict(list)
     files = {}
     seen = set()

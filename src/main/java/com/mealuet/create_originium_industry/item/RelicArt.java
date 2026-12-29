@@ -55,7 +55,21 @@ public enum RelicArt {
     SAFE_HARBOUR(7, 25, 185, 4),
     DRIZZLE(4, 16, 32, 1),
     SLOW_RAIN(6, 23, 121, 3),
-    LULLABY(8, 27, 143, 4);
+    LULLABY(8, 27, 143, 4),
+
+    // Triggers fire immediately. Duration is the mechanical stroke, cooldown the server recovery.
+    INK_SHOT(0, 14, 18, 1),
+    OPENING_SHOT(0, 17, 25, 2),
+    DEEP_BLIND(0, 19, 31, 2),
+    FIN_BOLT(0, 9, 11, 1),
+    FIN_FAN(0, 13, 19, 2),
+    NACRE(0, 18, 43, 2),
+    TOXIN(0, 10, 13, 1),
+    CONTAGION(0, 13, 22, 2),
+    COBALT_RAIN(0, 14, 24, 2),
+    STATIC_ARC(0, 12, 16, 1),
+    GROUNDING(0, 16, 26, 2),
+    FARADAY(0, 18, 37, 3);
 
     public final int contact;
     public final int duration;

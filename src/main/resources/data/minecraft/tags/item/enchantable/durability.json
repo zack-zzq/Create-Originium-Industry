@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "create_originium_industry:iberian_watchlight"
+    "create_originium_industry:iberian_watchlight",
+    "create_originium_industry:aegir_inkfall",
+    "create_originium_industry:aegir_lionfish",
+    "create_originium_industry:iberian_dartfrog",
+    "create_originium_industry:iberian_fulgur"
   ]
 }

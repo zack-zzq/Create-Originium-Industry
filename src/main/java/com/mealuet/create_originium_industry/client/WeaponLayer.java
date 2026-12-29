@@ -142,8 +142,11 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         var stack = motion.stack();
         if (stack.getItem() instanceof OrdnanceItem item) {
-            var stroke = new OrdnanceStroke(item.arm, action, motion.gun().shotArt(), side, player.isShiftKeyDown());
-            if (model != null && arm == player.getMainArm() && stroke.rifle()) {
+            boolean operating = arm == player.getMainArm()
+                    && (!player.isUsingItem() || player.getUsedItemHand() != InteractionHand.OFF_HAND);
+            var stroke = new OrdnanceStroke(item.arm, action, motion.gun().shotArt(), side,
+                    player.isShiftKeyDown(), operating);
+            if (model != null && operating && stroke.rifle()) {
                 float angle = stroke.shoulderTurn();
                 model.body.yRot = model.jacket.yRot = angle;
                 model.rightArm.x = -5 * net.minecraft.util.Mth.cos(angle);

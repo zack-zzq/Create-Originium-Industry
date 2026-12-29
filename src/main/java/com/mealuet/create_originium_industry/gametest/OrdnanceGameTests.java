@@ -301,6 +301,29 @@ public final class OrdnanceGameTests {
     }
 
     @GameTest(template = "empty", batch = "ordnance")
+    public static void carriedReceiverNeverTakesThePrimaryWrist(GameTestHelper h) {
+        for (var arm : COIItems.ORDNANCE.keySet()) {
+            for (int side : new int[]{-1, 1}) {
+                var shoulder = new Vector3f(side * 5, 0, 0);
+                // Stowing an aimed weapon or swapping halfway through a reload
+                // must leave the active hand free in both player views.
+                for (float load : new float[]{0, 12, 18, 25, 35}) {
+                    var clock = WatchlightStroke.at(15, 1, .6f, 1, 6, load, load > 0 ? 1 : 0,
+                            100, 100, new WatchlightCylinder(6, 3), 6, false);
+                    var motion = new OrdnanceStroke(arm, clock, null, side, true, false);
+                    var camera = motion.camera(null);
+                    var body = motion.body(shoulder, .7f, -.9f, null);
+                    h.assertTrue(camera.trailing() == null && body.trailing() == null, "free main hand " + arm);
+                    h.assertTrue(camera.leading().x * side > 0 && body.leading().x * side > 0, "carry side " + arm);
+                    h.assertTrue(Math.abs(body.leading().distance(shoulder) - WeaponGrip.REACH) < .005, "reach " + arm);
+                    h.assertTrue(motion.shoulderTurn() == 0, "neutral shoulders " + arm);
+                }
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
     public static void wristsFollowTheCellInBothViews(GameTestHelper h) {
         for (var arm : COIItems.ORDNANCE.keySet()) {
             for (int side : new int[]{-1, 1}) {
@@ -310,7 +333,7 @@ public final class OrdnanceGameTests {
                         var clock = WatchlightStroke.at(0, 0, 0, 1, loading ? 0 : 6,
                                 loading ? t : 0, loading ? 1 : 0, loading ? 100 : t, 100,
                                 new WatchlightCylinder(6, 3), 6, false);
-                        var motion = new OrdnanceStroke(arm, clock, loading ? null : arm.alternate, side, true);
+                        var motion = new OrdnanceStroke(arm, clock, loading ? null : arm.alternate, side, true, true);
                         var shoulder = new Vector3f(side * 5, 0, 0).rotateY(-motion.shoulderTurn());
                         var first = motion.camera(null);
                         for (float yaw : new float[]{-.91f, 0, .91f}) {

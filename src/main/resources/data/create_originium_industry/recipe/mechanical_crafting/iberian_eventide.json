@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  E  ",
+    " IKI ",
+    "B W B",
+    " RGP ",
+    "  A  "
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "K": {
+      "item": "minecraft:glass_bottle"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "R": {
+      "item": "create_originium_industry:iberian_echo_reed"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_eventide",
+    "count": 1
+  }
+}

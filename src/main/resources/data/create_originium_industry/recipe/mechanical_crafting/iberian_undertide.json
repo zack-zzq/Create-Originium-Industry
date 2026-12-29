@@ -1,0 +1,42 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  WAA",
+    " SPE ",
+    "  H  ",
+    "  H  ",
+    "0 G  "
+  ],
+  "key": {
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "S": {
+      "item": "create_originium_industry:iberian_winch_spring"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "E": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "0": {
+      "item": "minecraft:brain_coral_fan"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_undertide",
+    "count": 1
+  }
+}

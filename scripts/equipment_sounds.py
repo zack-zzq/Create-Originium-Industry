@@ -522,6 +522,154 @@ def deep_arms():
     yield parry
 
 
+# Reuse source cuts, never a rendered cue. A layer is (take, dB, time, playback %).
+# Filter bands keep close gear teeth and long bell tails out of each other's way.
+CUTS = {
+    'tang': ('clash_42', 49, 479, 225, 6240),
+    'clash': ('clash_07', 61, 479, 176, 6620),
+    'snap': ('impact_7', 264, 511, 73, 4390),
+    'heel': ('low_hammering', 631, 881, 54, 1210),
+    'knock': ('dull_hammering', 645, 881, 70, 1370),
+    'draw': ('seax_unsheathe_03', 72, 295, 86, 4360),
+    'shiver': ('blade_scrape_02', 35, 853, 290, 7460),
+    'blade': ('steel_scrape_01', 244, 518, 294, 6740),
+    'whip': ('swish_8', 6, 119, 82, 3350),
+    'wing': ('swish_1', 4, 124, 65, 3750),
+    'wind': ('whoosh', 1270, 1637, 64, 5580),
+    'rush': ('whoosh', 2302, 2703, 77, 4900),
+    'gust': ('whoosh', 3265, 3681, 80, 5380),
+    'valve': ('pneumatic', 3050, 3553, 215, 5340),
+    'flask': ('vials_01', 214, 458, 220, 6890),
+    'glass': ('vials_02', 41, 302, 236, 7720),
+    'shard': ('glass_breaking', 0, 360, 347, 7120),
+    'mercury': ('clink1', 120, 389, 170, 6250),
+    'chime': ('ping', 180, 466, 247, 5100),
+    'bead': ('vial_glass_small_drop_01', 25, 132, 94, 2570),
+    'bell': ('ping2', 284, 570, 221, 5340),
+    'gong': ('steel_hit_01', 75, 701, 208, 5180),
+    'chain': ('jingle4', 176, 540, 290, 6680),
+    'spring': ('singlewind2', 9, 143, 130, 6120),
+    'rack': ('ratchet1', 1107, 1272, 240, 6610),
+    'roll': ('multiwind1', 64, 399, 212, 5250),
+    'bolt': ('lock_unlock_05', 14, 367, 110, 6140),
+    'switch': ('lock_turn_03', 283, 565, 130, 6940),
+    'tap': ('lightclunk2', 23, 267, 87, 2120),
+    'hide': ('leather', 34, 272, 90, 3900),
+    'surf': ('wave_02', 474, 1394, 110, 6620),
+    'wash': ('wave_03', 930, 1850, 92, 6270),
+    'rain': ('wave_04', 656, 1576, 190, 6810),
+}
+
+
+def layer_cue(name, duration, layers, gain=-15):
+    cue = Cue(name, duration, gain)
+    for part, volume, at, rate in layers:
+        take, start, end, hp, lp = CUTS[part]
+        fade = min(round((end - start) * 61 / rate), round((duration - at) * .65))
+        attack = 12 if part in {'wind', 'rush', 'rain', 'wash', 'surf', 'gust'} else 2
+        cue.add(take, volume, at, start, end, rate, hp, lp, attack, fade)
+    return cue
+
+
+def coast_arms():
+    yield from assembly('destreza', ('blade_scrape_02', 35, 740), 105, 1320, 'swish_4', 'singlewind1')
+    yield layer_cue('destreza_gilded_thorn', 595, [
+        ('snap', -2, 0, 123), ('spring', -4, 11, 107), ('blade', -4, 21, 105),
+        ('valve', -7, 66, 124), ('bead', -3, 155, 88)])
+    yield layer_cue('destreza_golden_rule', 1007, [
+        ('whip', -2, 0, 61), ('rush', 0, 0, 78), ('tang', -5, 9, 57),
+        ('shiver', -9, 38, 95), ('blade', -7, 194, 67), ('valve', -10, 302, 91)], -14)
+    yield layer_cue('destreza_briar_crown', 794, [
+        ('rack', -4, 0, 71), ('tap', 0, 4, 82), ('flask', -6, 32, 77),
+        ('roll', -6, 53, 68), ('clash', -4, 115, 76)])
+
+    yield from assembly('lodestar', ('clink1', 120, 389), 112, 4500, 'swish_3', 'singlewind3')
+    yield layer_cue('lodestar_quick_silver', 713, [
+        ('wing', 0, 0, 82), ('mercury', -2, 2, 94), ('bead', -2, 63, 117),
+        ('glass', -5, 147, 93), ('flask', -8, 255, 75), ('chime', -12, 112, 52)])
+    yield layer_cue('lodestar_ephemeris', 1370, [
+        ('roll', -2, 0, 72), ('wind', -1, 0, 74), ('mercury', -6, 12, 62),
+        ('gong', -5, 97, 48), ('bell', -9, 176, 33), ('chain', -12, 372, 45)], -16)
+    yield layer_cue('lodestar_white_blade', 872, [
+        ('bolt', -4, 0, 145), ('draw', -1, 5, 126), ('whip', -2, 15, 80),
+        ('gust', 0, 23, 104), ('shiver', -5, 54, 105), ('chime', -9, 78, 42)])
+
+    yield from assembly('petrel', ('seax_unsheathe_03', 72, 295), 127, 2380, 'swish_6', 'singlewind2')
+    yield layer_cue('petrel_plume', 535, [
+        ('wing', -1, 0, 119), ('gust', 0, 9, 134), ('blade', -8, 19, 163),
+        ('wing', -5, 99, 92), ('bell', -13, 69, 65)])
+    yield layer_cue('petrel_tailwind', 751, [
+        ('spring', -4, 0, 96), ('draw', -2, 1, 117), ('rush', 0, 5, 114),
+        ('blade', -3, 25, 91), ('tang', -7, 44, 79), ('gust', -5, 89, 102)])
+    yield layer_cue('petrel_leeward', 1378, [
+        ('bolt', -4, 0, 98), ('rush', -1, 0, 74), ('wing', -3, 63, 91),
+        ('gust', -3, 207, 65), ('wind', -4, 465, 53), ('chain', -12, 15, 76)], -16)
+
+    yield from assembly('undertide', ('clash_07', 61, 479), 72, 1320, 'swish_3', 'singlewind1', True)
+    yield layer_cue('undertide_reap', 835, [
+        ('whip', -2, 0, 57), ('gust', 0, 0, 73), ('clash', -7, 8, 53),
+        ('blade', -11, 28, 59), ('rain', -5, 39, 120)], -14)
+    yield layer_cue('undertide_second_tide', 1258, [
+        ('heel', 0, 0, 61), ('wing', -3, 8, 45), ('wind', -2, 11, 65), ('tang', -6, 22, 44),
+        ('surf', -4, 64, 77), ('chime', -10, 111, 32)], -14)
+    yield layer_cue('undertide_backflow', 1580, [
+        ('roll', -6, 0, 51), ('rush', 0, 2, 76), ('wash', -4, 16, 86),
+        ('heel', -1, 650, 71), ('gust', -1, 645, 59), ('clash', -6, 658, 54), ('rain', -7, 664, 104)], -14)
+
+    yield from assembly('eventide', ('vials_02', 41, 302), 91, 3400, 'swish_4', 'singlewind3')
+    yield layer_cue('eventide_stasis', 808, [
+        ('glass', -3, 0, 83), ('tap', -1, 3, 119), ('shard', -7, 9, 74), ('chime', -8, 23, 43)])
+    yield layer_cue('eventide_hourglass', 1582, [
+        ('rack', -4, 0, 63), ('flask', 0, 4, 75), ('valve', -11, 48, 49),
+        ('bell', -9, 17, 31), ('shard', -3, 1200, 128), ('knock', -4, 1201, 105)])
+    yield layer_cue('eventide_nightfall', 1621, [
+        ('heel', 0, 0, 59), ('glass', -4, 12, 68), ('chime', -9, 27, 24),
+        ('gong', -6, 38, 36), ('wind', -4, 168, 40), ('shard', -8, 314, 46)])
+
+    yield from assembly('saffron', ('jingle4', 176, 540), 96, 1320, 'swish_9', 'singlewind1')
+    yield layer_cue('saffron_incense', 877, [
+        ('tap', -1, 0, 73), ('chain', -4, 3, 75), ('flask', -5, 47, 77),
+        ('wind', -6, 51, 85), ('chime', -8, 80, 43)], -16)
+    yield layer_cue('saffron_benediction', 1522, [
+        ('hide', -1, 0, 86), ('chain', -4, 0, 53), ('bell', -6, 24, 31),
+        ('gong', -4, 33, 48), ('gust', -7, 119, 60), ('chain', -8, 491, 62)], -16)
+    yield layer_cue('saffron_embers', 1090, [
+        ('snap', 0, 0, 68), ('valve', -4, 9, 70), ('rush', -3, 42, 87),
+        ('chain', -5, 13, 65), ('wind', -4, 174, 60), ('bell', -12, 72, 39)])
+
+    yield from assembly('waypoint', ('ratchet1', 376, 617), 129, 4500, 'swish_8', 'singlewind2')
+    yield layer_cue('waypoint_survey', 521, [
+        ('switch', -3, 0, 158), ('bead', 0, 2, 126), ('spring', -4, 23, 143), ('bell', -11, 31, 82)])
+    yield layer_cue('waypoint_triangulate', 1698, [
+        ('bolt', -3, 0, 149), ('roll', -5, 6, 136), ('bell', -10, 4, 66),
+        ('snap', -3, 0, 126), ('mercury', -4, 2, 117), ('spring', -5, 646, 135),
+        ('snap', -3, 650, 107), ('mercury', -4, 651, 108), ('spring', -5, 1297, 122),
+        ('snap', -2, 1300, 96), ('mercury', -4, 1303, 103)])
+    yield layer_cue('waypoint_rendezvous', 874, [
+        ('switch', -3, 0, 92), ('wind', 0, 0, 82), ('rack', -7, 2, 69),
+        ('roll', -5, 114, 87), ('tap', -2, 354, 74), ('chime', -10, 273, 58)])
+
+    yield from assembly('haven', ('lock_unlock_05', 14, 367), 109, 3400, 'swish_6', 'singlewind1', True)
+    yield layer_cue('haven_guiding_light', 851, [
+        ('flask', -5, 0, 84), ('wind', 0, 0, 104), ('chime', -8, 19, 52), ('rain', -6, 16, 123)], -16)
+    yield layer_cue('haven_sunbreak', 1208, [
+        ('hide', -2, 0, 81), ('bolt', -4, 19, 87), ('tap', -2, 63, 99), ('gust', -4, 8, 64),
+        ('chain', -9, 142, 68), ('gong', -7, 154, 54), ('surf', -7, 109, 93)])
+    yield layer_cue('haven_safe_harbour', 1381, [
+        ('switch', -4, 0, 125), ('knock', 0, 0, 85), ('hide', -3, 9, 88), ('bell', -9, 22, 36),
+        ('wash', -5, 69, 76), ('gong', -9, 151, 47)], -16)
+
+    yield from assembly('lethe', ('leather', 34, 263), 83, 2380, 'swish_1', 'singlewind3', True)
+    yield layer_cue('lethe_drizzle', 792, [
+        ('wing', -2, 0, 103), ('bead', -3, 28, 77), ('rain', 0, 3, 132), ('glass', -9, 89, 90)], -16)
+    yield layer_cue('lethe_slow_rain', 1431, [
+        ('hide', -2, 0, 71), ('wind', -5, 0, 67), ('rain', -2, 14, 75),
+        ('flask', -10, 51, 59), ('surf', -7, 269, 89)], -16)
+    yield layer_cue('lethe_lullaby', 1648, [
+        ('hide', -1, 0, 67), ('gust', -4, 12, 51), ('wash', -4, 20, 66),
+        ('chime', -10, 29, 28), ('bell', -12, 132, 26), ('rain', -9, 446, 90)], -17)
+
+
 def credits(script):
     by_pack = defaultdict(set)
     for cue in script:
@@ -562,7 +710,7 @@ def check(cue, ogg, expected=None):
 
 
 def run(verify):
-    script = [*tools(), *blades(), *lantern(), *revolver(), *relics(), *deep_arms()]
+    script = [*tools(), *blades(), *lantern(), *revolver(), *relics(), *deep_arms(), *coast_arms()]
     by_event = defaultdict(list)
     files = {}
     seen = set()

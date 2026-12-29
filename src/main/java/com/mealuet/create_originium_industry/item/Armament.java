@@ -20,7 +20,45 @@ public enum Armament {
     ASTROLABE("aegir_astrolabe", 11, 3, -2.83f, 12, true, 0x529dfe, 0xdafaff,
             MIST, AIRLOCK, REFRACTION),
     LUCENT("aegir_lucent", 11, 3, -2.35f, 11, false, 0x7385fe, 0xffe28e,
-            GLINT, STARFALL, RIPOSTE);
+            GLINT, STARFALL, RIPOSTE),
+
+    DESTREZA("iberian_destreza", 10, 4, -2.52f, 14, false, 0xd78d19, 0xffe363,
+            GILDED_THORN, GOLDEN_RULE, BRIAR_CROWN),
+    LODESTAR("iberian_lodestar", 5, 2, -2.48f, 16, false, 0x9597d4, 0xffefe5,
+            QUICK_SILVER, EPHEMERIS, WHITE_BLADE),
+    PETREL("iberian_petrel", 8, 3, -2.44f, 12, false, 0x9564c7, 0xf4e4ff,
+            PLUME, TAILWIND, LEEWARD),
+    UNDERTIDE("iberian_undertide", 7, 5, -3.05f, 17, true, 0x965add, 0xa9e4ff,
+            REAP, SECOND_TIDE, BACKFLOW),
+    EVENTIDE("iberian_eventide", 10, 1, -2.74f, 16, true, 0x9c45bf, 0xffadeb,
+            STASIS, HOURGLASS, NIGHTFALL),
+    SAFFRON("iberian_saffron", 8, 1, -2.53f, 16, false, 0xe98849, 0xffefb0,
+            INCENSE, BENEDICTION, EMBERS),
+    WAYPOINT("iberian_waypoint", 7, 1, -2.4f, 13, false, 0xec3367, 0xffdedc,
+            SURVEY, TRIANGULATE, RENDEZVOUS),
+    HAVEN("iberian_haven", 11, 2, -2.62f, 14, false, 0x3aaada, 0xffdf82,
+            GUIDING_LIGHT, SUNBREAK, SAFE_HARBOUR),
+    LETHE("iberian_lethe", 10, 2, -2.67f, 14, false, 0x7379ce, 0xe3deff,
+            DRIZZLE, SLOW_RAIN, LULLABY);
+
+    public enum Family { ABYSSAL, IBERIAN }
+
+    public Family family() {
+        return switch (this) {
+            case MARLIN, THRENODY, PALIMPSEST, ASTROLABE, LUCENT -> Family.ABYSSAL;
+            case DESTREZA, LODESTAR, PETREL, UNDERTIDE, EVENTIDE, SAFFRON, WAYPOINT, HAVEN, LETHE -> Family.IBERIAN;
+        };
+    }
+
+    public int crossPivot() {
+        return switch (this) {
+            case DESTREZA, WAYPOINT -> 2;
+            case LODESTAR -> 1;
+            case PETREL -> -1;
+            case UNDERTIDE -> -6;
+            default -> 0;
+        };
+    }
 
     public final String id;
     public final int pivot;

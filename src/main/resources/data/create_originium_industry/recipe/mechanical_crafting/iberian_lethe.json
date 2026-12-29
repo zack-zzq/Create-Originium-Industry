@@ -1,0 +1,48 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  E  ",
+    "0 W 0",
+    " YRY ",
+    "  H  ",
+    " BAGP"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "0": {
+      "item": "minecraft:black_wool"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "R": {
+      "item": "create_originium_industry:iberian_echo_reed"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_lethe",
+    "count": 1
+  }
+}

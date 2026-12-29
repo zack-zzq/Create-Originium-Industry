@@ -12,7 +12,7 @@ final class ArmRenderer {
     private final HandParts parts;
     private final CompositeModel.Baked model;
     private final PoseStack pose;
-    private final int pivot;
+    private final int pivot, height;
     final int light, glow;
     final float open, hit, turn, wave, time;
     final RelicStroke stroke;
@@ -23,6 +23,7 @@ final class ArmRenderer {
         this.pose = parts.pose();
         this.stroke = stroke;
         pivot = arm.pivot;
+        height = arm.crossPivot();
         open = stroke.load();
         hit = stroke.recoil();
         time = stroke.reduced() ? 0 : age;
@@ -35,10 +36,11 @@ final class ArmRenderer {
     static void draw(HandParts parts, CompositeModel.Baked model, Armament arm, RelicStroke stroke, float age) {
         var r = new ArmRenderer(parts, model, arm, stroke, age);
         r.push();
-        r.move(arm.pivot, 0, 0);
+        r.move(arm.pivot, r.height, 0);
         r.draw("steel", r.light);
         r.draw("light", r.glow);
-        r.abyss(arm);
+        if (arm.family() == Armament.Family.ABYSSAL) r.abyss(arm);
+        else TribunalRenderer.draw(r, arm);
         r.pop();
     }
 
@@ -47,8 +49,14 @@ final class ArmRenderer {
     void draw(String part, int brightness) { parts.draw(model.getPart(part), brightness); }
     void move(float x, float y, float z) { pose.translate(x / 16, y / 16, z / 16); }
     void rotate(Axis a, float degrees, float x, float y, float z) {
-        pose.rotateAround(a.rotationDegrees(degrees), (x - pivot) / 16, y / 16, z / 16);
+        pose.rotateAround(a.rotationDegrees(degrees), (x - pivot) / 16, (y - height) / 16, z / 16);
     }
+    void scaleAt(float x, float y, float z, float dx, float dy, float dz) {
+        move(x - pivot, y - height, z);
+        pose.scale(dx, dy, dz);
+        move(pivot - x, height - y, -z);
+    }
+
     void hinge(String part, float x, float y, float angle, int brightness) {
         push();
         rotate(Axis.ZP, angle, x, y, 0);

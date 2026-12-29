@@ -5,6 +5,7 @@ import com.mealuet.create_originium_industry.core.oridust.PlayerExposure;
 import com.mealuet.create_originium_industry.index.COIAttachments;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.Armament;
+import com.mealuet.create_originium_industry.item.ArtEcho;
 import com.mealuet.create_originium_industry.item.RelicArt;
 import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
@@ -34,13 +35,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Vector3f;
@@ -431,7 +435,7 @@ public final class RelicWeaponGameTests {
                         var stroke = arm == null ? RelicStroke.at(two, 50, 0, 0, 1, 1, 100, false, 0, art, t, slim)
                                 : ArmStroke.at(arm, 50, 0, 0, 1, 1, 100, false, 0, art, t, slim);
                         var body = stroke.body(side, shoulder, .71f, -.43f, two);
-                        var camera = stroke.camera(side, two);
+                        var camera = arm == null ? stroke.camera(side, two) : ArmStroke.camera(arm, stroke, side, two);
                         for (WeaponGrip pose : List.of(body, camera)) {
                             h.assertTrue(pose.attitude().isFinite() && pose.leading().isFinite(), "finite pose");
                             h.assertTrue((pose.trailing() != null) == two, "offhand clear for light");
@@ -498,8 +502,15 @@ public final class RelicWeaponGameTests {
             var first = switch (arm) {
                 case MARLIN, LUCENT, ASTROLABE -> COIItems.AEGIR_PRESSURE_SCUTE;
                 case THRENODY, PALIMPSEST -> COIItems.AEGIR_RESONANT_MARROW;
+                case DESTREZA, PETREL, WAYPOINT -> COIItems.IBERIAN_WINCH_SPRING;
+                case LODESTAR, UNDERTIDE, EVENTIDE, SAFFRON, HAVEN, LETHE -> COIItems.IBERIAN_EVERBURNING_WICK;
             };
-            verifyRecipe(h, COIItems.ARMS.get(arm).get(), first.get(), COIItems.AEGIR_TRIM_FIN.get());
+            var second = switch (arm) {
+                case MARLIN, LUCENT, ASTROLABE, THRENODY, PALIMPSEST -> COIItems.AEGIR_TRIM_FIN;
+                case LODESTAR, UNDERTIDE, HAVEN -> COIItems.IBERIAN_WINCH_SPRING;
+                default -> COIItems.IBERIAN_ECHO_REED;
+            };
+            verifyRecipe(h, COIItems.ARMS.get(arm).get(), first.get(), second.get());
         }
         h.succeed();
     }
@@ -512,7 +523,7 @@ public final class RelicWeaponGameTests {
     }
 
     @GameTest(template = "test_geode", batch = "relic_arms")
-    public static void abyssDetentsBoundTheirCostsAndExcludeBystanders(GameTestHelper h) {
+    public static void relicDetentsBoundTheirCostsAndExcludeBystanders(GameTestHelper h) {
         for (var arm : Armament.values()) {
             for (var art : List.of(arm.tap, arm.charged, arm.alternate)) {
                 Player player = cast(h, arm, art);
@@ -645,6 +656,140 @@ public final class RelicWeaponGameTests {
             h.assertValueEqual(mob.getHealth(), 10f, "counter");
             h.assertTrue(p.hurt(attack, 4), "window spent");
             h.assertTrue(p.getHealth() < 20, "second blow lands");
+        } finally {
+            mob.discard();
+        }
+        h.succeed();
+    }
+
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void mercuryVisitsThreeDistinctTargetsAndThornsFireOnlyOnce(GameTestHelper h) {
+        Player p = cast(h, Armament.LODESTAR, RelicArt.QUICK_SILVER);
+        var line = List.of(spawn(p, EntityType.CREEPER, 0, 4), spawn(p, EntityType.CREEPER, 1.8, 4),
+                spawn(p, EntityType.CREEPER, 3.8, 4), spawn(p, EntityType.CREEPER, 6, 4));
+        try {
+            ticks(p, RelicArt.QUICK_SILVER.contact);
+            for (int i = 0; i < line.size(); i++) {
+                var mob = line.get(i);
+                h.assertValueEqual(mob.getHealth(), i == 3 ? 20f : 15f + i, "unique bounce " + i);
+                h.assertValueEqual(mob.hasEffect(MobEffects.GLOWING), i < 3, "mark " + i);
+                mob.invulnerableTime = 0;
+            }
+            p = cast(h, Armament.DESTREZA, RelicArt.BRIAR_CROWN);
+            ticks(p, RelicArt.BRIAR_CROWN.contact);
+            var mob = line.getFirst();
+            p.hurt(p.damageSources().mobAttack(mob), 5);
+            h.assertTrue(p.getHealth() > 17 && p.getHealth() < 20, "partial guard");
+            h.assertValueEqual(mob.getHealth(), 9f, "retaliation");
+            h.assertTrue(mob.hasEffect(MobEffects.POISON), "coat");
+            h.assertFalse(p.hasData(COIAttachments.ART_ECHO), "one counter only");
+        } finally {
+            line.forEach(Mob::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void petrelTurnsAHostileArrowAndReleasesTheWindow(GameTestHelper h) {
+        var p = cast(h, Armament.PETREL, RelicArt.LEEWARD);
+        var skeleton = spawn(p, EntityType.SKELETON, 0, 6);
+        try {
+            ticks(p, RelicArt.LEEWARD.contact);
+            var arrow = new Arrow(p.level(), skeleton, new ItemStack(Items.ARROW), null);
+            arrow.setDeltaMovement(0, 0, -2);
+            var event = new ProjectileImpactEvent(arrow, new EntityHitResult(p));
+            ArtEcho.deflect(event);
+            h.assertTrue(event.isCanceled() && arrow.getOwner() == p && arrow.getDeltaMovement().z > 0,
+                    "reverse and credit the parrying player");
+            ticks(p, 30);
+            arrow.setOwner(skeleton);
+            var late = new ProjectileImpactEvent(arrow, new EntityHitResult(p));
+            ArtEcho.deflect(late);
+            h.assertFalse(late.isCanceled(), "expired window");
+        } finally {
+            skeleton.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void aSickleNeedsAHarvestAndTheHourglassDelaysDamage(GameTestHelper h) {
+        Player p = cast(h, Armament.UNDERTIDE, RelicArt.SECOND_TIDE);
+        p.setHealth(8);
+        p.getFoodData().setFoodLevel(8);
+        ticks(p, RelicArt.SECOND_TIDE.contact);
+        h.assertValueEqual(p.getHealth(), 8f, "empty swing");
+        var foe = spawn(p, EntityType.CREEPER, 0, 4);
+        try {
+            ticks(p, RelicArt.SECOND_TIDE.cooldown);
+            release(h, p, 23, false, RelicArt.SECOND_TIDE);
+            ticks(p, RelicArt.SECOND_TIDE.contact);
+            h.assertValueEqual(p.getHealth(), 12f, "bonus harvest below half");
+            h.assertValueEqual(foe.getHealth(), 10f, "desperate cut");
+            foe.invulnerableTime = 0;
+            p = cast(h, Armament.EVENTIDE, RelicArt.HOURGLASS);
+            ticks(p, RelicArt.HOURGLASS.contact + 23);
+            h.assertTrue(foe.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "bind first");
+            h.assertValueEqual(foe.getHealth(), 10f, "telegraph before burst");
+            ticks(p, 1);
+            h.assertFalse(foe.isAlive(), "prism breaks at the advertised time");
+        } finally {
+            foe.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void censerCleansesAndScoutPrioritizesLitFoes(GameTestHelper h) {
+        var p = cast(h, Armament.SAFFRON, RelicArt.INCENSE);
+        p.addEffect(new MobEffectInstance(MobEffects.POISON, 80));
+        p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 80));
+        p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 80));
+        ticks(p, RelicArt.INCENSE.contact);
+        h.assertFalse(p.hasEffect(MobEffects.POISON) || p.hasEffect(MobEffects.HUNGER), "cleansed");
+        h.assertTrue(p.hasEffect(MobEffects.DIG_SPEED), "positive effects untouched");
+        p = cast(h, Armament.WAYPOINT, RelicArt.TRIANGULATE);
+        var near = spawn(p, EntityType.CREEPER, 0, 3);
+        var marked = spawn(p, EntityType.CREEPER, 2, 5);
+        try {
+            marked.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120));
+            ticks(p, RelicArt.TRIANGULATE.contact);
+            h.assertValueEqual(near.getHealth(), 20f, "unmarked spared");
+            h.assertValueEqual(marked.getHealth(), 15f, "marked priority");
+            marked.discard();
+            ticks(p, 13);
+            h.assertValueEqual(near.getHealth(), 17f, "retarget after removal");
+            near.invulnerableTime = 0;
+            ticks(p, 13);
+            h.assertValueEqual(near.getHealth(), 12f, "third beam uses new mark");
+        } finally {
+            near.discard();
+            marked.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void shelterAndSleepAreSingleUse(GameTestHelper h) {
+        var p = cast(h, Armament.HAVEN, RelicArt.SAFE_HARBOUR);
+        ticks(p, RelicArt.SAFE_HARBOUR.contact);
+        p.hurt(p.damageSources().generic(), 80);
+        h.assertValueEqual(p.getHealth(), 1f, "survive with half a heart");
+        h.assertFalse(p.hasData(COIAttachments.ART_ECHO), "rescue consumed");
+        h.assertTrue(p.hasEffect(MobEffects.REGENERATION), "healing starts");
+
+        var singer = cast(h, Armament.LETHE, RelicArt.LULLABY);
+        var mob = spawn(singer, EntityType.CREEPER, 0, 4);
+        try {
+            mob.setTarget(singer);
+            ticks(singer, RelicArt.LULLABY.contact);
+            h.assertTrue(mob.getTarget() == null, "forget");
+            mob.setTarget(singer);
+            h.assertTrue(mob.getTarget() == null, "cannot reacquire until woken");
+            mob.hurt(singer.damageSources().playerAttack(singer), 3);
+            mob.setTarget(singer);
+            h.assertTrue(mob.getTarget() == singer, "damage wakes the target");
         } finally {
             mob.discard();
         }

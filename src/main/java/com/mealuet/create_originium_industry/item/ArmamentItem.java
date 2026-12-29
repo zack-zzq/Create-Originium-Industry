@@ -42,6 +42,7 @@ public final class ArmamentItem extends RelicWeaponItem {
         var cast = new ArtStrike(level, player, art);
         level.playSound(null, player.blockPosition(), COISounds.arm(arm.sound(art)), SoundSource.PLAYERS,
                 art == arm.tap ? .65f : .8f, .98f + level.random.nextFloat() * .04f);
-        AbyssalArts.strike(cast);
+        if (arm.family() == Armament.Family.ABYSSAL) AbyssalArts.strike(cast);
+        else IberianArts.strike(cast);
     }
 }

@@ -184,7 +184,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 var action = ArmStroke.at(naval.arm, age, player.walkAnimation.position(t), player.walkAnimation.speed(t),
                         motion.draw(), motion.recovery(), motion.swing(), motion.backhand(), charge, art,
                         art == null ? 0 : cast.elapsed() + t, COIClientOptions.reduceFlicker());
-                var frame = model == null ? action.camera(side, both)
+                var frame = model == null ? ArmStroke.camera(naval.arm, action, side, both)
                         : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, both);
                 return new Held(arm, motion.stack(), mesh, frame,
                         (parts, blade) -> ArmRenderer.draw(parts, blade, naval.arm, action, age));

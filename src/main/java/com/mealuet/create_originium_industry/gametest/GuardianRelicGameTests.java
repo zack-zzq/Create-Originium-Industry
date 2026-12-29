@@ -4,6 +4,7 @@ import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.entity.RuinSentinel;
 import com.mealuet.create_originium_industry.index.COIEntityTypes;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -64,9 +65,18 @@ public final class GuardianRelicGameTests {
     }
 
     static Map<Item, ItemStack> recoverDrops(GameTestHelper h, Player player) {
+        return collect(h, player, trophies());
+    }
+
+    static Map<Item, ItemStack> recoverDrops(GameTestHelper h, Player player, ForgePlan plan) {
+        return collect(h, player, List.of(new Trophy(plan.first.guard.get(), plan.first.trophy.get()),
+                new Trophy(plan.second.guard.get(), plan.second.trophy.get())));
+    }
+
+    private static Map<Item, ItemStack> collect(GameTestHelper h, Player player, List<Trophy> guards) {
         var level = h.getLevel();
         var drops = new HashMap<Item, ItemStack>();
-        for (Trophy trophy : trophies()) {
+        for (Trophy trophy : guards) {
             var tag = spawn(h, trophy, MobSpawnType.STRUCTURE).saveWithoutId(new CompoundTag());
             var mob = trophy.type().create(level);
             mob.load(tag);

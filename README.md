@@ -36,7 +36,19 @@ Each landmark has four [sentries](docs/COAST.zh-CN.md#遗迹守卫) on patrol. O
 | --- | --- |
 | ![The cathedral’s rose clock and twin towers on the shore](docs/images/coast/cathedral.jpg) | ![The outer ring and pressure well seen with Night Vision and extended underwater visibility](docs/images/coast/circuit.jpg) |
 
-Try the [twelve entrances in seed `615863`](docs/COAST.zh-CN.md#查找遗迹). Recover a rare component from each of the [four specialist guards](docs/COAST.zh-CN.md#遗迹守卫) or collect [all twelve patterns](docs/COAST.zh-CN.md#把纹样带回去) for your banners and shields.
+Try the [twelve entrances in seed `615863`](docs/COAST.zh-CN.md#查找遗迹). Recover a rare component from each of the [six sentries](docs/COAST.zh-CN.md#遗迹守卫) or collect [all twelve patterns](docs/COAST.zh-CN.md#把纹样带回去) for your banners and shields.
+
+### Coastal armaments in 1.2.0-dev
+
+Bring two different parts from the same region to a powered **5 × 5 Mechanical Crafter** wall. At least one must come from a large landmark. Only player-credited kills of the original ruin guards yield these parts. Hold **W** over the weapon to see both guards, the recipe and the finished item in Ponder.
+
+[Explore the 19 armaments and 57 techniques](docs/ARSENAL.zh-CN.md). Pull a group together with Seamripper, turn arrows back with Petrel’s Verdict or open A Light in the Rain to save a teammate. The earlier First Light of Dawn mirror has its own [recipe and controls](docs/FIELDWORK.zh-CN.md#长夜将明--伊比利亚单手镜杖).
+
+- **Melee and casting.** Tap Use, release after the latch, or crouch at full release. Attack still swings normally.
+- **Rifles and bows.** Attack fires one shot. Hold Use to aim, then attack after the click. Crouch during the aimed shot for the third technique. Carry Originium Shards for automatic reloads, or press **R** to top up.
+
+[![Eight Aegir armaments with their English and Chinese names](docs/images/armada/sea.jpg)](docs/ARSENAL.zh-CN.md#阿戈尔)
+[![Eleven Iberian armaments with their English and Chinese names](docs/images/armada/shore.jpg)](docs/ARSENAL.zh-CN.md#伊比利亚)
 
 ### Where to start in 1.1.0
 

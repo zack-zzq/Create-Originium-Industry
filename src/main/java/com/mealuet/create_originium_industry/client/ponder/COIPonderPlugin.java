@@ -3,7 +3,9 @@ package com.mealuet.create_originium_industry.client.ponder;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
@@ -15,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Each lesson supplies both the inventory shortcuts and the contents of our Ponder index. */
 public class COIPonderPlugin implements PonderPlugin {
@@ -28,7 +31,19 @@ public class COIPonderPlugin implements PonderPlugin {
         return new Lesson(keys, story, Arrays.stream(entries).map(ItemProviderEntry::getId).toList());
     }
 
-    public static final List<Lesson> LESSONS = List.of(
+    private static Lesson forge(Armament arm) {
+        var plan = ForgePlan.of(arm);
+        var keys = COIPonderKeys.forge(arm);
+        var item = COIItems.armament(arm);
+        var story = RelicScenes.assemble(keys, item, plan.first, plan.second);
+        // One example per trophy keeps its inventory shortcut a single page.
+        return switch (arm) {
+            case MARLIN, DESTREZA -> lesson(keys, story, item, plan.second.trophy);
+            default -> lesson(keys, story, item);
+        };
+    }
+
+    private static final List<Lesson> BASE = List.of(
             lesson(COIPonderKeys.DUST_GENERATION, DustScenes::generation,
                     COIBlocks.DUST_METER, COIItems.RAW_ORIGINIUM, COIItems.ORIGINIUM_DUST, AllBlocks.MILLSTONE),
             lesson(COIPonderKeys.DUST_FILTER, DustScenes::filterRecovery,
@@ -66,10 +81,15 @@ public class COIPonderPlugin implements PonderPlugin {
                     AllBlocks.THRESHOLD_SWITCH, AllBlocks.MECHANICAL_PRESS),
             lesson(COIPonderKeys.POWERED_TOOLS, FieldScenes::tools,
                     COIItems.FLYWHEEL_SAW, COIItems.IMPACT_DRILL, COIItems.ORIGINIUM_ALLOY_INGOT),
-            lesson(COIPonderKeys.WHALEFALL_FORGE, RelicScenes::whalefall,
+            lesson(COIPonderKeys.WHALEFALL_FORGE, RelicScenes.assemble(COIPonderKeys.WHALEFALL_FORGE,
+                    COIItems.WHALEFALL, ForgePlan.Part.MARROW, ForgePlan.Part.SCUTE),
                     COIItems.WHALEFALL, COIItems.AEGIR_RESONANT_MARROW, COIItems.AEGIR_PRESSURE_SCUTE),
-            lesson(COIPonderKeys.DAYBREAK_FORGE, RelicScenes::daybreak,
+            lesson(COIPonderKeys.DAYBREAK_FORGE, RelicScenes.assemble(COIPonderKeys.DAYBREAK_FORGE,
+                    COIItems.DAYBREAK, ForgePlan.Part.WICK, ForgePlan.Part.SPRING),
                     COIItems.DAYBREAK, COIItems.IBERIAN_EVERBURNING_WICK, COIItems.IBERIAN_WINCH_SPRING));
+
+    public static final List<Lesson> LESSONS = Stream.concat(BASE.stream(),
+            Stream.of(Armament.values()).map(COIPonderPlugin::forge)).toList();
 
     @Override
     public String getModId() {
@@ -79,7 +99,7 @@ public class COIPonderPlugin implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         for (var lesson : LESSONS) {
-            helper.forComponents(lesson.items()).addStoryBoard(lesson.keys().id(), lesson.story(),
+            helper.forComponents(lesson.items()).addStoryBoard(lesson.keys().schematic(), lesson.story(),
                     COIPonderTags.ORIGINIUM_INDUSTRY);
         }
     }

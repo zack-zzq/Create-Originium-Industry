@@ -2,6 +2,8 @@ package com.mealuet.create_originium_industry.gametest;
 
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.Armament;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlock;
@@ -90,6 +92,26 @@ public final class RelicPressGameTests {
                 h.assertTrue(crafter.getInventory().isEmpty(), "all inputs consumed");
             }
         }
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms", timeoutTicks = 230)
+    public static void everyArmamentAssemblesFromBothDemonstratedKills(GameTestHelper h) {
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        // Independent walls in a 35 × 35 test plot, with a clear row behind each drive.
+        for (Armament arm : Armament.values()) {
+            int i = arm.ordinal();
+            var base = new BlockPos(8 + 10 * (i % 3), 4, 5 + 5 * (i / 3));
+            var press = new Press(base, COIItems.armament(arm).get());
+            var drops = GuardianRelicGameTests.recoverDrops(h, player, ForgePlan.of(arm));
+            press.build(h);
+            h.runAfterDelay(12, () -> press.load(h, player, drops, false));
+            h.runAfterDelay(42, () -> {
+                press.load(h, player, drops, true);
+                h.assertTrue(drops.isEmpty(), "used both recovered parts for " + arm);
+            });
+            h.runAfterDelay(196, () -> press.verify(h));
+        }
+        h.runAfterDelay(197, h::succeed);
     }
 
     @GameTest(template = "test_geode", batch = "relic_arms", timeoutTicks = 230)

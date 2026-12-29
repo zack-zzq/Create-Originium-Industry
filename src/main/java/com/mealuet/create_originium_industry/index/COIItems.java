@@ -117,6 +117,10 @@ public final class COIItems {
         ORDNANCE = Collections.unmodifiableMap(guns);
     }
 
+    public static ItemEntry<? extends Item> armament(Armament arm) {
+        return arm.ranged() ? ORDNANCE.get(arm) : ARMS.get(arm);
+    }
+
     private static ItemEntry<Item> relic(String name) {
         return REGISTRATE.item(name, p -> new Item(p.rarity(Rarity.RARE))).register();
     }

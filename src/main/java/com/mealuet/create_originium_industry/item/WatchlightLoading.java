@@ -20,6 +20,17 @@ import static com.mealuet.create_originium_industry.item.WatchlightItem.RELOAD_T
 /** One transient action per player. No rounds are reserved, dropped or paid for until the latch closes. */
 public final class WatchlightLoading {
     private int recovery;
+    private int loweredAt = -72000;
+
+    // Time spent looking down a sight before a reload cannot prime the next cartridge.
+    static int aimTicks(Player player) {
+        if (!player.isUsingItem()) return 0;
+        var action = player.getExistingData(COIAttachments.WATCHLIGHT_LOADING).orElse(null);
+        if (action == null) return player.getTicksUsingItem();
+        return action.hand != null ? 0 :
+                Math.min(player.getTicksUsingItem(), Math.max(0, player.tickCount - action.loweredAt));
+    }
+
     private InteractionHand hand;
     private ItemStack gun = ItemStack.EMPTY;
     private WatchlightCylinder initial = WatchlightCylinder.EMPTY;
@@ -33,7 +44,11 @@ public final class WatchlightLoading {
 
     // A vanilla item cooldown would also block raising the sights after a shot from the hip.
     static void fired(Player player) {
-        player.getData(COIAttachments.WATCHLIGHT_LOADING).recovery = WatchlightItem.RECOVERY_TICKS;
+        fired(player, WatchlightItem.RECOVERY_TICKS);
+    }
+
+    static void fired(Player player, int ticks) {
+        player.getData(COIAttachments.WATCHLIGHT_LOADING).recovery = ticks;
     }
 
     static boolean recovering(Player player) {
@@ -107,14 +122,16 @@ public final class WatchlightLoading {
             incoming = available;
             WatchlightCyclePayload.loading(player, hand, initial.remaining() + incoming, elapsed).broadcast(player);
         }
+        Armament arm = gun.getItem() instanceof OrdnanceItem item ? item.arm : null;
         switch (++elapsed) {
-            case 5 -> click(player, COISounds.WATCHLIGHT_OPEN.get(), .45f);
+            case 5 -> click(player, arm == null ? COISounds.WATCHLIGHT_OPEN.get() : COISounds.arm(arm.sound("open")), .45f);
             case 12 -> {
+                if (arm != null) break;
                 if (initial.spent() == 1) click(player, COISounds.WATCHLIGHT_EJECT_ONE.get(), .45f);
                 else if (initial.spent() > 1) click(player, COISounds.WATCHLIGHT_EJECT.get(), .5f);
             }
-            case 23 -> click(player, COISounds.WATCHLIGHT_SEAT.get(), .52f);
-            case 31 -> click(player, COISounds.WATCHLIGHT_CLOSE.get(), .53f);
+            case 23 -> click(player, arm == null ? COISounds.WATCHLIGHT_SEAT.get() : COISounds.arm(arm.sound("seat")), .52f);
+            case 31 -> click(player, arm == null ? COISounds.WATCHLIGHT_CLOSE.get() : COISounds.arm(arm.sound("latch")), .53f);
             case RELOAD_TICKS -> {
                 int total = initial.remaining() + rounds(player, gun, initial, true);
                 new WatchlightCylinder(total, 0).store(gun);
@@ -124,7 +141,10 @@ public final class WatchlightLoading {
     }
 
     private void stop(Player player) {
-        if (elapsed > 0) WatchlightCyclePayload.loading(player, hand, 0, RELOAD_TICKS).broadcast(player);
+        if (elapsed > 0) {
+            loweredAt = player.tickCount;
+            WatchlightCyclePayload.loading(player, hand, 0, RELOAD_TICKS).broadcast(player);
+        }
         hand = null;
         gun = ItemStack.EMPTY;
         initial = WatchlightCylinder.EMPTY;

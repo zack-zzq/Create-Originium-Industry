@@ -4,6 +4,8 @@ import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
 import com.mealuet.create_originium_industry.item.ArmamentItem;
+import com.mealuet.create_originium_industry.item.OrdnanceItem;
+import com.mealuet.create_originium_industry.item.animation.OrdnanceStroke;
 import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.animation.LanternStroke;
@@ -119,7 +121,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static Frame reload(AbstractClientPlayer player, PlayerModel<?> model, float t,
                                 WeaponActor.Motion firearm, WeaponActor.Motion light, boolean primaryGun) {
         var action = firearm.gun().sample(player, firearm, t);
-        if (action.latch() == 0) return null;
+        if (action.latch() == 0 || RelicWeaponItem.occupiesBothHands(firearm.stack())) return null;
         var gunMesh = mesh(player, firearm.stack());
         var lampMesh = mesh(player, light.stack());
         if (gunMesh == null || lampMesh == null) return null;
@@ -128,15 +130,34 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         float assist = new WatchlightReload(action, side).assist();
         if (assist == 0) return null;
         var lamp = lantern(player, model, t, light, lampMesh, arm.getOpposite());
-        var gun = gun(model, firearm.stack(), gunMesh, arm, action, lamp.grip.leading());
+        var gun = gun(player, model, firearm, gunMesh, arm, action, lamp.grip.leading());
         var grip = LanternStroke.onWrist(-side, lamp.grip, gun.grip.trailing(), assist);
         var hanging = new Held(lamp.arm, lamp.stack, lamp.mesh, grip, lamp.animation);
         return new Frame(player.getId(), primaryGun ? gun : hanging, primaryGun ? hanging : gun);
     }
 
-    private static Held gun(PlayerModel<?> model, ItemStack stack, CompositeModel.Baked mesh, HumanoidArm arm,
+    private static Held gun(AbstractClientPlayer player, PlayerModel<?> model, WeaponActor.Motion motion,
+                            CompositeModel.Baked mesh, HumanoidArm arm,
                             WatchlightStroke action, Vector3f support) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        var stack = motion.stack();
+        if (stack.getItem() instanceof OrdnanceItem item) {
+            var stroke = new OrdnanceStroke(item.arm, action, motion.gun().shotArt(), side, player.isShiftKeyDown());
+            if (model != null && arm == player.getMainArm() && stroke.rifle()) {
+                float angle = stroke.shoulderTurn();
+                model.body.yRot = model.jacket.yRot = angle;
+                model.rightArm.x = -5 * net.minecraft.util.Mth.cos(angle);
+                model.rightArm.z = 5 * net.minecraft.util.Mth.sin(angle);
+                model.leftArm.x = -model.rightArm.x;
+                model.leftArm.z = -model.rightArm.z;
+            }
+            var pose = model == null ? stroke.camera(support)
+                    : stroke.body(shoulder(model, arm), model.head.yRot, model.head.xRot, support);
+            return new Held(arm, stack, mesh, pose, (parts, baked) -> {
+                if (model != null) parts.pose().scale(stroke.scale(), stroke.scale(), stroke.scale());
+                OrdnanceRenderer.draw(parts, baked, stroke);
+            });
+        }
         var grip = model == null ? action.camera(side, support)
                 : action.body(side, shoulder(model, arm), model.head.yRot, model.head.xRot, support);
         return new Held(arm, stack, mesh, grip, (parts, baked) -> WatchlightRenderer.draw(parts, baked, action, side));
@@ -161,7 +182,7 @@ public final class WeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         if (mesh == null) return null;
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         if (motion.gun() != null)
-            return gun(model, motion.stack(), mesh, arm, motion.gun().sample(player, motion, t), null);
+            return gun(player, model, motion, mesh, arm, motion.gun().sample(player, motion, t), null);
         if (motion.stack().getItem() instanceof InquisitionLanternItem)
             return lantern(player, model, t, motion, mesh, arm);
         if (motion.stack().getItem() instanceof RapierItem) {

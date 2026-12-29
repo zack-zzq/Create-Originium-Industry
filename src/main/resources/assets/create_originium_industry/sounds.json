@@ -1159,5 +1159,173 @@
     "sounds": [
       "create_originium_industry:lethe_lullaby"
     ]
+  },
+  "inkfall_draw": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_draw",
+    "sounds": [
+      "create_originium_industry:inkfall_draw"
+    ]
+  },
+  "inkfall_open": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_open",
+    "sounds": [
+      "create_originium_industry:inkfall_open"
+    ]
+  },
+  "inkfall_seat": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_seat",
+    "sounds": [
+      "create_originium_industry:inkfall_seat"
+    ]
+  },
+  "inkfall_latch": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_latch",
+    "sounds": [
+      "create_originium_industry:inkfall_latch"
+    ]
+  },
+  "lionfish_draw": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_draw",
+    "sounds": [
+      "create_originium_industry:lionfish_draw"
+    ]
+  },
+  "lionfish_open": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_open",
+    "sounds": [
+      "create_originium_industry:lionfish_open"
+    ]
+  },
+  "lionfish_seat": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_seat",
+    "sounds": [
+      "create_originium_industry:lionfish_seat"
+    ]
+  },
+  "lionfish_latch": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_latch",
+    "sounds": [
+      "create_originium_industry:lionfish_latch"
+    ]
+  },
+  "dartfrog_draw": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_draw",
+    "sounds": [
+      "create_originium_industry:dartfrog_draw"
+    ]
+  },
+  "dartfrog_open": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_open",
+    "sounds": [
+      "create_originium_industry:dartfrog_open"
+    ]
+  },
+  "dartfrog_seat": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_seat",
+    "sounds": [
+      "create_originium_industry:dartfrog_seat"
+    ]
+  },
+  "dartfrog_latch": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_latch",
+    "sounds": [
+      "create_originium_industry:dartfrog_latch"
+    ]
+  },
+  "fulgur_draw": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_draw",
+    "sounds": [
+      "create_originium_industry:fulgur_draw"
+    ]
+  },
+  "fulgur_open": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_open",
+    "sounds": [
+      "create_originium_industry:fulgur_open"
+    ]
+  },
+  "fulgur_seat": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_seat",
+    "sounds": [
+      "create_originium_industry:fulgur_seat"
+    ]
+  },
+  "fulgur_latch": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_latch",
+    "sounds": [
+      "create_originium_industry:fulgur_latch"
+    ]
+  },
+  "inkfall_ink_shot": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_ink_shot",
+    "sounds": [
+      "create_originium_industry:inkfall_ink_shot"
+    ]
+  },
+  "inkfall_opening_shot": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_opening_shot",
+    "sounds": [
+      "create_originium_industry:inkfall_opening_shot"
+    ]
+  },
+  "inkfall_deep_blind": {
+    "subtitle": "subtitles.create_originium_industry.inkfall_deep_blind",
+    "sounds": [
+      "create_originium_industry:inkfall_deep_blind"
+    ]
+  },
+  "lionfish_fin_bolt": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_fin_bolt",
+    "sounds": [
+      "create_originium_industry:lionfish_fin_bolt"
+    ]
+  },
+  "lionfish_fin_fan": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_fin_fan",
+    "sounds": [
+      "create_originium_industry:lionfish_fin_fan"
+    ]
+  },
+  "lionfish_nacre": {
+    "subtitle": "subtitles.create_originium_industry.lionfish_nacre",
+    "sounds": [
+      "create_originium_industry:lionfish_nacre"
+    ]
+  },
+  "dartfrog_toxin": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_toxin",
+    "sounds": [
+      "create_originium_industry:dartfrog_toxin"
+    ]
+  },
+  "dartfrog_contagion": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_contagion",
+    "sounds": [
+      "create_originium_industry:dartfrog_contagion"
+    ]
+  },
+  "dartfrog_cobalt_rain": {
+    "subtitle": "subtitles.create_originium_industry.dartfrog_cobalt_rain",
+    "sounds": [
+      "create_originium_industry:dartfrog_cobalt_rain"
+    ]
+  },
+  "fulgur_static_arc": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_static_arc",
+    "sounds": [
+      "create_originium_industry:fulgur_static_arc"
+    ]
+  },
+  "fulgur_grounding": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_grounding",
+    "sounds": [
+      "create_originium_industry:fulgur_grounding"
+    ]
+  },
+  "fulgur_faraday": {
+    "subtitle": "subtitles.create_originium_industry.fulgur_faraday",
+    "sounds": [
+      "create_originium_industry:fulgur_faraday"
+    ]
   }
 }

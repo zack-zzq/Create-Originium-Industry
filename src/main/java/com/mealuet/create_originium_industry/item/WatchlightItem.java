@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /** Use raises the sights. Only an explicit trigger press can fire the selected gun. */
-public final class WatchlightItem extends Item {
+public class WatchlightItem extends Item {
     public static final int FOCUS_TICKS = 6;
     public static final int RELOAD_TICKS = 36;
     public static final int RECOVERY_TICKS = 14;
@@ -32,7 +32,11 @@ public final class WatchlightItem extends Item {
     private static final DustParticleOptions SPARK = new DustParticleOptions(new Vector3f(1, .45f, .10f), .32f);
 
     public WatchlightItem(Properties properties) {
-        super(properties.durability(480));
+        this(properties, 480);
+    }
+
+    protected WatchlightItem(Properties properties, int durability) {
+        super(properties.durability(durability));
     }
 
     @Override
@@ -55,6 +59,7 @@ public final class WatchlightItem extends Item {
         var main = player.getMainHandItem();
         if (main.getItem() instanceof WatchlightItem) return InteractionHand.MAIN_HAND;
         if (player.getOffhandItem().getItem() instanceof WatchlightItem
+                && !(player.getOffhandItem().getItem() instanceof OrdnanceItem)
                 && (main.isEmpty() || main.getItem() instanceof InquisitionLanternItem
                 || main.is(COIItems.ORIGINIUM_SHARD.get()))) return InteractionHand.OFF_HAND;
         return null;
@@ -92,6 +97,11 @@ public final class WatchlightItem extends Item {
         var stack = player.getItemInHand(hand);
         var cylinder = WatchlightCylinder.of(stack);
         if (cylinder.empty() || WatchlightLoading.recovering(player) || player.getCooldowns().isOnCooldown(stack.getItem())) return;
+
+        if (stack.getItem() instanceof OrdnanceItem weapon) {
+            weapon.trigger(world, player, stack, cylinder);
+            return;
+        }
 
         // A quick trigger press is always legal. Taking aim progressively narrows the cone.
         float aim = player.isUsingItem() ? Math.min(1, player.getTicksUsingItem() / (float) FOCUS_TICKS) : 0;

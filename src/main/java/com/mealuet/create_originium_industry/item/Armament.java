@@ -39,21 +39,33 @@ public enum Armament {
     HAVEN("iberian_haven", 11, 2, -2.62f, 14, false, 0x3aaada, 0xffdf82,
             GUIDING_LIGHT, SUNBREAK, SAFE_HARBOUR),
     LETHE("iberian_lethe", 10, 2, -2.67f, 14, false, 0x7379ce, 0xe3deff,
-            DRIZZLE, SLOW_RAIN, LULLABY);
+            DRIZZLE, SLOW_RAIN, LULLABY),
 
-    public enum Family { ABYSSAL, IBERIAN }
+    INKFALL("aegir_inkfall", 9, 14, true, 0x8652db, 0xe2caff,
+            INK_SHOT, OPENING_SHOT, DEEP_BLIND),
+    LIONFISH("aegir_lionfish", 8, 8, true, 0xb579ed, 0xffecbe,
+            FIN_BOLT, FIN_FAN, NACRE),
+    DARTFROG("iberian_dartfrog", 9, 10, false, 0x2599f1, 0xa0fff2,
+            TOXIN, CONTAGION, COBALT_RAIN),
+    FULGUR("iberian_fulgur", 9, 12, true, 0x4282ff, 0xffed78,
+            STATIC_ARC, GROUNDING, FARADAY);
+
+    public enum Family { ABYSSAL, IBERIAN, ORDNANCE }
+
+    public boolean ranged() { return family() == Family.ORDNANCE; }
 
     public Family family() {
         return switch (this) {
             case MARLIN, THRENODY, PALIMPSEST, ASTROLABE, LUCENT -> Family.ABYSSAL;
             case DESTREZA, LODESTAR, PETREL, UNDERTIDE, EVENTIDE, SAFFRON, WAYPOINT, HAVEN, LETHE -> Family.IBERIAN;
+            case INKFALL, LIONFISH, DARTFROG, FULGUR -> Family.ORDNANCE;
         };
     }
 
     public int crossPivot() {
         return switch (this) {
-            case DESTREZA, WAYPOINT -> 2;
-            case LODESTAR -> 1;
+            case DESTREZA, WAYPOINT, INKFALL, FULGUR -> 2;
+            case LODESTAR, DARTFROG -> 1;
             case PETREL -> -1;
             case UNDERTIDE -> -6;
             default -> 0;
@@ -64,11 +76,16 @@ public enum Armament {
     public final int pivot;
     final int damage;
     final float speed;
-    final int windup;
+    public final int windup;
     public final boolean twoHanded;
     public final int paint;
     public final int highlight;
     public final RelicArt tap, charged, alternate;
+
+    Armament(String id, int pivot, int windup, boolean both, int paint, int highlight,
+             RelicArt tap, RelicArt charged, RelicArt alternate) {
+        this(id, pivot, 0, 0, windup, both, paint, highlight, tap, charged, alternate);
+    }
 
     Armament(String id, int pivot, int damage, float speed, int windup, boolean both,
              int paint, int highlight, RelicArt tap, RelicArt charged, RelicArt alternate) {
@@ -108,6 +125,8 @@ public enum Armament {
     }
 
     public List<String> cues() {
+        if (ranged()) return List.of(sound("draw"), sound("open"), sound("seat"), sound("latch"),
+                sound(tap), sound(charged), sound(alternate));
         return List.of(sound("draw"), sound("swing"), sound("latch"), sound(tap), sound(charged), sound(alternate));
     }
 }

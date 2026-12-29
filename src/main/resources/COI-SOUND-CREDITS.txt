@@ -10,7 +10,7 @@ scripts/foley_sources.json and scripts/equipment_sounds.py in the source tree.
 10 Impact/Shield Blocks
 StarNinjas (CC0-1.0)
 https://opengameart.org/content/10-impactshield-blocks
-Used in anchor_plunge, astrolabe_refraction, destreza_gilded_thorn, marlin_breakwater, palimpsest_kraken, prism_beam, rapier_mark, rapier_strike, saffron_embers, tide_impact, watchlight_impact, waypoint_triangulate
+Used in anchor_plunge, astrolabe_refraction, destreza_gilded_thorn, lionfish_fin_bolt, lionfish_fin_fan, lionfish_nacre, marlin_breakwater, palimpsest_kraken, prism_beam, rapier_mark, rapier_strike, saffron_embers, tide_impact, watchlight_impact, waypoint_triangulate
 
 35 wooden cracks/hits/destructions
 Independent.nu (CC0-1.0)
@@ -20,12 +20,12 @@ Used in saw_overdrive, saw_work
 68 Workshop Sounds
 bart (CC0-1.0)
 https://opengameart.org/content/68-workshop-sounds
-Used in anchor_draw, anchor_haul, anchor_latch, anchor_plunge, anchor_swing, astrolabe_airlock, clutch_in, clutch_out, destreza_briar_crown, drill_overdrive, drill_work, eventide_hourglass, eventide_nightfall, eventide_stasis, haven_guiding_light, haven_safe_harbour, haven_sunbreak, lantern_chain, lantern_reveal, lethe_lullaby, lodestar_draw, lodestar_ephemeris, lodestar_latch, lodestar_quick_silver, lodestar_swing, lodestar_white_blade, marlin_abyssal_eye, marlin_silk_hook, palimpsest_ink_dab, petrel_leeward, petrel_plume, prism_beam, prism_latch, prism_ray, prism_swing, prism_vigil, probe_tick, saffron_benediction, saffron_draw, saffron_embers, saffron_incense, saffron_latch, saffron_swing, threnody_hum, threnody_refrain, threnody_swan_song, tide_draw, tide_impact, undertide_backflow, undertide_second_tide, watchlight_eject, watchlight_eject_one, watchlight_impact, watchlight_seat, waypoint_draw, waypoint_latch, waypoint_rendezvous, waypoint_survey, waypoint_swing, waypoint_triangulate
+Used in anchor_draw, anchor_haul, anchor_latch, anchor_plunge, anchor_swing, astrolabe_airlock, clutch_in, clutch_out, dartfrog_cobalt_rain, destreza_briar_crown, drill_overdrive, drill_work, eventide_hourglass, eventide_nightfall, eventide_stasis, fulgur_draw, fulgur_faraday, fulgur_grounding, fulgur_latch, fulgur_open, fulgur_static_arc, haven_guiding_light, haven_safe_harbour, haven_sunbreak, lantern_chain, lantern_reveal, lethe_lullaby, lionfish_draw, lionfish_fin_bolt, lionfish_fin_fan, lionfish_latch, lionfish_nacre, lionfish_open, lionfish_seat, lodestar_draw, lodestar_ephemeris, lodestar_latch, lodestar_quick_silver, lodestar_swing, lodestar_white_blade, marlin_abyssal_eye, marlin_silk_hook, palimpsest_ink_dab, petrel_leeward, petrel_plume, prism_beam, prism_latch, prism_ray, prism_swing, prism_vigil, probe_tick, saffron_benediction, saffron_draw, saffron_embers, saffron_incense, saffron_latch, saffron_swing, threnody_hum, threnody_refrain, threnody_swan_song, tide_draw, tide_impact, undertide_backflow, undertide_second_tide, watchlight_eject, watchlight_eject_one, watchlight_impact, watchlight_seat, waypoint_draw, waypoint_latch, waypoint_rendezvous, waypoint_survey, waypoint_swing, waypoint_triangulate
 
 Air whoosh
 pyranostudios (CC0-1.0)
 https://opengameart.org/content/air-whoosh
-Used in anchor_sweep, anchor_swing, astrolabe_mist, astrolabe_swing, destreza_golden_rule, destreza_swing, eventide_nightfall, eventide_swing, haven_guiding_light, haven_sunbreak, haven_swing, lantern_reveal, lethe_lullaby, lethe_slow_rain, lethe_swing, lodestar_ephemeris, lodestar_swing, lodestar_white_blade, lucent_glint, lucent_starfall, lucent_swing, marlin_abyssal_eye, marlin_breakwater, marlin_silk_hook, marlin_swing, palimpsest_kraken, palimpsest_swing, palimpsest_vanish, petrel_leeward, petrel_plume, petrel_swing, petrel_tailwind, prism_beam, prism_ray, prism_swing, prism_vigil, rapier_thrust, saffron_benediction, saffron_embers, saffron_incense, saffron_swing, threnody_refrain, threnody_swing, tide_swing, undertide_backflow, undertide_reap, undertide_second_tide, undertide_swing, waypoint_rendezvous, waypoint_swing
+Used in anchor_sweep, anchor_swing, astrolabe_mist, astrolabe_swing, destreza_golden_rule, destreza_swing, eventide_nightfall, eventide_swing, fulgur_faraday, fulgur_grounding, haven_guiding_light, haven_sunbreak, haven_swing, inkfall_opening_shot, lantern_reveal, lethe_lullaby, lethe_slow_rain, lethe_swing, lionfish_fin_fan, lodestar_ephemeris, lodestar_swing, lodestar_white_blade, lucent_glint, lucent_starfall, lucent_swing, marlin_abyssal_eye, marlin_breakwater, marlin_silk_hook, marlin_swing, palimpsest_kraken, palimpsest_swing, palimpsest_vanish, petrel_leeward, petrel_plume, petrel_swing, petrel_tailwind, prism_beam, prism_ray, prism_swing, prism_vigil, rapier_thrust, saffron_benediction, saffron_embers, saffron_incense, saffron_swing, threnody_refrain, threnody_swing, tide_swing, undertide_backflow, undertide_reap, undertide_second_tide, undertide_swing, waypoint_rendezvous, waypoint_swing
 
 Chainsaw 3.ogg
 ezwa (Public domain)
@@ -35,37 +35,37 @@ Used in saw_overdrive, saw_work
 Clock Wind Sounds
 BMacZero (CC0-1.0)
 https://opengameart.org/content/clock-wind-sounds
-Used in anchor_haul, astrolabe_latch, clutch_in, clutch_out, destreza_briar_crown, destreza_gilded_thorn, destreza_latch, eventide_latch, haven_latch, lethe_latch, lodestar_ephemeris, lodestar_latch, lucent_latch, marlin_abyssal_eye, marlin_draw, marlin_latch, marlin_silk_hook, marlin_swing, palimpsest_latch, petrel_latch, petrel_tailwind, prism_latch, probe_tick, saffron_latch, threnody_latch, undertide_backflow, undertide_latch, watchlight_draw, waypoint_latch, waypoint_rendezvous, waypoint_survey, waypoint_triangulate
+Used in anchor_haul, astrolabe_latch, clutch_in, clutch_out, dartfrog_contagion, dartfrog_draw, dartfrog_latch, dartfrog_open, dartfrog_toxin, destreza_briar_crown, destreza_gilded_thorn, destreza_latch, eventide_latch, fulgur_faraday, haven_latch, lethe_latch, lionfish_draw, lionfish_fin_bolt, lionfish_latch, lionfish_nacre, lionfish_open, lodestar_ephemeris, lodestar_latch, lucent_latch, marlin_abyssal_eye, marlin_draw, marlin_latch, marlin_silk_hook, marlin_swing, palimpsest_latch, petrel_latch, petrel_tailwind, prism_latch, probe_tick, saffron_latch, threnody_latch, undertide_backflow, undertide_latch, watchlight_draw, waypoint_latch, waypoint_rendezvous, waypoint_survey, waypoint_triangulate
 
 Fantasy Accessory SFX Library
 Jan Schupke (Vehicle) (CC0-1.0)
 https://opengameart.org/content/fantasy-accessory-sfx-library
-Used in anchor_draw, anchor_latch, astrolabe_airlock, astrolabe_draw, astrolabe_latch, astrolabe_mist, astrolabe_refraction, clutch_in, clutch_out, destreza_briar_crown, destreza_gilded_thorn, destreza_latch, eventide_draw, eventide_hourglass, eventide_latch, eventide_nightfall, eventide_stasis, eventide_swing, haven_draw, haven_guiding_light, haven_latch, haven_safe_harbour, haven_sunbreak, lantern_chain, lantern_reveal, lethe_drizzle, lethe_latch, lethe_slow_rain, lodestar_latch, lodestar_quick_silver, lodestar_white_blade, lucent_glint, lucent_latch, marlin_latch, palimpsest_draw, palimpsest_latch, petrel_latch, petrel_leeward, prism_draw, prism_latch, prism_ray, prism_vigil, saffron_incense, saffron_latch, threnody_latch, undertide_latch, watchlight_close, watchlight_focus, watchlight_open, waypoint_latch, waypoint_rendezvous, waypoint_survey, waypoint_triangulate
+Used in anchor_draw, anchor_latch, astrolabe_airlock, astrolabe_draw, astrolabe_latch, astrolabe_mist, astrolabe_refraction, clutch_in, clutch_out, dartfrog_cobalt_rain, dartfrog_contagion, dartfrog_draw, dartfrog_latch, dartfrog_open, dartfrog_seat, dartfrog_toxin, destreza_briar_crown, destreza_gilded_thorn, destreza_latch, eventide_draw, eventide_hourglass, eventide_latch, eventide_nightfall, eventide_stasis, eventide_swing, fulgur_open, haven_draw, haven_guiding_light, haven_latch, haven_safe_harbour, haven_sunbreak, inkfall_draw, inkfall_latch, inkfall_open, inkfall_opening_shot, lantern_chain, lantern_reveal, lethe_drizzle, lethe_latch, lethe_slow_rain, lionfish_open, lodestar_latch, lodestar_quick_silver, lodestar_white_blade, lucent_glint, lucent_latch, marlin_latch, palimpsest_draw, palimpsest_latch, petrel_latch, petrel_leeward, prism_draw, prism_latch, prism_ray, prism_vigil, saffron_incense, saffron_latch, threnody_latch, undertide_latch, watchlight_close, watchlight_focus, watchlight_open, waypoint_latch, waypoint_rendezvous, waypoint_survey, waypoint_triangulate
 
 Fantasy Weapons and Apparel SFX Library
 Jan Schupke (Vehicle) (CC0-1.0)
 https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
-Used in anchor_draw, anchor_plunge, anchor_sweep, astrolabe_draw, destreza_briar_crown, destreza_draw, destreza_gilded_thorn, destreza_golden_rule, destreza_latch, destreza_swing, eventide_draw, eventide_nightfall, haven_draw, haven_safe_harbour, haven_sunbreak, lantern_chain, lantern_reveal, lethe_draw, lethe_latch, lethe_lullaby, lethe_slow_rain, lodestar_draw, lodestar_ephemeris, lodestar_white_blade, lucent_draw, lucent_glint, lucent_latch, lucent_riposte, lucent_starfall, lucent_swing, marlin_breakwater, marlin_draw, palimpsest_draw, petrel_draw, petrel_latch, petrel_plume, petrel_swing, petrel_tailwind, prism_beam, prism_draw, prism_vigil, rapier_draw, rapier_mark, rapier_strike, rapier_thrust, saffron_benediction, saffron_draw, threnody_draw, threnody_hum, threnody_latch, threnody_refrain, threnody_swan_song, tide_draw, tide_impact, tide_swing, undertide_backflow, undertide_draw, undertide_latch, undertide_reap, undertide_second_tide, watchlight_draw, waypoint_draw
+Used in anchor_draw, anchor_plunge, anchor_sweep, astrolabe_draw, dartfrog_draw, destreza_briar_crown, destreza_draw, destreza_gilded_thorn, destreza_golden_rule, destreza_latch, destreza_swing, eventide_draw, eventide_nightfall, fulgur_draw, fulgur_faraday, fulgur_grounding, fulgur_latch, fulgur_open, fulgur_seat, fulgur_static_arc, haven_draw, haven_safe_harbour, haven_sunbreak, inkfall_deep_blind, inkfall_draw, lantern_chain, lantern_reveal, lethe_draw, lethe_latch, lethe_lullaby, lethe_slow_rain, lionfish_draw, lionfish_fin_bolt, lionfish_nacre, lodestar_draw, lodestar_ephemeris, lodestar_white_blade, lucent_draw, lucent_glint, lucent_latch, lucent_riposte, lucent_starfall, lucent_swing, marlin_breakwater, marlin_draw, palimpsest_draw, petrel_draw, petrel_latch, petrel_plume, petrel_swing, petrel_tailwind, prism_beam, prism_draw, prism_vigil, rapier_draw, rapier_mark, rapier_strike, rapier_thrust, saffron_benediction, saffron_draw, threnody_draw, threnody_hum, threnody_latch, threnody_refrain, threnody_swan_song, tide_draw, tide_impact, tide_swing, undertide_backflow, undertide_draw, undertide_latch, undertide_reap, undertide_second_tide, watchlight_draw, waypoint_draw
 
 Glass Break
 Till Behrend (CC0-1.0)
 https://opengameart.org/content/glass-break
-Used in astrolabe_refraction, eventide_hourglass, eventide_nightfall, eventide_stasis, prism_beam, watchlight_impact
+Used in astrolabe_refraction, dartfrog_contagion, eventide_hourglass, eventide_nightfall, eventide_stasis, fulgur_faraday, fulgur_grounding, fulgur_static_arc, prism_beam, watchlight_impact
 
 Gun Reload Sound Effects
 BMacZero (CC0-1.0)
 https://opengameart.org/content/gun-reload-sound-effects
-Used in watchlight_eject, watchlight_eject_one, watchlight_fire, watchlight_focus, watchlight_open, watchlight_seat
+Used in dartfrog_cobalt_rain, dartfrog_latch, dartfrog_seat, dartfrog_toxin, fulgur_latch, fulgur_seat, inkfall_ink_shot, inkfall_latch, inkfall_seat, lionfish_latch, lionfish_seat, watchlight_eject, watchlight_eject_one, watchlight_fire, watchlight_focus, watchlight_open, watchlight_seat
 
 Mechanical Sounds
 BMacZero (CC0-1.0)
 https://opengameart.org/content/mechanical-sounds
-Used in anchor_latch, astrolabe_draw, destreza_briar_crown, destreza_draw, eventide_draw, eventide_stasis, haven_draw, haven_sunbreak, lethe_draw, lodestar_draw, lucent_draw, lucent_riposte, marlin_draw, palimpsest_draw, petrel_draw, saffron_draw, saffron_incense, threnody_draw, threnody_hum, undertide_draw, watchlight_close, watchlight_eject, watchlight_eject_one, watchlight_open, waypoint_draw, waypoint_rendezvous
+Used in anchor_latch, astrolabe_draw, dartfrog_open, dartfrog_seat, destreza_briar_crown, destreza_draw, eventide_draw, eventide_stasis, fulgur_open, fulgur_seat, fulgur_static_arc, haven_draw, haven_sunbreak, inkfall_deep_blind, inkfall_draw, inkfall_ink_shot, inkfall_latch, inkfall_open, inkfall_seat, lethe_draw, lionfish_open, lionfish_seat, lodestar_draw, lucent_draw, lucent_riposte, marlin_draw, palimpsest_draw, petrel_draw, saffron_draw, saffron_incense, threnody_draw, threnody_hum, undertide_draw, watchlight_close, watchlight_eject, watchlight_eject_one, watchlight_open, waypoint_draw, waypoint_rendezvous
 
 Pneumatic drill - The Cleveland Pneumatic Tool Company.ogg
 ldezem (CC0-1.0)
 https://commons.wikimedia.org/wiki/File:Pneumatic_drill_-_The_Cleveland_Pneumatic_Tool_Company.ogg
-Used in destreza_gilded_thorn, destreza_golden_rule, drill_overdrive, drill_work, eventide_hourglass, saffron_embers
+Used in dartfrog_contagion, dartfrog_toxin, destreza_gilded_thorn, destreza_golden_rule, drill_overdrive, drill_work, eventide_hourglass, inkfall_deep_blind, saffron_embers
 
 Saw or Wood Impact
 StarNinjas (CC0-1.0)
@@ -75,14 +75,14 @@ Used in saw_overdrive, saw_work
 Swishes Sound Pack
 artisticdude (CC0-1.0)
 https://opengameart.org/content/swishes-sound-pack
-Used in astrolabe_swing, destreza_golden_rule, destreza_swing, eventide_swing, haven_swing, lethe_drizzle, lethe_swing, lodestar_quick_silver, lodestar_swing, lodestar_white_blade, lucent_glint, lucent_starfall, lucent_swing, marlin_breakwater, marlin_swing, palimpsest_ink_dab, palimpsest_kraken, palimpsest_swing, petrel_leeward, petrel_plume, petrel_swing, prism_swing, rapier_thrust, saffron_swing, threnody_swing, tide_swing, undertide_reap, undertide_second_tide, undertide_swing, waypoint_swing
+Used in astrolabe_swing, dartfrog_cobalt_rain, dartfrog_contagion, dartfrog_toxin, destreza_golden_rule, destreza_swing, eventide_swing, haven_swing, lethe_drizzle, lethe_swing, lionfish_fin_bolt, lionfish_fin_fan, lionfish_nacre, lodestar_quick_silver, lodestar_swing, lodestar_white_blade, lucent_glint, lucent_starfall, lucent_swing, marlin_breakwater, marlin_swing, palimpsest_ink_dab, palimpsest_kraken, palimpsest_swing, petrel_leeward, petrel_plume, petrel_swing, prism_swing, rapier_thrust, saffron_swing, threnody_swing, tide_swing, undertide_reap, undertide_second_tide, undertide_swing, waypoint_swing
 
 The Free Firearm Sound Library
 Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney (CC0-1.0)
 https://opengameart.org/content/the-free-firearm-sound-library
-Used in watchlight_fire
+Used in fulgur_faraday, fulgur_grounding, fulgur_static_arc, inkfall_deep_blind, inkfall_ink_shot, inkfall_opening_shot, watchlight_fire
 
 Water Waves
 transitking (CC0-1.0)
 https://opengameart.org/content/water-waves
-Used in anchor_haul, anchor_plunge, anchor_sweep, anchor_swing, astrolabe_airlock, astrolabe_mist, astrolabe_refraction, astrolabe_swing, haven_guiding_light, haven_safe_harbour, haven_sunbreak, haven_swing, lethe_drizzle, lethe_lullaby, lethe_slow_rain, lethe_swing, marlin_abyssal_eye, marlin_breakwater, palimpsest_ink_dab, palimpsest_kraken, palimpsest_swing, palimpsest_vanish, threnody_hum, threnody_refrain, threnody_swan_song, threnody_swing, tide_impact, undertide_backflow, undertide_reap, undertide_second_tide, undertide_swing
+Used in anchor_haul, anchor_plunge, anchor_sweep, anchor_swing, astrolabe_airlock, astrolabe_mist, astrolabe_refraction, astrolabe_swing, dartfrog_cobalt_rain, dartfrog_contagion, haven_guiding_light, haven_safe_harbour, haven_sunbreak, haven_swing, inkfall_deep_blind, inkfall_ink_shot, inkfall_opening_shot, lethe_drizzle, lethe_lullaby, lethe_slow_rain, lethe_swing, marlin_abyssal_eye, marlin_breakwater, palimpsest_ink_dab, palimpsest_kraken, palimpsest_swing, palimpsest_vanish, threnody_hum, threnody_refrain, threnody_swan_song, threnody_swing, tide_impact, undertide_backflow, undertide_reap, undertide_second_tide, undertide_swing

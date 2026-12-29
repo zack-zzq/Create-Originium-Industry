@@ -56,6 +56,7 @@ and blockstates in the game resources. Copy just the changed files back, run
 | `rigging.mjs` | Grip-space part helpers, workshop rivets, toothed wheels, open rims and palette overrides |
 | `abyss.mjs` | Split hook, sounding cage, squid brush, sextant and blue crystal hand bow |
 | `tribunal.mjs` | Injector sabre, quicksilver glove, cane sword, sickle, hourglass, censer, scout optics and two opening umbrellas |
+| `ordnance.mjs` | Bipod rifle, fan shield, transverse dart bow and pulse comb with independent cartridge carriers |
 | `tidesplitter.mjs` | Blue steel greatsword, winding gear, twin copper pistons and three tide marks |
 | `watchlight.mjs` | Steel jacket, yoke, six-shot cylinder, moving hammer, cartridges and bolt |
 | `rapier.mjs` | A needle point, long hinged knuckle bow, short counterguard and rose bearing |

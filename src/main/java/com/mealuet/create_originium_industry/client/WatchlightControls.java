@@ -1,6 +1,8 @@
 package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.item.WatchlightItem;
+import com.mealuet.create_originium_industry.item.OrdnanceItem;
+import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.network.WatchlightInputPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -89,6 +91,7 @@ final class WatchlightControls {
         var motion = actor.motion(player, player.getUsedItemHand(), 1);
         if (motion == null || motion.gun() == null) return;
         float focus = motion.gun().sample(player, motion, 1).focus();
-        event.setNewFovModifier(event.getNewFovModifier() * (1 - .18f * focus));
+        float zoom = motion.stack().getItem() instanceof OrdnanceItem gun && gun.arm == Armament.INKFALL ? .38f : .18f;
+        event.setNewFovModifier(event.getNewFovModifier() * (1 - zoom * focus));
     }
 }

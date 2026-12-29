@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  0  ",
+    " VSW ",
+    "AHTHA",
+    " BPB ",
+    "  V  "
+  ],
+  "key": {
+    "0": {
+      "item": "minecraft:lightning_rod"
+    },
+    "V": {
+      "item": "create:electron_tube"
+    },
+    "S": {
+      "item": "create_originium_industry:iberian_winch_spring"
+    },
+    "W": {
+      "item": "create_originium_industry:iberian_everburning_wick"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_fulgur",
+    "count": 1
+  }
+}

@@ -56,7 +56,8 @@ public abstract class RelicWeaponItem extends SwordItem {
 
     public static boolean occupiesBothHands(ItemStack main) {
         return main.getItem() instanceof TidesplitterItem
-                || main.getItem() instanceof RelicWeaponItem item && item.twoHanded;
+                || main.getItem() instanceof RelicWeaponItem item && item.twoHanded
+                || main.getItem() instanceof OrdnanceItem gun && gun.arm.twoHanded;
     }
 
     private boolean canCast(Player player, ItemStack stack) {

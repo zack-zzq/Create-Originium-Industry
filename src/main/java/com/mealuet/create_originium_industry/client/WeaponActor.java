@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.TidesplitterItem;
 import com.mealuet.create_originium_industry.item.WatchlightItem;
+import com.mealuet.create_originium_industry.item.OrdnanceItem;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mealuet.create_originium_industry.network.WatchlightCyclePayload;
 import net.minecraft.client.Minecraft;
@@ -94,6 +95,11 @@ final class WeaponActor {
             if (player.isSilent() || player.isInvisible() || player.isSpectator() || player.isSleeping()) return;
             if (hand == InteractionHand.OFF_HAND && RelicWeaponItem.occupiesBothHands(player.getMainHandItem()))
                 return;
+            if (held.getItem() instanceof OrdnanceItem item) {
+                if (!swing) player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
+                        COISounds.arm(item.arm.sound("draw")), SoundSource.PLAYERS, .36f, 1, false);
+                return;
+            }
             if (held.getItem() instanceof RelicWeaponItem relic) {
                 player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
                         swing ? relic.swingSound() : relic.drawSound(), SoundSource.PLAYERS, swing ? .46f : .34f, 1, false);

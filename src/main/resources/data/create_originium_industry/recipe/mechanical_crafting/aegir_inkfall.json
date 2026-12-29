@@ -1,0 +1,48 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  X  ",
+    "L C B",
+    "AHATH",
+    "  PM ",
+    "  G  "
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:spyglass"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "C": {
+      "item": "create_originium_industry:aegir_pressure_scute"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "create:precision_mechanism"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "M": {
+      "item": "create_originium_industry:aegir_resonant_marrow"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_inkfall",
+    "count": 1
+  }
+}

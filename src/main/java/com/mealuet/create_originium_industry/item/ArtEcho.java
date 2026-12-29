@@ -67,8 +67,11 @@ public final class ArtEcho {
         var cast = new ArtStrike(echo.level, player, echo.art);
         int beat = echo.elapsed / echo.period;
         if (beat == echo.count) player.removeData(COIAttachments.ART_ECHO);
-        if (Armament.of(echo.art).family() == Armament.Family.ABYSSAL) AbyssalArts.repeat(cast, echo.point, beat);
-        else IberianArts.repeat(cast, echo.point, beat);
+        switch (Armament.of(echo.art).family()) {
+            case ABYSSAL -> AbyssalArts.repeat(cast, echo.point, beat);
+            case IBERIAN -> IberianArts.repeat(cast, echo.point, beat);
+            case ORDNANCE -> OrdnanceArts.repeat(cast, echo.point, beat);
+        }
     }
 
     @SubscribeEvent
@@ -79,6 +82,13 @@ public final class ArtEcho {
                 || !RelicTargets.hostile(player, attacker) || !player.hasLineOfSight(attacker)) return;
         var echo = current(player);
         if (echo == null) return;
+        if (echo.art == RelicArt.NACRE && player.distanceToSqr(attacker) <= 16 * 16
+                && attacker.position().subtract(player.position()).normalize().dot(RelicTargets.flat(player)) > .3) {
+            player.removeData(COIAttachments.ART_ECHO);
+            event.setCanceled(true);
+            OrdnanceArts.counter(new ArtStrike(echo.level, player, echo.art), attacker);
+            return;
+        }
         if (echo.art == RelicArt.BRIAR_CROWN && player.distanceToSqr(attacker) <= 25) {
             player.removeData(COIAttachments.ART_ECHO);
             event.setAmount(event.getAmount() * .28f);

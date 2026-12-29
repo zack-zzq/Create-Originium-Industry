@@ -7,6 +7,7 @@ import com.mealuet.create_originium_industry.item.DaybreakItem;
 import com.mealuet.create_originium_industry.item.FlywheelSawItem;
 import com.mealuet.create_originium_industry.item.ImpactDrillItem;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
+import com.mealuet.create_originium_industry.item.OrdnanceItem;
 import com.mealuet.create_originium_industry.item.OriginiumDebugWandItem;
 import com.mealuet.create_originium_industry.item.OriginiumProtectionItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
@@ -103,12 +104,17 @@ public final class COIItems {
     }
 
     public static final Map<Armament, ItemEntry<ArmamentItem>> ARMS;
+    public static final Map<Armament, ItemEntry<OrdnanceItem>> ORDNANCE;
 
     static {
         var arms = new EnumMap<Armament, ItemEntry<ArmamentItem>>(Armament.class);
-        for (var arm : Armament.values())
-            arms.put(arm, REGISTRATE.item(arm.id, p -> new ArmamentItem(p, arm)).register());
+        var guns = new EnumMap<Armament, ItemEntry<OrdnanceItem>>(Armament.class);
+        for (var arm : Armament.values()) {
+            if (arm.ranged()) guns.put(arm, REGISTRATE.item(arm.id, p -> new OrdnanceItem(p, arm)).register());
+            else arms.put(arm, REGISTRATE.item(arm.id, p -> new ArmamentItem(p, arm)).register());
+        }
         ARMS = Collections.unmodifiableMap(arms);
+        ORDNANCE = Collections.unmodifiableMap(guns);
     }
 
     private static ItemEntry<Item> relic(String name) {

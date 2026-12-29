@@ -1,0 +1,48 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  Y  ",
+    " BSB ",
+    "YHTHY",
+    " A0R ",
+    " KPK "
+  ],
+  "key": {
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "S": {
+      "item": "create_originium_industry:iberian_winch_spring"
+    },
+    "H": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "create:precision_mechanism"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "0": {
+      "item": "minecraft:spider_eye"
+    },
+    "R": {
+      "item": "create_originium_industry:iberian_echo_reed"
+    },
+    "K": {
+      "item": "minecraft:glass_bottle"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:iberian_dartfrog",
+    "count": 1
+  }
+}

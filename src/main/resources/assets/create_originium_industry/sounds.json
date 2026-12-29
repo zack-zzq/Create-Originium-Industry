@@ -655,5 +655,185 @@
     "sounds": [
       "create_originium_industry:prism_vigil"
     ]
+  },
+  "marlin_draw": {
+    "subtitle": "subtitles.create_originium_industry.marlin_draw",
+    "sounds": [
+      "create_originium_industry:marlin_draw"
+    ]
+  },
+  "marlin_swing": {
+    "subtitle": "subtitles.create_originium_industry.marlin_swing",
+    "sounds": [
+      "create_originium_industry:marlin_swing"
+    ]
+  },
+  "marlin_latch": {
+    "subtitle": "subtitles.create_originium_industry.marlin_latch",
+    "sounds": [
+      "create_originium_industry:marlin_latch"
+    ]
+  },
+  "marlin_silk_hook": {
+    "subtitle": "subtitles.create_originium_industry.marlin_silk_hook",
+    "sounds": [
+      "create_originium_industry:marlin_silk_hook"
+    ]
+  },
+  "marlin_breakwater": {
+    "subtitle": "subtitles.create_originium_industry.marlin_breakwater",
+    "sounds": [
+      "create_originium_industry:marlin_breakwater"
+    ]
+  },
+  "marlin_abyssal_eye": {
+    "subtitle": "subtitles.create_originium_industry.marlin_abyssal_eye",
+    "sounds": [
+      "create_originium_industry:marlin_abyssal_eye"
+    ]
+  },
+  "threnody_draw": {
+    "subtitle": "subtitles.create_originium_industry.threnody_draw",
+    "sounds": [
+      "create_originium_industry:threnody_draw"
+    ]
+  },
+  "threnody_swing": {
+    "subtitle": "subtitles.create_originium_industry.threnody_swing",
+    "sounds": [
+      "create_originium_industry:threnody_swing"
+    ]
+  },
+  "threnody_latch": {
+    "subtitle": "subtitles.create_originium_industry.threnody_latch",
+    "sounds": [
+      "create_originium_industry:threnody_latch"
+    ]
+  },
+  "threnody_hum": {
+    "subtitle": "subtitles.create_originium_industry.threnody_hum",
+    "sounds": [
+      "create_originium_industry:threnody_hum"
+    ]
+  },
+  "threnody_refrain": {
+    "subtitle": "subtitles.create_originium_industry.threnody_refrain",
+    "sounds": [
+      "create_originium_industry:threnody_refrain"
+    ]
+  },
+  "threnody_swan_song": {
+    "subtitle": "subtitles.create_originium_industry.threnody_swan_song",
+    "sounds": [
+      "create_originium_industry:threnody_swan_song"
+    ]
+  },
+  "palimpsest_draw": {
+    "subtitle": "subtitles.create_originium_industry.palimpsest_draw",
+    "sounds": [
+      "create_originium_industry:palimpsest_draw"
+    ]
+  },
+  "palimpsest_swing": {
+    "subtitle": "subtitles.create_originium_industry.palimpsest_swing",
+    "sounds": [
+      "create_originium_industry:palimpsest_swing"
+    ]
+  },
+  "palimpsest_latch": {
+    "subtitle": "subtitles.create_originium_industry.palimpsest_latch",
+    "sounds": [
+      "create_originium_industry:palimpsest_latch"
+    ]
+  },
+  "palimpsest_ink_dab": {
+    "subtitle": "subtitles.create_originium_industry.palimpsest_ink_dab",
+    "sounds": [
+      "create_originium_industry:palimpsest_ink_dab"
+    ]
+  },
+  "palimpsest_kraken": {
+    "subtitle": "subtitles.create_originium_industry.palimpsest_kraken",
+    "sounds": [
+      "create_originium_industry:palimpsest_kraken"
+    ]
+  },
+  "palimpsest_vanish": {
+    "subtitle": "subtitles.create_originium_industry.palimpsest_vanish",
+    "sounds": [
+      "create_originium_industry:palimpsest_vanish"
+    ]
+  },
+  "astrolabe_draw": {
+    "subtitle": "subtitles.create_originium_industry.astrolabe_draw",
+    "sounds": [
+      "create_originium_industry:astrolabe_draw"
+    ]
+  },
+  "astrolabe_swing": {
+    "subtitle": "subtitles.create_originium_industry.astrolabe_swing",
+    "sounds": [
+      "create_originium_industry:astrolabe_swing"
+    ]
+  },
+  "astrolabe_latch": {
+    "subtitle": "subtitles.create_originium_industry.astrolabe_latch",
+    "sounds": [
+      "create_originium_industry:astrolabe_latch"
+    ]
+  },
+  "astrolabe_mist": {
+    "subtitle": "subtitles.create_originium_industry.astrolabe_mist",
+    "sounds": [
+      "create_originium_industry:astrolabe_mist"
+    ]
+  },
+  "astrolabe_airlock": {
+    "subtitle": "subtitles.create_originium_industry.astrolabe_airlock",
+    "sounds": [
+      "create_originium_industry:astrolabe_airlock"
+    ]
+  },
+  "astrolabe_refraction": {
+    "subtitle": "subtitles.create_originium_industry.astrolabe_refraction",
+    "sounds": [
+      "create_originium_industry:astrolabe_refraction"
+    ]
+  },
+  "lucent_draw": {
+    "subtitle": "subtitles.create_originium_industry.lucent_draw",
+    "sounds": [
+      "create_originium_industry:lucent_draw"
+    ]
+  },
+  "lucent_swing": {
+    "subtitle": "subtitles.create_originium_industry.lucent_swing",
+    "sounds": [
+      "create_originium_industry:lucent_swing"
+    ]
+  },
+  "lucent_latch": {
+    "subtitle": "subtitles.create_originium_industry.lucent_latch",
+    "sounds": [
+      "create_originium_industry:lucent_latch"
+    ]
+  },
+  "lucent_glint": {
+    "subtitle": "subtitles.create_originium_industry.lucent_glint",
+    "sounds": [
+      "create_originium_industry:lucent_glint"
+    ]
+  },
+  "lucent_starfall": {
+    "subtitle": "subtitles.create_originium_industry.lucent_starfall",
+    "sounds": [
+      "create_originium_industry:lucent_starfall"
+    ]
+  },
+  "lucent_riposte": {
+    "subtitle": "subtitles.create_originium_industry.lucent_riposte",
+    "sounds": [
+      "create_originium_industry:lucent_riposte"
+    ]
   }
 }

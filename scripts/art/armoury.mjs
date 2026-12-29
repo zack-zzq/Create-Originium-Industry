@@ -6,7 +6,7 @@ export const pose = (rotation, translation, scale) => ({ rotation, translation, 
 
 // The same four strips as the workshop tools. Keep one texel wide highlights,
 // hard dark edges, and four by four inspection caps legible in a hotbar slot.
-export function armoury(name, center, glass) {
+export function armoury(name, center, glass, finish = {}) {
   const skin = 'create_originium_industry:item/' + name
   sprite([
     'hklhbeeaBFEC1573',
@@ -29,6 +29,7 @@ export function armoury(name, center, glass) {
     ...workshop,
     ...ramp('HIJKLMN', '121823 182632 2b3545 394c60 51647a 587786 779dae'),
     ...ramp('vwxyz', glass),
+    ...finish,
   }).save('item/' + name)
 
   const tile = (u, v, w = 4, h = 4) => face('skin', [u, v, u + w, v + h])

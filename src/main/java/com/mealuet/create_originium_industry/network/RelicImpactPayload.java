@@ -14,22 +14,33 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Send the clipped world-space endpoints once, including on a clean miss. */
-public record RelicImpactPayload(RelicArt art, Vec3 origin, Vec3 end) implements CustomPacketPayload {
+public record RelicImpactPayload(RelicArt art, Vec3 origin, Vec3 end, Beat beat) implements CustomPacketPayload {
+    public enum Beat { CONTACT, LAUNCH, RETURN, COUNTER, FIZZLE }
+
+    public RelicImpactPayload(RelicArt art, Vec3 origin, Vec3 end) {
+        this(art, origin, end, Beat.CONTACT);
+    }
+
     public static final Type<RelicImpactPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
             CreateOriginiumIndustry.MODID, "relic_impact"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RelicImpactPayload> STREAM_CODEC =
             StreamCodec.ofMember(RelicImpactPayload::write, buf ->
-                    new RelicImpactPayload(buf.readEnum(RelicArt.class), buf.readVec3(), buf.readVec3()));
+                    new RelicImpactPayload(buf.readEnum(RelicArt.class), buf.readVec3(), buf.readVec3(), buf.readEnum(Beat.class)));
 
     private void write(RegistryFriendlyByteBuf buf) {
         buf.writeEnum(art);
         buf.writeVec3(origin);
         buf.writeVec3(end);
+        buf.writeEnum(beat);
     }
 
     public static void send(Player player, RelicArt art, Vec3 origin, Vec3 end) {
+        send(player, art, origin, end, Beat.CONTACT);
+    }
+
+    public static void send(Player player, RelicArt art, Vec3 origin, Vec3 end, Beat beat) {
         if (player instanceof ServerPlayer server && !player.isSpectator())
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(server, new RelicImpactPayload(art, origin, end));
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(server, new RelicImpactPayload(art, origin, end, beat));
     }
 
     @Override

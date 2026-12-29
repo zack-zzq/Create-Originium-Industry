@@ -1,0 +1,48 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  D  ",
+    " QPQ ",
+    "  C  ",
+    "BAG F",
+    "  LO "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "Q": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "C": {
+      "item": "create_originium_industry:aegir_pressure_scute"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "F": {
+      "item": "create_originium_industry:aegir_trim_fin"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "O": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_lucent",
+    "count": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "equipment",
+  "accept_mirrored": true,
+  "pattern": [
+    "  Q  ",
+    " IPI ",
+    "B G B",
+    " FCK ",
+    "  A  "
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "P": {
+      "item": "create_originium_industry:purest_originium"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "F": {
+      "item": "create_originium_industry:aegir_trim_fin"
+    },
+    "C": {
+      "item": "create_originium_industry:aegir_pressure_scute"
+    },
+    "K": {
+      "item": "minecraft:glass_bottle"
+    },
+    "A": {
+      "item": "create_originium_industry:originium_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "create_originium_industry:aegir_astrolabe",
+    "count": 1
+  }
+}

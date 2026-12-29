@@ -10,14 +10,15 @@ import static com.mealuet.create_originium_industry.item.Armament.*;
 import static com.mealuet.create_originium_industry.item.animation.WeaponGrip.*;
 
 /** The magazine, support wrist and shield use the same receiver-space path in both views. */
-public record OrdnanceStroke(Armament arm, WatchlightStroke clock, RelicArt art, int side, boolean crouched) {
+public record OrdnanceStroke(Armament arm, WatchlightStroke clock, RelicArt art, int side, boolean crouched,
+                             boolean operating) {
     public boolean rifle() { return arm == INKFALL || arm == FULGUR; }
 
     public float scale() { return rifle() ? .83f : arm == LIONFISH ? .79f : .86f; }
 
     /** Turn the shoulders so the stock is supported by the firing side, like a marksman's stance. */
     public float shoulderTurn() {
-        return rifle() ? side * clock.draw() * (1.035f - .2f * clock.tip()) : 0;
+        return operating && rifle() ? side * clock.draw() * (1.035f - .2f * clock.tip()) : 0;
     }
 
     public float recoil() {
@@ -83,6 +84,12 @@ public record OrdnanceStroke(Armament arm, WatchlightStroke clock, RelicArt art,
 
     public WeaponGrip camera(Vector3f home) {
         float lower = 1 - clock.draw(), aim = clock.focus(), rest = 1 - aim, reload = clock.tip();
+        // A holstered receiver leaves the other wrist free, even during a cancelled reload.
+        if (!operating) {
+            float carry = arm == LIONFISH ? 10.8f : 9.25f;
+            return single(new Vector3f(side * (carry + lower), -8.25f - 11 * lower + .18f * clock.step(), -17),
+                    along(side, -8, 2 - 27 * lower, -18));
+        }
         float lift = switch (arm) {
             case INKFALL -> 11.69f;
             case LIONFISH -> 12.32f;
@@ -109,6 +116,10 @@ public record OrdnanceStroke(Armament arm, WatchlightStroke clock, RelicArt art,
 
     public WeaponGrip body(Vector3f shoulder, float yaw, float pitch, Vector3f home) {
         float lower = 1 - clock.draw(), free = 1 - clock.focus(), reload = clock.tip();
+        if (!operating) {
+            var forearm = new Vector3f(side * .24f, -1.03f - lower, -1).normalize(REACH);
+            return single(forearm.add(shoulder), along(side, 6, -12 - 10 * lower, -16));
+        }
         var view = look(Mth.clamp(yaw, -1.18f, 1.18f), Mth.clamp(pitch, -1.21f, 1.21f))
                 .slerp(new Quaternionf(), .78f * reload);
         float across = arm == LIONFISH ? -5 : -19;

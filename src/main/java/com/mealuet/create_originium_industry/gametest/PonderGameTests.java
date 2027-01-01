@@ -11,6 +11,7 @@ import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
 import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.ponder.COIPonderKeys;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -109,14 +110,10 @@ public final class PonderGameTests {
                 COIBlocks.CONDENSER.getId(), AllBlocks.THRESHOLD_SWITCH.getId(), AllBlocks.MECHANICAL_PRESS.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("workshop_restart"), "station from " + item);
         }
-        for (var item : Set.of(COIItems.WHALEFALL.getId(), COIItems.AEGIR_PRESSURE_SCUTE.getId(),
-                COIItems.AEGIR_RESONANT_MARROW.getId())) {
-            helper.assertValueEqual(bindings.get(item), Set.of(COIPonderKeys.WHALEFALL_FORGE.id()), "anchor from " + item);
-        }
-        for (var item : Set.of(COIItems.DAYBREAK.getId(), COIItems.IBERIAN_WINCH_SPRING.getId(),
-                COIItems.IBERIAN_EVERBURNING_WICK.getId())) {
-            helper.assertValueEqual(bindings.get(item), Set.of(COIPonderKeys.DAYBREAK_FORGE.id()), "mirror from " + item);
-        }
+        helper.assertValueEqual(bindings.get(COIItems.WHALEFALL.getId()),
+                Set.of(COIPonderKeys.WHALEFALL_FORGE.id()), "anchor shortcut");
+        helper.assertValueEqual(bindings.get(COIItems.DAYBREAK.getId()),
+                Set.of(COIPonderKeys.DAYBREAK_FORGE.id()), "mirror shortcut");
         for (var arm : Armament.values()) {
             var item = COIItems.armament(arm).getId();
             var keys = COIPonderKeys.forge(arm);
@@ -124,10 +121,6 @@ public final class PonderGameTests {
             helper.assertValueEqual(keys.schematic(), arm.id.startsWith("aegir_") ? "whalefall_forge" : "daybreak_forge",
                     "regional backdrop " + arm);
         }
-        helper.assertValueEqual(bindings.get(COIItems.AEGIR_TRIM_FIN.getId()),
-                Set.of(COIPonderKeys.forge(Armament.MARLIN).id()), "fin shortcut");
-        helper.assertValueEqual(bindings.get(COIItems.IBERIAN_ECHO_REED.getId()),
-                Set.of(COIPonderKeys.forge(Armament.DESTREZA).id()), "reed shortcut");
         var expectedScenes = COIPonderKeys.SCENES.stream().map(COIPonderKeys::id).collect(Collectors.toSet());
         var actualScenes = bindings.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         helper.assertValueEqual(actualScenes, expectedScenes, "all published schematics are reachable");
@@ -141,6 +134,37 @@ public final class PonderGameTests {
                 COIItems.ORIGINIUM_SEALED_CANISTER.getId())) {
             helper.assertTrue(bindings.getOrDefault(item, Set.of()).contains("crystal_clusters"), "clusters from " + item);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ponder")
+    public static void trophyPagesMatchActualCrafterIngredients(GameTestHelper helper) {
+        var recipes = helper.getLevel().getRecipeManager();
+        var weapons = new HashMap<ResourceLocation, String>();
+        weapons.put(COIItems.WHALEFALL.getId(), COIPonderKeys.WHALEFALL_FORGE.id());
+        weapons.put(COIItems.DAYBREAK.getId(), COIPonderKeys.DAYBREAK_FORGE.id());
+        for (var arm : Armament.values())
+            weapons.put(COIItems.armament(arm).getId(), COIPonderKeys.forge(arm).id());
+
+        // Derive the expected set from the loaded recipes, independently of ForgePlan.of().
+        int links = 0;
+        for (var part : ForgePlan.Part.values()) {
+            var expected = new HashSet<String>();
+            var stack = part.trophy.asStack();
+            for (var weapon : weapons.entrySet()) {
+                var id = weapon.getKey().withPrefix("mechanical_crafting/");
+                var recipe = recipes.byKey(id).orElseThrow().value();
+                if (recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)))
+                    expected.add(weapon.getValue());
+            }
+            var actual = COIPonderPlugin.LESSONS.stream()
+                    .filter(lesson -> lesson.items().contains(part.trophy.getId()))
+                    .map(lesson -> lesson.keys().id()).collect(Collectors.toSet());
+            helper.assertValueEqual(actual, expected, "forge pages from " + part);
+            helper.assertTrue(expected.size() > 1, "multiple uses for " + part);
+            links += actual.size();
+        }
+        helper.assertValueEqual(links, 2 * weapons.size(), "two routes to each weapon");
         helper.succeed();
     }
 

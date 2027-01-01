@@ -40,7 +40,7 @@ Try the [twelve entrances in seed `615863`](docs/COAST.zh-CN.md#查找遗迹). R
 
 ### Coastal armaments in 1.2.0-dev
 
-Bring two different parts from the same region to a powered **5 × 5 Mechanical Crafter** wall. At least one must come from a large landmark. Only player-credited kills of the original ruin guards yield these parts. Hold **W** over the weapon to see both guards, the recipe and the finished item in Ponder.
+Bring two different parts from the same region to a powered **5 × 5 Mechanical Crafter** wall. At least one must come from a large landmark. Only player-credited kills of the original ruin guards yield these parts. Hold **W** over either recovered part and turn the pages in Ponder to see every weapon that uses it. Holding **W** over a finished weapon opens its own recipe directly.
 
 [Explore the 19 armaments and 57 techniques](docs/ARSENAL.zh-CN.md). Pull a group together with Seamripper, turn arrows back with Petrel’s Verdict or open A Light in the Rain to save a teammate. The earlier First Light of Dawn mirror has its own [recipe and controls](docs/FIELDWORK.zh-CN.md#长夜将明--伊比利亚单手镜杖).
 
@@ -574,6 +574,8 @@ hold **W** on supported items to play the Ponder scenes.
 | **1.1.0** | [Infected mobs](#infected-mobs) | Hunt five variants for shards and dust. Check the [local dust level](#reading-the-machines) before approaching a group. |
 | **1.1.0** | [Field weapons](#field-weapons) | Forge an Aegir greatsword or pair an Iberian lantern with a rapier or six-shot hand cannon. |
 | **1.1.0** | [Surplus fuel](#keeping-a-fuel-reserve) | Keep a restart reserve and send the surplus to a [second workshop](#a-second-workshop-on-intermittent-deliveries) or [print both together](#both-plants-on-one-schematic) |
+| **1.2.0-dev** | [Coastal ruins](docs/COAST.zh-CN.md) | Explore four outposts and eight large landmarks. Recover parts from six types of sentry. |
+| **1.2.0-dev** | [Coastal armaments](docs/ARSENAL.zh-CN.md) | Follow either part to the powered crafting wall in Ponder. Build the mirror or one of the 19 weapons with 57 new techniques. |
 
 Version [1.1.0](docs/releases/1.1.0.md) includes 14 Ponder lessons. The two newest show how to share surplus fuel and how to restart a workshop after a gap between deliveries.
 

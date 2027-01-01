@@ -44,7 +44,12 @@ public final class OrdnanceGameTests {
     private OrdnanceGameTests() {}
 
     private static void tick(Player p, int n) {
-        for (int i = 0; i < n; ++i) p.tick();
+        // ServerLevel normally advances this clock before ticking a player.
+        // These detached players must also accumulate time since the latch closed.
+        for (int i = 0; i < n; ++i) {
+            p.tickCount++;
+            p.tick();
+        }
     }
 
     private static Player shooter(GameTestHelper h, Armament arm, int count) {
@@ -279,15 +284,83 @@ public final class OrdnanceGameTests {
     }
 
     @GameTest(template = "empty", batch = "ordnance")
+    public static void lateObserverGetsCurrentGunAndPhase(GameTestHelper h) {
+        for (var arm : COIItems.ORDNANCE.keySet()) {
+            Player p = shooter(h, arm, 2);
+            var gun = p.getMainHandItem();
+            h.assertTrue(WatchlightLoading.snapshot(p) == null, "no idle packet");
+            gun.use(p.level(), p, MAIN_HAND);
+            tick(p, 3);
+            var pose = WatchlightLoading.snapshot(p);
+            h.assertTrue(pose != null && pose.phase() == WatchlightCyclePayload.Phase.AIM, "tracking aim");
+            h.assertTrue(pose.receiver() == gun.getItem() && !pose.offhand(), "matching receiver");
+            h.assertValueEqual(pose.elapsed(), 3, "partial aim");
+            h.assertTrue(pose.shotArt() == null && pose.cylinder().empty(), "no predicted shot");
+            tick(p, 34);
+            h.assertValueEqual(WatchlightLoading.snapshot(p).elapsed(), arm.windup, "clamped aim");
+            var supply = COIItems.ORIGINIUM_SHARD.asStack(7);
+            p.getInventory().setItem(5, supply);
+            reload(p);
+            tick(p, 15);
+            var open = WatchlightLoading.snapshot(p);
+            h.assertTrue(open != null && open.phase() == WatchlightCyclePayload.Phase.RELOAD, "reload takes priority");
+            h.assertTrue(open.receiver() == gun.getItem() && open.elapsed() == 15, "reload progress");
+            h.assertValueEqual(open.cylinder().remaining(), 6, "observer sees planned load");
+            h.assertValueEqual(supply.getCount(), 7, "snapshot spends no ammunition");
+            tick(p, RELOAD_TICKS - 15);
+            h.assertValueEqual(supply.getCount(), 3, "single payment");
+            var shut = WatchlightLoading.snapshot(p);
+            h.assertTrue(shut != null && shut.phase() == WatchlightCyclePayload.Phase.AIM
+                    && shut.elapsed() == 0, "no residual aim at latch");
+            tick(p, 2);
+            var fresh = WatchlightLoading.snapshot(p);
+            h.assertTrue(fresh != null && fresh.phase() == WatchlightCyclePayload.Phase.AIM, "raise after reload");
+            h.assertValueEqual(fresh.elapsed(), 2, "previous aim discarded");
+            tick(p, arm.windup - 2);
+            h.assertValueEqual(WatchlightLoading.snapshot(p).elapsed(), arm.windup, "new sight fully raised");
+            p.stopUsingItem();
+            h.assertTrue(WatchlightLoading.snapshot(p) == null, "stop aiming");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
+    public static void offhandSightAndStaleReloadSnapshots(GameTestHelper h) {
+        Player p = shooter(h, INKFALL, 3);
+        var gun = p.getMainHandItem();
+        p.getInventory().setItem(4, COIItems.ORIGINIUM_SHARD.asStack(4));
+        reload(p);
+        tick(p, 10);
+        h.assertTrue(WatchlightLoading.snapshot(p) != null, "open");
+        p.setItemInHand(MAIN_HAND, gun.copy());
+        h.assertTrue(WatchlightLoading.snapshot(p) == null, "same type but no longer the reloading stack");
+        tick(p, 1);
+        var gunInOffhand = COIItems.WATCHLIGHT.asStack();
+        new WatchlightCylinder(5, 0).store(gunInOffhand);
+        p.setItemInHand(MAIN_HAND, COIItems.LANTERN.asStack());
+        p.setItemInHand(InteractionHand.OFF_HAND, gunInOffhand);
+        gunInOffhand.use(p.level(), p, InteractionHand.OFF_HAND);
+        tick(p, 12);
+        var pose = WatchlightLoading.snapshot(p);
+        h.assertTrue(pose != null && pose.phase() == WatchlightCyclePayload.Phase.AIM, "offhand aim");
+        h.assertTrue(pose.offhand() && pose.receiver() == gunInOffhand.getItem(), "original Watchlight");
+        h.assertValueEqual(pose.elapsed(), WatchlightItem.FOCUS_TICKS, "offhand detent");
+        p.stopUsingItem();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
     public static void observerKnowsWhichStrokeFired(GameTestHelper h) {
         var bytes = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         var p = shooter(h, FULGUR, 6);
         try {
             for (var arm : COIItems.ORDNANCE.keySet()) {
                 for (var art : List.of(arm.tap, arm.charged, arm.alternate)) {
-                    var cycle = new WatchlightCyclePayload(p.getId(), p.getUUID(), false, true, 0, new WatchlightCylinder(6, 2), art);
-                    for (var data : List.of(cycle, WatchlightCyclePayload.loading(p, MAIN_HAND, 6, 14),
-                            WatchlightCyclePayload.loading(p, MAIN_HAND, 0, RELOAD_TICKS))) {
+                    var cycle = new WatchlightCyclePayload(p.getId(), p.getUUID(), false, COIItems.ORDNANCE.get(arm).get(),
+                            WatchlightCyclePayload.Phase.SHOT, 0, new WatchlightCylinder(6, 2), art);
+                    for (var data : List.of(cycle, WatchlightCyclePayload.aiming(p, MAIN_HAND, 5),
+                            WatchlightCyclePayload.loading(p, MAIN_HAND, cycle.receiver(), 6, 14),
+                            WatchlightCyclePayload.loading(p, MAIN_HAND, cycle.receiver(), 0, RELOAD_TICKS))) {
                         WatchlightCyclePayload.STREAM_CODEC.encode(bytes, data);
                         h.assertValueEqual(WatchlightCyclePayload.STREAM_CODEC.decode(bytes), data, "observer clock");
                         h.assertFalse(bytes.isReadable(), "end of cycle");

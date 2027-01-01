@@ -22,7 +22,7 @@ public final class COINetwork {
                 RelicCastPayload::handle);
         registrar.versioned("2").playToServer(WatchlightInputPayload.TYPE, WatchlightInputPayload.STREAM_CODEC,
                 WatchlightInputPayload::handle);
-        registrar.versioned("3").playToClient(WatchlightCyclePayload.TYPE, WatchlightCyclePayload.STREAM_CODEC,
+        registrar.versioned("4").playToClient(WatchlightCyclePayload.TYPE, WatchlightCyclePayload.STREAM_CODEC,
                 WatchlightCyclePayload::handle);
         registrar.optional().versioned("2").playToClient(ViewerSyncPayload.TYPE, ViewerSyncPayload.STREAM_CODEC,
                 (payload, context) -> ClientViewerData.replace(payload.data()));

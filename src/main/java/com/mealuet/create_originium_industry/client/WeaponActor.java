@@ -1,5 +1,6 @@
 package com.mealuet.create_originium_industry.client;
 
+import com.google.common.collect.MapMaker;
 import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.item.InquisitionLanternItem;
 import com.mealuet.create_originium_industry.item.RapierItem;
@@ -19,11 +20,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /** Render clocks belong to a hand. Durability synchronization can replace its ItemStack at any time. */
 final class WeaponActor {
-    private static final Map<AbstractClientPlayer, WeaponActor> PLAYERS = new WeakHashMap<>();
+    // Re-tracking the same entity id creates a new client player with a fresh tick clock.
+    private static final Map<AbstractClientPlayer, WeaponActor> PLAYERS = new MapMaker().weakKeys().makeMap();
     private static final int STOW_TICKS = 3;
     private final Hand main = new Hand();
     private final Hand off = new Hand();
@@ -37,8 +38,8 @@ final class WeaponActor {
         float lastRecovery, recovery;
         boolean backhand;
         WatchlightClock gun, holster;
-        WatchlightCyclePayload pending;
-        int pendingAt;
+        WatchlightCyclePayload pending, aim;
+        int pendingAt, aimAt;
 
         void tick(AbstractClientPlayer player, InteractionHand hand) {
             int tick = player.tickCount;
@@ -54,12 +55,32 @@ final class WeaponActor {
                 recovery = 0;
             }
             held = next;
-            // A tracked player is already wielding this weapon. Don't replay the draw
-            // or its sound over a strike that started outside our view.
-            if (hand == InteractionHand.MAIN_HAND && held.getItem() instanceof RelicWeaponItem relic
-                    && player != Minecraft.getInstance().player && tick - deploy < 6) {
-                var cast = RelicCast.active(player);
-                if ((cast != null && relic.owns(cast.art())) || RelicCast.charge(player, relic, 0) > 0) {
+            // Equipment, use flags and the server pose can arrive on different ticks.
+            // Keep the aim snapshot separate so an immediate shot cannot overwrite it.
+            boolean resume = false;
+            if (aim != null) {
+                if (tick - aimAt > 5) aim = null;
+                else if (gun != null && held.is(aim.receiver())) {
+                    gun.resumeAim(tick - aimAt + aim.elapsed(), held);
+                    aim = null;
+                    resume = true;
+                }
+            }
+            if (pending != null) {
+                if (tick - pendingAt > 5) pending = null;
+                else if (gun != null && held.is(pending.receiver())) {
+                    gun.signal(pendingAt, pending);
+                    resume |= pending.elapsed() > 0 && pending.elapsed() < WatchlightItem.RELOAD_TICKS;
+                    pending = null;
+                }
+            }
+            // Don't replay the draw or its sound over a gesture already in progress.
+            if (player != Minecraft.getInstance().player && tick - deploy < 6) {
+                if (hand == InteractionHand.MAIN_HAND && held.getItem() instanceof RelicWeaponItem relic) {
+                    var cast = RelicCast.active(player);
+                    resume = cast != null && relic.owns(cast.art()) || RelicCast.charge(player, relic, 0) > 0;
+                }
+                if (resume) {
                     deploy = tick - 6;
                     changed = tick - STOW_TICKS;
                     recovery = 1;
@@ -68,11 +89,6 @@ final class WeaponActor {
             if (tick - changed >= STOW_TICKS) {
                 stowing = ItemStack.EMPTY;
                 holster = null;
-            }
-            // An automatic reload may arrive before the first equipment update on a tracking client.
-            if (pending != null) {
-                if (gun != null) gun.signal(pendingAt, pending);
-                if (gun != null || tick - pendingAt > 5) pending = null;
             }
             if (gun != null) gun.tick(player, hand, held);
             if (held.isEmpty()) return;
@@ -128,7 +144,7 @@ final class WeaponActor {
         }
 
         boolean idle() {
-            return stowing.isEmpty() && held.isEmpty() && pending == null;
+            return stowing.isEmpty() && held.isEmpty() && pending == null && aim == null;
         }
     }
 
@@ -158,8 +174,13 @@ final class WeaponActor {
     static void signal(AbstractClientPlayer player, WatchlightCyclePayload packet) {
         var actor = PLAYERS.computeIfAbsent(player, ignored -> new WeaponActor());
         var hand = packet.offhand() ? actor.off : actor.main;
-        hand.pending = packet;
-        hand.pendingAt = player.tickCount;
+        if (packet.phase() == WatchlightCyclePayload.Phase.AIM) {
+            hand.aim = packet;
+            hand.aimAt = player.tickCount;
+        } else {
+            hand.pending = packet;
+            hand.pendingAt = player.tickCount;
+        }
     }
 
     Motion motion(AbstractClientPlayer player, InteractionHand hand, float t) {

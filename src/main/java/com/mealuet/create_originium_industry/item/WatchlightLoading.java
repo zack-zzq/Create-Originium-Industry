@@ -14,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import static com.mealuet.create_originium_industry.item.WatchlightItem.RELOAD_TICKS;
 
@@ -120,7 +121,7 @@ public final class WatchlightLoading {
         }
         if (incoming != available) {
             incoming = available;
-            WatchlightCyclePayload.loading(player, hand, initial.remaining() + incoming, elapsed).broadcast(player);
+            WatchlightCyclePayload.loading(player, hand, gun.getItem(), initial.remaining() + incoming, elapsed).broadcast(player);
         }
         Armament arm = gun.getItem() instanceof OrdnanceItem item ? item.arm : null;
         switch (++elapsed) {
@@ -143,7 +144,7 @@ public final class WatchlightLoading {
     private void stop(Player player) {
         if (elapsed > 0) {
             loweredAt = player.tickCount;
-            WatchlightCyclePayload.loading(player, hand, 0, RELOAD_TICKS).broadcast(player);
+            WatchlightCyclePayload.loading(player, hand, gun.getItem(), 0, RELOAD_TICKS).broadcast(player);
         }
         hand = null;
         gun = ItemStack.EMPTY;
@@ -155,14 +156,27 @@ public final class WatchlightLoading {
         player.level().playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, gain, 1);
     }
 
+    /** Only the new observer needs the initial pose. No prediction of the next shot. */
+    public static @Nullable WatchlightCyclePayload snapshot(Player target) {
+        var hand = WatchlightItem.activeHand(target);
+        if (hand == null || !WatchlightItem.ready(target, hand)) return null;
+        var held = target.getItemInHand(hand);
+        var action = target.getExistingData(COIAttachments.WATCHLIGHT_LOADING).orElse(null);
+        if (action != null && action.hand != null) {
+            if (action.elapsed == 0 || action.hand != hand || action.gun != held
+                    || !action.initial.equals(WatchlightCylinder.of(held))) return null;
+            return WatchlightCyclePayload.loading(target, hand, held.getItem(),
+                    action.initial.remaining() + action.incoming, action.elapsed);
+        }
+        if (!target.isUsingItem()) return null;
+        int windup = held.getItem() instanceof OrdnanceItem item ? item.arm.windup : WatchlightItem.FOCUS_TICKS;
+        return WatchlightCyclePayload.aiming(target, hand, Math.clamp(aimTicks(target), 0, windup));
+    }
+
     @SubscribeEvent
     public static void track(PlayerEvent.StartTracking event) {
         if (!(event.getEntity() instanceof ServerPlayer observer) || !(event.getTarget() instanceof ServerPlayer target)) return;
-        target.getExistingData(COIAttachments.WATCHLIGHT_LOADING).ifPresent(action -> {
-            if (action.elapsed > 0) {
-                PacketDistributor.sendToPlayer(observer, WatchlightCyclePayload.loading(target, action.hand,
-                        action.initial.remaining() + action.incoming, action.elapsed));
-            }
-        });
+        var pose = snapshot(target);
+        if (pose != null) PacketDistributor.sendToPlayer(observer, pose);
     }
 }

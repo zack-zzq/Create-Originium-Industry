@@ -791,6 +791,57 @@ public final class RelicWeaponGameTests {
     }
 
 
+    @GameTest(template = "test_geode", batch = "relic_arms")
+    public static void damageWakesOneSleeperAndPreservesOtherSlows(GameTestHelper h) {
+        var singer = cast(h, Armament.LETHE, RelicArt.LULLABY);
+        var first = spawn(singer, EntityType.CREEPER, -1, 3);
+        var second = spawn(singer, EntityType.CREEPER, 1, 3);
+        try {
+            first.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 140, 1));
+            double slowed = first.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            ticks(singer, RelicArt.LULLABY.contact);
+            h.assertValueEqual(first.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "rooted while asleep");
+            h.assertTrue(first.hurt(singer.damageSources().playerAttack(singer), 3), "real hit");
+            h.assertFalse(first.hasData(COIAttachments.SLEEP_UNTIL), "wake on damage");
+            h.assertValueEqual(first.getAttributeValue(Attributes.MOVEMENT_SPEED), slowed, "restore prior pace");
+            h.assertValueEqual(first.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier(), 1, "original slow");
+            h.assertValueEqual(first.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getDuration(), 140, "original timer");
+            h.assertTrue(first.hasEffect(MobEffects.WEAKNESS), "separate weakening remains");
+            second.setTarget(singer);
+            h.assertTrue(second.getTarget() == null, "other sleeper still ignores its attacker");
+            h.assertValueEqual(second.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "other sleeper stays put");
+        } finally {
+            first.discard();
+            second.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "test_geode", batch = "relic_arms", timeoutTicks = 100)
+    public static void lullabyExpiresWithoutANewTarget(GameTestHelper h) {
+        var singer = cast(h, Armament.LETHE, RelicArt.LULLABY);
+        var foe = spawn(singer, EntityType.CREEPER, 0, 3);
+        double pace = foe.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        ticks(singer, RelicArt.LULLABY.contact);
+        h.assertTrue(foe.hasData(COIAttachments.SLEEP_UNTIL), "sleep applied");
+        h.assertFalse(foe.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "no potion conflict");
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(foe.isAlive(), "target stayed in the loaded test");
+            h.assertValueEqual(foe.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "still asleep");
+        });
+        h.runAfterDelay(74, () -> {
+            try {
+                h.assertFalse(foe.hasData(COIAttachments.SLEEP_UNTIL), "expiry clears stale attachment");
+                h.assertValueEqual(foe.getAttributeValue(Attributes.MOVEMENT_SPEED), pace, "awake without a target");
+                foe.setTarget(singer);
+                h.assertTrue(foe.getTarget() == singer, "targeting resumes");
+            } finally {
+                foe.discard();
+            }
+            h.succeed();
+        });
+    }
+
     private static void verifyRecipe(GameTestHelper h, Item weapon, Item a, Item b) {
         var level = h.getLevel();
         var key = BuiltInRegistries.ITEM.getKey(weapon).withPrefix("mechanical_crafting/");

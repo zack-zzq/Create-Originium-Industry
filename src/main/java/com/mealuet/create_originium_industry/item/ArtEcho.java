@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -20,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -147,23 +145,5 @@ public final class ArtEcho {
         echo.level.playSound(null, target.blockPosition(), COISounds.arm(Armament.HAVEN.sound("latch")),
                 SoundSource.PLAYERS, .74f, 1.08f);
         return true;
-    }
-
-    static void sleep(Mob mob, Player caster, int ticks) {
-        mob.setData(COIAttachments.SLEEP_UNTIL, caster.level().getGameTime() + ticks);
-    }
-
-    @SubscribeEvent
-    public static void doze(LivingChangeTargetEvent event) {
-        var mob = event.getEntity();
-        if (event.getNewAboutToBeSetTarget() == null || !mob.hasData(COIAttachments.SLEEP_UNTIL)) return;
-        if (mob.level().getGameTime() < mob.getData(COIAttachments.SLEEP_UNTIL)) event.setCanceled(true);
-        else mob.removeData(COIAttachments.SLEEP_UNTIL);
-    }
-
-    @SubscribeEvent
-    public static void wake(LivingDamageEvent.Post event) {
-        if (event.getNewDamage() > 0 && event.getEntity().hasData(COIAttachments.SLEEP_UNTIL))
-            event.getEntity().removeData(COIAttachments.SLEEP_UNTIL);
     }
 }

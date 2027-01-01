@@ -304,7 +304,7 @@ Exposure-layer effect. Long-term infection uses vanilla effects via `InfectionSt
 | Attachment id | Holder | Current NBT keys | Schema version |
 |---|---|---|---|
 | `art_echo` | player | Delayed pulses, counter windows and party rescue. | transient |
-| `sleep_until` | living entity | Expiry of Lullaby. Taking damage wakes the target. | transient |
+| `sleep_until` | living entity | Lullaby suppresses targeting and movement for 71 ticks. Damage wakes one target early and releases only the transient movement modifiers owned by this cast. Slowness and Weakness keep their own timers. | transient |
 | `relic_cast` | player | None. Tracks a stroke or a remote hold seen partway through. | transient |
 | `chunk_oridust_data` | chunk (legacy; lazy-migrated into SavedData) | `version` (1), `DustLevel` (int) | **1** (missing `version` = 0, identity migrate of `DustLevel`) |
 | `player_exposure_data` | player (`copyOnDeath`) | `version` (1), `Exposure`, `Infection` (ints) | **1** (missing `version` = 0, identity migrate of `Exposure`/`Infection`) |

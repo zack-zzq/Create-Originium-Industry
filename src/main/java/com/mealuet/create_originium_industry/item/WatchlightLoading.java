@@ -25,11 +25,21 @@ public final class WatchlightLoading {
 
     // Time spent looking down a sight before a reload cannot prime the next cartridge.
     static int aimTicks(Player player) {
+        return aimTicks(player, player.getTicksUsingItem());
+    }
+
+    static boolean reachesFocus(Player player, int windup) {
+        // onUseTick precedes the item's countdown, but ServerLevel already
+        // advanced tickCount. Only the former needs the upcoming tick.
+        return aimTicks(player, player.getTicksUsingItem() + 1) == windup;
+    }
+
+    private static int aimTicks(Player player, int heldTicks) {
         if (!player.isUsingItem()) return 0;
         var action = player.getExistingData(COIAttachments.WATCHLIGHT_LOADING).orElse(null);
-        if (action == null) return player.getTicksUsingItem();
+        if (action == null) return heldTicks;
         return action.hand != null ? 0 :
-                Math.min(player.getTicksUsingItem(), Math.max(0, player.tickCount - action.loweredAt));
+                Math.min(heldTicks, Math.max(0, player.tickCount - action.loweredAt));
     }
 
     private InteractionHand hand;

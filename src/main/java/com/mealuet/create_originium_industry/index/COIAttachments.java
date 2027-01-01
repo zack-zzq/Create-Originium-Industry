@@ -60,7 +60,7 @@ public class COIAttachments {
             "relic_cast", () -> AttachmentType.builder(RelicCast::new).build()
     );
 
-    /** Non-persistent target suppression. Damage wakes the sleeper early. */
+    /** Transient Lullaby timer for target suppression and movement. A wound ends both early. */
     public static final Supplier<AttachmentType<Long>> SLEEP_UNTIL = ATTACHMENT_TYPES.register(
             "sleep_until", () -> AttachmentType.builder(() -> 0L).build()
     );

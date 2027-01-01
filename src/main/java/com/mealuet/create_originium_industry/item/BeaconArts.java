@@ -3,7 +3,6 @@ package com.mealuet.create_originium_industry.item;
 import com.mealuet.create_originium_industry.network.RelicImpactPayload.Beat;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
@@ -121,12 +120,7 @@ final class BeaconArts {
             case LULLABY -> {
                 c.pulse(c.center());
                 for (var foe : c.near(c.center(), 6.5, 9)) {
-                    if (foe instanceof Mob mob) {
-                        mob.getNavigation().stop();
-                        mob.setTarget(null);
-                        ArtEcho.sleep(mob, c.player(), 71);
-                    }
-                    bind(c, foe, 71);
+                    Lullaby.sleep(foe, 71);
                     c.effect(foe, MobEffects.WEAKNESS, 83, 1);
                 }
             }
@@ -156,7 +150,7 @@ final class BeaconArts {
     private static void hourglass(ArtStrike c, Vec3 point, boolean late) {
         c.cue(point, point, late ? Beat.RETURN : Beat.CONTACT);
         for (var mob : c.near(point, 2.9, 5)) {
-            boolean trapped = mob.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            boolean trapped = mob.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || Lullaby.asleep(mob);
             if (late) c.magic(mob, trapped ? 10 : 6);
             else bind(c, mob, 26);
         }

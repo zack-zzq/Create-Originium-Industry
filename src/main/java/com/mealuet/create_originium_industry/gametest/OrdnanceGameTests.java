@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.gametest;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.index.COIAttachments;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.item.Armament;
 import com.mealuet.create_originium_industry.item.OrdnanceItem;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
@@ -28,11 +29,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static com.mealuet.create_originium_industry.item.Armament.*;
 import static com.mealuet.create_originium_industry.item.WatchlightItem.RELOAD_TICKS;
@@ -279,6 +284,52 @@ public final class OrdnanceGameTests {
         } finally {
             ground.discard();
             air.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "ordnance")
+    public static void sightClicksOnceOnTheFirstAccurateTick(GameTestHelper h) {
+        var guns = new ArrayList<ItemStack>();
+        guns.add(COIItems.WATCHLIGHT.asStack());
+        COIItems.ORDNANCE.values().forEach(item -> guns.add(item.asStack()));
+        for (var gun : guns) {
+            Player p = h.makeMockPlayer(GameType.SURVIVAL);
+            p.setNoGravity(true);
+            p.setPos(h.absoluteVec(new Vec3(1.5, 2, 1.5)));
+            new WatchlightCylinder(2, 0).store(gun);
+            p.setItemInHand(MAIN_HAND, gun);
+            p.getInventory().setItem(3, COIItems.ORIGINIUM_SHARD.asStack(4));
+            tick(p, 3);
+            var arm = gun.getItem() instanceof OrdnanceItem item ? item.arm : null;
+            var cue = arm == null ? COISounds.WATCHLIGHT_FOCUS.get() : COISounds.arm(arm.sound("latch"));
+            int windup = arm == null ? WatchlightItem.FOCUS_TICKS : arm.windup;
+            List<Integer> clicks = new ArrayList<>();
+            Consumer<PlayLevelSoundEvent.AtPosition> record = event -> {
+                // The four advanced receivers also play the latch at a lower pitch during reload.
+                if (event.getLevel() == p.level() && event.getSound() != null && event.getSound().value() == cue
+                        && (arm == null || event.getOriginalPitch() > 1)) clicks.add(p.tickCount);
+            };
+            NeoForge.EVENT_BUS.addListener(record);
+            try {
+                gun.use(p.level(), p, MAIN_HAND);
+                int sight = p.tickCount + windup;
+                tick(p, windup + 3);
+                h.assertValueEqual(clicks, List.of(sight), "one initial click " + gun);
+                reload(p);
+                tick(p, RELOAD_TICKS);
+                int closed = p.tickCount;
+                tick(p, windup - 1);
+                h.assertValueEqual(WatchlightLoading.snapshot(p).elapsed(), windup - 1, "almost ready " + gun);
+                h.assertValueEqual(clicks, List.of(sight), "no premature click " + gun);
+                tick(p, 1);
+                h.assertValueEqual(WatchlightLoading.snapshot(p).elapsed(), windup, "ready " + gun);
+                tick(p, windup);
+                h.assertValueEqual(clicks, List.of(sight, closed + windup), "single refocus " + gun);
+            } finally {
+                NeoForge.EVENT_BUS.unregister(record);
+                p.stopUsingItem();
+            }
         }
         h.succeed();
     }

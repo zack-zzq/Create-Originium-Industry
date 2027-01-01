@@ -28,8 +28,8 @@ public final class OrdnanceItem extends WatchlightItem {
 
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
-        if (!level.isClientSide && user instanceof Player p && !WatchlightLoading.active(p)
-                && WatchlightLoading.aimTicks(p) + 1 == arm.windup && !WatchlightCylinder.of(stack).empty()) {
+        if (!level.isClientSide && user instanceof Player p && WatchlightLoading.reachesFocus(p, arm.windup)
+                && !WatchlightCylinder.of(stack).empty()) {
             level.playSound(null, user.blockPosition(), COISounds.arm(arm.sound("latch")), SoundSource.PLAYERS, .38f, 1.18f);
         }
     }

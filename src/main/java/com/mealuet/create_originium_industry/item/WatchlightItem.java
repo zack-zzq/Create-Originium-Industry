@@ -86,8 +86,8 @@ public class WatchlightItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
-        if (!level.isClientSide && user instanceof Player player && !WatchlightLoading.active(player)
-                && getUseDuration(stack, user) - remaining + 1 == FOCUS_TICKS && !WatchlightCylinder.of(stack).empty()) {
+        if (!level.isClientSide && user instanceof Player player && WatchlightLoading.reachesFocus(player, FOCUS_TICKS)
+                && !WatchlightCylinder.of(stack).empty()) {
             level.playSound(null, user.blockPosition(), COISounds.WATCHLIGHT_FOCUS.get(), SoundSource.PLAYERS, .36f, 1);
         }
     }
@@ -104,7 +104,7 @@ public class WatchlightItem extends Item {
         }
 
         // A quick trigger press is always legal. Taking aim progressively narrows the cone.
-        float aim = player.isUsingItem() ? Math.min(1, player.getTicksUsingItem() / (float) FOCUS_TICKS) : 0;
+        float aim = Math.min(1, WatchlightLoading.aimTicks(player) / (float) FOCUS_TICKS);
         var bolt = new WatchlightBolt(world, player);
         bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2.35f, 3.25f - 2.8f * aim);
         if (!world.addFreshEntity(bolt)) return;

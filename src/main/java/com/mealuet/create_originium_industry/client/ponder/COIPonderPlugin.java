@@ -35,12 +35,15 @@ public class COIPonderPlugin implements PonderPlugin {
         var plan = ForgePlan.of(arm);
         var keys = COIPonderKeys.forge(arm);
         var item = COIItems.armament(arm);
-        var story = RelicScenes.assemble(keys, item, plan.first, plan.second);
-        // One example per trophy keeps its inventory shortcut a single page.
-        return switch (arm) {
-            case MARLIN, DESTREZA -> lesson(keys, story, item, plan.second.trophy);
-            default -> lesson(keys, story, item);
-        };
+        return forge(keys, item, plan.first, plan.second);
+    }
+
+    // A finished weapon has one page. Either recovered part opens the same scene
+    // alongside its other uses, through Ponder's own page navigation.
+    private static Lesson forge(COIPonderKeys keys, ItemProviderEntry<?, ?> item,
+                                ForgePlan.Part first, ForgePlan.Part second) {
+        return lesson(keys, RelicScenes.assemble(keys, item, first, second),
+                item, first.trophy, second.trophy);
     }
 
     private static final List<Lesson> BASE = List.of(
@@ -81,12 +84,8 @@ public class COIPonderPlugin implements PonderPlugin {
                     AllBlocks.THRESHOLD_SWITCH, AllBlocks.MECHANICAL_PRESS),
             lesson(COIPonderKeys.POWERED_TOOLS, FieldScenes::tools,
                     COIItems.FLYWHEEL_SAW, COIItems.IMPACT_DRILL, COIItems.ORIGINIUM_ALLOY_INGOT),
-            lesson(COIPonderKeys.WHALEFALL_FORGE, RelicScenes.assemble(COIPonderKeys.WHALEFALL_FORGE,
-                    COIItems.WHALEFALL, ForgePlan.Part.MARROW, ForgePlan.Part.SCUTE),
-                    COIItems.WHALEFALL, COIItems.AEGIR_RESONANT_MARROW, COIItems.AEGIR_PRESSURE_SCUTE),
-            lesson(COIPonderKeys.DAYBREAK_FORGE, RelicScenes.assemble(COIPonderKeys.DAYBREAK_FORGE,
-                    COIItems.DAYBREAK, ForgePlan.Part.WICK, ForgePlan.Part.SPRING),
-                    COIItems.DAYBREAK, COIItems.IBERIAN_EVERBURNING_WICK, COIItems.IBERIAN_WINCH_SPRING));
+            forge(COIPonderKeys.WHALEFALL_FORGE, COIItems.WHALEFALL, ForgePlan.Part.MARROW, ForgePlan.Part.SCUTE),
+            forge(COIPonderKeys.DAYBREAK_FORGE, COIItems.DAYBREAK, ForgePlan.Part.WICK, ForgePlan.Part.SPRING));
 
     public static final List<Lesson> LESSONS = Stream.concat(BASE.stream(),
             Stream.of(Armament.values()).map(COIPonderPlugin::forge)).toList();

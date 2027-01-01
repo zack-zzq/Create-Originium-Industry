@@ -1164,9 +1164,11 @@ Ponder scene ids (additive; do not rename once shipped):
 | `daybreak_forge` | `ponder/daybreak_forge.nbt` | First Light of Dawn, Everlasting Wick, Winch Mainspring |
 
 The other 18 [armaments](ARSENAL.zh-CN.md) each have a separate `<item_id>_forge`
-lesson with six keyframes. They share the two regional stages above. The Trim Fin
-opens Seamripper, the Echo Reed opens Gilded Exception. The other four trophies
-keep their original shortcuts. Each finished item opens its own lesson.
+lesson with six keyframes. They share the two regional stages above. Either
+trophy in a recipe links to the same lesson as its output. In Ponder, page
+through all uses of a trophy with the scroll wheel or the navigation arrows.
+The twenty finished weapons each open a single page. There are forty links
+from the six trophies, including both parts of the older anchor and mirror.
 
 Tag id: `originium_industry`.
 

@@ -1,11 +1,13 @@
 package com.mealuet.create_originium_industry.item;
 
 import com.mealuet.create_originium_industry.index.COIAttachments;
+import com.mealuet.create_originium_industry.index.COICriteria;
 import com.mealuet.create_originium_industry.index.COISounds;
 import com.mealuet.create_originium_industry.network.RelicImpactPayload.Beat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffects;
@@ -72,6 +74,12 @@ public final class ArtEcho {
         }
     }
 
+    // Only a resolved counter spends the stance. Priming and expiry grant no progress.
+    private static void spendCounter(Player player) {
+        player.removeData(COIAttachments.ART_ECHO);
+        if (player instanceof ServerPlayer defender) COICriteria.COUNTER_ATTACK.get().trigger(defender);
+    }
+
     @SubscribeEvent
     public static void parry(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide || event.getAmount() <= 0
@@ -82,13 +90,13 @@ public final class ArtEcho {
         if (echo == null) return;
         if (echo.art == RelicArt.NACRE && player.distanceToSqr(attacker) <= 16 * 16
                 && attacker.position().subtract(player.position()).normalize().dot(RelicTargets.flat(player)) > .3) {
-            player.removeData(COIAttachments.ART_ECHO);
+            spendCounter(player);
             event.setCanceled(true);
             OrdnanceArts.counter(new ArtStrike(echo.level, player, echo.art), attacker);
             return;
         }
         if (echo.art == RelicArt.BRIAR_CROWN && player.distanceToSqr(attacker) <= 25) {
-            player.removeData(COIAttachments.ART_ECHO);
+            spendCounter(player);
             event.setAmount(event.getAmount() * .28f);
             IberianArts.thorns(new ArtStrike(echo.level, player, echo.art), attacker);
             return;
@@ -98,7 +106,7 @@ public final class ArtEcho {
                 || attacker.position().subtract(player.position()).normalize().dot(RelicTargets.flat(player)) < .25) return;
 
         event.setCanceled(true);
-        player.removeData(COIAttachments.ART_ECHO);
+        spendCounter(player);
         AbyssalArts.counter(new ArtStrike(echo.level, player, echo.art), attacker);
     }
 
@@ -113,6 +121,7 @@ public final class ArtEcho {
                 || !arrow.deflect(ProjectileDeflection.REVERSE, p, p, true)) return;
         arrow.hurtMarked = true;
         event.setCanceled(true);
+        if (p instanceof ServerPlayer defender) COICriteria.TURN_ARROW.get().trigger(defender);
         var c = new ArtStrike(echo.level, p, echo.art);
         c.cue(c.center(), c.center().add(arrow.getDeltaMovement().normalize().scale(2.5)), Beat.COUNTER);
         echo.level.playSound(null, p.blockPosition(), COISounds.arm(Armament.PETREL.sound("latch")),
@@ -141,6 +150,7 @@ public final class ArtEcho {
         p.removeData(COIAttachments.ART_ECHO);
         event.setNewDamage(Math.max(0, target.getHealth() - 1));
         c.effect(target, MobEffects.REGENERATION, 81, 1);
+        if (p != target && p instanceof ServerPlayer rescuer) COICriteria.SHELTER_ALLY.get().trigger(rescuer);
         c.cue(c.center(), ArtStrike.middle(target), Beat.COUNTER);
         echo.level.playSound(null, target.blockPosition(), COISounds.arm(Armament.HAVEN.sound("latch")),
                 SoundSource.PLAYERS, .74f, 1.08f);

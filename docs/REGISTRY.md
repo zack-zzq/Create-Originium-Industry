@@ -1205,8 +1205,8 @@ and stays in Create's index.
 ### Advancements (additive)
 
 The datapack path is the advancement id (`create_originium_industry:<path>`).
-The 16-node tree uses parent links for display. Each criterion is independent,
-so a player can earn milestones out of order. Retain the ids and the names of
+The 20-node tree uses parent links for display. Players can earn milestones
+out of order. Retain the ids and the names of
 existing criteria to keep saved progress. The three nearby events use the
 block bounds expanded by 16 blocks on each axis in the same level.
 
@@ -1217,7 +1217,10 @@ block bounds expanded by 16 blocks on each axis in the same level.
 | `find_aegir` | `minecraft:location` | Enter any Aegir ruin |
 | `coastal_survey` | `minecraft:location` | Visit all four outposts in any order for 100 XP |
 | `meridian_voyage` | `minecraft:location` | Visit all eight landmarks in any order for 200 XP |
-| `obtain_raw_originium` | `minecraft:inventory_changed` | Raw item **or** either ore block |
+| `recover_sentry_part` | `minecraft:inventory_changed` | Obtain any item in `#create_originium_industry:sentry_parts` |
+| `obtain_coastal_armament` | `minecraft:inventory_changed` | Obtain any item in `#create_originium_industry:coastal_armaments`, including the mirror |
+| `stand_the_watch` | `counter_attack`, `turn_arrow`, `shelter_ally` | Complete all three defences in any order for 100 XP |
+| `obtain_raw_originium` | `minecraft:inventory_changed` | Raw Originium item |
 | `obtain_crystal_cluster` | `minecraft:inventory_changed` | Intact mature cluster from either growth path |
 | `obtain_cooling_chamber` | `minecraft:inventory_changed` | Snow Golem Cooler. Empty cages do not count. |
 | `obtain_purest_originium` | `minecraft:inventory_changed` | Solid Purest Originium |
@@ -1230,7 +1233,13 @@ block bounds expanded by 16 blocks on each axis in the same level.
 | `infection_stage` | `create_originium_industry:infection_stage` | First symptomatic infection stage (weakness+) |
 | `power_core_meltdown` | `create_originium_industry:power_core_meltdown` | Nearby players when a core actually melts down |
 
-Criterion trigger ids (`dust_exposure`, `dust_purified`, `power_core_started`, `infection_stage`, `power_core_meltdown`) are additive registry ids. Do not rename them.
+Criterion trigger ids (`dust_exposure`, `dust_purified`, `power_core_started`, `infection_stage`, `power_core_meltdown`, `counter_attack`, `turn_arrow`, `shelter_ally`) are additive registry ids. Do not rename them.
+
+The three criteria of `stand_the_watch` credit only the defending player. A
+successful Riposte, Briar Crown or Nacre spends the counter stance and grants
+`counter`. Leeward must actually reverse a hostile arrow for `deflect`.
+Safe Harbour must catch lethal damage for another eligible player or the
+caster's own tame animal for `rescue`. Starting a cast grants no progress.
 
 ### Sound events (additive)
 

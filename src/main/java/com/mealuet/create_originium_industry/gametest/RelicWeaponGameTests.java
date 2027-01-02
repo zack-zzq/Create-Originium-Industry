@@ -11,6 +11,7 @@ import com.mealuet.create_originium_industry.item.RelicArt;
 import com.mealuet.create_originium_industry.item.RelicCast;
 import com.mealuet.create_originium_industry.item.RelicWeaponItem;
 import com.mealuet.create_originium_industry.item.animation.ArmStroke;
+import com.mealuet.create_originium_industry.item.animation.EquipmentClock;
 import com.mealuet.create_originium_industry.item.animation.RelicStroke;
 import com.mealuet.create_originium_industry.item.animation.WeaponGrip;
 import com.mealuet.create_originium_industry.ponder.ForgePlan;
@@ -387,6 +388,34 @@ public final class RelicWeaponGameTests {
             ticks(p, 1);
             h.assertTrue(RelicCast.snapshot(p) == null, "interruption clears late join state");
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "relic_arms")
+    public static void impactWakesAdvanceOnlyOnLiveTicks(GameTestHelper h) {
+        var clock = new EquipmentClock();
+        long first = clock.now();
+        for (int i = 0; i < 10; i++) clock.tick(false, true);
+        long second = clock.now();
+        for (int i = 0; i < 40; i++) {
+            clock.tick(true, true);
+            clock.tick(false, false);
+        }
+        h.assertValueEqual(clock.now(), second, "pause and tick freeze preserve both effects");
+        for (int pass = 0; pass < 3; pass++) {
+            h.assertValueEqual(clock.age(first, .75f), 10.75f, "render passes do not consume time");
+            h.assertValueEqual(clock.age(second, .75f), .75f, "second contact has its own origin");
+        }
+        clock.tick(false, true);
+        h.assertFalse(clock.expired(first), "last visible tick");
+        clock.tick(false, true);
+        h.assertTrue(clock.expired(first), "exactly twelve ticks");
+        h.assertFalse(clock.expired(second), "newer contact still visible");
+        for (int i = 12; i < 80; i++) clock.tick(false, true);
+        h.assertValueEqual(clock.pulse(.5f), .5f / 80, "tool pulse wraps smoothly");
+        h.assertTrue(clock.expired(second), "rolling the pulse does not restart old effects");
+        clock.reset();
+        h.assertValueEqual(clock.now(), 0L, "logout");
         h.succeed();
     }
 

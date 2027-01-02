@@ -11,6 +11,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import static com.mealuet.create_originium_industry.item.animation.EquipmentClock.TRAIL_TICKS;
+
 /** Twelve-tick wakes in world space. One confirmed contact, independent of hand passes or FPS. */
 final class ArtEffects {
     static final Vec3 X = new Vec3(1, 0, 0), Y = new Vec3(0, 1, 0), Z = new Vec3(0, 0, 1);
@@ -25,7 +27,7 @@ final class ArtEffects {
         pen = r;
         a = hit.origin();
         b = hit.end();
-        t = Math.clamp(ticks / 12, 0, 1);
+        t = Math.clamp(ticks / TRAIL_TICKS, 0, 1);
         opacity = (1 - t * t) * (r.reduced() ? .4f : 1);
         grow = 1 - Math.pow(1 - t, 3);
         spin = r.reduced() ? 0 : grow * TAU;

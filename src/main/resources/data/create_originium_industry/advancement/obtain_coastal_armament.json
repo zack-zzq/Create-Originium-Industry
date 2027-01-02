@@ -1,0 +1,31 @@
+{
+  "parent": "create_originium_industry:recover_sentry_part",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:aegir_marlin"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.obtain_coastal_armament.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.obtain_coastal_armament.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "armament": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#create_originium_industry:coastal_armaments"
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

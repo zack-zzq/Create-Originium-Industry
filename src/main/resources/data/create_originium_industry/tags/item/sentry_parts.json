@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "create_originium_industry:aegir_pressure_scute",
+    "create_originium_industry:aegir_resonant_marrow",
+    "create_originium_industry:aegir_trim_fin",
+    "create_originium_industry:iberian_echo_reed",
+    "create_originium_industry:iberian_everburning_wick",
+    "create_originium_industry:iberian_winch_spring"
+  ]
+}

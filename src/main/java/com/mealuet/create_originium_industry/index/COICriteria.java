@@ -31,6 +31,15 @@ public final class COICriteria {
     public static final DeferredHolder<CriterionTrigger<?>, SimplePlayerTrigger> POWER_CORE_MELTDOWN =
             TRIGGERS.register("power_core_meltdown", SimplePlayerTrigger::new);
 
+    public static final DeferredHolder<CriterionTrigger<?>, SimplePlayerTrigger> COUNTER_ATTACK =
+            TRIGGERS.register("counter_attack", SimplePlayerTrigger::new);
+
+    public static final DeferredHolder<CriterionTrigger<?>, SimplePlayerTrigger> TURN_ARROW =
+            TRIGGERS.register("turn_arrow", SimplePlayerTrigger::new);
+
+    public static final DeferredHolder<CriterionTrigger<?>, SimplePlayerTrigger> SHELTER_ALLY =
+            TRIGGERS.register("shelter_ally", SimplePlayerTrigger::new);
+
     private COICriteria() {}
 
     public static void register(IEventBus modEventBus) {

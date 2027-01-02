@@ -1,0 +1,33 @@
+{
+  "parent": "create_originium_industry:obtain_coastal_armament",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:iberian_haven"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.stand_the_watch.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.stand_the_watch.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "counter": {
+      "trigger": "create_originium_industry:counter_attack"
+    },
+    "deflect": {
+      "trigger": "create_originium_industry:turn_arrow"
+    },
+    "rescue": {
+      "trigger": "create_originium_industry:shelter_ally"
+    }
+  },
+  "sends_telemetry_event": false,
+  "rewards": {
+    "experience": 100
+  }
+}

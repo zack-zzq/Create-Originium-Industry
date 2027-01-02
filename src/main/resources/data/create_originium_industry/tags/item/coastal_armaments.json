@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "create_originium_industry:aegir_astrolabe",
+    "create_originium_industry:aegir_inkfall",
+    "create_originium_industry:aegir_lionfish",
+    "create_originium_industry:aegir_lucent",
+    "create_originium_industry:aegir_marlin",
+    "create_originium_industry:aegir_palimpsest",
+    "create_originium_industry:aegir_threnody",
+    "create_originium_industry:aegir_whalefall",
+    "create_originium_industry:iberian_dartfrog",
+    "create_originium_industry:iberian_daybreak",
+    "create_originium_industry:iberian_destreza",
+    "create_originium_industry:iberian_eventide",
+    "create_originium_industry:iberian_fulgur",
+    "create_originium_industry:iberian_haven",
+    "create_originium_industry:iberian_lethe",
+    "create_originium_industry:iberian_lodestar",
+    "create_originium_industry:iberian_petrel",
+    "create_originium_industry:iberian_saffron",
+    "create_originium_industry:iberian_undertide",
+    "create_originium_industry:iberian_waypoint"
+  ]
+}

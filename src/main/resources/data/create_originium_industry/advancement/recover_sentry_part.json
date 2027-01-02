@@ -1,0 +1,31 @@
+{
+  "parent": "create_originium_industry:root",
+  "display": {
+    "icon": {
+      "id": "create_originium_industry:aegir_trim_fin"
+    },
+    "title": {
+      "translate": "advancements.create_originium_industry.recover_sentry_part.title"
+    },
+    "description": {
+      "translate": "advancements.create_originium_industry.recover_sentry_part.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "part": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#create_originium_industry:sentry_parts"
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

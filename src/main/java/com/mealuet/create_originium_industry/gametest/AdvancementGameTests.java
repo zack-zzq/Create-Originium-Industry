@@ -3,6 +3,7 @@ package com.mealuet.create_originium_industry.gametest;
 import com.google.gson.JsonObject;
 import com.mealuet.create_originium_industry.CreateOriginiumIndustry;
 import com.mealuet.create_originium_industry.advancement.COIAdvancements;
+import com.mealuet.create_originium_industry.advancement.SimplePlayerTrigger;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlock;
 import com.mealuet.create_originium_industry.block.ProcessSieveBlockEntity;
 import com.mealuet.create_originium_industry.core.oridust.DustPurification;
@@ -11,7 +12,10 @@ import com.mealuet.create_originium_industry.index.COIBlocks;
 import com.mealuet.create_originium_industry.index.COICriteria;
 import com.mealuet.create_originium_industry.index.COIFluids;
 import com.mealuet.create_originium_industry.index.COIItems;
+import com.mealuet.create_originium_industry.item.Armament;
+import com.mealuet.create_originium_industry.ponder.ForgePlan;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
@@ -31,6 +35,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,7 +64,10 @@ public final class AdvancementGameTests {
             "find_aegir",
             "find_iberia",
             "coastal_survey",
-            "meridian_voyage"
+            "meridian_voyage",
+            "recover_sentry_part",
+            "obtain_coastal_armament",
+            "stand_the_watch"
     );
 
     private AdvancementGameTests() {}
@@ -83,6 +91,9 @@ public final class AdvancementGameTests {
         assertParent(helper, "obtain_protection", "obtain_raw_originium");
         assertParent(helper, "infection_stage", "dust_exposure");
         assertParent(helper, "power_core_meltdown", "start_power_core");
+        assertParent(helper, "recover_sentry_part", "root");
+        assertParent(helper, "obtain_coastal_armament", "recover_sentry_part");
+        assertParent(helper, "stand_the_watch", "obtain_coastal_armament");
 
         helper.assertValueEqual(
                 advancement(helper, "start_power_core").value().display().orElseThrow().getType(),
@@ -115,7 +126,13 @@ public final class AdvancementGameTests {
 
     @GameTest(template = "empty", batch = "advancements")
     public static void pickupBranchesMatchOnlyTheirIntendedItems(GameTestHelper helper) {
+        var parts = Arrays.stream(ForgePlan.Part.values()).map(part -> part.trophy.get()).toList();
+        var weapons = new ArrayList<Item>(List.of(COIItems.WHALEFALL.get(), COIItems.DAYBREAK.get()));
+        for (Armament arm : Armament.values()) weapons.add(COIItems.armament(arm).get());
+
         Map<String, List<Item>> choices = Map.of(
+                "recover_sentry_part", parts,
+                "obtain_coastal_armament", weapons,
                 "obtain_raw_originium", List.of(COIItems.RAW_ORIGINIUM.get()),
                 "obtain_crystal_cluster", List.of(COIBlocks.ORIGINIUM_CRYSTAL_CLUSTER.asItem()),
                 "obtain_protection", List.of(COIItems.ORIGINIUM_RESPIRATOR.get(), COIItems.ORIGINIUM_FILTER_CANISTER.get(),
@@ -130,6 +147,7 @@ public final class AdvancementGameTests {
                 COIBlocks.MEDIUM_ORIGINIUM_BUD.asItem(), COIBlocks.LARGE_ORIGINIUM_BUD.asItem(),
                 COIBlocks.EMPTY_COOLING_CAGE.asItem(), Items.BLUE_ICE, COIItems.ORIGINIUM.get(),
                 COIItems.ORIGINIUM_DUST.get(), COIFluids.PUREST_MOLTEN_ORIGINIUM.get().getBucket(),
+                COIItems.TIDESPLITTER.get(), COIItems.LANTERN.get(), COIItems.RAPIER.get(), COIItems.WATCHLIGHT.get(),
                 COIBlocks.POWER_CORE.asItem(), COIBlocks.DUST_SIEVE.asItem()));
         choices.values().forEach(samples::addAll);
         for (var branch : choices.entrySet()) {
@@ -148,6 +166,29 @@ public final class AdvancementGameTests {
                 });
                 helper.assertValueEqual(matches, branch.getValue().contains(item), branch.getKey() + " for " + item);
             }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "advancements")
+    public static void standTheWatchNeedsThreeDifferentDefences(GameTestHelper helper) {
+        var challenge = advancement(helper, "stand_the_watch").value();
+        helper.assertValueEqual(challenge.display().orElseThrow().getType(), AdvancementType.CHALLENGE, "challenge frame");
+        Map<String, SimplePlayerTrigger> triggers = Map.of("counter", COICriteria.COUNTER_ATTACK.get(),
+                "deflect", COICriteria.TURN_ARROW.get(), "rescue", COICriteria.SHELTER_ALLY.get());
+        helper.assertValueEqual(challenge.criteria().keySet(), triggers.keySet(), "watch objectives");
+        for (var entry : triggers.entrySet()) {
+            String last = entry.getKey();
+            helper.assertTrue(criterionTrigger(helper, "stand_the_watch", last) == entry.getValue(), last + " trigger");
+            var progress = new AdvancementProgress();
+            progress.update(challenge.requirements());
+            for (String key : triggers.keySet()) {
+                if (key.equals(last)) continue;
+                helper.assertTrue(progress.grantProgress(key), "new defence " + key);
+                helper.assertFalse(progress.grantProgress(key), "cannot repeat " + key);
+            }
+            helper.assertFalse(progress.isDone(), "still missing " + last);
+            helper.assertTrue(progress.grantProgress(last) && progress.isDone(), last + " can finish the watch");
         }
         helper.succeed();
     }

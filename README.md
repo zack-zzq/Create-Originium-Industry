@@ -510,12 +510,16 @@ caches live in `core.oridust.internal` and are not a compatibility contract.
 
 ### Advancements
 
-Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). The 1.1 release has 13 milestones. The 1.2 preview adds four for finding both regions, visiting the four outposts and exploring all eight landmarks. Work on them in any order.
+Open **Advancements** (default **L**) and select the [Originium Industry tab](docs/images/advancements.png). The 1.2 preview has 20 milestones. Four cover finding both coastal regions, visiting the four outposts and exploring all eight landmarks. Three more follow sentry parts from the ruins to the workshop and into combat. You can earn them in any order.
 
 - Collect an intact crystal cluster with Silk Touch. Leave budding rock in place for a second harvest.
 - After harvesting Raw Originium, pick up a respirator or either canister. Capture dust with a filter or sieve. Even a partial capture counts.
 - Make alloy and pick up a powered drill or saw.
 - Obtain a snow golem cooler, crystallize Purest Originium and start a tank reactor. The start milestone fires once the core supplies the external shaft.
+
+Pick up any of the six sentry parts for **What the Tide Brought In**. Hold **W** over the part to browse its Ponder lessons, then take any of the 20 assembled weapons, including the mirror, into your inventory for **Gears of the Tide**. Crew members can share equipment.
+
+[**No One Left Adrift**](docs/images/armada/watch.png) awards 100 XP for three successful defences, in any order. Counter an attack with Riposte, Briar Crown or Nacre, turn an enemy arrow with Leeward, and prevent a lethal hit on another friendly player or your own pet with Safe Harbour. Each defence counts once per player. The challenge works in single player with a tame wolf.
 
 Exposure, infection and meltdown have their own milestones. You can unlock all production goals while staying safe. Existing worlds keep completed advancements.
 

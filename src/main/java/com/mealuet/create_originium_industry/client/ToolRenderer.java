@@ -71,8 +71,7 @@ final class ToolRenderer extends HeldItemExtension {
     void draw(HandParts parts, ItemDisplayContext context, float t) {
         var motion = ToolAnimations.motion(parts.stack());
         var pose = parts.pose();
-        var level = Minecraft.getInstance().level;
-        float time = level == null ? 0 : (level.getGameTime() % 80 + t) * Mth.TWO_PI / 80;
+        float time = RelicEffects.toolPhase(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         float pulse = COIClientOptions.reduceFlicker() ? .5f : .5f + .5f * Mth.sin(3 * time);
         boolean hot = ToolDrive.engaged(parts.stack());
 

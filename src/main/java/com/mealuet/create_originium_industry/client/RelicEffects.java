@@ -2,8 +2,9 @@ package com.mealuet.create_originium_industry.client;
 
 import com.mealuet.create_originium_industry.config.COIClientOptions;
 import com.mealuet.create_originium_industry.item.DaybreakItem;
-import com.mealuet.create_originium_industry.item.WhalefallItem;
 import com.mealuet.create_originium_industry.item.RelicArt;
+import com.mealuet.create_originium_industry.item.WhalefallItem;
+import com.mealuet.create_originium_industry.item.animation.EquipmentClock;
 import com.mealuet.create_originium_industry.network.RelicImpactPayload;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -20,11 +21,14 @@ import org.joml.Vector3f;
 
 import java.util.ArrayDeque;
 
+import static com.mealuet.create_originium_industry.item.animation.EquipmentClock.TRAIL_TICKS;
+
 /** A single confirmed strike draws its own depth-tested ribbon in world space.
  * The first and third person item renderers never spawn particles or advance time. */
 public final class RelicEffects {
     private static final int OCEAN = 0x2086bd, FOAM = 0x68fff0, ROSE = 0xe04956, GOLD = 0xffbe4b, WHITE = 0xfff9d1;
     private static final double TAU = Math.PI * 2;
+    private static final EquipmentClock CLOCK = new EquipmentClock();
     private static final ArrayDeque<Wake> ACTIVE = new ArrayDeque<>();
     private static final DustParticleOptions MIST = new DustParticleOptions(new Vector3f(.26f, .91f, 1), .76f);
     private static final DustParticleOptions EMBER = new DustParticleOptions(new Vector3f(1, .54f, .14f), .63f);
@@ -36,7 +40,7 @@ public final class RelicEffects {
         if (world == null || world != Minecraft.getInstance().level
                 || !(hit.origin().distanceToSqr(hit.end()) <= 32 * 32)) return;
         if (ACTIVE.size() >= 32) ACTIVE.removeFirst();
-        ACTIVE.addLast(new Wake(world, hit, world.getGameTime()));
+        ACTIVE.addLast(new Wake(world, hit, CLOCK.now()));
         if (COIClientOptions.reduceFlicker()) return;
         if (ArtEffects.particles(world, hit)) return;
         Vec3 point = hit.end();
@@ -67,13 +71,22 @@ public final class RelicEffects {
 
     static void clear() {
         ACTIVE.clear();
+        CLOCK.reset();
     }
 
     static void tick(ClientTickEvent.Post event) {
-        if (ACTIVE.isEmpty()) return;
-        var world = Minecraft.getInstance().level;
-        if (world == null) clear();
-        else ACTIVE.removeIf(w -> w.level != world || world.getGameTime() - w.start >= 12 || w.start > world.getGameTime());
+        var game = Minecraft.getInstance();
+        var world = game.level;
+        if (world == null) {
+            clear();
+            return;
+        }
+        CLOCK.tick(game.isPaused(), world.tickRateManager().runsNormally());
+        if (!ACTIVE.isEmpty()) ACTIVE.removeIf(w -> w.level != world || CLOCK.expired(w.start));
+    }
+
+    static float toolPhase(float partialTick) {
+        return CLOCK.pulse(partialTick) * Mth.TWO_PI;
     }
 
     private static Vec3 flat(double a) {
@@ -92,8 +105,8 @@ public final class RelicEffects {
         float t = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (var wake : ACTIVE) {
             if (wake.level != game.level || wake.hit.origin().distanceToSqr(camera) > 72 * 72) continue;
-            float elapsed = wake.level.getGameTime() - wake.start + t;
-            if (elapsed >= 0 && elapsed < 12) ribbon.paint(wake.hit, elapsed);
+            float elapsed = CLOCK.age(wake.start, t);
+            if (elapsed < TRAIL_TICKS) ribbon.paint(wake.hit, elapsed);
         }
         buffers.endBatch(layer);
     }
@@ -101,7 +114,7 @@ public final class RelicEffects {
     record Ribbon(VertexConsumer out, Matrix4f matrix, Vec3 camera, boolean reduced) {
         void paint(RelicImpactPayload hit, float ticks) {
             if (ArtEffects.paint(this, hit, ticks)) return;
-            float time = ticks / 12;
+            float time = ticks / TRAIL_TICKS;
             float fade = (1 - time) * (reduced ? .42f : 1);
             double grow = 1 - Math.pow(1 - time, 3);
             var end = hit.end();
